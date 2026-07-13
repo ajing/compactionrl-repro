@@ -1,0 +1,331 @@
+# Technical analysis: GLM-5.2, CompactionRL, and reproducibility
+
+Research snapshot: 2026-07-13.
+
+## 1. First untangle the documents
+
+There is not one self-contained "GLM-5.2 technical report" that specifies this
+algorithm. The public evidence is split across three artifacts:
+
+1. The [GLM-5.2 model card](https://huggingface.co/zai-org/GLM-5.2) and
+   [release blog](https://huggingface.co/blog/zai-org/glm-52-blog) describe the
+   1M-token model, IndexShare, coding/long-horizon positioning, and evaluations.
+   The model card cites the earlier GLM-5 report.
+2. The [GLM-5 technical report](https://arxiv.org/abs/2602.15763) describes the
+   broader asynchronous agent-RL stack: slime, generation/training decoupling,
+   token-in/token-out capture, direct double-sided importance-sampling masks,
+   stale-sample filtering, and multi-task rollout services.
+3. The separate [CompactionRL paper](https://arxiv.org/abs/2607.05378) gives the
+   compaction algorithm and states that it was deployed in the RL pipeline for
+   training GLM-5.2.
+
+So the reproducible target is **CompactionRL on top of public slime**, not the
+entire GLM-5.2 recipe.
+
+## 2. What CompactionRL changes
+
+Ordinary agent PPO assumes that the conditioning representation of a rollout
+grows without being rewritten. Context compaction breaks that assumption. One
+logical episode becomes several independently materialized training sequences:
+
+```text
+execution_0 -> summary_0 -> execution_1 -> summary_1 -> execution_2 -> reward
+```
+
+Each resumed sequence contains a generated summary as *prompt context*, while
+the original summary-generation sequence contains those same tokens as
+*actions*. A correct implementation therefore separates semantic continuity
+from gradient provenance.
+
+### 2.1 Rollout transition
+
+The paper models an interaction step as the atomic pair
+`z_i = (assistant action a_i, environment observation o_i)`. With context budget
+`C`, compaction triggers when:
+
+```text
+C - token_length(h_t) < T_comp
+```
+
+The same policy samples a summary from `h_t + q_sum`. The resumed history is:
+
+```text
+system + resume_template(summary) + newest k atomic steps
+```
+
+The paper uses `k=2`, reducing it when necessary. Keeping action and observation
+atomic prevents the resumed agent from seeing a tool call without its result or
+a result without the call that produced it.
+
+### 2.2 Joint summary and execution learning
+
+Every execution segment and summary segment from one logical task receives the
+same final task reward. There is no separate ROUGE-like or judge-based summary
+reward. This is a strong design choice:
+
+- It optimizes summaries for downstream usefulness, not generic faithfulness.
+- It avoids a hand-designed summary metric that can be gamed.
+- It creates a very delayed, high-variance signal for early summaries.
+- A bad summary is punished only insofar as it lowers eventual task success.
+
+The summary is therefore part of the policy, not an external memory service.
+
+### 2.3 Why token-level normalization matters
+
+Let `M` be all enabled assistant-token positions in the batch. The paper's PPO
+loss is one global mean:
+
+```text
+L = -(1 / |M|) * sum_token min(rho * A, clip(rho) * A)
+```
+
+If instead each segment is averaged and the segment losses are averaged, a
+short summary and a long execution trace receive equal total weight. A rollout
+that compacts more often also contributes more segment means. Token-level
+normalization removes this segment-count artifact. It does **not** make every
+logical rollout equally weighted; longer optimized trajectories contribute
+more tokens. That distinction should be explicit in any framework adapter.
+
+### 2.4 Cross-trajectory GAE
+
+For segment `s`, local GAE is computed as though the segment terminated:
+
+```text
+A_local[s,i] = sum_l (gamma * lambda)^l * delta[s,i+l]
+```
+
+Let `N_after[s]` be the number of optimized tokens in later segments of the same
+logical rollout. The paper applies:
+
+```text
+A_hat[s,i] = (gamma * lambda) ** N_after[s] * A_local[s,i]
+```
+
+With a zero critic and one copied terminal reward at the end of each local
+segment, this restores the same reward-distance coefficient as a single
+concatenated trajectory. The tests in this repository verify that property.
+
+With a learned critic it is not exact full-trajectory GAE. It scales every
+local TD residual, not only the terminal reward, and it bootstraps each segment
+at a local terminal boundary rather than from the value of the next
+reconstructed context. The paper acknowledges that cross-trajectory GAE is an
+approximation.
+
+### 2.5 Length-adaptive lambda has an interpretable effect
+
+The disclosed rule is:
+
+```text
+lambda(l) = 1 - 1 / (alpha * l), alpha = 1.5
+```
+
+For large `l`, one segment-length of discount is approximately:
+
+```text
+lambda(l)^l ~= exp(-1 / alpha) ~= 0.5134
+```
+
+This makes the effective cross-segment decay roughly invariant to segment
+length: a signal about one average segment away is halved. Two important
+ambiguities remain:
+
+- Is `l` the optimized-token count, full response length, or logical rollout
+  length?
+- If every segment has a different lambda, which lambda should discount the
+  later segments in `N_after`?
+
+This repo defaults to the most literal implementable reading: optimized-token
+length per segment and that segment's lambda for its whole correction. The API
+accepts explicit lambdas so alternatives can be ablated.
+
+## 3. What the experiments establish
+
+The paper trains on open SWE-Dev data with slime and evaluates through Harbor
+and the Terminus-KIRA scaffold. Reported settings:
+
+| Item | GLM-4.7-Flash | GLM-4.5-Air-SFT |
+| --- | ---: | ---: |
+| Model size | 30B total / 3B active | 106B total / 30B active |
+| Peak context during RL | 64k | 80k |
+| Maximum compactions | 3 | 3 |
+| Effective compacted budget | 64k x 4 | 80k x 4 |
+| Max tokens per assistant response | 10,240 | 10,240 |
+| Trigger remaining-budget threshold | 10,240 | 10,240 |
+| Global batch | 128 | 128 |
+| Group size | 1 | 1 |
+| Actor learning rate | 2e-6 | 2e-6 |
+| Critic learning rate | 3e-6 | 3e-6 |
+| Critic pretraining | 50 steps | 50 steps |
+| Critic:actor updates per batch | 2:1 | 2:1 |
+| Default recent tail | 2 atomic steps | 2 atomic steps |
+
+Evaluation uses temperature 1.0, top-p 1.0, up to 250 interaction turns, at
+most three compactions, 200 randomly sampled SWE-bench Verified tasks, the full
+Terminal-Bench 2.0 set, and the mean of two evaluation runs.
+
+### 3.1 Main compacted-evaluation results
+
+| Model | Base | No-compaction PPO | CompactionRL |
+| --- | ---: | ---: | ---: |
+| 30B SWE-bench Verified | 50.5 | 48.0 | **56.0** |
+| 30B Terminal-Bench 2.0 | 13.4 | 12.4 | **20.2** |
+| 106B SWE-bench Verified | 59.8 | 62.5 | **66.8** |
+| 106B Terminal-Bench 2.0 | 21.4 | 23.6 | **24.5** |
+
+These support a narrow claim: when evaluation itself uses compaction under the
+same peak context, compaction-aware RL beats the tested baselines. They do not
+show that CompactionRL is universally better. On some single-window settings it
+is worse, consistent with a train/test mismatch.
+
+### 3.2 Most informative ablations
+
+For the 106B model under compacted evaluation:
+
+| Variant | SWE-Verified | Terminal-Bench 2.0 |
+| --- | ---: | ---: |
+| Full CompactionRL | **66.8** | **24.5** |
+| Without token-level loss | 60.0 | 21.3 |
+| Without cross-trajectory GAE | 63.0 | 22.5 |
+
+The normalization ablation is larger than the GAE ablation. That suggests that
+correct sample weighting may be at least as important as the novel credit
+correction.
+
+Training summaries also matters. At 106B, enabling summary loss improves the
+compacted result from 64.5 to 66.8 on SWE and from 21.5 to 24.5 on Terminal.
+At 30B, the Terminal gap is much larger (12.4 to 20.2), though only two eval
+runs make fine-grained variance claims unsafe.
+
+## 4. Critical reading
+
+### 4.1 PPO is useful, but variable segment count does not logically forbid GRPO
+
+The paper argues that variable numbers of segments make group-wise methods
+ill-suited. The weighting problem is real if segments are inserted into group
+statistics as independent samples. But another design could compute one
+group-relative advantage per complete rollout, broadcast it to that rollout's
+segments, and use one token-normalized loss. That would still lack a learned
+token-level value function and the proposed temporal correction, but variable
+`K` alone does not make group-relative learning impossible. The strongest
+reason for PPO here is the critic-based temporal signal, not only data shape.
+
+### 4.2 Summary reward is causally clean but statistically hard
+
+One outcome reward avoids proxy objectives, yet a summary may be excellent and
+still receive zero because later execution fails for another reason. Conversely,
+a lossy summary may receive one if the recent tail is sufficient. The method
+depends on enough repeated tasks and critic quality to separate these effects.
+
+### 4.3 Compaction changes the task distribution
+
+The model is trained to act from a synthetic resume message. Disabling
+compaction at test time is out of distribution; changing the summary prompt,
+tail length, or agent scaffold can also be out of distribution. The summary
+protocol is part of the learned environment contract and must be versioned like
+a tool schema.
+
+### 4.4 The public results are promising, not a complete reproduction package
+
+SWE-bench uses a random 200-task subset and two runs. The subset IDs, random
+seeds, confidence intervals, training steps, and learning curves needed for a
+fully powered comparison are not all disclosed. Public baseline numbers also
+use different scaffolds and full-benchmark sizes, so they should not be treated
+as controlled comparisons; only the paper's same-scaffold rows are appropriate.
+
+## 5. Missing details that block exact reproduction
+
+The paper does not publish all of the following:
+
+- literal `q_sum` and `resume(summary)` prompts;
+- tokenizer/chat-template accounting used for the trigger;
+- maximum summary length and summary sampling parameters;
+- exact SWE-Dev rows, preprocessing, ordering, and train duration;
+- exact verifier reward code and timeout-sample policy (a timeout policy appears
+  only as commented source text in the arXiv submission);
+- PPO clip epsilon, value clip, gamma, KL/reference penalty, entropy coefficient,
+  optimizer betas, weight decay, warmup, epochs, and gradient clipping;
+- whether length-adaptive `l` counts all response tokens or only optimized ones;
+- how variable lambdas interact across segment boundaries;
+- critic head initialization details beyond same-checkpoint initialization and
+  50 pretraining steps;
+- released GLM-4.5-Air-SFT checkpoint used in the 106B experiment;
+- SWE-bench random subset IDs/seeds and exact two-run outcomes;
+- the internal GLM-5.2 CompactionRL configuration and checkpoints.
+
+The report also uses approximate parameter labels: the CompactionRL abstract
+says GLM-5.2 is 750B-A40B, the Hugging Face card reports roughly 753B, while the
+public slime launcher filename says 744B-A40B. This is naming/configuration
+drift, not an algorithmic contradiction, but exact hardware planning should use
+the actual checkpoint configuration rather than the marketing label.
+
+## 6. Reproduction ladder
+
+### Stage A: algorithmic unit reproduction (this repository)
+
+Pass conditions:
+
+- trigger is strict and capped;
+- action/observation pairs stay atomic;
+- copied context is masked;
+- zero-critic cross-trajectory rewards match exact distance coefficients;
+- token-level and segment-level reducers diverge on unequal lengths;
+- joint summary training beats the frozen-summary toy ablation.
+
+### Stage B: small-model causal reproduction
+
+Use a small open causal LM and a synthetic tool environment where a fact needed
+after compaction appears only before compaction. Run these arms:
+
+1. inference-only compaction;
+2. PPO with compaction but summary tokens masked;
+3. full CompactionRL;
+4. full method without token normalization;
+5. full method without cross-trajectory correction.
+
+This is the cheapest experiment that can falsify whether summary training helps
+retain task-relevant state.
+
+### Stage C: public-stack engineering reproduction
+
+Use GLM-4.7-Flash, slime, SWE-Dev, Harbor, and Terminus-KIRA. Start with a small
+SWE-Dev slice and a shorter context/response budget to debug token provenance,
+then scale. Do not jump directly to 64k x 4: a rollout bug at that scale is an
+expensive data-corruption bug.
+
+### Stage D: paper-scale reproduction
+
+Match the disclosed 30B configuration first. Freeze the dataset snapshot,
+containers, agent scaffold, prompts, tokenizer, and model commits. Run at least
+three seeds and publish task IDs plus per-run results. Only after the 30B
+ablations reproduce directionally should the 106B setting be attempted.
+
+## 7. Required metrics and invariants
+
+Primary metrics:
+
+- Pass@1 under single-window and compacted evaluation;
+- success conditional on at least one compaction;
+- compaction trigger rate and compactions per logical rollout;
+- tool calls and total optimized tokens per logical rollout;
+- summary length and post-compaction re-exploration rate;
+- overlong, timeout, invalid-tool, and dropped-sample rates.
+
+Correctness invariants:
+
+- all siblings share one logical `rollout_id` and final reward;
+- segments remain chronological;
+- summary-generation tokens are enabled exactly once;
+- copied summary/tail/observation tokens have loss mask zero;
+- `N_after` counts enabled tokens, not padded or prompt tokens;
+- train and evaluation use the same compaction protocol for the main claim;
+- the global loss denominator is the enabled-token count.
+
+## 8. Bottom line
+
+CompactionRL's most valuable idea is not "summarize when full." It is to make
+the summary a policy action, preserve exact token provenance across a rewritten
+context, and correct the optimization artifacts created when one episode becomes
+many trainable sequences. Public slime is now close enough that the method can
+be implemented as rollout logic plus an advantage hook. The remaining obstacle
+to exact paper replication is recipe disclosure and compute, not a missing
+general RL framework.

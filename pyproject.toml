@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "compactionrl-repro"
+version = "0.1.0"
+description = "Auditable, framework-neutral reproduction of the public CompactionRL algorithm"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "CompactionRL reproduction contributors" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2607.05378"
+slime = "https://github.com/THUDM/slime"
+
+[tool.setuptools.packages.find]
+where = ["src"]

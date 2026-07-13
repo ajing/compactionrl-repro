@@ -1,0 +1,226 @@
+"""Advantage estimators from the public CompactionRL paper.
+
+The paper partitions one logical rollout into independently trainable execution
+and summary segments.  It computes local GAE inside every segment and shifts an
+earlier segment back to its logical trajectory position by multiplying it by
+``(gamma * lambda) ** later_optimized_tokens``.
+
+This module intentionally has no tensor-framework dependency.  The slime
+adapter implements the same operations with torch tensors.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from math import isfinite
+from typing import Iterable, Sequence
+
+
+@dataclass(frozen=True)
+class SegmentSignals:
+    """Token-level critic inputs for one independently optimized segment.
+
+    ``rewards`` and ``values`` contain only optimized assistant-token
+    positions.  Prompt, copied summary, tool-observation, and preserved-tail
+    tokens must be removed before constructing this object.
+    """
+
+    rewards: tuple[float, ...]
+    values: tuple[float, ...]
+    kind: str = "execution"
+
+    def __post_init__(self) -> None:
+        if not self.rewards:
+            raise ValueError("a trainable segment must contain at least one optimized token")
+        if len(self.rewards) != len(self.values):
+            raise ValueError("rewards and values must have the same token length")
+        if self.kind not in {"execution", "summary"}:
+            raise ValueError("kind must be 'execution' or 'summary'")
+        if not all(isfinite(value) for value in (*self.rewards, *self.values)):
+            raise ValueError("rewards and values must be finite")
+
+    @property
+    def token_count(self) -> int:
+        return len(self.rewards)
+
+
+@dataclass(frozen=True)
+class SegmentEstimate:
+    """Local and paper-corrected estimates for one segment."""
+
+    kind: str
+    local_advantages: tuple[float, ...]
+    advantages: tuple[float, ...]
+    returns: tuple[float, ...]
+    later_optimized_tokens: int
+    gae_lambda: float
+    correction: float
+
+
+def _validate_discount(name: str, value: float) -> None:
+    if not isfinite(value) or not 0.0 <= value <= 1.0:
+        raise ValueError(f"{name} must be finite and in [0, 1]")
+
+
+def length_adaptive_lambda(response_length: int, alpha: float = 1.5) -> float:
+    """Return the VAPO-style lambda disclosed by the paper.
+
+    The report states ``lambda = 1 - 1 / (alpha * l)`` with ``alpha=1.5`` and
+    ``l`` the response length.  It does not say whether ``l`` is measured per
+    segment or per complete logical rollout.  This implementation uses the
+    segment's optimized-token length; callers can pass explicit lambdas to
+    :func:`cross_trajectory_gae` to test another interpretation.
+    """
+
+    if response_length <= 0:
+        raise ValueError("response_length must be positive")
+    if not isfinite(alpha) or alpha <= 0.0:
+        raise ValueError("alpha must be positive and finite")
+    value = 1.0 - 1.0 / (alpha * response_length)
+    if not 0.0 <= value <= 1.0:
+        raise ValueError("alpha * response_length must be at least 1")
+    return value
+
+
+def terminal_reward_vector(token_count: int, reward: float) -> tuple[float, ...]:
+    """Place a segment's shared task reward on its final optimized token."""
+
+    if token_count <= 0:
+        raise ValueError("token_count must be positive")
+    if not isfinite(reward):
+        raise ValueError("reward must be finite")
+    return (0.0,) * (token_count - 1) + (float(reward),)
+
+
+def local_gae(
+    rewards: Sequence[float],
+    values: Sequence[float],
+    *,
+    gamma: float = 1.0,
+    gae_lambda: float = 1.0,
+    bootstrap_value: float = 0.0,
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Compute standard backward-recursive token-level GAE for one segment."""
+
+    _validate_discount("gamma", gamma)
+    _validate_discount("gae_lambda", gae_lambda)
+    if len(rewards) != len(values) or not rewards:
+        raise ValueError("rewards and values must have the same non-zero length")
+    if not isfinite(bootstrap_value):
+        raise ValueError("bootstrap_value must be finite")
+
+    advantages = [0.0] * len(rewards)
+    next_advantage = 0.0
+    next_value = float(bootstrap_value)
+    for index in range(len(rewards) - 1, -1, -1):
+        reward = float(rewards[index])
+        value = float(values[index])
+        if not isfinite(reward) or not isfinite(value):
+            raise ValueError("rewards and values must be finite")
+        delta = reward + gamma * next_value - value
+        next_advantage = delta + gamma * gae_lambda * next_advantage
+        advantages[index] = next_advantage
+        next_value = value
+
+    returns = tuple(advantage + float(value) for advantage, value in zip(advantages, values))
+    return tuple(advantages), returns
+
+
+def _resolve_lambdas(
+    segments: Sequence[SegmentSignals],
+    lambdas: float | Sequence[float] | None,
+    alpha: float,
+) -> tuple[float, ...]:
+    if lambdas is None:
+        resolved = tuple(length_adaptive_lambda(segment.token_count, alpha) for segment in segments)
+    elif isinstance(lambdas, (int, float)):
+        resolved = (float(lambdas),) * len(segments)
+    else:
+        resolved = tuple(float(value) for value in lambdas)
+        if len(resolved) != len(segments):
+            raise ValueError("one lambda is required for every segment")
+    for value in resolved:
+        _validate_discount("gae_lambda", value)
+    return resolved
+
+
+def cross_trajectory_gae(
+    segments: Sequence[SegmentSignals],
+    *,
+    gamma: float = 1.0,
+    lambdas: float | Sequence[float] | None = None,
+    alpha: float = 1.5,
+) -> tuple[SegmentEstimate, ...]:
+    """Apply CompactionRL's cross-trajectory correction.
+
+    The segments must be in chronological order.  Local GAE treats every
+    segment as independently terminal, matching the paper.  The complete local
+    advantage is then multiplied by ``(gamma * lambda_s) ** N_after``.  This is
+    the reported approximation, not exact GAE across reconstructed contexts.
+    """
+
+    _validate_discount("gamma", gamma)
+    if not segments:
+        raise ValueError("at least one segment is required")
+    resolved_lambdas = _resolve_lambdas(segments, lambdas, alpha)
+
+    suffix_counts = [0] * len(segments)
+    running = 0
+    for index in range(len(segments) - 1, -1, -1):
+        suffix_counts[index] = running
+        running += segments[index].token_count
+
+    estimates: list[SegmentEstimate] = []
+    for segment, gae_lambda, later_tokens in zip(segments, resolved_lambdas, suffix_counts):
+        local_advantages, _ = local_gae(
+            segment.rewards,
+            segment.values,
+            gamma=gamma,
+            gae_lambda=gae_lambda,
+            bootstrap_value=0.0,
+        )
+        correction = (gamma * gae_lambda) ** later_tokens
+        advantages = tuple(correction * value for value in local_advantages)
+        returns = tuple(
+            advantage + value for advantage, value in zip(advantages, segment.values)
+        )
+        estimates.append(
+            SegmentEstimate(
+                kind=segment.kind,
+                local_advantages=local_advantages,
+                advantages=advantages,
+                returns=returns,
+                later_optimized_tokens=later_tokens,
+                gae_lambda=gae_lambda,
+                correction=correction,
+            )
+        )
+    return tuple(estimates)
+
+
+def full_terminal_gae_reference(
+    token_counts: Iterable[int],
+    reward: float,
+    *,
+    gamma: float = 1.0,
+    gae_lambda: float = 1.0,
+) -> tuple[tuple[float, ...], ...]:
+    """Exact zero-critic GAE with one reward at the logical rollout's end.
+
+    This reference is useful for testing the paper's distance correction.  It
+    intentionally fixes values to zero because values across reconstructed
+    context boundaries are not equivalent states; with non-zero critics, the
+    paper estimator is explicitly only an approximation.
+    """
+
+    counts = tuple(int(count) for count in token_counts)
+    if not counts or any(count <= 0 for count in counts):
+        raise ValueError("token_counts must contain positive lengths")
+    rewards = terminal_reward_vector(sum(counts), reward)
+    advantages, _ = local_gae(rewards, (0.0,) * len(rewards), gamma=gamma, gae_lambda=gae_lambda)
+    result: list[tuple[float, ...]] = []
+    offset = 0
+    for count in counts:
+        result.append(advantages[offset : offset + count])
+        offset += count
+    return tuple(result)

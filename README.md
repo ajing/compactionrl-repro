@@ -1,0 +1,130 @@
+# CompactionRL reproduction
+
+An auditable, framework-neutral reproduction of the **publicly specified**
+algorithm in [CompactionRL: Reinforcement Learning with Context Compaction for
+Long-Horizon Agents](https://arxiv.org/abs/2607.05378) (Li et al., 2026), with a
+thin integration path for [THUDM/slime](https://github.com/THUDM/slime).
+
+This repository reproduces the algorithmic core. It does **not** claim to
+reproduce the paper's 30B/106B benchmark scores: the exact prompts, resume
+template, training subset/order, reward implementation, PPO settings, and
+several infrastructure details are not public.
+
+## What is implemented
+
+- Fixed-budget compaction trigger: `C - |history| < T_comp`.
+- Atomic assistant-action + environment-observation history steps.
+- Same-policy summary prompt and `system + resume(summary) + recent tail`
+  reconstruction, with the paper's default `k=2` tail behavior.
+- Shared terminal task reward for execution and summary segments.
+- Token-normalized clipped PPO objective.
+- Local token-level GAE plus the paper's cross-trajectory correction:
+  `A_hat[s,i] = (gamma * lambda_s) ** N_after[s] * A_local[s,i]`.
+- VAPO-style length-adaptive `lambda = 1 - 1 / (1.5 * response_length)`.
+- Exact zero-critic full-trajectory reference used to test reward-distance
+  correction.
+- A dependency-free toy actor-critic experiment comparing joint summary
+  training with a frozen-summary ablation.
+- An experimental lazy-import `slime` custom-advantage hook, including
+  context-parallel gather/slice support. Its pure algorithm is tested here;
+  live multi-GPU slime execution still needs cluster validation.
+
+## Quick start
+
+No third-party package is required for the core tests:
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 examples/toy_joint_training.py
+```
+
+Or run both:
+
+```bash
+bash scripts/run_checks.sh
+```
+
+The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
+the causal idea: a summary decision and a post-compaction execution decision
+share one terminal reward, so updating the summary policy can beat freezing it.
+
+## Algorithm in one screen
+
+For history `h_t = (system, user, (action_1, observation_1), ...)`:
+
+1. If remaining context is below `T_comp`, sample a summary `S_t` from the
+   **same trainable policy** using a fixed summary instruction.
+2. Continue from `system + resume(S_t) + last_k_atomic_steps`, reducing `k`
+   from two if needed to fit the peak context.
+3. Export every execution and summary response as a chronological segment.
+   Optimize only tokens actually sampled by the policy; mask prompts,
+   observations, copied summaries, and copied tail turns.
+4. Give every segment from one logical rollout the same verifier reward.
+5. Compute local GAE inside each segment. If `N_after[s]` optimized tokens occur
+   in later segments, multiply all local advantages in segment `s` by
+   `(gamma * lambda_s) ** N_after[s]`.
+6. Optimize PPO by summing over all enabled tokens and dividing once by the
+   total enabled-token count in the global batch.
+
+The crucial invariant is **token provenance**: summary tokens get loss only at
+the turn where the policy sampled them. Their copied appearance in the resumed
+prompt must be masked.
+
+## Why this is separate from slime
+
+The public `slime` main branch audited for this project (commit
+`680824dd5e01a2e83750bf87fc366ec6fa98766c`, 2026-07-07) already provides most
+infrastructure primitives:
+
+- PPO with a critic;
+- `--calculate-per-token-loss`;
+- `--custom-advantage-function-path`;
+- `list[Sample]` fan-out with shared `rollout_id`;
+- loss masks and token-in/token-out agent adapters;
+- compacted/sub-agent trajectory grouping.
+
+It does not publicly expose a `CompactionRL` estimator, cross-trajectory GAE,
+or the paper's compaction rollout. Its `scripts/run-glm5.2-744B-A40B.sh` is a
+large math-GRPO launcher, not a CompactionRL recipe. Keeping the research logic
+here makes the equations testable without a 256-GPU framework checkout; the
+adapter maps the verified core into slime.
+
+See [the slime integration guide](docs/SLIME_INTEGRATION.md) for the concrete
+contract and [the technical analysis](docs/TECHNICAL_ANALYSIS.md) for report
+claims, experimental results, ambiguities, and a staged reproduction plan.
+
+## Repository map
+
+```text
+src/compactionrl/advantages.py       paper equations and exact reference
+src/compactionrl/compaction.py       trigger and context reconstruction
+src/compactionrl/losses.py           token-level PPO reducer and ablation
+src/compactionrl/adapters/slime.py   optional public-slime advantage hook
+examples/toy_joint_training.py       joint-vs-frozen summary smoke test
+tests/                               deterministic algorithm tests
+docs/TECHNICAL_ANALYSIS.md           deep report analysis and disclosure gaps
+docs/SLIME_INTEGRATION.md            integration contract and launch sketch
+```
+
+## Claim boundary
+
+There are three separate evidence levels:
+
+1. **Verified here:** equations, trigger/reconstruction state transition,
+   token-loss weighting, deterministic tests, and the toy training behavior.
+2. **Specified by the paper but not run here:** live slime adapter execution,
+   SWE-Dev training through slime,
+   GLM-4.7-Flash / GLM-4.5-Air-SFT, Harbor, Terminus-KIRA, and paper-scale
+   ablations.
+3. **Not publicly reproducible exactly:** the internal GLM-5.2 training run and
+   undisclosed recipe details.
+
+## Sources
+
+- [CompactionRL paper](https://arxiv.org/abs/2607.05378)
+- [GLM-5 technical report](https://arxiv.org/abs/2602.15763)
+- [GLM-5.2 model card](https://huggingface.co/zai-org/GLM-5.2)
+- [slime](https://github.com/THUDM/slime)
+- [SWE-Dev](https://github.com/THUDM/SWE-Dev)
+- [Terminus-KIRA](https://github.com/krafton-ai/kira)
+- [Harbor](https://doi.org/10.5281/zenodo.20953922)
