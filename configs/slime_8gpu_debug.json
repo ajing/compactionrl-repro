@@ -1,0 +1,78 @@
+{
+  "name": "slime-compactionrl-8gpu-debug-v1",
+  "status": "recommended first integration run; not a reported paper recipe",
+  "model": {
+    "checkpoint": "SET_ME_TO_A_1B_TO_3B_CAUSAL_LM",
+    "selection": "Use a dense 1B-3B model or MoE with no more than about 3B active parameters. Verify slime, Megatron, SGLang, tokenizer, and tool-template support before training.",
+    "training": "full parameter"
+  },
+  "hardware": {
+    "total_gpus": 8,
+    "actor_gpus": 2,
+    "critic_gpus": 2,
+    "rollout_gpus": 4,
+    "tensor_parallel_size": 1,
+    "context_parallel_size": 1,
+    "note": "Assumption for correctness debugging, not throughput optimization. Reduce context or batch size first on OOM."
+  },
+  "rollout": {
+    "context_budget": 512,
+    "trigger_threshold": 128,
+    "max_assistant_response_tokens": 128,
+    "keep_recent_steps": 2,
+    "max_compactions": 2,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "max_interaction_turns": 40,
+    "rollout_batch_size": 32,
+    "samples_per_prompt": 1,
+    "provenance": "Simulation-scale context assumption; tail, group size, and threshold=response-cap pattern follow the paper. Calibrate against actual chat-template token counts before training."
+  },
+  "optimization": {
+    "algorithm": "ppo",
+    "global_batch_size": 32,
+    "actor_learning_rate": 0.000002,
+    "critic_learning_rate": 0.000003,
+    "critic_pretraining_steps": 50,
+    "critic_updates_per_actor_update": 1,
+    "critic_update_note": "Public slime exposes critic-only warmup but not the paper's explicit 2:1 update ratio; start at 1:1 before changing framework scheduling.",
+    "gamma": 1.0,
+    "length_adaptive_gae": true,
+    "gae_alpha": 1.5,
+    "ppo_clip_low": 0.2,
+    "ppo_clip_high": 0.2,
+    "value_clip": 0.2,
+    "kl_coefficient": 0.0,
+    "entropy_coefficient": 0.0,
+    "gradient_clip": 1.0,
+    "token_level_loss": true,
+    "normalize_advantages": false,
+    "cross_trajectory_gae": true,
+    "notes": [
+      "Learning rates, alpha, critic warmup, PPO, and token loss follow reported settings where available.",
+      "Gamma, clip values, KL, entropy, gradient clipping, and 1:1 update scheduling are explicit assumptions.",
+      "Keep KL at zero for the first causal test; add a small KL coefficient only if policy drift is observed."
+    ]
+  },
+  "training": {
+    "maximum_updates": 1000,
+    "checkpoint_every_updates": 100,
+    "evaluate_every_updates": 50,
+    "early_stop": "Stop after three evaluations without improvement in compacted-task accuracy.",
+    "first_gate": "One saved rollout batch must pass token provenance and CPU-vs-hook advantage parity before update 1."
+  },
+  "evaluation": {
+    "split": "dev",
+    "tasks": 60,
+    "seeds": [7, 17, 29],
+    "primary_metric": "exact_match_pass_at_1_with_compaction",
+    "guardrails": [
+      "single_window_exact_match",
+      "accuracy_conditioned_on_compaction",
+      "compactions_per_rollout",
+      "summary_tokens",
+      "invalid_command_rate",
+      "early_submit_rate"
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "name": "synthetic-memory-causal-matrix-v1",
+  "status": "recommended controlled experiment; not a paper-reported matrix",
+  "shared": {
+    "train_split": "data/synthetic/train.jsonl",
+    "dev_split": "data/synthetic/dev.jsonl",
+    "test_split": "data/synthetic/test.jsonl",
+    "peak_context": 512,
+    "max_compactions": 2,
+    "effective_compacted_budget": 1536,
+    "long_control_context": 1536,
+    "keep_recent_steps": 2,
+    "train_temperature": 1.0,
+    "evaluation_temperature": 1.0,
+    "evaluation_seeds": [7, 17, 29],
+    "reward": "1 only for reading through END and submitting exact JSON; otherwise 0"
+  },
+  "arms": [
+    {
+      "id": "A_base_single",
+      "checkpoint": "base",
+      "train": false,
+      "evaluation_context": 512,
+      "compaction": false,
+      "purpose": "Measure short-window failure and overlong rate."
+    },
+    {
+      "id": "B_base_compacted",
+      "checkpoint": "base",
+      "train": false,
+      "evaluation_context": 512,
+      "compaction": true,
+      "summary_training": false,
+      "purpose": "Inference-only compaction baseline."
+    },
+    {
+      "id": "C_base_long",
+      "checkpoint": "base",
+      "train": false,
+      "evaluation_context": 1536,
+      "compaction": false,
+      "purpose": "Upper control for solving without compaction."
+    },
+    {
+      "id": "D_ppo_long",
+      "checkpoint": "ppo_long",
+      "train": true,
+      "training_context": 1536,
+      "compaction": false,
+      "purpose": "Test whether ordinary PPO transfers to compacted evaluation."
+    },
+    {
+      "id": "E_compaction_frozen_summary",
+      "checkpoint": "compaction_frozen_summary",
+      "train": true,
+      "training_context": 512,
+      "compaction": true,
+      "summary_training": false,
+      "token_level_loss": true,
+      "cross_trajectory_gae": true,
+      "purpose": "Separate exposure to compacted histories from summary learning."
+    },
+    {
+      "id": "F_compactionrl_full",
+      "checkpoint": "compactionrl_full",
+      "train": true,
+      "training_context": 512,
+      "compaction": true,
+      "summary_training": true,
+      "token_level_loss": true,
+      "cross_trajectory_gae": true,
+      "purpose": "Primary method."
+    },
+    {
+      "id": "G_no_token_normalization",
+      "checkpoint": "no_token_normalization",
+      "train": true,
+      "training_context": 512,
+      "compaction": true,
+      "summary_training": true,
+      "token_level_loss": false,
+      "cross_trajectory_gae": true,
+      "purpose": "Optimization weighting ablation."
+    },
+    {
+      "id": "H_no_cross_trajectory_gae",
+      "checkpoint": "no_cross_trajectory_gae",
+      "train": true,
+      "training_context": 512,
+      "compaction": true,
+      "summary_training": true,
+      "token_level_loss": true,
+      "cross_trajectory_gae": false,
+      "purpose": "Credit assignment ablation."
+    }
+  ],
+  "gates": {
+    "before_training": [
+      "At least 80% of dev trajectories trigger compaction under the served tokenizer.",
+      "At least 20% of base long-context dev tasks are solved; otherwise add command-grammar SFT before RL.",
+      "One rollout batch passes token provenance and CPU-vs-slime advantage parity."
+    ],
+    "success": [
+      "Full CompactionRL beats inference-only compaction on mean dev exact match across three seeds.",
+      "Full CompactionRL beats frozen-summary training, showing that summary updates matter.",
+      "Test split is opened only after settings and checkpoint selection are frozen."
+    ]
+  }
+}

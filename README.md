@@ -25,6 +25,9 @@ several infrastructure details are not public.
   correction.
 - A dependency-free toy actor-critic experiment comparing joint summary
   training with a frozen-summary ablation.
+- A deterministic 360-task synthetic memory environment with exact rewards,
+  balanced train/dev/test splits, and pinned regeneration hashes.
+- Versioned reported-paper, eight-GPU debug, and causal-ablation settings.
 - An experimental lazy-import `slime` custom-advantage hook, including
   context-parallel gather/slice support. Its pure algorithm is tested here;
   live multi-GPU slime execution still needs cluster validation.
@@ -42,6 +45,13 @@ Or run both:
 
 ```bash
 bash scripts/run_checks.sh
+```
+
+Generate or validate the simulation data:
+
+```bash
+PYTHONPATH=src python3 scripts/generate_sim_data.py
+PYTHONPATH=src python3 scripts/summarize_sim_data.py
 ```
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
@@ -101,9 +111,13 @@ src/compactionrl/compaction.py       trigger and context reconstruction
 src/compactionrl/losses.py           token-level PPO reducer and ablation
 src/compactionrl/adapters/slime.py   optional public-slime advantage hook
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
+src/compactionrl/simulation.py       deterministic environment and verifier
+data/synthetic/*.jsonl               240/60/60 generated task splits
+configs/                             reported settings and debug presets
 tests/                               deterministic algorithm tests
 docs/TECHNICAL_ANALYSIS.md           deep report analysis and disclosure gaps
 docs/SLIME_INTEGRATION.md            integration contract and launch sketch
+docs/SIMULATION.md                    data design and first experiment settings
 ```
 
 ## Claim boundary

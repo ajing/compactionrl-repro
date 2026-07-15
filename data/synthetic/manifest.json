@@ -1,0 +1,89 @@
+{
+  "config": {
+    "compaction": {
+      "context_budget": 512,
+      "keep_recent_steps": 2,
+      "max_compactions": 2,
+      "provenance": {
+        "context_budget": "simulation scale assumption",
+        "keep_recent_steps": "reported by CompactionRL",
+        "max_compactions": "simulation scale assumption; the paper uses 3",
+        "trigger_threshold": "simulation scale assumption preserving the paper's threshold=max assistant response pattern"
+      },
+      "trigger_threshold": 128
+    },
+    "dataset": {
+      "distractor_words": 20,
+      "event_count_max": 28,
+      "event_count_min": 18,
+      "seed": 20260714,
+      "split_sizes": {
+        "dev": 60,
+        "test": 60,
+        "train": 240
+      },
+      "task_types": [
+        "early_fact",
+        "latest_update",
+        "ordered_plan"
+      ]
+    },
+    "name": "synthetic-memory-v1",
+    "purpose": "Force a policy to preserve task state across context compaction with deterministic exact-match rewards."
+  },
+  "format_version": 1,
+  "generator": "scripts/generate_sim_data.py",
+  "splits": {
+    "dev": {
+      "file": "dev.jsonl",
+      "sha256": "883713b4f6304cd770d9ae0c9d5676725d9e7e5e651f71274ad88dcf2d71494c",
+      "statistics": {
+        "average_events": 22.883333333333333,
+        "average_observation_words": 31.698470502549164,
+        "max_events": 28,
+        "min_events": 18,
+        "required_state_outside_recent_tail_fraction": 1.0,
+        "rows": 60,
+        "task_type_counts": {
+          "early_fact": 20,
+          "latest_update": 20,
+          "ordered_plan": 20
+        }
+      }
+    },
+    "test": {
+      "file": "test.jsonl",
+      "sha256": "3ac265b45b49a469ebad57ad607f4ab96a605c7cb1753e873eea5846563618a9",
+      "statistics": {
+        "average_events": 22.766666666666666,
+        "average_observation_words": 31.686676427525622,
+        "max_events": 28,
+        "min_events": 18,
+        "required_state_outside_recent_tail_fraction": 1.0,
+        "rows": 60,
+        "task_type_counts": {
+          "early_fact": 20,
+          "latest_update": 20,
+          "ordered_plan": 20
+        }
+      }
+    },
+    "train": {
+      "file": "train.jsonl",
+      "sha256": "ff9353ad460a236550416d4b1a4843ec444ba057ed474d83fbcd92cba4438e3a",
+      "statistics": {
+        "average_events": 22.583333333333332,
+        "average_observation_words": 31.66789667896679,
+        "max_events": 28,
+        "min_events": 18,
+        "required_state_outside_recent_tail_fraction": 1.0,
+        "rows": 240,
+        "task_type_counts": {
+          "early_fact": 80,
+          "latest_update": 80,
+          "ordered_plan": 80
+        }
+      }
+    }
+  }
+}

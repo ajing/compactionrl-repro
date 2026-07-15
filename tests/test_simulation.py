@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import unittest
+
+from compactionrl.simulation import (
+    SimulationConfig,
+    SyntheticMemoryEnv,
+    dataset_statistics,
+    generate_dataset,
+    generate_row,
+    run_oracle,
+)
+
+
+ROOT = Path(__file__).parents[1]
+
+
+def load_config() -> SimulationConfig:
+    with (ROOT / "configs" / "simulation.json").open("r", encoding="utf-8") as handle:
+        return SimulationConfig.from_mapping(json.load(handle))
+
+
+class SimulationTests(unittest.TestCase):
+    def test_generation_is_deterministic(self) -> None:
+        config = load_config()
+        first = generate_row(config, "train", 3, "early_fact")
+        second = generate_row(config, "train", 3, "early_fact")
+        self.assertEqual(first, second)
+
+    def test_oracle_and_wrong_answer(self) -> None:
+        row = generate_row(load_config(), "dev", 2, "latest_update")
+        oracle = run_oracle(row)
+        self.assertTrue(oracle.done)
+        self.assertEqual(oracle.reward, 1.0)
+
+        env = SyntheticMemoryEnv(row)
+        env.reset()
+        for _ in row["metadata"]["events"]:
+            env.step("next")
+        wrong = env.step('submit {"wrong":"value"}')
+        self.assertTrue(wrong.done)
+        self.assertEqual(wrong.reward, 0.0)
+        self.assertEqual(wrong.reason, "wrong_answer")
+
+    def test_early_submit_is_rejected(self) -> None:
+        row = generate_row(load_config(), "test", 1, "ordered_plan")
+        env = SyntheticMemoryEnv(row)
+        env.reset()
+        result = env.step(f"submit {row['label']}")
+        self.assertEqual(result.reason, "early_submit")
+        self.assertEqual(result.reward, 0.0)
+
+    def test_splits_do_not_leak_and_recent_tail_is_insufficient(self) -> None:
+        dataset = generate_dataset(load_config())
+        ids = set()
+        for split, rows in dataset.items():
+            self.assertTrue(rows, split)
+            for row in rows:
+                task_id = row["metadata"]["task_id"]
+                self.assertNotIn(task_id, ids)
+                ids.add(task_id)
+                self.assertGreater(
+                    row["metadata"]["events_after_last_relevant"],
+                    row["metadata"]["recommended_compaction"]["keep_recent_steps"],
+                )
+
+    def test_statistics_are_balanced(self) -> None:
+        train = generate_dataset(load_config())["train"]
+        stats = dataset_statistics(train)
+        self.assertEqual(stats["rows"], 240)
+        self.assertEqual(stats["task_type_counts"], {"early_fact": 80, "latest_update": 80, "ordered_plan": 80})
+        self.assertEqual(stats["required_state_outside_recent_tail_fraction"], 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

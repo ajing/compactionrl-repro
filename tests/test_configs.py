@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).parents[1]
+
+
+def load(name: str):
+    with (ROOT / "configs" / name).open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+class ConfigTests(unittest.TestCase):
+    def test_reported_settings_are_transcribed(self) -> None:
+        config = load("paper_reported.json")
+        self.assertEqual(config["rollout"]["trigger_threshold"], 10_240)
+        self.assertEqual(config["rollout"]["max_assistant_response_tokens"], 10_240)
+        self.assertEqual(config["rollout"]["max_compactions"], 3)
+        self.assertEqual(config["optimization"]["global_batch_size"], 128)
+        self.assertEqual(config["optimization"]["critic_updates_per_actor_update"], 2)
+        self.assertIsNone(config["optimization"]["gamma"])
+        self.assertIsNone(config["optimization"]["ppo_clip"])
+
+    def test_debug_hardware_and_batch_are_consistent(self) -> None:
+        config = load("slime_8gpu_debug.json")
+        hardware = config["hardware"]
+        rollout = config["rollout"]
+        optimization = config["optimization"]
+        self.assertEqual(
+            hardware["actor_gpus"] + hardware["critic_gpus"] + hardware["rollout_gpus"],
+            hardware["total_gpus"],
+        )
+        self.assertEqual(rollout["trigger_threshold"], rollout["max_assistant_response_tokens"])
+        self.assertEqual(rollout["samples_per_prompt"], 1)
+        self.assertEqual(optimization["global_batch_size"], rollout["rollout_batch_size"])
+        self.assertTrue(optimization["token_level_loss"])
+        self.assertTrue(optimization["cross_trajectory_gae"])
+
+    def test_experiment_matrix_has_primary_and_ablations(self) -> None:
+        config = load("experiment_matrix.json")
+        arm_ids = {arm["id"] for arm in config["arms"]}
+        self.assertIn("F_compactionrl_full", arm_ids)
+        self.assertIn("E_compaction_frozen_summary", arm_ids)
+        self.assertIn("G_no_token_normalization", arm_ids)
+        self.assertIn("H_no_cross_trajectory_gae", arm_ids)
+        self.assertEqual(
+            config["shared"]["effective_compacted_budget"],
+            config["shared"]["peak_context"] * (config["shared"]["max_compactions"] + 1),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

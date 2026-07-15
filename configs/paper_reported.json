@@ -1,0 +1,60 @@
+{
+  "name": "compactionrl-paper-reported-v1",
+  "status": "transcription of disclosed settings; null means not reported",
+  "models": {
+    "glm_4_7_flash": {
+      "parameters": "30B-A3B",
+      "context_budget": 65536
+    },
+    "glm_4_5_air_sft": {
+      "parameters": "106B-A30B",
+      "context_budget": 81920,
+      "checkpoint_note": "SFT on GLM-4.7 trajectories; exact checkpoint not released in the paper"
+    }
+  },
+  "rollout": {
+    "trigger_threshold": 10240,
+    "max_assistant_response_tokens": 10240,
+    "keep_recent_steps": 2,
+    "max_compactions": 3,
+    "group_size": 1,
+    "temperature_evaluation": 1.0,
+    "top_p_evaluation": 1.0,
+    "max_interaction_turns_evaluation": 250,
+    "summary_max_tokens": null,
+    "summary_temperature": null,
+    "summary_prompt": null,
+    "resume_template": null
+  },
+  "optimization": {
+    "algorithm": "PPO",
+    "global_batch_size": 128,
+    "actor_learning_rate": 0.000002,
+    "critic_learning_rate": 0.000003,
+    "critic_pretraining_steps": 50,
+    "critic_updates_per_actor_update": 2,
+    "length_adaptive_gae": true,
+    "gae_alpha": 1.5,
+    "token_level_loss": true,
+    "cross_trajectory_gae": true,
+    "gamma": null,
+    "ppo_clip": null,
+    "value_clip": null,
+    "kl_coefficient": null,
+    "entropy_coefficient": null,
+    "optimizer_betas": null,
+    "weight_decay": null,
+    "gradient_clip": null,
+    "training_steps": null
+  },
+  "data_and_eval": {
+    "training_data": "SWE-Dev",
+    "framework": "slime",
+    "environment": "Harbor",
+    "agent_scaffold": "Terminus-KIRA",
+    "swe_bench_verified_tasks": 200,
+    "swe_bench_subset_ids": null,
+    "terminal_bench_2_0": "full set",
+    "evaluation_runs": 2
+  }
+}
