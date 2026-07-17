@@ -12,7 +12,7 @@ one-update integration both passed their independent gates.
 | Joint minus frozen | 47.88 percentage points |
 | Live compact logical rollouts | 3 |
 | Live trainable samples | 16 |
-| Positive task rewards | 0 / 16 |
+| Positive trainable segment rewards | 0 / 16 |
 | Live train groups independently audited | 4 |
 | Maximum advantage parity error | 6.98e-06 |
 | Maximum return parity error | 6.98e-06 |

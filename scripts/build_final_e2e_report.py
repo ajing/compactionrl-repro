@@ -187,7 +187,7 @@ one-update integration both passed their independent gates.
 | Joint minus frozen | {100 * long_horizon['joint_minus_frozen_delta']:.2f} percentage points |
 | Live compact logical rollouts | {summary['compact_logical_rollouts']} |
 | Live trainable samples | {summary['trainable_samples']} |
-| Positive task rewards | {summary['positive_reward_samples']} / {summary['reward_sample_count']} |
+| Positive trainable segment rewards | {summary['positive_reward_samples']} / {summary['reward_sample_count']} |
 | Live train groups independently audited | {summary['audited_train_groups']} |
 | Maximum advantage parity error | {summary['max_advantage_error']:.3g} |
 | Maximum return parity error | {summary['max_return_error']:.3g} |
