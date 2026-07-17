@@ -49,6 +49,9 @@ SOURCE_CONTRACTS = {
         'rollout_data=rollout_data',
         'args.save_debug_train_data',
     ),
+    "slime/utils/misc.py": (
+        'module_path, _, attr = path.rpartition(".")',
+    ),
     "slime/backends/megatron_utils/model.py": (
         'args.ci_save_grad_norm.format(',
         'torch.save(grad_norm, ci_save_grad_norm_path)',

@@ -57,7 +57,7 @@ def compactionrl_advantages(args, rollout_data) -> None:
     Configure with::
 
         --advantage-estimator ppo
-        --custom-advantage-function-path compactionrl.adapters.slime:compactionrl_advantages
+        --custom-advantage-function-path compactionrl.adapters.slime.compactionrl_advantages
         --calculate-per-token-loss
 
     By default this applies the report's per-segment length-adaptive lambda

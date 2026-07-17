@@ -34,7 +34,7 @@ def main() -> None:
         f"--rollout-top-p {rollout['top_p']}",
         f"--global-batch-size {optimization['global_batch_size']}",
         "--advantage-estimator ppo",
-        "--custom-advantage-function-path compactionrl.adapters.slime:compactionrl_advantages",
+        "--custom-advantage-function-path compactionrl.adapters.slime.compactionrl_advantages",
         "--calculate-per-token-loss",
         "--megatron-config-path integrations/slime/megatron_roles.yaml",
         f"--lr {optimization['actor_learning_rate']}",

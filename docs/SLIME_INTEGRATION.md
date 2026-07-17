@@ -81,7 +81,7 @@ Make this repository importable on every actor and critic worker, then add:
 
 ```bash
 --advantage-estimator ppo \
---custom-advantage-function-path compactionrl.adapters.slime:compactionrl_advantages \
+--custom-advantage-function-path compactionrl.adapters.slime.compactionrl_advantages \
 --calculate-per-token-loss
 ```
 

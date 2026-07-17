@@ -75,7 +75,7 @@ fi
 
 PPO_ARGS=(
   --advantage-estimator ppo
-  --custom-advantage-function-path compactionrl.adapters.slime:compactionrl_advantages
+  --custom-advantage-function-path compactionrl.adapters.slime.compactionrl_advantages
   --calculate-per-token-loss
   --gamma 1.0
   --kl-coef 0.0

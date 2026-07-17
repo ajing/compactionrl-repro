@@ -141,6 +141,11 @@
       "passed": true
     },
     {
+      "contract": "module_path, _, attr = path.rpartition(\".\")",
+      "file": "slime/utils/misc.py",
+      "passed": true
+    },
+    {
       "contract": "args.ci_save_grad_norm.format(",
       "file": "slime/backends/megatron_utils/model.py",
       "passed": true
