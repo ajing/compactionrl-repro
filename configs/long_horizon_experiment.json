@@ -1,0 +1,33 @@
+{
+  "experiment": "long-horizon-memory-chain-v1",
+  "scope": "Dependency-free discrete RL demonstration; not an LLM benchmark",
+  "environment": {
+    "horizon_steps": 96,
+    "compaction_steps": [24, 48, 72],
+    "recent_tail_steps": 2,
+    "hidden_values": 2,
+    "terminal_reward": "1 if the final action equals the hidden bit, otherwise 0"
+  },
+  "training": {
+    "seeds": [7, 17, 29],
+    "episodes": 30000,
+    "learning_rate": 0.08,
+    "baseline_rate": 0.01,
+    "gamma": 1.0,
+    "adaptive_lambda_alpha": 1.5,
+    "summary_optimized_tokens": 8,
+    "execution_optimized_tokens": 2,
+    "record_every": 1000
+  },
+  "conditions": {
+    "long_context_oracle": "The final policy directly observes the hidden bit",
+    "recent_tail_only": "The final policy sees two distractors and must guess",
+    "frozen_summary": "The executor learns but summary decisions are frozen",
+    "joint_compaction_rl": "Terminal reward updates executor and all summary decisions"
+  },
+  "success_gate": {
+    "minimum_joint_mean_accuracy": 0.95,
+    "minimum_joint_minus_frozen_delta": 0.30,
+    "minimum_joint_seed_accuracy": 0.90
+  }
+}

@@ -1,0 +1,1011 @@
+{
+  "aggregate": {
+    "frozen_summary": {
+      "max_accuracy": 0.518376306283603,
+      "mean_accuracy": 0.5181489237840772,
+      "mean_memory_decodability": 0.5190301952874825,
+      "min_accuracy": 0.5179889476308505,
+      "std_accuracy": 0.0001651653577612445
+    },
+    "joint_compaction_rl": {
+      "max_accuracy": 0.9971370946205493,
+      "mean_accuracy": 0.9969316933816803,
+      "mean_memory_decodability": 0.9978998814290018,
+      "min_accuracy": 0.9966901147238196,
+      "std_accuracy": 0.00018426314743467858
+    }
+  },
+  "claim_boundary": "Discrete algorithm demonstration, not an LLM benchmark",
+  "config": {
+    "compaction_steps": [
+      24,
+      48,
+      72
+    ],
+    "episodes": 30000,
+    "execution_optimized_tokens": 2,
+    "horizon_steps": 96,
+    "recent_tail_steps": 2,
+    "seeds": [
+      7,
+      17,
+      29
+    ],
+    "summary_optimized_tokens": 8
+  },
+  "controls": {
+    "long_context_oracle_accuracy": 1.0,
+    "recent_tail_only_accuracy": 0.5
+  },
+  "curve_summary": {
+    "0": {
+      "frozen": 0.5009507176316937,
+      "joint": 0.5009507176316937
+    },
+    "1000": {
+      "frozen": 0.5016502072361959,
+      "joint": 0.5220929895774997
+    },
+    "12000": {
+      "frozen": 0.5152716567186248,
+      "joint": 0.9916013546185354
+    },
+    "20000": {
+      "frozen": 0.5169122217085887,
+      "joint": 0.9955863613138556
+    },
+    "3000": {
+      "frozen": 0.5095963530776291,
+      "joint": 0.797371887362109
+    },
+    "30000": {
+      "frozen": 0.5181489237840772,
+      "joint": 0.9969316933816803
+    },
+    "6000": {
+      "frozen": 0.5127146125724884,
+      "joint": 0.9758717770737962
+    }
+  },
+  "experiment": "long-horizon-memory-chain-v1",
+  "joint_minus_frozen_mean_delta": 0.47878276959760313,
+  "representative_trace": {
+    "compactions": [
+      {
+        "at_environment_step": 24,
+        "compaction": 1,
+        "dropped_prefix_steps": [
+          1,
+          22
+        ],
+        "generated_summary": "memory_bit=1",
+        "preserved_recent_tail_steps": [
+          23,
+          24
+        ],
+        "probability_summary_bit_1": 0.9994357227047245,
+        "records_since_previous_reset": 24,
+        "summary_input_code": 1
+      },
+      {
+        "at_environment_step": 48,
+        "compaction": 2,
+        "dropped_prefix_steps": [
+          25,
+          46
+        ],
+        "generated_summary": "memory_bit=1",
+        "preserved_recent_tail_steps": [
+          47,
+          48
+        ],
+        "probability_summary_bit_1": 0.9994357227047245,
+        "records_since_previous_reset": 24,
+        "summary_input_code": 1
+      },
+      {
+        "at_environment_step": 72,
+        "compaction": 3,
+        "dropped_prefix_steps": [
+          49,
+          70
+        ],
+        "generated_summary": "memory_bit=1",
+        "preserved_recent_tail_steps": [
+          71,
+          72
+        ],
+        "probability_summary_bit_1": 0.9994357227047245,
+        "records_since_previous_reset": 24,
+        "summary_input_code": 1
+      }
+    ],
+    "final_action": 1,
+    "final_recent_tail_steps": [
+      95,
+      96
+    ],
+    "final_summary_code": 1,
+    "hidden_fact_at_step_1": 1,
+    "horizon_steps": 96,
+    "initial_fact_outside_final_recent_tail": true,
+    "probability_action_1": 0.9992021031615588,
+    "terminal_reward": 1
+  },
+  "runs": {
+    "frozen_summary": [
+      {
+        "compactions": 3,
+        "curve": [
+          {
+            "episode": 0,
+            "expected_accuracy": 0.5009507176316937
+          },
+          {
+            "episode": 1000,
+            "expected_accuracy": 0.5066802797185747
+          },
+          {
+            "episode": 2000,
+            "expected_accuracy": 0.5100307152222914
+          },
+          {
+            "episode": 3000,
+            "expected_accuracy": 0.5133539092853266
+          },
+          {
+            "episode": 4000,
+            "expected_accuracy": 0.5139499090424703
+          },
+          {
+            "episode": 5000,
+            "expected_accuracy": 0.5140281332061882
+          },
+          {
+            "episode": 6000,
+            "expected_accuracy": 0.5134087514790174
+          },
+          {
+            "episode": 7000,
+            "expected_accuracy": 0.5128310094237754
+          },
+          {
+            "episode": 8000,
+            "expected_accuracy": 0.5134712966389834
+          },
+          {
+            "episode": 9000,
+            "expected_accuracy": 0.5125433016966012
+          },
+          {
+            "episode": 10000,
+            "expected_accuracy": 0.5147348233212361
+          },
+          {
+            "episode": 11000,
+            "expected_accuracy": 0.5156967116144584
+          },
+          {
+            "episode": 12000,
+            "expected_accuracy": 0.5157776052755736
+          },
+          {
+            "episode": 13000,
+            "expected_accuracy": 0.5161196289222505
+          },
+          {
+            "episode": 14000,
+            "expected_accuracy": 0.5166073382760088
+          },
+          {
+            "episode": 15000,
+            "expected_accuracy": 0.5166434341494591
+          },
+          {
+            "episode": 16000,
+            "expected_accuracy": 0.5161674316378173
+          },
+          {
+            "episode": 17000,
+            "expected_accuracy": 0.5167203899446552
+          },
+          {
+            "episode": 18000,
+            "expected_accuracy": 0.5169562548814327
+          },
+          {
+            "episode": 19000,
+            "expected_accuracy": 0.5169105379191853
+          },
+          {
+            "episode": 20000,
+            "expected_accuracy": 0.5168132622333732
+          },
+          {
+            "episode": 21000,
+            "expected_accuracy": 0.5166824830932587
+          },
+          {
+            "episode": 22000,
+            "expected_accuracy": 0.516647826095447
+          },
+          {
+            "episode": 23000,
+            "expected_accuracy": 0.5170931067434287
+          },
+          {
+            "episode": 24000,
+            "expected_accuracy": 0.5172755573840172
+          },
+          {
+            "episode": 25000,
+            "expected_accuracy": 0.517322764360906
+          },
+          {
+            "episode": 26000,
+            "expected_accuracy": 0.5173155528103833
+          },
+          {
+            "episode": 27000,
+            "expected_accuracy": 0.5178864597595498
+          },
+          {
+            "episode": 28000,
+            "expected_accuracy": 0.5179246030151254
+          },
+          {
+            "episode": 29000,
+            "expected_accuracy": 0.5181239455873032
+          },
+          {
+            "episode": 30000,
+            "expected_accuracy": 0.5179889476308505
+          }
+        ],
+        "execution_p1_given_0": 0.012503018536015067,
+        "execution_p1_given_1": 0.9577874656527027,
+        "final_expected_accuracy": 0.5179889476308505,
+        "final_memory_decodability": 0.5190301952874825,
+        "horizon_steps": 96,
+        "initial_expected_accuracy": 0.5009507176316937,
+        "seed": 7,
+        "summary_cross_trajectory_corrections": [
+          0.2088362585869021,
+          0.41890388788459276,
+          0.8402777777777777
+        ],
+        "summary_p1_given_0": 0.33181222783183395,
+        "summary_p1_given_1": 0.6681877721681662,
+        "summary_training": false
+      },
+      {
+        "compactions": 3,
+        "curve": [
+          {
+            "episode": 0,
+            "expected_accuracy": 0.5009507176316937
+          },
+          {
+            "episode": 1000,
+            "expected_accuracy": 0.49949969973553976
+          },
+          {
+            "episode": 2000,
+            "expected_accuracy": 0.5051639562033132
+          },
+          {
+            "episode": 3000,
+            "expected_accuracy": 0.5086207756671549
+          },
+          {
+            "episode": 4000,
+            "expected_accuracy": 0.5091298932849476
+          },
+          {
+            "episode": 5000,
+            "expected_accuracy": 0.5118686279134844
+          },
+          {
+            "episode": 6000,
+            "expected_accuracy": 0.512864861704097
+          },
+          {
+            "episode": 7000,
+            "expected_accuracy": 0.5141320189999301
+          },
+          {
+            "episode": 8000,
+            "expected_accuracy": 0.5151361954949554
+          },
+          {
+            "episode": 9000,
+            "expected_accuracy": 0.5155812810360934
+          },
+          {
+            "episode": 10000,
+            "expected_accuracy": 0.5160504877358133
+          },
+          {
+            "episode": 11000,
+            "expected_accuracy": 0.5163334911455039
+          },
+          {
+            "episode": 12000,
+            "expected_accuracy": 0.5159724111980115
+          },
+          {
+            "episode": 13000,
+            "expected_accuracy": 0.5156292220611896
+          },
+          {
+            "episode": 14000,
+            "expected_accuracy": 0.5162760145790504
+          },
+          {
+            "episode": 15000,
+            "expected_accuracy": 0.5162758796643071
+          },
+          {
+            "episode": 16000,
+            "expected_accuracy": 0.5161788201242486
+          },
+          {
+            "episode": 17000,
+            "expected_accuracy": 0.5167669619771431
+          },
+          {
+            "episode": 18000,
+            "expected_accuracy": 0.5173292442385217
+          },
+          {
+            "episode": 19000,
+            "expected_accuracy": 0.5174819473640271
+          },
+          {
+            "episode": 20000,
+            "expected_accuracy": 0.5176881892706411
+          },
+          {
+            "episode": 21000,
+            "expected_accuracy": 0.5177951678041149
+          },
+          {
+            "episode": 22000,
+            "expected_accuracy": 0.5177947255306962
+          },
+          {
+            "episode": 23000,
+            "expected_accuracy": 0.517920095107943
+          },
+          {
+            "episode": 24000,
+            "expected_accuracy": 0.517921870834128
+          },
+          {
+            "episode": 25000,
+            "expected_accuracy": 0.518084786836744
+          },
+          {
+            "episode": 26000,
+            "expected_accuracy": 0.5182159703384039
+          },
+          {
+            "episode": 27000,
+            "expected_accuracy": 0.518308087749724
+          },
+          {
+            "episode": 28000,
+            "expected_accuracy": 0.5183748529555161
+          },
+          {
+            "episode": 29000,
+            "expected_accuracy": 0.5183657484797917
+          },
+          {
+            "episode": 30000,
+            "expected_accuracy": 0.518376306283603
+          }
+        ],
+        "execution_p1_given_0": 0.01941710657197745,
+        "execution_p1_given_1": 0.9850565025949126,
+        "final_expected_accuracy": 0.518376306283603,
+        "final_memory_decodability": 0.5190301952874825,
+        "horizon_steps": 96,
+        "initial_expected_accuracy": 0.5009507176316937,
+        "seed": 17,
+        "summary_cross_trajectory_corrections": [
+          0.2088362585869021,
+          0.41890388788459276,
+          0.8402777777777777
+        ],
+        "summary_p1_given_0": 0.33181222783183395,
+        "summary_p1_given_1": 0.6681877721681662,
+        "summary_training": false
+      },
+      {
+        "compactions": 3,
+        "curve": [
+          {
+            "episode": 0,
+            "expected_accuracy": 0.5009507176316937
+          },
+          {
+            "episode": 1000,
+            "expected_accuracy": 0.49877064225447343
+          },
+          {
+            "episode": 2000,
+            "expected_accuracy": 0.5035175692723076
+          },
+          {
+            "episode": 3000,
+            "expected_accuracy": 0.5068143742804058
+          },
+          {
+            "episode": 4000,
+            "expected_accuracy": 0.5097024492807232
+          },
+          {
+            "episode": 5000,
+            "expected_accuracy": 0.5108784050339386
+          },
+          {
+            "episode": 6000,
+            "expected_accuracy": 0.5118702245343509
+          },
+          {
+            "episode": 7000,
+            "expected_accuracy": 0.5139167714228995
+          },
+          {
+            "episode": 8000,
+            "expected_accuracy": 0.5142206804730587
+          },
+          {
+            "episode": 9000,
+            "expected_accuracy": 0.5134326272333117
+          },
+          {
+            "episode": 10000,
+            "expected_accuracy": 0.5136539567581384
+          },
+          {
+            "episode": 11000,
+            "expected_accuracy": 0.5142809390705657
+          },
+          {
+            "episode": 12000,
+            "expected_accuracy": 0.5140649536822895
+          },
+          {
+            "episode": 13000,
+            "expected_accuracy": 0.5150803036653202
+          },
+          {
+            "episode": 14000,
+            "expected_accuracy": 0.5167019492235404
+          },
+          {
+            "episode": 15000,
+            "expected_accuracy": 0.5164124130315872
+          },
+          {
+            "episode": 16000,
+            "expected_accuracy": 0.5164235596132507
+          },
+          {
+            "episode": 17000,
+            "expected_accuracy": 0.516354122001564
+          },
+          {
+            "episode": 18000,
+            "expected_accuracy": 0.5163548037181519
+          },
+          {
+            "episode": 19000,
+            "expected_accuracy": 0.5163511246010911
+          },
+          {
+            "episode": 20000,
+            "expected_accuracy": 0.5162352136217521
+          },
+          {
+            "episode": 21000,
+            "expected_accuracy": 0.5168560138982863
+          },
+          {
+            "episode": 22000,
+            "expected_accuracy": 0.5171449826910562
+          },
+          {
+            "episode": 23000,
+            "expected_accuracy": 0.5173902492142216
+          },
+          {
+            "episode": 24000,
+            "expected_accuracy": 0.5172025399448517
+          },
+          {
+            "episode": 25000,
+            "expected_accuracy": 0.5171648598410563
+          },
+          {
+            "episode": 26000,
+            "expected_accuracy": 0.5175724496636709
+          },
+          {
+            "episode": 27000,
+            "expected_accuracy": 0.517776803154373
+          },
+          {
+            "episode": 28000,
+            "expected_accuracy": 0.518028249362291
+          },
+          {
+            "episode": 29000,
+            "expected_accuracy": 0.5180598776891793
+          },
+          {
+            "episode": 30000,
+            "expected_accuracy": 0.5180815174377782
+          }
+        ],
+        "execution_p1_given_0": 0.027664928677340987,
+        "execution_p1_given_1": 0.9778137403225753,
+        "final_expected_accuracy": 0.5180815174377782,
+        "final_memory_decodability": 0.5190301952874825,
+        "horizon_steps": 96,
+        "initial_expected_accuracy": 0.5009507176316937,
+        "seed": 29,
+        "summary_cross_trajectory_corrections": [
+          0.2088362585869021,
+          0.41890388788459276,
+          0.8402777777777777
+        ],
+        "summary_p1_given_0": 0.33181222783183395,
+        "summary_p1_given_1": 0.6681877721681662,
+        "summary_training": false
+      }
+    ],
+    "joint_compaction_rl": [
+      {
+        "compactions": 3,
+        "curve": [
+          {
+            "episode": 0,
+            "expected_accuracy": 0.5009507176316937
+          },
+          {
+            "episode": 1000,
+            "expected_accuracy": 0.5612311760347322
+          },
+          {
+            "episode": 2000,
+            "expected_accuracy": 0.8881674979770933
+          },
+          {
+            "episode": 3000,
+            "expected_accuracy": 0.9529449179407036
+          },
+          {
+            "episode": 4000,
+            "expected_accuracy": 0.9717477302036458
+          },
+          {
+            "episode": 5000,
+            "expected_accuracy": 0.9785496523649815
+          },
+          {
+            "episode": 6000,
+            "expected_accuracy": 0.9830071480361066
+          },
+          {
+            "episode": 7000,
+            "expected_accuracy": 0.9860452152868595
+          },
+          {
+            "episode": 8000,
+            "expected_accuracy": 0.9881825928839976
+          },
+          {
+            "episode": 9000,
+            "expected_accuracy": 0.9896323355729876
+          },
+          {
+            "episode": 10000,
+            "expected_accuracy": 0.9905998162806695
+          },
+          {
+            "episode": 11000,
+            "expected_accuracy": 0.9912301590810235
+          },
+          {
+            "episode": 12000,
+            "expected_accuracy": 0.9916682170617707
+          },
+          {
+            "episode": 13000,
+            "expected_accuracy": 0.9924776866101184
+          },
+          {
+            "episode": 14000,
+            "expected_accuracy": 0.9932064123260608
+          },
+          {
+            "episode": 15000,
+            "expected_accuracy": 0.9935799650775647
+          },
+          {
+            "episode": 16000,
+            "expected_accuracy": 0.9938209877390103
+          },
+          {
+            "episode": 17000,
+            "expected_accuracy": 0.9943287798585684
+          },
+          {
+            "episode": 18000,
+            "expected_accuracy": 0.994896481093653
+          },
+          {
+            "episode": 19000,
+            "expected_accuracy": 0.9953807758052489
+          },
+          {
+            "episode": 20000,
+            "expected_accuracy": 0.995554297134123
+          },
+          {
+            "episode": 21000,
+            "expected_accuracy": 0.9956902909678851
+          },
+          {
+            "episode": 22000,
+            "expected_accuracy": 0.9957370764200202
+          },
+          {
+            "episode": 23000,
+            "expected_accuracy": 0.9957371078077426
+          },
+          {
+            "episode": 24000,
+            "expected_accuracy": 0.9959987475648522
+          },
+          {
+            "episode": 25000,
+            "expected_accuracy": 0.9962025410263133
+          },
+          {
+            "episode": 26000,
+            "expected_accuracy": 0.996559300636604
+          },
+          {
+            "episode": 27000,
+            "expected_accuracy": 0.9966436447360231
+          },
+          {
+            "episode": 28000,
+            "expected_accuracy": 0.9966994046706139
+          },
+          {
+            "episode": 29000,
+            "expected_accuracy": 0.9968600324695756
+          },
+          {
+            "episode": 30000,
+            "expected_accuracy": 0.9971370946205493
+          }
+        ],
+        "execution_p1_given_0": 0.001046016016937044,
+        "execution_p1_given_1": 0.9992021031615588,
+        "final_expected_accuracy": 0.9971370946205493,
+        "final_memory_decodability": 0.9980554654960689,
+        "horizon_steps": 96,
+        "initial_expected_accuracy": 0.5009507176316937,
+        "seed": 7,
+        "summary_cross_trajectory_corrections": [
+          0.2088362585869021,
+          0.41890388788459276,
+          0.8402777777777777
+        ],
+        "summary_p1_given_0": 0.0007337632208331602,
+        "summary_p1_given_1": 0.9994357227047245,
+        "summary_training": true
+      },
+      {
+        "compactions": 3,
+        "curve": [
+          {
+            "episode": 0,
+            "expected_accuracy": 0.5009507176316937
+          },
+          {
+            "episode": 1000,
+            "expected_accuracy": 0.5057434663154502
+          },
+          {
+            "episode": 2000,
+            "expected_accuracy": 0.6932376440893302
+          },
+          {
+            "episode": 3000,
+            "expected_accuracy": 0.9117799043984457
+          },
+          {
+            "episode": 4000,
+            "expected_accuracy": 0.9609000787562418
+          },
+          {
+            "episode": 5000,
+            "expected_accuracy": 0.97260785002363
+          },
+          {
+            "episode": 6000,
+            "expected_accuracy": 0.9802914283968422
+          },
+          {
+            "episode": 7000,
+            "expected_accuracy": 0.9834670194410389
+          },
+          {
+            "episode": 8000,
+            "expected_accuracy": 0.9871384624460582
+          },
+          {
+            "episode": 9000,
+            "expected_accuracy": 0.9888793354846223
+          },
+          {
+            "episode": 10000,
+            "expected_accuracy": 0.9902475175941927
+          },
+          {
+            "episode": 11000,
+            "expected_accuracy": 0.9915903416129381
+          },
+          {
+            "episode": 12000,
+            "expected_accuracy": 0.9921524349348076
+          },
+          {
+            "episode": 13000,
+            "expected_accuracy": 0.9926269621998782
+          },
+          {
+            "episode": 14000,
+            "expected_accuracy": 0.9932068831481689
+          },
+          {
+            "episode": 15000,
+            "expected_accuracy": 0.993533372269195
+          },
+          {
+            "episode": 16000,
+            "expected_accuracy": 0.994184502575675
+          },
+          {
+            "episode": 17000,
+            "expected_accuracy": 0.9943460858695374
+          },
+          {
+            "episode": 18000,
+            "expected_accuracy": 0.9945882074068861
+          },
+          {
+            "episode": 19000,
+            "expected_accuracy": 0.9950587420562276
+          },
+          {
+            "episode": 20000,
+            "expected_accuracy": 0.9956701763650164
+          },
+          {
+            "episode": 21000,
+            "expected_accuracy": 0.9958903027210497
+          },
+          {
+            "episode": 22000,
+            "expected_accuracy": 0.9960759189700416
+          },
+          {
+            "episode": 23000,
+            "expected_accuracy": 0.9961806901296382
+          },
+          {
+            "episode": 24000,
+            "expected_accuracy": 0.996203242750885
+          },
+          {
+            "episode": 25000,
+            "expected_accuracy": 0.996342502635813
+          },
+          {
+            "episode": 26000,
+            "expected_accuracy": 0.9964335700242671
+          },
+          {
+            "episode": 27000,
+            "expected_accuracy": 0.996548460811935
+          },
+          {
+            "episode": 28000,
+            "expected_accuracy": 0.9965895393100541
+          },
+          {
+            "episode": 29000,
+            "expected_accuracy": 0.9966701337513024
+          },
+          {
+            "episode": 30000,
+            "expected_accuracy": 0.9966901147238196
+          }
+        ],
+        "execution_p1_given_0": 0.0010871928465275302,
+        "execution_p1_given_1": 0.9991833860480678,
+        "final_expected_accuracy": 0.9966901147238196,
+        "final_memory_decodability": 0.9976375204183607,
+        "horizon_steps": 96,
+        "initial_expected_accuracy": 0.5009507176316937,
+        "seed": 17,
+        "summary_cross_trajectory_corrections": [
+          0.2088362585869021,
+          0.41890388788459276,
+          0.8402777777777777
+        ],
+        "summary_p1_given_0": 0.0007949384357384482,
+        "summary_p1_given_1": 0.9992174649338031,
+        "summary_training": true
+      },
+      {
+        "compactions": 3,
+        "curve": [
+          {
+            "episode": 0,
+            "expected_accuracy": 0.5009507176316937
+          },
+          {
+            "episode": 1000,
+            "expected_accuracy": 0.4993043263823169
+          },
+          {
+            "episode": 2000,
+            "expected_accuracy": 0.5023140461105903
+          },
+          {
+            "episode": 3000,
+            "expected_accuracy": 0.5273908397471777
+          },
+          {
+            "episode": 4000,
+            "expected_accuracy": 0.8292526625693597
+          },
+          {
+            "episode": 5000,
+            "expected_accuracy": 0.9365417845599188
+          },
+          {
+            "episode": 6000,
+            "expected_accuracy": 0.9643167547884398
+          },
+          {
+            "episode": 7000,
+            "expected_accuracy": 0.9755636007051307
+          },
+          {
+            "episode": 8000,
+            "expected_accuracy": 0.981412345763497
+          },
+          {
+            "episode": 9000,
+            "expected_accuracy": 0.9848314145518411
+          },
+          {
+            "episode": 10000,
+            "expected_accuracy": 0.9881029137570914
+          },
+          {
+            "episode": 11000,
+            "expected_accuracy": 0.9895341690816825
+          },
+          {
+            "episode": 12000,
+            "expected_accuracy": 0.9909834118590279
+          },
+          {
+            "episode": 13000,
+            "expected_accuracy": 0.992425150303478
+          },
+          {
+            "episode": 14000,
+            "expected_accuracy": 0.9932639691445343
+          },
+          {
+            "episode": 15000,
+            "expected_accuracy": 0.9936576475513136
+          },
+          {
+            "episode": 16000,
+            "expected_accuracy": 0.9941697452760032
+          },
+          {
+            "episode": 17000,
+            "expected_accuracy": 0.9945869466901318
+          },
+          {
+            "episode": 18000,
+            "expected_accuracy": 0.9949823782482599
+          },
+          {
+            "episode": 19000,
+            "expected_accuracy": 0.995202386385002
+          },
+          {
+            "episode": 20000,
+            "expected_accuracy": 0.9955346104424272
+          },
+          {
+            "episode": 21000,
+            "expected_accuracy": 0.9957218790164031
+          },
+          {
+            "episode": 22000,
+            "expected_accuracy": 0.9959518239659715
+          },
+          {
+            "episode": 23000,
+            "expected_accuracy": 0.9959520094942653
+          },
+          {
+            "episode": 24000,
+            "expected_accuracy": 0.9962346072138881
+          },
+          {
+            "episode": 25000,
+            "expected_accuracy": 0.9962346431773574
+          },
+          {
+            "episode": 26000,
+            "expected_accuracy": 0.9965048730157697
+          },
+          {
+            "episode": 27000,
+            "expected_accuracy": 0.9965431617965832
+          },
+          {
+            "episode": 28000,
+            "expected_accuracy": 0.9967729905547718
+          },
+          {
+            "episode": 29000,
+            "expected_accuracy": 0.996773110848125
+          },
+          {
+            "episode": 30000,
+            "expected_accuracy": 0.9969678708006721
+          }
+        ],
+        "execution_p1_given_0": 0.0008981779308101751,
+        "execution_p1_given_1": 0.9988122870005599,
+        "final_expected_accuracy": 0.9969678708006721,
+        "final_memory_decodability": 0.9980066583725756,
+        "horizon_steps": 96,
+        "initial_expected_accuracy": 0.5009507176316937,
+        "seed": 29,
+        "summary_cross_trajectory_corrections": [
+          0.2088362585869021,
+          0.41890388788459276,
+          0.8402777777777777
+        ],
+        "summary_p1_given_0": 0.0006268223898569713,
+        "summary_p1_given_1": 0.9992961580894818,
+        "summary_training": true
+      }
+    ]
+  },
+  "success_gate": {
+    "minimum_joint_mean_accuracy": 0.95,
+    "minimum_joint_minus_frozen_delta": 0.3,
+    "minimum_joint_seed_accuracy": 0.9,
+    "passed": true
+  }
+}

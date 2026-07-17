@@ -25,6 +25,8 @@ several infrastructure details are not public.
   correction.
 - A dependency-free toy actor-critic experiment comparing joint summary
   training with a frozen-summary ablation.
+- A 96-step memory-chain experiment with three context resets, multi-seed
+  learning curves, a frozen-summary control, and a readable successful trace.
 - A deterministic 360-task synthetic memory environment with exact rewards,
   balanced train/dev/test splits, and pinned regeneration hashes.
 - Versioned reported-paper, eight-GPU debug, and causal-ablation settings.
@@ -39,6 +41,7 @@ No third-party package is required for the core tests:
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 PYTHONPATH=src python3 examples/toy_joint_training.py
+PYTHONPATH=src python3 experiments/long_horizon_memory_chain.py
 ```
 
 Or run both:
@@ -111,9 +114,11 @@ src/compactionrl/compaction.py       trigger and context reconstruction
 src/compactionrl/losses.py           token-level PPO reducer and ablation
 src/compactionrl/adapters/slime.py   optional public-slime advantage hook
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
+experiments/long_horizon_memory_chain.py  96-step multi-compaction experiment
 src/compactionrl/simulation.py       deterministic environment and verifier
 data/synthetic/*.jsonl               240/60/60 generated task splits
 configs/                             reported settings and debug presets
+results/long_horizon_memory_chain.*  measured multi-seed result and path trace
 tests/                               deterministic algorithm tests
 docs/TECHNICAL_ANALYSIS.md           deep report analysis and disclosure gaps
 docs/SLIME_INTEGRATION.md            integration contract and launch sketch
