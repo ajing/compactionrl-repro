@@ -1,0 +1,31 @@
+{
+  "environment": {
+    "ACTOR_GPUS": "1",
+    "GLOBAL_BATCH_SIZE": "4",
+    "NCCL_NVLS_ENABLE": "0",
+    "NUM_CRITIC_ONLY_STEPS": "0",
+    "NUM_ROLLOUT": "1",
+    "PYTHON_BIN": "/usr/bin/python3",
+    "RAY_BIN": "/usr/local/bin/ray",
+    "ROLLOUT_BATCH_SIZE": "4",
+    "ROLLOUT_GPUS": "2",
+    "SAVE_DEBUG_ROLLOUTS": "1",
+    "SAVE_INTERVAL": "1",
+    "TENSOR_PARALLEL_SIZE": "1",
+    "TOTAL_GPUS": "4"
+  },
+  "gpu_inventory": [
+    "0, NVIDIA A10G, GPU-565453ee-258a-be22-a03f-6b47b48ef7ec, 23028 MiB, 580.95.05",
+    "1, NVIDIA A10G, GPU-23235773-6b99-2a81-f013-7c37f3aee602, 23028 MiB, 580.95.05",
+    "2, NVIDIA A10G, GPU-b02cc9cb-91d2-6d41-2e07-de1a776becab, 23028 MiB, 580.95.05",
+    "3, NVIDIA A10G, GPU-95962837-b16f-fb26-3741-d491dd07fa25, 23028 MiB, 580.95.05"
+  ],
+  "modal_task_id": "ta-01KXRPX8DCNEAE8HANF2AVP3BR",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "run_dir": "/results/runs/20260717T185513Z_371d97deacbf",
+  "run_id": "20260717T185513Z_371d97deacbf",
+  "schema_version": 1,
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "source_commit": "371d97deacbf93103d5bfed729e1981b80eee481",
+  "started_at": "2026-07-17T18:55:13.200115+00:00"
+}

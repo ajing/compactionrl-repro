@@ -132,7 +132,7 @@ export PYTHONUNBUFFERED=1
 
 RUNTIME_ENV_JSON="$(
   REPRO_ROOT="${REPRO_ROOT}" SLIME_ROOT="${SLIME_ROOT}" MEGATRON_ROOT="${MEGATRON_ROOT}" \
-  "${PYTHON_BIN}" -c 'import json, os; print(json.dumps({"env_vars": {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], os.environ["REPRO_ROOT"]]), "CUDA_DEVICE_MAX_CONNECTIONS": "1", "NCCL_NVLS_ENABLE": os.environ.get("NCCL_NVLS_ENABLE", "0")}}))'
+  "${PYTHON_BIN}" -c 'import json, os; root = os.environ["REPRO_ROOT"]; print(json.dumps({"env_vars": {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], root, root + "/src"]), "CUDA_DEVICE_MAX_CONNECTIONS": "1", "NCCL_NVLS_ENABLE": os.environ.get("NCCL_NVLS_ENABLE", "0")}}))'
 )"
 
 "${RAY_BIN}" job submit --address="http://${MASTER_ADDR_VALUE}:8265" \
