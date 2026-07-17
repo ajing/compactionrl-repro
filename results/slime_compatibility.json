@@ -7,8 +7,10 @@
   "known_constraint": "Actor and critic data-parallel size must be 1 so every compact sibling is visible to the rank-local custom advantage hook",
   "passed": true,
   "runtime_validation": {
-    "reason": "SGLang, Ray, Megatron, model checkpoints, and CUDA GPUs are unavailable in this local workspace",
-    "status": "pending_gpu_cluster"
+    "report": "results/final_e2e_report.json",
+    "run_id": "20260717T191232Z_efd6e8a7e06b",
+    "source_commit": "efd6e8a7e06bcf33bdde0554a166213d980af342",
+    "status": "passed_live_evidence_for_source_commit"
   },
   "sample_runtime_probe": {
     "command": [

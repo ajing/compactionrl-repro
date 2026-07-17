@@ -1,0 +1,132 @@
+{
+  "artifact_hashes": {
+    "e2e_audit": {
+      "path": "results/modal/runs/20260717T191232Z_efd6e8a7e06b/e2e_audit.json",
+      "sha256": "491799ccf40f8eaa859ed7bee088debd17d80c88624259977b3a543a67bb89ae"
+    },
+    "image_inspection": {
+      "path": "results/modal/image_inspection.json",
+      "sha256": "7ea77c889497b60b32d0cdf571d8ea5b8034cb45749db9a58ad8dd4cd19d3f63"
+    },
+    "latest_run": {
+      "path": "results/modal/latest_run.json",
+      "sha256": "ca9ae27fd2ecb6f38c9964d0a229f71f48a89e0421782b510b62c20eec62bd6d"
+    },
+    "long_horizon": {
+      "path": "results/long_horizon_memory_chain.json",
+      "sha256": "c8cabc53e994f8bb1d9038cf40d2c2099415523331efdb5c84dccc7933e61a5a"
+    },
+    "run_manifest": {
+      "path": "results/modal/runs/20260717T191232Z_efd6e8a7e06b/run_manifest.json",
+      "sha256": "14f97602c4ed8e0fc0041ecd0f1e04440ef3721cd1a4554d846b23d0d3922587"
+    },
+    "run_status": {
+      "path": "results/modal/runs/20260717T191232Z_efd6e8a7e06b/status.json",
+      "sha256": "bea028f213ea7df87d66994bc68c0048cf8a3152695928853fd1cb188ed01178"
+    },
+    "slime_compatibility": {
+      "path": "results/slime_compatibility.json",
+      "sha256": "bee13feb96e505dc0a59dcc8d4c0049efbb51dbf0efc2d5b817fe4ce73b9464a"
+    },
+    "train_log": {
+      "path": "results/modal/runs/20260717T191232Z_efd6e8a7e06b/train.log",
+      "sha256": "5e86786af0867447cc0aadc0b63d76776c7c09f616e72c67622e901a71b1ac52"
+    }
+  },
+  "claim_boundary": "The discrete multi-seed experiment demonstrates long-horizon causal learning. The live Qwen/slime run demonstrates integration, gradients, checkpointing, and numerical correctness for one update; it does not reproduce GLM-5.2 benchmark gains.",
+  "gpu_inventory": [
+    "0, NVIDIA A10, GPU-56fbdf69-bc91-58b0-883f-1da22faea115, 23028 MiB, 580.95.05",
+    "1, NVIDIA A10, GPU-7a0fddb6-9a6c-ef71-b822-818103444b47, 23028 MiB, 580.95.05",
+    "2, NVIDIA A10, GPU-f3c7d2d0-0ace-41f7-a188-290a18b30923, 23028 MiB, 580.95.05",
+    "3, NVIDIA A10, GPU-a7d6f8de-ce94-9dc8-fd47-aea123bdf696, 23028 MiB, 580.95.05"
+  ],
+  "live_run": {
+    "completed_at": "2026-07-17T19:18:29.418941+00:00",
+    "elapsed_seconds": 354.54127633999997,
+    "modal_task_id": "ta-01KXRQX3HHXT0SNW4Z6XH4JHTR",
+    "remote_artifact_inventory": {
+      "checkpoint_trackers": [
+        {
+          "path": "/results/runs/20260717T191232Z_efd6e8a7e06b/checkpoints/latest_checkpointed_iteration.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "size_bytes": 1
+        }
+      ],
+      "checkpoint_tree": {
+        "file_count": 11,
+        "total_bytes": 6918242348
+      },
+      "grad_norms": [
+        {
+          "path": "/results/runs/20260717T191232Z_efd6e8a7e06b/checkpoints/grad_norm_actor_0_0.pt",
+          "sha256": "0ffee859c30c61021416f46314d1da6c935a0d341fd62811c9932c4d2ec57c2e",
+          "size_bytes": 1333
+        },
+        {
+          "path": "/results/runs/20260717T191232Z_efd6e8a7e06b/checkpoints/grad_norm_critic_0_0.pt",
+          "sha256": "09a4d5c70460dffe712078d4e8742cc01206041af396a176e725f57f700fdbdc",
+          "size_bytes": 1339
+        }
+      ],
+      "rollout_dump": {
+        "path": "/results/runs/20260717T191232Z_efd6e8a7e06b/checkpoints/rollout_0.pt",
+        "sha256": "6d512b52b8abf108d8931206ffdfd8b4b0bdc2cf2801bb4a7b21e1634fb44365",
+        "size_bytes": 115705
+      },
+      "train_dump": {
+        "path": "/results/runs/20260717T191232Z_efd6e8a7e06b/checkpoints/train_0_rank_0.pt",
+        "sha256": "02ecaac5c7604de02ab37b31ae938605573da033c5d796d439aeb19f2d852c40",
+        "size_bytes": 186600
+      }
+    },
+    "summary": {
+      "actor_grad_norms": [
+        43.06480740371133
+      ],
+      "audited_train_groups": 4,
+      "checkpoint_file_count": 11,
+      "compact_logical_rollouts": 3,
+      "completed_samples": 13,
+      "critic_grad_norms": [
+        3825.2558084394827
+      ],
+      "logical_rollouts": 4,
+      "max_advantage_error": 6.980505704134998e-06,
+      "max_return_error": 6.980505704134998e-06,
+      "mean_task_reward": 0.0,
+      "positive_reward_samples": 0,
+      "reward_sample_count": 16,
+      "trainable_samples": 16
+    }
+  },
+  "long_horizon": {
+    "claim_boundary": "Discrete algorithm demonstration, not an LLM benchmark",
+    "compaction_steps": [
+      24,
+      48,
+      72
+    ],
+    "frozen_mean_accuracy": 0.5181489237840772,
+    "horizon_steps": 96,
+    "joint_mean_accuracy": 0.9969316933816803,
+    "joint_min_accuracy": 0.9966901147238196,
+    "joint_minus_frozen_delta": 0.47878276959760313,
+    "seeds": [
+      7,
+      17,
+      29
+    ],
+    "success_gate": {
+      "minimum_joint_mean_accuracy": 0.95,
+      "minimum_joint_minus_frozen_delta": 0.3,
+      "minimum_joint_seed_accuracy": 0.9,
+      "passed": true
+    }
+  },
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "passed": true,
+  "run_id": "20260717T191232Z_efd6e8a7e06b",
+  "schema_version": 1,
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "source_commit": "efd6e8a7e06bcf33bdde0554a166213d980af342"
+}

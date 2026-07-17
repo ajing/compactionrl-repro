@@ -71,7 +71,7 @@
     },
     {
       "detail": {
-        "execution_segments": 6
+        "execution_segments": 9
       },
       "name": "execution_observations_masked",
       "passed": true
@@ -85,18 +85,14 @@
     },
     {
       "detail": {
-        "audited_groups": 1,
-        "errors": [
-          "sample 4 cannot be joined to rollout segment metadata",
-          "sample 1004 cannot be joined to rollout segment metadata",
-          "sample 3004 cannot be joined to rollout segment metadata"
-        ],
-        "max_advantage_error": 4.028455740989756e-06,
-        "max_return_error": 4.028455740989756e-06,
+        "audited_groups": 4,
+        "errors": [],
+        "max_advantage_error": 6.980505704134998e-06,
+        "max_return_error": 6.980505704134998e-06,
         "tolerance": 5e-05
       },
       "name": "cross_trajectory_gae_numerical_parity",
-      "passed": false
+      "passed": true
     },
     {
       "detail": [
@@ -123,16 +119,14 @@
       "passed": true
     }
   ],
-  "failed_checks": [
-    "cross_trajectory_gae_numerical_parity"
-  ],
-  "passed": false,
+  "failed_checks": [],
+  "passed": true,
   "schema_version": 1,
   "summary": {
     "actor_grad_norms": [
       43.06480740371133
     ],
-    "audited_train_groups": 1,
+    "audited_train_groups": 4,
     "checkpoint_file_count": 11,
     "compact_logical_rollouts": 3,
     "completed_samples": 13,
@@ -140,7 +134,11 @@
       3825.2558084394827
     ],
     "logical_rollouts": 4,
-    "max_advantage_error": 4.028455740989756e-06,
-    "max_return_error": 4.028455740989756e-06
+    "max_advantage_error": 6.980505704134998e-06,
+    "max_return_error": 6.980505704134998e-06,
+    "mean_task_reward": 0.0,
+    "positive_reward_samples": 0,
+    "reward_sample_count": 16,
+    "trainable_samples": 16
   }
 }
