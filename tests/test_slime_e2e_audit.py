@@ -111,6 +111,53 @@ class SlimeE2EAuditTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertIn("live_compaction_observed", report["failed_checks"])
 
+    def test_truncated_trainable_sample_is_included_in_parity_join(self) -> None:
+        rollout_dump, train_dump = fixture_payloads()
+        rollout_dump["samples"].append(
+            {
+                "rollout_id": 8,
+                "index": 8000,
+                "status": "truncated",
+                "reward": 0.0,
+                "response_length": 2,
+                "loss_mask": [1, 0],
+                "rollout_log_probs": [-0.1, -0.1],
+                "metadata": {
+                    "compactionrl_segment_kind": "execution",
+                    "compactionrl_segment_order": 0,
+                    "compactionrl_compactions_used": 0,
+                },
+            }
+        )
+        rollout_data = train_dump["rollout_data"]
+        estimate = cross_trajectory_gae(
+            [SegmentSignals((0.0,), (0.2,), "execution")],
+            gamma=1.0,
+            alpha=1.5,
+        )[0]
+        rollout_data["rollout_ids"].append(8)
+        rollout_data["sample_indices"].append(8000)
+        rollout_data["loss_masks"].append([1, 0])
+        rollout_data["values"].append([0.2, 0.0])
+        rollout_data["kl"].append([0.0, 0.0])
+        rollout_data["rewards"].append(0.0)
+        rollout_data["advantages"].append([estimate.advantages[0], 0.0])
+        rollout_data["returns"].append([estimate.returns[0], 0.0])
+        rollout_data["metadata"].append(
+            {"compactionrl_segment_kind": "execution", "compactionrl_segment_order": 0}
+        )
+
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertEqual(report["summary"]["completed_samples"], 3)
+        self.assertEqual(report["summary"]["trainable_samples"], 4)
+        self.assertEqual(report["summary"]["audited_train_groups"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -104,17 +104,26 @@ def audit_payloads(
     tolerance: float = 5e-5,
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
-    samples = [
+    trainable_samples = [
         sample
         for sample in rollout_dump.get("samples", [])
-        if sample.get("status") == "completed" and int(sample.get("response_length", 0)) > 0
+        if sample.get("status") in {"completed", "truncated"}
+        and int(sample.get("response_length", 0)) > 0
     ]
-    _check(checks, "completed_rollout_samples_present", bool(samples), {"count": len(samples)})
+    completed_samples = [
+        sample for sample in trainable_samples if sample.get("status") == "completed"
+    ]
+    _check(
+        checks,
+        "completed_rollout_samples_present",
+        bool(completed_samples),
+        {"count": len(completed_samples)},
+    )
 
     rollout_groups: list[list[Mapping[str, Any]]] = []
-    if samples:
+    if trainable_samples:
         grouped_samples: dict[int, list[Mapping[str, Any]]] = defaultdict(list)
-        for sample in samples:
+        for sample in trainable_samples:
             grouped_samples[_integer(sample["rollout_id"])].append(sample)
         rollout_groups = [
             sorted(group, key=lambda sample: _integer(sample["index"]))
@@ -246,7 +255,7 @@ def audit_payloads(
                     rollout_sample = next(
                         (
                             sample
-                            for sample in samples
+                            for sample in trainable_samples
                             if _integer(sample.get("index")) == sample_index
                         ),
                         None,
@@ -326,7 +335,8 @@ def audit_payloads(
         "failed_checks": failed,
         "checks": checks,
         "summary": {
-            "completed_samples": len(samples),
+            "completed_samples": len(completed_samples),
+            "trainable_samples": len(trainable_samples),
             "logical_rollouts": len(rollout_groups),
             "compact_logical_rollouts": len(compact_groups),
             "audited_train_groups": audited_groups,
