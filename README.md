@@ -33,8 +33,8 @@ several infrastructure details are not public.
 - An out-of-tree integration for pinned public `slime`: native compact
   `list[Sample]` rollout generation, exact token provenance, verifier rewards,
   chronological segment recovery, a custom advantage hook, and an 8-GPU PPO
-  launcher. Source/API compatibility and the official slime container runtime
-  are validated; live CUDA execution remains pending.
+  launcher. Source/API compatibility, the official slime container runtime,
+  and a four-A10 one-update actor/critic/rollout job are validated live.
 - A publication-blocking live E2E audit: immutable run identity, independent
   advantage/return recomputation, actor/critic gradient artifacts, checkpoint
   inventory, lightweight evidence download, and a final report that cannot be
@@ -78,6 +78,9 @@ bash scripts/download_modal_evidence.sh
 
 The report builder intentionally fails while the live `e2e_audit.json` is
 missing or unsuccessful.
+
+The committed [final E2E report](results/final_e2e_report.md) passed both the
+96-step causal-learning gate and the live pinned-slime integration gate.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -158,9 +161,10 @@ docs/SIMULATION.md                    data design and first experiment settings
 There are three separate evidence levels:
 
 1. **Verified here:** equations, trigger/reconstruction state transition,
-   token-loss weighting, deterministic tests, and the toy training behavior.
-2. **Specified by the paper but not run here:** live slime adapter execution,
-   SWE-Dev training through slime,
+   token-loss weighting, deterministic tests, the controlled 96-step learning
+   experiment, and one live Qwen/slime actor+critic update with independently
+   audited gradients, GAE, masks, compact paths, and checkpoint artifacts.
+2. **Specified by the paper but not run here:** SWE-Dev training through slime,
    GLM-4.7-Flash / GLM-4.5-Air-SFT, Harbor, Terminus-KIRA, and paper-scale
    ablations.
 3. **Not publicly reproducible exactly:** the internal GLM-5.2 training run and

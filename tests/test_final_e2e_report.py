@@ -71,6 +71,10 @@ def complete_tree(root: Path) -> Path:
             "passed": True,
             "summary": {
                 "compact_logical_rollouts": 2,
+                "trainable_samples": 16,
+                "reward_sample_count": 16,
+                "positive_reward_samples": 0,
+                "mean_task_reward": 0.0,
                 "audited_train_groups": 4,
                 "max_advantage_error": 1e-7,
                 "max_return_error": 2e-7,

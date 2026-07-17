@@ -329,6 +329,9 @@ def audit_payloads(
     )
 
     failed = [check["name"] for check in checks if not check["passed"]]
+    reward_values = [
+        _vector(value)[0] for value in rollout_data.get("rewards", []) if _vector(value)
+    ]
     return {
         "schema_version": 1,
         "passed": not failed,
@@ -345,6 +348,11 @@ def audit_payloads(
             "actor_grad_norms": actor_grad_norms,
             "critic_grad_norms": critic_grad_norms,
             "checkpoint_file_count": len(checkpoint_files),
+            "reward_sample_count": len(reward_values),
+            "positive_reward_samples": sum(value > 0 for value in reward_values),
+            "mean_task_reward": (
+                sum(reward_values) / len(reward_values) if reward_values else None
+            ),
         },
     }
 

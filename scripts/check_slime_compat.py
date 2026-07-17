@@ -87,6 +87,21 @@ def main() -> None:
                 }
             )
 
+    final_report_path = ROOT / "results" / "final_e2e_report.json"
+    runtime_validation = {
+        "status": "pending_gpu_cluster",
+        "reason": "No passing committed live E2E report was found for this checkout",
+    }
+    if final_report_path.is_file():
+        final_report = json.loads(final_report_path.read_text(encoding="utf-8"))
+        if final_report.get("passed") and final_report.get("slime_commit") == expected_commit:
+            runtime_validation = {
+                "status": "passed_live_evidence_for_source_commit",
+                "run_id": final_report.get("run_id"),
+                "source_commit": final_report.get("source_commit"),
+                "report": str(final_report_path.relative_to(ROOT)),
+            }
+
     payload = {
         "framework": "THUDM/slime",
         "expected_commit": expected_commit,
@@ -94,10 +109,7 @@ def main() -> None:
         "commit_matches": actual_commit == expected_commit,
         "source_contract_checks": checks,
         "all_source_contracts_pass": all(check["passed"] for check in checks),
-        "runtime_validation": {
-            "status": "pending_gpu_cluster",
-            "reason": "SGLang, Ray, Megatron, model checkpoints, and CUDA GPUs are unavailable in this local workspace",
-        },
+        "runtime_validation": runtime_validation,
         "known_constraint": "Actor and critic data-parallel size must be 1 so every compact sibling is visible to the rank-local custom advantage hook",
     }
     uv = shutil.which("uv")

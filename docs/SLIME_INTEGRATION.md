@@ -4,8 +4,9 @@ This guide targets public `THUDM/slime` at commit
 `fb42ae456fac8166afb604f13b30d22bb3c75053` (2026-07-15). The repository now
 contains an executable out-of-tree rollout, advantage hook, source-contract
 probe, and 8-GPU launcher. The interfaces and real upstream `Sample` class have
-been validated locally. SGLang/Ray/Megatron execution remains pending because
-this workspace has no CUDA GPUs or model checkpoint.
+been validated locally. A Modal run also validated SGLang, Ray, Megatron,
+Qwen2.5-0.5B-Instruct, the actor and critic updates, and checkpointing on four
+A10 GPUs; see the measured result below.
 
 ## 1. What slime already supplies
 
@@ -196,6 +197,23 @@ The downloader does not copy model or checkpoint tensors. The remote audit
 records SHA-256 and size for the rollout dump, train dump, actor/critic gradient
 files, and checkpoint trackers, plus the total checkpoint-tree size and file
 count. The final report builder rejects missing or inconsistent inventory.
+
+### Measured live result
+
+Run `20260717T191232Z_efd6e8a7e06b` completed one joint PPO update in 354.5
+seconds using actor 1 GPU + critic 1 GPU + rollout 2 GPUs. The independent
+audit found 16 trainable samples in four logical rollouts, including three
+complete execution-summary-execution paths. All four groups matched an
+independent cross-trajectory GAE calculation within `6.99e-6`; actor and critic
+gradient norms were `43.06` and `3825.26`; and the post-update checkpoint tree
+contained 11 files. All 11 audit checks passed.
+
+This is an integration and numerical-correctness result, not an LLM capability
+result: the batch's task rewards were zero, and one update cannot establish a
+benchmark improvement. The separate 96-step multi-seed experiment provides
+the repository's causal learning evidence. See
+[`results/final_e2e_report.md`](../results/final_e2e_report.md) for identities,
+hashes, and the exact claim boundary.
 
 ## 6. Upstream changes still worth making
 

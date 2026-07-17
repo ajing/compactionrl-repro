@@ -84,6 +84,8 @@ class SlimeE2EAuditTests(unittest.TestCase):
         self.assertTrue(report["passed"], report["failed_checks"])
         self.assertEqual(report["summary"]["compact_logical_rollouts"], 1)
         self.assertLess(report["summary"]["max_advantage_error"], 1e-12)
+        self.assertEqual(report["summary"]["positive_reward_samples"], 3)
+        self.assertEqual(report["summary"]["reward_sample_count"], 3)
 
     def test_advantage_mismatch_fails_numerical_gate(self) -> None:
         rollout_dump, train_dump = fixture_payloads()

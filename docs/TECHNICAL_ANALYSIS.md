@@ -329,3 +329,27 @@ many trainable sequences. Public slime is now close enough that the method can
 be implemented as rollout logic plus an advantage hook. The remaining obstacle
 to exact paper replication is recipe disclosure and compute, not a missing
 general RL framework.
+
+## 9. Reproduction outcome in this repository
+
+Two distinct experiments now pass, and they answer different questions.
+
+The controlled 96-step memory chain tests whether the summary channel can
+learn to preserve a fact that disappears from the two-step recent tail across
+three forced context resets. Across seeds 7, 17, and 29, joint CompactionRL
+reached 99.69% mean accuracy versus 51.81% for a frozen-summary control, a
+47.88 percentage-point gap. This is the causal-learning result, but it is a
+small discrete policy experiment rather than an LLM benchmark.
+
+The live public-stack experiment tests whether the implementation actually
+runs through pinned slime. Qwen2.5-0.5B-Instruct completed one PPO update with
+separate actor, critic, and two rollout GPUs. The saved batch contained 16
+trainable segments in four logical rollouts; three rollouts crossed at least
+one compaction and exposed an execution-summary-execution path. An independent
+auditor recomputed all four groups' advantages and returns within `6.99e-6`,
+observed nonzero actor and critic gradients, and verified a post-update
+checkpoint. This proves the integration and numerical plumbing, not capability
+improvement or reproduction of the paper's GLM-scale benchmark gains.
+
+The gated identities and artifact hashes are in
+[`results/final_e2e_report.md`](../results/final_e2e_report.md).
