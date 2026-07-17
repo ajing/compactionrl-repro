@@ -22,6 +22,7 @@ ACTOR_GPUS="${ACTOR_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
 TENSOR_PARALLEL_SIZE="${TENSOR_PARALLEL_SIZE:-${ACTOR_GPUS}}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
+RAY_BIN="${RAY_BIN:-ray}"
 
 if (( 2 * ACTOR_GPUS + ROLLOUT_GPUS != TOTAL_GPUS )); then
   echo "GPU split must satisfy actor + critic + rollout = total" >&2
@@ -126,15 +127,15 @@ MISC_ARGS=(
 
 export MASTER_ADDR="${MASTER_ADDR:-127.0.0.1}"
 export PYTHONUNBUFFERED=1
-"${PYTHON_BIN}" -m ray start --head --node-ip-address "${MASTER_ADDR}" --num-gpus "${TOTAL_GPUS}" --disable-usage-stats
+"${RAY_BIN}" start --head --node-ip-address "${MASTER_ADDR}" --num-gpus "${TOTAL_GPUS}" --disable-usage-stats
 
 RUNTIME_ENV_JSON="$(
   REPRO_ROOT="${REPRO_ROOT}" SLIME_ROOT="${SLIME_ROOT}" MEGATRON_ROOT="${MEGATRON_ROOT}" \
-  "${PYTHON_BIN}" -c 'import json, os; print(json.dumps({"env_vars": {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], os.environ["REPRO_ROOT"]]), "CUDA_DEVICE_MAX_CONNECTIONS": "1"}}))'
+  "${PYTHON_BIN}" -c 'import json, os; print(json.dumps({"env_vars": {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], os.environ["REPRO_ROOT"]]), "CUDA_DEVICE_MAX_CONNECTIONS": "1", "NCCL_NVLS_ENABLE": os.environ.get("NCCL_NVLS_ENABLE", "0")}}))'
 )"
 
 cd "${SLIME_ROOT}"
-"${PYTHON_BIN}" -m ray job submit --address="http://${MASTER_ADDR}:8265" \
+"${RAY_BIN}" job submit --address="http://${MASTER_ADDR}:8265" \
   --runtime-env-json="${RUNTIME_ENV_JSON}" \
   -- "${PYTHON_BIN}" train.py \
   "${MODEL_ARGS[@]}" \

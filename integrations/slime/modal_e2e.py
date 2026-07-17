@@ -14,6 +14,7 @@ APP_NAME = "compactionrl-slime-e2e"
 GPU_CONFIRMATION = "spend_modal_credits"
 SLIME_COMMIT = "fb42ae456fac8166afb604f13b30d22bb3c75053"
 NATIVE_PYTHON = "/usr/bin/python3"
+NATIVE_RAY = "/usr/local/bin/ray"
 _entry_path = Path(__file__).resolve()
 # Modal relocates the entry module to /root/modal_e2e.py inside the container.
 # The repository has already been mounted at the remote fallback path there.
@@ -59,12 +60,19 @@ def inspect_image() -> dict:
         "megatron_path": ["bash", "-lc", "test -d /root/Megatron-LM && echo /root/Megatron-LM"],
         "sglang": [NATIVE_PYTHON, "-c", "import sglang; print(sglang.__version__)"],
         "ray": [NATIVE_PYTHON, "-c", "import ray; print(ray.__version__)"],
+        "ray_cli": [NATIVE_RAY, "--help"],
+        "ray_cli_path": ["bash", "-lc", f"test -x {NATIVE_RAY} && head -n 1 {NATIVE_RAY}"],
         "torch": [NATIVE_PYTHON, "-c", "import torch; print(torch.__version__)"],
         "hf_cli": ["bash", "-lc", "command -v hf && head -n 1 \"$(command -v hf)\""],
         "integration_import": [
             sys.executable,
             "-c",
             "import sys; sys.path[:0]=['/workspace/compactionrl-repro','/workspace/compactionrl-repro/src']; from integrations.slime.rollout import generate; from compactionrl.adapters.slime import compactionrl_advantages; from scripts.audit_slime_e2e import audit_payloads; print('ok')",
+        ],
+        "slime_train_cli": [
+            "bash",
+            "-lc",
+            "cd /root/slime && PYTHONPATH=/root/Megatron-LM /usr/bin/python3 train.py --help >/tmp/slime-train-help 2>&1; rc=$?; if [[ $rc -ne 0 ]]; then tail -n 40 /tmp/slime-train-help; exit $rc; fi; for flag in --custom-generate-function-path --custom-advantage-function-path --save-debug-train-data --ci-save-grad-norm; do grep -q -- \"$flag\" /tmp/slime-train-help || { echo \"missing $flag\"; exit 1; }; done; echo ok",
         ],
     }
     output = {}
@@ -162,6 +170,8 @@ def run_one_batch() -> dict:
             "ROLLOUT_GPUS": "2",
             "TENSOR_PARALLEL_SIZE": "1",
             "PYTHON_BIN": NATIVE_PYTHON,
+            "RAY_BIN": NATIVE_RAY,
+            "NCCL_NVLS_ENABLE": "0",
         }
     )
     command = ["bash", "/workspace/compactionrl-repro/integrations/slime/run_qwen25_05b_8gpu.sh"]
@@ -175,7 +185,7 @@ def run_one_batch() -> dict:
                 env=environment,
             )
     finally:
-        subprocess.run([NATIVE_PYTHON, "-m", "ray", "stop", "--force"], check=False)
+        subprocess.run([NATIVE_RAY, "stop", "--force"], check=False)
         results.commit()
 
     payload = {

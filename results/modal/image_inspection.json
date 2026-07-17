@@ -19,7 +19,7 @@
     "stderr": "",
     "stdout": "Python 3.11.5"
   },
-  "modal_task_id": "ta-01KXRHK70FGT48ZD5KMZQ3WVPR",
+  "modal_task_id": "ta-01KXRJ0RNHC8X1RTKX63BGP4ZR",
   "native_python": {
     "returncode": 0,
     "stderr": "",
@@ -36,6 +36,16 @@
     "stderr": "",
     "stdout": "2.56.0"
   },
+  "ray_cli": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "Usage: ray [OPTIONS] COMMAND [ARGS]...\n\nOptions:\n  --logging-level TEXT   The logging level threshold, choices=['debug',\n                         'info', 'warning', 'error', 'critical'],\n                         default='info'\n  --logging-format TEXT  The logging format.\n                         default=\"%%(asctime)s\\t%%(levelname)s\n                         %%(filename)s:%%(lineno)s -- %%(message)s\"\n  --version              Show the version and exit.\n  --help                 Show this message and exit.\n\nCommands:\n  attach               Create or attach to a SSH session to a Ray cluster.\n  check-open-ports     Check open ports in the local Ray cluster.\n  cluster-dump         Get log data from one or more nodes.\n  cpp                  Show the cpp library path and generate the bazel...\n  dashboard            Port-forward a Ray cluster's dashboard to the...\n  debug                Show all active breakpoints and exceptions in the...\n  disable-usage-stats  Disable usage stats collection.\n  down                 Tear down a Ray cluster.\n  enable-usage-stats   Enable usage stats collection.\n  exec                 Execute a command via SSH on a Ray cluster.\n  get-auth-token       Prints the Ray authentication token to stdout.\n  get-head-ip          Return the head node IP of a Ray cluster.\n  get-worker-ips       Return the list of worker IPs of a Ray cluster.\n  job                  Submit, stop, delete, or list Ray jobs.\n  kill-actor           Kill an actor by name.\n  memory               Print object references held in a Ray cluster.\n  metrics\n  microbenchmark       Run a local Ray microbenchmark on the current...\n  monitor              Tails the autoscaler logs of a Ray cluster.\n  rsync-down           Download specific files from a Ray cluster.\n  rsync-up             Upload specific files to a Ray cluster.\n  serve                CLI for managing Serve applications on a Ray cluster.\n  stack                Take a stack dump of all Python workers on the...\n  start                Start Ray processes manually on the local machine.\n  status               Print cluster status, including autoscaling info.\n  stop                 Stop Ray processes manually on the local machine.\n  submit               Uploads and runs a script on the specified cluster.\n  symmetric-run        Command to start Ray across all nodes and execute...\n  timeline             Take a Chrome tracing timeline for a Ray cluster.\n  up                   Create or update a Ray cluster.\n\nObservability:\n  get      Get a state of a given resource by ID.\n  list     List all states of a given resource.\n  logs     Get logs based on filename (cluster) or resource...\n  summary  Return the summarized information of a given..."
+  },
+  "ray_cli_path": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "#!/usr/bin/python3"
+  },
   "sglang": {
     "returncode": 0,
     "stderr": "/usr/local/lib/python3.12/dist-packages/torchao/quantization/quant_api.py:1731: SyntaxWarning: invalid escape sequence '\\.'\n  \"\"\"Configuration class for applying different quantization configs to modules or parameters based on their fully qualified names (FQNs).",
@@ -45,6 +55,11 @@
     "returncode": 0,
     "stderr": "",
     "stdout": "fb42ae456fac8166afb604f13b30d22bb3c75053"
+  },
+  "slime_train_cli": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "ok"
   },
   "torch": {
     "returncode": 0,
