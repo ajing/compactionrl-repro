@@ -6,7 +6,7 @@ set -euo pipefail
 
 REPRO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 : "${SLIME_ROOT:?Set SLIME_ROOT to the pinned THUDM/slime checkout}"
-: "${MEGATRON_ROOT:?Set MEGATRON_ROOT to slime's Megatron-LM checkout}"
+: "${MEGATRON_ROOT:?Set MEGATRON_ROOT to the slime Megatron-LM checkout}"
 : "${HF_CHECKPOINT:?Set HF_CHECKPOINT to Qwen2.5-0.5B-Instruct HF files}"
 : "${TORCH_DIST_CHECKPOINT:?Set TORCH_DIST_CHECKPOINT to the converted torch_dist checkpoint}"
 
@@ -125,9 +125,10 @@ MISC_ARGS=(
   --attention-backend flash
 )
 
-export MASTER_ADDR="${MASTER_ADDR:-127.0.0.1}"
+MASTER_ADDR_VALUE="${MASTER_ADDR:-127.0.0.1}"
+export MASTER_ADDR="${MASTER_ADDR_VALUE}"
 export PYTHONUNBUFFERED=1
-"${RAY_BIN}" start --head --node-ip-address "${MASTER_ADDR}" --num-gpus "${TOTAL_GPUS}" --disable-usage-stats
+"${RAY_BIN}" start --head --node-ip-address "${MASTER_ADDR_VALUE}" --num-gpus "${TOTAL_GPUS}" --disable-usage-stats
 
 RUNTIME_ENV_JSON="$(
   REPRO_ROOT="${REPRO_ROOT}" SLIME_ROOT="${SLIME_ROOT}" MEGATRON_ROOT="${MEGATRON_ROOT}" \
@@ -135,7 +136,7 @@ RUNTIME_ENV_JSON="$(
 )"
 
 cd "${SLIME_ROOT}"
-"${RAY_BIN}" job submit --address="http://${MASTER_ADDR}:8265" \
+"${RAY_BIN}" job submit --address="http://${MASTER_ADDR_VALUE}:8265" \
   --runtime-env-json="${RUNTIME_ENV_JSON}" \
   -- "${PYTHON_BIN}" train.py \
   "${MODEL_ARGS[@]}" \

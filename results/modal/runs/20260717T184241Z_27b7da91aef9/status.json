@@ -1,0 +1,12 @@
+{
+  "completed_at": "2026-07-17T18:42:48.004896+00:00",
+  "elapsed_seconds": 4.902412285,
+  "log_path": "/results/runs/20260717T184241Z_27b7da91aef9/train.log",
+  "modal_task_id": "ta-01KXRP6D1972BRGB8Q1EC95KRR",
+  "passed": false,
+  "returncode": 1,
+  "run_dir": "/results/runs/20260717T184241Z_27b7da91aef9",
+  "run_id": "20260717T184241Z_27b7da91aef9",
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "source_commit": "27b7da91aef9dc94b2b83739ac58de731e1ca7ef"
+}
