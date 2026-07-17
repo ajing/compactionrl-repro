@@ -183,13 +183,19 @@ It exits non-zero if any gate fails. Re-run only the audit without GPU with:
 uvx --from modal modal run integrations/slime/modal_e2e.py --mode audit
 ```
 
-Download the complete evidence bundle with:
+Each attempt writes an immutable `/results/runs/<UTC>_<source-commit>` bundle
+plus `/results/latest_run.json`; the audit receives that exact run directory,
+so a retry cannot accidentally pass using stale artifacts. Download the latest
+lightweight publication evidence with:
 
 ```bash
-mkdir -p results/modal/one_batch
-uvx --from modal modal volume get compactionrl-results /one_batch \
-  results/modal/one_batch --force
+bash scripts/download_modal_evidence.sh
 ```
+
+The downloader does not copy model or checkpoint tensors. The remote audit
+records SHA-256 and size for the rollout dump, train dump, actor/critic gradient
+files, and checkpoint trackers, plus the total checkpoint-tree size and file
+count. The final report builder rejects missing or inconsistent inventory.
 
 ## 6. Upstream changes still worth making
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import glob
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -346,6 +347,15 @@ def _load_grad_norms(pattern: str) -> dict[str, float]:
     return norms
 
 
+def _file_record(path: str | Path) -> dict[str, Any]:
+    path = Path(path)
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return {"path": str(path), "size_bytes": path.stat().st_size, "sha256": digest.hexdigest()}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--rollout-dump", required=True)
@@ -359,11 +369,9 @@ def main() -> None:
     parser.add_argument("--tolerance", type=float, default=5e-5)
     args = parser.parse_args()
 
-    checkpoint_files = [
-        str(path)
-        for path in sorted(Path(args.checkpoint_dir).rglob("*"))
-        if path.is_file()
-    ]
+    checkpoint_paths = [path for path in sorted(Path(args.checkpoint_dir).rglob("*")) if path.is_file()]
+    checkpoint_files = [str(path) for path in checkpoint_paths]
+    grad_norm_paths = [Path(path) for path in sorted(glob.glob(args.grad_norm_glob))]
     report = audit_payloads(
         load_artifact(args.rollout_dump),
         load_artifact(args.train_dump),
@@ -374,6 +382,17 @@ def main() -> None:
         kl_coefficient=args.kl_coefficient,
         tolerance=args.tolerance,
     )
+    tracker_paths = [path for path in checkpoint_paths if path.name == "latest_checkpointed_iteration.txt"]
+    report["artifact_inventory"] = {
+        "rollout_dump": _file_record(args.rollout_dump),
+        "train_dump": _file_record(args.train_dump),
+        "grad_norms": [_file_record(path) for path in grad_norm_paths],
+        "checkpoint_trackers": [_file_record(path) for path in tracker_paths],
+        "checkpoint_tree": {
+            "file_count": len(checkpoint_paths),
+            "total_bytes": sum(path.stat().st_size for path in checkpoint_paths),
+        },
+    }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

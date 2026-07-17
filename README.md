@@ -35,6 +35,10 @@ several infrastructure details are not public.
   chronological segment recovery, a custom advantage hook, and an 8-GPU PPO
   launcher. Source/API compatibility and the official slime container runtime
   are validated; live CUDA execution remains pending.
+- A publication-blocking live E2E audit: immutable run identity, independent
+  advantage/return recomputation, actor/critic gradient artifacts, checkpoint
+  inventory, lightweight evidence download, and a final report that cannot be
+  generated before every real-run gate passes.
 
 ## Quick start
 
@@ -64,6 +68,16 @@ Validate against a pinned slime checkout:
 ```bash
 python3 scripts/check_slime_compat.py --slime-root /path/to/slime
 ```
+
+After an authorized Modal GPU run, download only its lightweight evidence and
+build the gated final report:
+
+```bash
+bash scripts/download_modal_evidence.sh
+```
+
+The report builder intentionally fails while the live `e2e_audit.json` is
+missing or unsuccessful.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -124,6 +138,8 @@ integrations/slime/rollout.py        slime custom compact rollout
 integrations/slime/run_*.sh          pinned configurable-GPU PPO launcher
 integrations/slime/modal_e2e.py      official-image Modal preflight and E2E
 scripts/audit_slime_e2e.py           independent live-artifact E2E gate
+scripts/build_final_e2e_report.py     publication-blocking evidence report
+scripts/download_modal_evidence.sh    lightweight Modal evidence retrieval
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
 experiments/long_horizon_memory_chain.py  96-step multi-compaction experiment
 src/compactionrl/simulation.py       deterministic environment and verifier

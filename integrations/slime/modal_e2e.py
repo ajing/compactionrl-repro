@@ -142,13 +142,17 @@ find {torch_dist_path} -maxdepth 3 -type f -printf '%P %s\n' | sort | head -n 10
 
 
 @app.function(image=image, gpu="A10:4", timeout=60 * 60, volumes={"/models": models, "/results": results})
-def run_one_batch() -> dict:
+def run_one_batch(source_commit: str = "unknown") -> dict:
     import json
     import os
     import subprocess
+    import time
     from datetime import datetime, timezone
 
-    run_dir = "/results/one_batch"
+    started_at = datetime.now(timezone.utc)
+    safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
+    run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}"
+    run_dir = f"/results/runs/{run_id}"
     log_path = f"{run_dir}/train.log"
     os.makedirs(run_dir, exist_ok=True)
     environment = os.environ.copy()
@@ -174,7 +178,63 @@ def run_one_batch() -> dict:
             "NCCL_NVLS_ENABLE": "0",
         }
     )
+    gpu_inventory = subprocess.run(
+        [
+            "nvidia-smi",
+            "--query-gpu=index,name,uuid,memory.total,driver_version",
+            "--format=csv,noheader",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    manifest = {
+        "schema_version": 1,
+        "run_id": run_id,
+        "run_dir": run_dir,
+        "source_commit": source_commit,
+        "slime_commit": SLIME_COMMIT,
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "modal_task_id": os.environ.get("MODAL_TASK_ID"),
+        "started_at": started_at.isoformat(),
+        "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
+        "environment": {
+            key: environment[key]
+            for key in (
+                "NUM_ROLLOUT",
+                "NUM_CRITIC_ONLY_STEPS",
+                "ROLLOUT_BATCH_SIZE",
+                "GLOBAL_BATCH_SIZE",
+                "SAVE_DEBUG_ROLLOUTS",
+                "SAVE_INTERVAL",
+                "TOTAL_GPUS",
+                "ACTOR_GPUS",
+                "ROLLOUT_GPUS",
+                "TENSOR_PARALLEL_SIZE",
+                "PYTHON_BIN",
+                "RAY_BIN",
+                "NCCL_NVLS_ENABLE",
+            )
+        },
+    }
+    with open(f"{run_dir}/run_manifest.json", "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    with open("/results/latest_run.json", "w", encoding="utf-8") as handle:
+        json.dump(
+            {
+                "run_id": run_id,
+                "run_dir": run_dir,
+                "source_commit": source_commit,
+                "started_at": started_at.isoformat(),
+            },
+            handle,
+            indent=2,
+            sort_keys=True,
+        )
+        handle.write("\n")
+    results.commit()
     command = ["bash", "/workspace/compactionrl-repro/integrations/slime/run_qwen25_05b_8gpu.sh"]
+    started_clock = time.monotonic()
     try:
         with open(log_path, "w", encoding="utf-8") as log:
             completed = subprocess.run(
@@ -191,8 +251,13 @@ def run_one_batch() -> dict:
     payload = {
         "passed": completed.returncode == 0,
         "returncode": completed.returncode,
+        "run_id": run_id,
         "log_path": log_path,
         "run_dir": run_dir,
+        "source_commit": source_commit,
+        "slime_commit": SLIME_COMMIT,
+        "modal_task_id": os.environ.get("MODAL_TASK_ID"),
+        "elapsed_seconds": time.monotonic() - started_clock,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
     with open(f"{run_dir}/status.json", "w", encoding="utf-8") as handle:
@@ -206,11 +271,18 @@ def run_one_batch() -> dict:
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
-def audit_one_batch() -> dict:
+def audit_one_batch(run_dir: str = "") -> dict:
     import json
+    import os
     import subprocess
 
-    run_dir = "/results/one_batch"
+    if not run_dir:
+        with open("/results/latest_run.json", "r", encoding="utf-8") as handle:
+            run_dir = str(json.load(handle)["run_dir"])
+    normalized_run_dir = os.path.normpath(run_dir)
+    if not normalized_run_dir.startswith("/results/runs/"):
+        raise ValueError(f"audit run_dir must be under /results/runs: {run_dir!r}")
+    run_dir = normalized_run_dir
     checkpoint_dir = f"{run_dir}/checkpoints"
     audit_path = f"{run_dir}/e2e_audit.json"
     audit_log_path = f"{run_dir}/e2e_audit.log"
@@ -266,7 +338,16 @@ def main(mode: str = "inspect", confirm: str = "") -> None:
     if mode == "prepare":
         print(prepare_model.remote())
     elif mode == "one-batch":
-        print(run_one_batch.remote())
-        print(audit_one_batch.remote())
+        import subprocess
+
+        try:
+            source_commit = subprocess.check_output(
+                ["git", "-C", str(REPRO_ROOT), "rev-parse", "HEAD"], text=True
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            source_commit = "unknown"
+        run_result = run_one_batch.remote(source_commit)
+        print(run_result)
+        print(audit_one_batch.remote(run_result["run_dir"]))
     else:
         raise SystemExit(f"unknown mode: {mode}")
