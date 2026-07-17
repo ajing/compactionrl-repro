@@ -85,7 +85,7 @@ def inspect_image() -> dict:
     return output
 
 
-@app.function(image=image, gpu="A10", timeout=60 * 60, volumes={"/models": models, "/results": results})
+@app.function(image=image, gpu="A10", timeout=30 * 60, volumes={"/models": models, "/results": results})
 def prepare_model() -> dict:
     import json
     import subprocess
@@ -133,7 +133,7 @@ find {torch_dist_path} -maxdepth 3 -type f -printf '%P %s\n' | sort | head -n 10
     return payload
 
 
-@app.function(image=image, gpu="A10:4", timeout=2 * 60 * 60, volumes={"/models": models, "/results": results})
+@app.function(image=image, gpu="A10:4", timeout=60 * 60, volumes={"/models": models, "/results": results})
 def run_one_batch() -> dict:
     import json
     import os

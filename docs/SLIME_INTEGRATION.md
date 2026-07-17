@@ -162,6 +162,8 @@ The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result
 artifacts persist in the `compactionrl-models` and `compactionrl-results`
 volumes.
+The corresponding 30-minute and 60-minute timeouts cap GPU use if either
+preflight hangs; successful runs stop and stop billing earlier.
 
 The committed `results/modal/image_inspection.json` is the CPU-side preflight
 record. It verifies the official image's native Python 3.12.3 environment,
