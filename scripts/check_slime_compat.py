@@ -41,8 +41,17 @@ SOURCE_CONTRACTS = {
     "slime/utils/arguments.py": (
         '"--custom-generate-function-path"',
         '"--custom-advantage-function-path"',
+        '"--save-debug-train-data"',
         "if args.custom_config_path:",
         'args.use_critic = args.advantage_estimator == "ppo"',
+    ),
+    "slime/utils/train_dump_utils.py": (
+        'rollout_data=rollout_data',
+        'args.save_debug_train_data',
+    ),
+    "slime/backends/megatron_utils/model.py": (
+        'args.ci_save_grad_norm.format(',
+        'torch.save(grad_norm, ci_save_grad_norm_path)',
     ),
 }
 

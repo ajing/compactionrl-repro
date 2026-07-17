@@ -64,7 +64,7 @@ def inspect_image() -> dict:
         "integration_import": [
             sys.executable,
             "-c",
-            "import sys; sys.path[:0]=['/workspace/compactionrl-repro','/workspace/compactionrl-repro/src']; from integrations.slime.rollout import generate; from compactionrl.adapters.slime import compactionrl_advantages; print('ok')",
+            "import sys; sys.path[:0]=['/workspace/compactionrl-repro','/workspace/compactionrl-repro/src']; from integrations.slime.rollout import generate; from compactionrl.adapters.slime import compactionrl_advantages; from scripts.audit_slime_e2e import audit_payloads; print('ok')",
         ],
     }
     output = {}
@@ -156,6 +156,7 @@ def run_one_batch() -> dict:
             "ROLLOUT_BATCH_SIZE": "4",
             "GLOBAL_BATCH_SIZE": "4",
             "SAVE_DEBUG_ROLLOUTS": "1",
+            "SAVE_INTERVAL": "1",
             "TOTAL_GPUS": "4",
             "ACTOR_GPUS": "1",
             "ROLLOUT_GPUS": "2",
@@ -194,10 +195,59 @@ def run_one_batch() -> dict:
     return payload
 
 
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def audit_one_batch() -> dict:
+    import json
+    import subprocess
+
+    run_dir = "/results/one_batch"
+    checkpoint_dir = f"{run_dir}/checkpoints"
+    audit_path = f"{run_dir}/e2e_audit.json"
+    audit_log_path = f"{run_dir}/e2e_audit.log"
+    command = [
+        NATIVE_PYTHON,
+        "/workspace/compactionrl-repro/scripts/audit_slime_e2e.py",
+        "--rollout-dump",
+        f"{checkpoint_dir}/rollout_0.pt",
+        "--train-dump",
+        f"{checkpoint_dir}/train_0_rank_0.pt",
+        "--grad-norm-glob",
+        f"{checkpoint_dir}/grad_norm_*_0_*.pt",
+        "--checkpoint-dir",
+        checkpoint_dir,
+        "--output",
+        audit_path,
+    ]
+    environment = {
+        **__import__("os").environ,
+        "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+    }
+    with open(audit_log_path, "w", encoding="utf-8") as log:
+        completed = subprocess.run(
+            command,
+            text=True,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            env=environment,
+        )
+    results.commit()
+    if not __import__("os").path.exists(audit_path):
+        raise RuntimeError(f"E2E audit produced no report; inspect {audit_log_path}")
+    with open(audit_path, "r", encoding="utf-8") as handle:
+        report = json.load(handle)
+    print(json.dumps(report, indent=2, sort_keys=True))
+    if completed.returncode != 0 or not report.get("passed"):
+        raise RuntimeError(f"E2E audit failed; inspect {audit_path} and {audit_log_path}")
+    return report
+
+
 @app.local_entrypoint()
 def main(mode: str = "inspect", confirm: str = "") -> None:
     if mode == "inspect":
         print(inspect_image.remote())
+        return
+    if mode == "audit":
+        print(audit_one_batch.remote())
         return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
@@ -207,5 +257,6 @@ def main(mode: str = "inspect", confirm: str = "") -> None:
         print(prepare_model.remote())
     elif mode == "one-batch":
         print(run_one_batch.remote())
+        print(audit_one_batch.remote())
     else:
         raise SystemExit(f"unknown mode: {mode}")

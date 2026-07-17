@@ -116,6 +116,11 @@
       "passed": true
     },
     {
+      "contract": "\"--save-debug-train-data\"",
+      "file": "slime/utils/arguments.py",
+      "passed": true
+    },
+    {
       "contract": "if args.custom_config_path:",
       "file": "slime/utils/arguments.py",
       "passed": true
@@ -123,6 +128,26 @@
     {
       "contract": "args.use_critic = args.advantage_estimator == \"ppo\"",
       "file": "slime/utils/arguments.py",
+      "passed": true
+    },
+    {
+      "contract": "rollout_data=rollout_data",
+      "file": "slime/utils/train_dump_utils.py",
+      "passed": true
+    },
+    {
+      "contract": "args.save_debug_train_data",
+      "file": "slime/utils/train_dump_utils.py",
+      "passed": true
+    },
+    {
+      "contract": "args.ci_save_grad_norm.format(",
+      "file": "slime/backends/megatron_utils/model.py",
+      "passed": true
+    },
+    {
+      "contract": "torch.save(grad_norm, ci_save_grad_norm_path)",
+      "file": "slime/backends/megatron_utils/model.py",
       "passed": true
     }
   ]

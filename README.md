@@ -123,6 +123,7 @@ src/compactionrl/adapters/slime.py   optional public-slime advantage hook
 integrations/slime/rollout.py        slime custom compact rollout
 integrations/slime/run_*.sh          pinned configurable-GPU PPO launcher
 integrations/slime/modal_e2e.py      official-image Modal preflight and E2E
+scripts/audit_slime_e2e.py           independent live-artifact E2E gate
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
 experiments/long_horizon_memory_chain.py  96-step multi-compaction experiment
 src/compactionrl/simulation.py       deterministic environment and verifier

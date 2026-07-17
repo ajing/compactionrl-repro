@@ -16,6 +16,7 @@ NUM_CRITIC_ONLY_STEPS="${NUM_CRITIC_ONLY_STEPS:-50}"
 ROLLOUT_BATCH_SIZE="${ROLLOUT_BATCH_SIZE:-32}"
 GLOBAL_BATCH_SIZE="${GLOBAL_BATCH_SIZE:-32}"
 SAVE_DEBUG_ROLLOUTS="${SAVE_DEBUG_ROLLOUTS:-0}"
+SAVE_INTERVAL="${SAVE_INTERVAL:-100}"
 TOTAL_GPUS="${TOTAL_GPUS:-8}"
 ACTOR_GPUS="${ACTOR_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
@@ -44,7 +45,7 @@ CKPT_ARGS=(
   --hf-checkpoint "${HF_CHECKPOINT}"
   --ref-load "${TORCH_DIST_CHECKPOINT}"
   --save "${SAVE_DIR}"
-  --save-interval 100
+  --save-interval "${SAVE_INTERVAL}"
 )
 
 ROLLOUT_ARGS=(
@@ -67,6 +68,8 @@ ROLLOUT_ARGS=(
 )
 if [[ "${SAVE_DEBUG_ROLLOUTS}" == "1" ]]; then
   ROLLOUT_ARGS+=(--save-debug-rollout-data "${SAVE_DIR}/rollout_{rollout_id}.pt")
+  ROLLOUT_ARGS+=(--save-debug-train-data "${SAVE_DIR}/train_{rollout_id}_rank_{rank}.pt")
+  ROLLOUT_ARGS+=(--ci-save-grad-norm "${SAVE_DIR}/grad_norm_{role}_{rollout_id}_{step_id}.pt")
 fi
 
 PPO_ARGS=(

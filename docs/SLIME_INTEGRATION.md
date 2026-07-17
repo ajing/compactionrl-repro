@@ -172,6 +172,25 @@ integration imports, and the exact pinned slime commit. Modal itself uses an
 injected Python 3.11 control runtime, so GPU subprocesses explicitly use
 `/usr/bin/python3`, the image's dependency-complete Python 3.12 runtime.
 
+The one-batch entrypoint automatically runs a CPU post-hoc audit after the GPU
+job. It independently checks the live execution-summary-execution path, shared
+rollout/reward contract, summary and observation masks, saved actor/critic
+gradient norms, checkpoint creation, and numerical parity between slime's
+saved advantages/returns and `compactionrl.advantages.cross_trajectory_gae`.
+It exits non-zero if any gate fails. Re-run only the audit without GPU with:
+
+```bash
+uvx --from modal modal run integrations/slime/modal_e2e.py --mode audit
+```
+
+Download the complete evidence bundle with:
+
+```bash
+mkdir -p results/modal/one_batch
+uvx --from modal modal volume get compactionrl-results /one_batch \
+  results/modal/one_batch --force
+```
+
 ## 6. Upstream changes still worth making
 
 The cleanest slime contribution would add explicit training-side segment
@@ -206,7 +225,7 @@ Run the pinned source and real-`Sample` compatibility probe:
 python3 scripts/check_slime_compat.py --slime-root /path/to/slime
 ```
 
-The committed `results/slime_compatibility.json` records all 19 source
+The committed `results/slime_compatibility.json` records all pinned source
 contracts plus a runtime construction of three siblings using upstream's real
 `slime.utils.types.Sample` class.
 
