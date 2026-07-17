@@ -135,10 +135,9 @@ RUNTIME_ENV_JSON="$(
   "${PYTHON_BIN}" -c 'import json, os; print(json.dumps({"env_vars": {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], os.environ["REPRO_ROOT"]]), "CUDA_DEVICE_MAX_CONNECTIONS": "1", "NCCL_NVLS_ENABLE": os.environ.get("NCCL_NVLS_ENABLE", "0")}}))'
 )"
 
-cd "${SLIME_ROOT}"
 "${RAY_BIN}" job submit --address="http://${MASTER_ADDR_VALUE}:8265" \
   --runtime-env-json="${RUNTIME_ENV_JSON}" \
-  -- "${PYTHON_BIN}" train.py \
+  -- "${PYTHON_BIN}" "${SLIME_ROOT}/train.py" \
   "${MODEL_ARGS[@]}" \
   "${CKPT_ARGS[@]}" \
   "${ROLLOUT_ARGS[@]}" \

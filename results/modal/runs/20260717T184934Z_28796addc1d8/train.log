@@ -1,0 +1,48 @@
+2026-07-17 18:49:41,887	INFO usage_lib.py:448 -- Usage stats collection is disabled.
+2026-07-17 18:49:41,889	INFO scripts.py:1042 -- [37mLocal node IP[39m: [1m172.20.0.77[22m
+2026-07-17 18:49:49,715	SUCC scripts.py:1081 -- [32m--------------------[39m
+2026-07-17 18:49:49,715	SUCC scripts.py:1082 -- [32mRay runtime started.[39m
+2026-07-17 18:49:49,716	SUCC scripts.py:1083 -- [32m--------------------[39m
+2026-07-17 18:49:49,717	INFO scripts.py:1085 -- [36mNext steps[39m
+2026-07-17 18:49:49,717	INFO cli_output_helpers.py:16 -- [2mNote: The following commands are intended for use on[22m
+2026-07-17 18:49:49,718	INFO cli_output_helpers.py:17 -- [2mthe head node or within the cluster network.[22m
+2026-07-17 18:49:49,718	INFO scripts.py:1089 -- To add another node to this Ray cluster, run
+2026-07-17 18:49:49,719	INFO scripts.py:1092 -- [1m  ray start --address='172.20.0.77:6379'[22m
+2026-07-17 18:49:49,719	INFO scripts.py:1103 -- To connect to this Ray cluster:
+2026-07-17 18:49:49,720	INFO scripts.py:1105 -- [35mimport[39m[26m ray
+2026-07-17 18:49:49,720	INFO scripts.py:1106 -- ray[35m.[39m[26minit(_node_ip_address[35m=[39m[26m[33m'172.20.0.77'[39m[26m)
+2026-07-17 18:49:49,721	INFO scripts.py:1120 -- To submit a Ray job using the Ray Jobs CLI:
+2026-07-17 18:49:49,721	INFO scripts.py:1121 -- [1m  RAY_API_SERVER_ADDRESS='http://127.0.0.1:8265' ray job submit --working-dir . -- python my_script.py[22m
+2026-07-17 18:49:49,721	INFO scripts.py:1130 -- See https://docs.ray.io/en/latest/cluster/running-applications/job-submission/index.html 
+2026-07-17 18:49:49,722	INFO scripts.py:1134 -- for more information on submitting Ray jobs to the Ray cluster.
+2026-07-17 18:49:49,722	INFO scripts.py:1139 -- To terminate the Ray runtime, run
+2026-07-17 18:49:49,723	INFO scripts.py:1140 -- [1m  ray stop[22m
+2026-07-17 18:49:49,723	INFO scripts.py:1143 -- To view the status of the cluster, use
+2026-07-17 18:49:49,723	INFO scripts.py:1144 --   [1mray status[22m[26m
+2026-07-17 18:49:49,724	INFO scripts.py:1148 -- To monitor and debug Ray, view the dashboard at 
+2026-07-17 18:49:49,724	INFO scripts.py:1149 --   [1m127.0.0.1:8265[22m[26m
+2026-07-17 18:49:49,725	INFO scripts.py:1156 -- [4mIf connection to the dashboard fails, check your firewall settings and network configuration.[24m
+2026-07-17 18:49:53,686	INFO cli.py:42 -- [37mJob submission server address[39m: [1mhttp://127.0.0.1:8265[22m
+2026-07-17 18:49:56,488	SUCC cli.py:66 -- [32m-------------------------------------------------------[39m
+2026-07-17 18:49:56,489	SUCC cli.py:67 -- [32mJob 'raysubmit_w3wrgYi6GKbY9H6d' submitted successfully[39m
+2026-07-17 18:49:56,489	SUCC cli.py:68 -- [32m-------------------------------------------------------[39m
+2026-07-17 18:49:56,490	INFO cli.py:330 -- [36mNext steps[39m
+2026-07-17 18:49:56,491	INFO cli.py:331 -- Query the logs of the job:
+2026-07-17 18:49:56,491	INFO cli.py:333 -- [1mray job logs raysubmit_w3wrgYi6GKbY9H6d[22m
+2026-07-17 18:49:56,491	INFO cli.py:335 -- Query the status of the job:
+2026-07-17 18:49:56,492	INFO cli.py:337 -- [1mray job status raysubmit_w3wrgYi6GKbY9H6d[22m
+2026-07-17 18:49:56,492	INFO cli.py:339 -- Request the job to be stopped:
+2026-07-17 18:49:56,493	INFO cli.py:341 -- [1mray job stop raysubmit_w3wrgYi6GKbY9H6d[22m
+2026-07-17 18:49:56,498	INFO cli.py:351 -- Tailing logs until the job exits (disable with --no-wait):
+2026-07-17 18:49:56,106	INFO job_manager.py:583 -- Runtime env is setting up.
+Running entrypoint for job raysubmit_w3wrgYi6GKbY9H6d: /usr/bin/python3 train.py --swiglu --num-layers 24 --hidden-size 896 --ffn-hidden-size 4864 --num-attention-heads 14 --use-rotary-position-embeddings --disable-bias-linear --add-qkv-bias --normalization RMSNorm --norm-epsilon 1e-6 --rotary-base 1000000 --group-query-attention --num-query-groups 2 --vocab-size 151936 --hf-checkpoint /models/Qwen2.5-0.5B-Instruct --ref-load /models/Qwen2.5-0.5B-Instruct_torch_dist --save /results/runs/20260717T184934Z_28796addc1d8/checkpoints --save-interval 1 --prompt-data /workspace/compactionrl-repro/data/synthetic/train.jsonl --input-key prompt --label-key label --metadata-key metadata --apply-chat-template --rollout-shuffle --custom-generate-function-path integrations.slime.rollout.generate --custom-config-path /workspace/compactionrl-repro/integrations/slime/compactionrl.yaml --num-rollout 1 --rollout-batch-size 4 --n-samples-per-prompt 1 --rollout-max-context-len 512 --rollout-max-response-len 512 --rollout-temperature 1.0 --rollout-top-p 1.0 --global-batch-size 4 --save-debug-rollout-data '/results/runs/20260717T184934Z_28796addc1d8/checkpoints/rollout_{rollout_id}.pt' --save-debug-train-data '/results/runs/20260717T184934Z_28796addc1d8/checkpoints/train_{rollout_id}_rank_{rank}.pt' --ci-save-grad-norm '/results/runs/20260717T184934Z_28796addc1d8/checkpoints/grad_norm_{role}_{rollout_id}_{step_id}.pt' --advantage-estimator ppo --custom-advantage-function-path compactionrl.adapters.slime:compactionrl_advantages --calculate-per-token-loss --gamma 1.0 --kl-coef 0.0 --kl-loss-coef 0.0 --entropy-coef 0.0 --eps-clip 0.2 --eps-clip-high 0.2 --value-clip 0.2 --num-critic-only-steps 0 --optimizer adam --lr 2e-6 --lr-decay-style constant --weight-decay 0.0 --adam-beta1 0.9 --adam-beta2 0.98 --clip-grad 1.0 --actor-num-nodes 1 --actor-num-gpus-per-node 1 --rollout-num-gpus 2 --tensor-model-parallel-size 1 --pipeline-model-parallel-size 1 --context-parallel-size 1 --expert-model-parallel-size 1 --expert-tensor-parallel-size 1 --sequence-parallel --use-dynamic-batch-size --max-tokens-per-gpu 4096 --rollout-num-gpus-per-engine 1 --sglang-mem-fraction-static 0.65 --megatron-config-path /workspace/compactionrl-repro/integrations/slime/megatron_roles.yaml --attention-dropout 0.0 --hidden-dropout 0.0 --accumulate-allreduce-grads-in-fp32 --attention-softmax-in-fp32 --attention-backend flash
+/usr/bin/python3: can't open file '/root/train.py': [Errno 2] No such file or directory
+2026-07-17 18:50:04,546	INFO sdk.py:519 -- WebSocket closed for job raysubmit_w3wrgYi6GKbY9H6d with close code 1000
+2026-07-17 18:50:04,554	ERR cli.py:74 -- [31m---------------------------------------[39m
+2026-07-17 18:50:04,555	ERR cli.py:75 -- [31mJob 'raysubmit_w3wrgYi6GKbY9H6d' failed[39m
+2026-07-17 18:50:04,555	ERR cli.py:76 -- [31m---------------------------------------[39m
+2026-07-17 18:50:04,556	INFO cli.py:89 -- Status message: Job entrypoint command failed with exit code 2, last available logs (truncated to 20,000 chars):
+2026-07-17 18:49:56,106	INFO job_manager.py:583 -- Runtime env is setting up.
+Running entrypoint for job raysubmit_w3wrgYi6GKbY9H6d: /usr/bin/python3 train.py --swiglu --num-layers 24 --hidden-size 896 --ffn-hidden-size 4864 --num-attention-heads 14 --use-rotary-position-embeddings --disable-bias-linear --add-qkv-bias --normalization RMSNorm --norm-epsilon 1e-6 --rotary-base 1000000 --group-query-attention --num-query-groups 2 --vocab-size 151936 --hf-checkpoint /models/Qwen2.5-0.5B-Instruct --ref-load /models/Qwen2.5-0.5B-Instruct_torch_dist --save /results/runs/20260717T184934Z_28796addc1d8/checkpoints --save-interval 1 --prompt-data /workspace/compactionrl-repro/data/synthetic/train.jsonl --input-key prompt --label-key label --metadata-key metadata --apply-chat-template --rollout-shuffle --custom-generate-function-path integrations.slime.rollout.generate --custom-config-path /workspace/compactionrl-repro/integrations/slime/compactionrl.yaml --num-rollout 1 --rollout-batch-size 4 --n-samples-per-prompt 1 --rollout-max-context-len 512 --rollout-max-response-len 512 --rollout-temperature 1.0 --rollout-top-p 1.0 --global-batch-size 4 --save-debug-rollout-data '/results/runs/20260717T184934Z_28796addc1d8/checkpoints/rollout_{rollout_id}.pt' --save-debug-train-data '/results/runs/20260717T184934Z_28796addc1d8/checkpoints/train_{rollout_id}_rank_{rank}.pt' --ci-save-grad-norm '/results/runs/20260717T184934Z_28796addc1d8/checkpoints/grad_norm_{role}_{rollout_id}_{step_id}.pt' --advantage-estimator ppo --custom-advantage-function-path compactionrl.adapters.slime:compactionrl_advantages --calculate-per-token-loss --gamma 1.0 --kl-coef 0.0 --kl-loss-coef 0.0 --entropy-coef 0.0 --eps-clip 0.2 --eps-clip-high 0.2 --value-clip 0.2 --num-critic-only-steps 0 --optimizer adam --lr 2e-6 --lr-decay-style constant --weight-decay 0.0 --adam-beta1 0.9 --adam-beta2 0.98 --clip-grad 1.0 --actor-num-nodes 1 --actor-num-gpus-per-node 1 --rollout-num-gpus 2 --tensor-model-parallel-size 1 --pipeline-model-parallel-size 1 --context-parallel-size 1 --expert-model-parallel-size 1 --expert-tensor-parallel-size 1 --sequence-parallel --use-dynamic-batch-size --max-tokens-per-gpu 4096 --rollout-num-gpus-per-engine 1 --sglang-mem-fraction-static 0.65 --megatron-config-path /workspace/compactionrl-repro/integrations/slime/megatron_roles.yaml --attention-dropout 0.0 --hidden-dropout 0.0 --accumulate-allreduce-grads-in-fp32 --attention-softmax-in-fp32 --attention-backend flash
+/usr/bin/python3: can't open file '/root/train.py': [Errno 2] No such file or directory
+
