@@ -1,0 +1,54 @@
+{
+  "hf_cli": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "/usr/local/bin/hf\n#!/usr/bin/python3"
+  },
+  "integration_import": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "ok"
+  },
+  "megatron_path": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "/root/Megatron-LM"
+  },
+  "modal_python": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "Python 3.11.5"
+  },
+  "modal_task_id": "ta-01KXRGKWQTJMSJ02HQQKWRS7PR",
+  "native_python": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "Python 3.12.3"
+  },
+  "passed": true,
+  "python_paths": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "lrwxrwxrwx 1 root root      19 Jun 11 09:21 /usr/bin/python -> /usr/bin/python3.12\nlrwxrwxrwx 1 root root      25 Jun 11 09:20 /usr/bin/python3 -> /etc/alternatives/python3\n-rwxr-xr-x 1 root root 8020928 Mar 23 19:04 /usr/bin/python3.12\nlrwxrwxrwx 1 root root      34 Mar 23 19:04 /usr/bin/python3.12-config -> x86_64-linux-gnu-python3.12-config\nlrwxrwxrwx 1 root root      17 Nov 12  2025 /usr/bin/python3-config -> python3.12-config\nlrwxrwxrwx 1 root root      22 Jul 17 16:55 /usr/local/bin/python -> /usr/local/bin/python3\n-rwxrwxr-x 1 root root   20944 Jul 17 16:48 /usr/local/bin/python3\n-rwxrwxr-x 1 root root   20944 Jul 17 16:48 /usr/local/bin/python3.11\n-rwxrwxr-x 1 root root    3145 Jul 17 16:48 /usr/local/bin/python3.11-config\n-rwxrwxr-x 1 root root    3145 Jul 17 16:48 /usr/local/bin/python3-config\n-rwxr-xr-x 1 root root     211 Jun 11 09:32 /usr/local/bin/python-argcomplete-check-easy-install-script"
+  },
+  "ray": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "2.56.0"
+  },
+  "sglang": {
+    "returncode": 0,
+    "stderr": "/usr/local/lib/python3.12/dist-packages/torchao/quantization/quant_api.py:1731: SyntaxWarning: invalid escape sequence '\\.'\n  \"\"\"Configuration class for applying different quantization configs to modules or parameters based on their fully qualified names (FQNs).",
+    "stdout": "0.5.13"
+  },
+  "slime_commit": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "fb42ae456fac8166afb604f13b30d22bb3c75053"
+  },
+  "torch": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "2.11.0+cu129"
+  }
+}

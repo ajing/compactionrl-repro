@@ -33,8 +33,8 @@ several infrastructure details are not public.
 - An out-of-tree integration for pinned public `slime`: native compact
   `list[Sample]` rollout generation, exact token provenance, verifier rewards,
   chronological segment recovery, a custom advantage hook, and an 8-GPU PPO
-  launcher. Source/API compatibility is validated; live CUDA execution remains
-  pending.
+  launcher. Source/API compatibility and the official slime container runtime
+  are validated; live CUDA execution remains pending.
 
 ## Quick start
 
@@ -121,13 +121,15 @@ src/compactionrl/compaction.py       trigger and context reconstruction
 src/compactionrl/losses.py           token-level PPO reducer and ablation
 src/compactionrl/adapters/slime.py   optional public-slime advantage hook
 integrations/slime/rollout.py        slime custom compact rollout
-integrations/slime/run_*.sh          pinned 8-GPU PPO launcher
+integrations/slime/run_*.sh          pinned configurable-GPU PPO launcher
+integrations/slime/modal_e2e.py      official-image Modal preflight and E2E
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
 experiments/long_horizon_memory_chain.py  96-step multi-compaction experiment
 src/compactionrl/simulation.py       deterministic environment and verifier
 data/synthetic/*.jsonl               240/60/60 generated task splits
 configs/                             reported settings and debug presets
 results/long_horizon_memory_chain.*  measured multi-seed result and path trace
+results/modal/image_inspection.json  measured official-image runtime preflight
 tests/                               deterministic algorithm tests
 docs/TECHNICAL_ANALYSIS.md           deep report analysis and disclosure gaps
 docs/SLIME_INTEGRATION.md            integration contract and launch sketch

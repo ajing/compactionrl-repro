@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # First live CompactionRL integration run on current THUDM/slime.
-# Requires 8 visible NVIDIA GPUs: actor TP2 + critic TP2 + four rollout GPUs.
+# Defaults to 8 GPUs (actor TP2 + critic TP2 + four rollout GPUs), but supports
+# a 4-GPU actor1 + critic1 + rollout2 plumbing run via environment variables.
 set -euo pipefail
 
 REPRO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -15,6 +16,20 @@ NUM_CRITIC_ONLY_STEPS="${NUM_CRITIC_ONLY_STEPS:-50}"
 ROLLOUT_BATCH_SIZE="${ROLLOUT_BATCH_SIZE:-32}"
 GLOBAL_BATCH_SIZE="${GLOBAL_BATCH_SIZE:-32}"
 SAVE_DEBUG_ROLLOUTS="${SAVE_DEBUG_ROLLOUTS:-0}"
+TOTAL_GPUS="${TOTAL_GPUS:-8}"
+ACTOR_GPUS="${ACTOR_GPUS:-2}"
+ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
+TENSOR_PARALLEL_SIZE="${TENSOR_PARALLEL_SIZE:-${ACTOR_GPUS}}"
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+
+if (( 2 * ACTOR_GPUS + ROLLOUT_GPUS != TOTAL_GPUS )); then
+  echo "GPU split must satisfy actor + critic + rollout = total" >&2
+  exit 2
+fi
+if (( TENSOR_PARALLEL_SIZE != ACTOR_GPUS )); then
+  echo "This integration requires actor/critic DP=1, so TP must equal actor GPUs" >&2
+  exit 2
+fi
 
 PINNED_COMMIT="$(tr -d '[:space:]' < "${REPRO_ROOT}/integrations/slime/UPSTREAM_PIN")"
 ACTUAL_COMMIT="$(git -C "${SLIME_ROOT}" rev-parse HEAD)"
@@ -80,9 +95,9 @@ OPTIMIZER_ARGS=(
 
 PARALLEL_ARGS=(
   --actor-num-nodes 1
-  --actor-num-gpus-per-node 2
-  --rollout-num-gpus 4
-  --tensor-model-parallel-size 2
+  --actor-num-gpus-per-node "${ACTOR_GPUS}"
+  --rollout-num-gpus "${ROLLOUT_GPUS}"
+  --tensor-model-parallel-size "${TENSOR_PARALLEL_SIZE}"
   --pipeline-model-parallel-size 1
   --context-parallel-size 1
   --expert-model-parallel-size 1
@@ -108,17 +123,17 @@ MISC_ARGS=(
 
 export MASTER_ADDR="${MASTER_ADDR:-127.0.0.1}"
 export PYTHONUNBUFFERED=1
-ray start --head --node-ip-address "${MASTER_ADDR}" --num-gpus 8 --disable-usage-stats
+"${PYTHON_BIN}" -m ray start --head --node-ip-address "${MASTER_ADDR}" --num-gpus "${TOTAL_GPUS}" --disable-usage-stats
 
 RUNTIME_ENV_JSON="$(
   REPRO_ROOT="${REPRO_ROOT}" SLIME_ROOT="${SLIME_ROOT}" MEGATRON_ROOT="${MEGATRON_ROOT}" \
-  python3 -c 'import json, os; print(json.dumps({"env_vars": {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], os.environ["REPRO_ROOT"]]), "CUDA_DEVICE_MAX_CONNECTIONS": "1"}}))'
+  "${PYTHON_BIN}" -c 'import json, os; print(json.dumps({"env_vars": {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], os.environ["REPRO_ROOT"]]), "CUDA_DEVICE_MAX_CONNECTIONS": "1"}}))'
 )"
 
 cd "${SLIME_ROOT}"
-ray job submit --address="http://${MASTER_ADDR}:8265" \
+"${PYTHON_BIN}" -m ray job submit --address="http://${MASTER_ADDR}:8265" \
   --runtime-env-json="${RUNTIME_ENV_JSON}" \
-  -- python3 train.py \
+  -- "${PYTHON_BIN}" train.py \
   "${MODEL_ARGS[@]}" \
   "${CKPT_ARGS[@]}" \
   "${ROLLOUT_ARGS[@]}" \

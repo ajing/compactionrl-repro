@@ -139,6 +139,37 @@ Also set `SAVE_DEBUG_ROLLOUTS=1` to retain the audit batch. The launcher pins
 the upstream commit before starting Ray; rollout dumps are disabled by default
 to avoid writing one large file per update.
 
+### Modal path
+
+The same preflight can run in the official slime image on Modal. CPU-only image
+inspection does not allocate a GPU:
+
+```bash
+uvx --from modal modal run integrations/slime/modal_e2e.py --mode inspect
+```
+
+GPU steps require an explicit spend acknowledgement:
+
+```bash
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode prepare --confirm spend_modal_credits
+
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode one-batch --confirm spend_modal_credits
+```
+
+The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
+the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result
+artifacts persist in the `compactionrl-models` and `compactionrl-results`
+volumes.
+
+The committed `results/modal/image_inspection.json` is the CPU-side preflight
+record. It verifies the official image's native Python 3.12.3 environment,
+Ray 2.56.0, SGLang 0.5.13, PyTorch 2.11.0+cu129, Megatron-LM checkout, custom
+integration imports, and the exact pinned slime commit. Modal itself uses an
+injected Python 3.11 control runtime, so GPU subprocesses explicitly use
+`/usr/bin/python3`, the image's dependency-complete Python 3.12 runtime.
+
 ## 6. Upstream changes still worth making
 
 The cleanest slime contribution would add explicit training-side segment
@@ -178,8 +209,6 @@ contracts plus a runtime construction of three siblings using upstream's real
 `slime.utils.types.Sample` class.
 
 Before expensive training, dump one live logical rollout and verify:
-
-Dump one logical rollout and verify:
 
 ```text
 segment order:        execution, summary, execution, ...
