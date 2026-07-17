@@ -1,0 +1,379 @@
+"""slime-native compact rollout for the synthetic memory environment.
+
+Configure with::
+
+    --custom-generate-function-path integrations.slime.rollout.generate
+
+The function returns chronological ``list[Sample]`` siblings. Execution and
+summary generations are separate training samples with a shared ``rollout_id``
+and terminal verifier reward. Copied summaries and recent-tail tokens are
+prompt-side context in later siblings and therefore never receive loss twice.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import zlib
+from typing import Any, Callable, Iterable, Sequence
+
+from compactionrl.simulation import SyntheticMemoryEnv
+
+
+SEGMENT_INDEX_STRIDE = 1000
+
+
+def extract_command(text: str) -> str:
+    """Extract one console command without rewriting model-generated tokens."""
+    for line in text.splitlines():
+        command = line.strip()
+        if command:
+            return command
+    return text.strip()
+
+
+def logical_rollout_id(sample) -> int:
+    if sample.rollout_id is not None:
+        return int(sample.rollout_id)
+    if sample.index is not None:
+        return int(sample.index)
+    task_id = str((sample.metadata or {}).get("task_id", "missing-task-id"))
+    return zlib.crc32(task_id.encode("utf-8"))
+
+
+def chronological_sample_index(rollout_id: int, segment_order: int) -> int:
+    if segment_order < 0 or segment_order >= SEGMENT_INDEX_STRIDE:
+        raise ValueError("segment order is outside the reserved index stride")
+    return rollout_id * SEGMENT_INDEX_STRIDE + segment_order
+
+
+def reconstruct_prompt_ids(
+    *,
+    original_prompt_ids: Sequence[int],
+    resume_ids: Sequence[int],
+    atomic_steps: Sequence[Sequence[int]],
+    keep_recent_steps: int,
+    context_budget: int,
+) -> tuple[list[int], int]:
+    """Build original goal + compacted state + the newest fitting atomic tail."""
+    if keep_recent_steps < 0:
+        raise ValueError("keep_recent_steps cannot be negative")
+    prefix = list(original_prompt_ids) + list(resume_ids)
+    if len(prefix) > context_budget:
+        raise ValueError("original prompt and generated summary exceed context budget")
+    maximum = min(keep_recent_steps, len(atomic_steps))
+    for keep in range(maximum, -1, -1):
+        tail = [token for step in atomic_steps[len(atomic_steps) - keep :] for token in step]
+        candidate = prefix + tail
+        if len(candidate) <= context_budget:
+            return candidate, keep
+    raise AssertionError("the prefix-only fit check makes this unreachable")
+
+
+def validate_compact_samples(samples: Sequence[Any]) -> None:
+    if not samples:
+        raise ValueError("compact rollout produced no training segments")
+    rollout_ids = {sample.rollout_id for sample in samples}
+    if None in rollout_ids or len(rollout_ids) != 1:
+        raise ValueError("all compact siblings must share one non-null rollout_id")
+    sample_indices = [int(sample.index) for sample in samples]
+    if sample_indices != sorted(sample_indices) or len(set(sample_indices)) != len(sample_indices):
+        raise ValueError("compact sibling Sample.index values must encode chronological order")
+    rewards = {float(sample.reward) for sample in samples}
+    if len(rewards) != 1:
+        raise ValueError("all compact siblings must share the terminal task reward")
+    for sample in samples:
+        if sample.response_length != len(sample.loss_mask or []):
+            raise ValueError("response_length and loss_mask are misaligned")
+        if sample.response_length != len(sample.rollout_log_probs or []):
+            raise ValueError("response_length and behavior log-probabilities are misaligned")
+        if sum(sample.loss_mask or []) <= 0:
+            raise ValueError("every compact sibling needs a sampled policy token")
+
+
+def _encode_prompt(tokenizer, prompt) -> list[int]:
+    if isinstance(prompt, list):
+        return list(
+            tokenizer.apply_chat_template(
+                prompt,
+                tokenize=True,
+                add_generation_prompt=True,
+            )
+        )
+    return list(tokenizer.encode(str(prompt), add_special_tokens=False))
+
+
+def _encode_text(tokenizer, text: str) -> list[int]:
+    return list(tokenizer.encode(text, add_special_tokens=False))
+
+
+def _new_segment(
+    base_sample,
+    *,
+    prompt_ids: Sequence[int],
+    tokenizer,
+    rollout_id: int,
+    segment_order: int,
+    segment_kind: str,
+):
+    segment = copy.copy(base_sample)
+    segment.prompt = tokenizer.decode(list(prompt_ids), skip_special_tokens=False)
+    segment.tokens = list(prompt_ids)
+    segment.response = ""
+    segment.response_length = 0
+    segment.loss_mask = []
+    segment.rollout_log_probs = []
+    segment.rollout_top_p_token_ids = None
+    segment.rollout_top_p_token_offsets = None
+    segment.rollout_routed_experts = None
+    segment.weight_versions = []
+    segment.reward = None
+    segment.remove_sample = False
+    segment.rollout_id = rollout_id
+    segment.index = chronological_sample_index(rollout_id, segment_order)
+    segment.metadata = dict(base_sample.metadata or {})
+    segment.metadata.update(
+        {
+            "compactionrl_segment_order": segment_order,
+            "compactionrl_segment_kind": segment_kind,
+            "compactionrl_original_index": base_sample.index,
+        }
+    )
+    segment.train_metadata = {
+        "compactionrl_segment_order": segment_order,
+        "compactionrl_segment_kind": segment_kind,
+    }
+    segment.status = type(base_sample).Status.PENDING
+    return segment
+
+
+async def _sample_tokens(
+    *,
+    post: Callable,
+    url: str,
+    input_ids: Sequence[int],
+    sampling_params: dict[str, Any],
+    max_new_tokens: int,
+    stop: Iterable[str] | None = None,
+) -> tuple[str, list[int], list[float], dict[str, Any]]:
+    params = dict(sampling_params)
+    params["max_new_tokens"] = max(1, int(max_new_tokens))
+    if stop:
+        existing = params.get("stop") or []
+        if isinstance(existing, str):
+            existing = [existing]
+        params["stop"] = list(dict.fromkeys([*existing, *stop]))
+    output = await post(
+        url,
+        {
+            "input_ids": list(input_ids),
+            "sampling_params": params,
+            "return_logprob": True,
+        },
+    )
+    meta = output["meta_info"]
+    token_logprobs = meta.get("output_token_logprobs")
+    if token_logprobs is None:
+        raise RuntimeError("CompactionRL rollout requires SGLang output token log-probabilities")
+    tokens = [int(item[1]) for item in token_logprobs]
+    log_probs = [float(item[0]) for item in token_logprobs]
+    return str(output["text"]), tokens, log_probs, meta
+
+
+def _append_generated(segment, args, text, tokens, log_probs, meta) -> None:
+    segment.append_response_tokens(
+        args,
+        tokens=tokens,
+        log_probs=log_probs,
+        trainable=True,
+        meta_info=meta,
+        text=text,
+        update_terminal_info=False,
+    )
+
+
+def _append_observation(segment, args, tokenizer, observation: str) -> list[int]:
+    text = f"\n<environment>{observation}</environment>\n"
+    tokens = _encode_text(tokenizer, text)
+    segment.append_response_tokens(
+        args,
+        tokens=tokens,
+        trainable=False,
+        text=text,
+        update_terminal_info=False,
+    )
+    return tokens
+
+
+def _environment_from_sample(sample) -> SyntheticMemoryEnv:
+    metadata = dict(sample.metadata or {})
+    if "events" not in metadata or "answer" not in metadata:
+        raise ValueError("synthetic slime rows require metadata.events and metadata.answer")
+    row = {
+        "prompt": sample.prompt,
+        "label": sample.label,
+        "metadata": metadata,
+    }
+    return SyntheticMemoryEnv(row)
+
+
+async def generate(args, sample, sampling_params, evaluation=False):
+    """Run one environment trajectory and return slime training siblings."""
+    if args.partial_rollout:
+        raise ValueError("CompactionRL compact rollouts do not support slime partial_rollout")
+
+    # Imports stay local so the framework-neutral package remains dependency-free.
+    from slime.rollout.sglang_rollout import GenerateState
+    from slime.utils.http_utils import post
+
+    state = GenerateState(args)
+    tokenizer = state.tokenizer
+    url = f"http://{args.sglang_router_ip}:{args.sglang_router_port}/generate"
+    context_budget = int(args.compactionrl_context_budget)
+    trigger_threshold = int(args.compactionrl_trigger_threshold)
+    keep_recent = int(args.compactionrl_keep_recent_steps)
+    max_compactions = int(args.compactionrl_max_compactions)
+    max_turns = int(args.compactionrl_max_turns)
+    action_cap = int(args.compactionrl_action_max_new_tokens)
+    summary_cap = int(args.compactionrl_summary_max_new_tokens)
+
+    if not 0 < trigger_threshold < context_budget:
+        raise ValueError("CompactionRL trigger threshold must be inside the context budget")
+    if action_cap >= trigger_threshold:
+        raise ValueError("action cap must be smaller than trigger threshold to avoid overflow")
+
+    rollout_id = logical_rollout_id(sample)
+    original_prompt_ids = _encode_prompt(tokenizer, sample.prompt)
+    environment = _environment_from_sample(sample)
+    environment.reset()
+    atomic_steps: list[list[int]] = []
+    segments = []
+    segment_order = 0
+    compactions_used = 0
+    final_reward = 0.0
+    current = _new_segment(
+        sample,
+        prompt_ids=original_prompt_ids,
+        tokenizer=tokenizer,
+        rollout_id=rollout_id,
+        segment_order=segment_order,
+        segment_kind="execution",
+    )
+
+    for turn_index in range(max_turns):
+        available = context_budget - len(current.tokens)
+        if available <= 0:
+            current.status = type(sample).Status.TRUNCATED
+            break
+        text, action_tokens, action_log_probs, meta = await _sample_tokens(
+            post=post,
+            url=url,
+            input_ids=current.tokens,
+            sampling_params=sampling_params,
+            max_new_tokens=min(action_cap, available),
+            stop=("\n",),
+        )
+        if meta.get("finish_reason", {}).get("type") == "abort":
+            current.status = type(sample).Status.ABORTED
+            break
+        if not action_tokens:
+            current.status = type(sample).Status.TRUNCATED
+            break
+        _append_generated(current, args, text, action_tokens, action_log_probs, meta)
+
+        result = environment.step(extract_command(text))
+        observation_tokens = _append_observation(current, args, tokenizer, result.observation)
+        atomic_steps.append(list(action_tokens) + observation_tokens)
+        if result.done:
+            final_reward = float(result.reward)
+            current.status = type(sample).Status.COMPLETED
+            break
+
+        remaining = context_budget - len(current.tokens)
+        should_compact = (
+            remaining < trigger_threshold
+            and compactions_used < max_compactions
+            and turn_index + 1 < max_turns
+        )
+        if not should_compact:
+            continue
+
+        current.status = type(sample).Status.COMPLETED
+        segments.append(current)
+        segment_order += 1
+        summary_instruction = "\n<summary_instruction>" + str(args.compactionrl_summary_instruction) + "</summary_instruction>\n"
+        summary_prompt_ids = list(current.tokens) + _encode_text(tokenizer, summary_instruction)
+        summary_available = context_budget - len(summary_prompt_ids)
+        if summary_available <= 0:
+            current.status = type(sample).Status.TRUNCATED
+            break
+
+        summary_segment = _new_segment(
+            sample,
+            prompt_ids=summary_prompt_ids,
+            tokenizer=tokenizer,
+            rollout_id=rollout_id,
+            segment_order=segment_order,
+            segment_kind="summary",
+        )
+        summary_text, summary_tokens, summary_log_probs, summary_meta = await _sample_tokens(
+            post=post,
+            url=url,
+            input_ids=summary_prompt_ids,
+            sampling_params=sampling_params,
+            max_new_tokens=min(summary_cap, summary_available),
+        )
+        if summary_meta.get("finish_reason", {}).get("type") == "abort" or not summary_tokens:
+            summary_segment.status = type(sample).Status.ABORTED
+            segments.append(summary_segment)
+            break
+        _append_generated(
+            summary_segment,
+            args,
+            summary_text,
+            summary_tokens,
+            summary_log_probs,
+            summary_meta,
+        )
+        summary_segment.status = type(sample).Status.COMPLETED
+        segments.append(summary_segment)
+
+        resume_text = "\n" + str(args.compactionrl_resume_template).format(summary=summary_text) + "\n"
+        reconstructed_ids, kept_steps = reconstruct_prompt_ids(
+            original_prompt_ids=original_prompt_ids,
+            resume_ids=_encode_text(tokenizer, resume_text),
+            atomic_steps=atomic_steps,
+            keep_recent_steps=keep_recent,
+            context_budget=context_budget,
+        )
+        summary_segment.metadata["compactionrl_kept_recent_steps"] = kept_steps
+        summary_segment.metadata["compactionrl_dropped_steps"] = len(atomic_steps) - kept_steps
+        compactions_used += 1
+        segment_order += 1
+        current = _new_segment(
+            sample,
+            prompt_ids=reconstructed_ids,
+            tokenizer=tokenizer,
+            rollout_id=rollout_id,
+            segment_order=segment_order,
+            segment_kind="execution",
+        )
+
+    if current.response_length > 0 and current not in segments:
+        if current.status == type(sample).Status.PENDING:
+            current.status = type(sample).Status.COMPLETED
+        segments.append(current)
+
+    for segment in segments:
+        segment.reward = final_reward
+        segment.metadata["compactionrl_compactions_used"] = compactions_used
+        segment.metadata["compactionrl_terminal_reward"] = final_reward
+
+    completed = [
+        segment
+        for segment in segments
+        if segment.status not in {type(sample).Status.ABORTED, type(sample).Status.TRUNCATED}
+    ]
+    if completed:
+        validate_compact_samples(completed)
+    return segments

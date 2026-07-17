@@ -1,0 +1,9 @@
+megatron:
+  - name: default
+    role: actor
+    overrides:
+      lr: 2.0e-6
+  - name: default
+    role: critic
+    overrides:
+      lr: 3.0e-6

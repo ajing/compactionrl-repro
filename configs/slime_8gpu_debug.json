@@ -11,9 +11,11 @@
     "actor_gpus": 2,
     "critic_gpus": 2,
     "rollout_gpus": 4,
-    "tensor_parallel_size": 1,
+    "tensor_parallel_size": 2,
     "context_parallel_size": 1,
-    "note": "Assumption for correctness debugging, not throughput optimization. Reduce context or batch size first on OOM."
+    "actor_data_parallel_size": 1,
+    "critic_data_parallel_size": 1,
+    "note": "Current slime may distribute compact siblings across data-parallel ranks before the custom advantage hook. TP=2 on each two-GPU actor/critic group keeps DP=1 and is required for correctness in this out-of-tree integration."
   },
   "rollout": {
     "context_budget": 512,
@@ -35,7 +37,7 @@
     "critic_learning_rate": 0.000003,
     "critic_pretraining_steps": 50,
     "critic_updates_per_actor_update": 1,
-    "critic_update_note": "Public slime exposes critic-only warmup but not the paper's explicit 2:1 update ratio; start at 1:1 before changing framework scheduling.",
+    "critic_update_note": "Current slime exposes critic-only warmup but not the paper's explicit 2:1 update ratio; start at 1:1 before changing framework scheduling. Critic LR is supplied through integrations/slime/megatron_roles.yaml.",
     "gamma": 1.0,
     "length_adaptive_gae": true,
     "gae_alpha": 1.5,

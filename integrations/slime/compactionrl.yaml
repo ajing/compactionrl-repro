@@ -1,0 +1,17 @@
+# Loaded by slime through --custom-config-path.
+compactionrl_context_budget: 512
+compactionrl_trigger_threshold: 128
+compactionrl_keep_recent_steps: 2
+compactionrl_max_compactions: 2
+compactionrl_max_turns: 40
+compactionrl_action_max_new_tokens: 48
+compactionrl_summary_max_new_tokens: 128
+compactionrl_length_adaptive_lambda: true
+compactionrl_alpha: 1.5
+compactionrl_summary_instruction: >-
+  Create a compact continuation summary. Preserve the requested output keys,
+  the latest authoritative values, ordered milestones, completed reads, and
+  whether END has been observed. Do not invent values. Return only the summary.
+compactionrl_resume_template: >-
+  Continue the original sequential-records task from this compacted state.
+  The compacted state is: {summary}

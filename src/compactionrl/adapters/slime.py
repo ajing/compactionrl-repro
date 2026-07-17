@@ -3,7 +3,7 @@
 This module deliberately imports torch, Megatron, and slime only inside the
 hook, so the framework-neutral package and tests remain dependency-free.
 
-Expected slime contract (audited at commit 680824dd, 2026-07-07):
+Expected slime contract (audited at commit fb42ae45, 2026-07-15):
 
 * each logical rollout returns chronological ``list[Sample]`` segments;
 * siblings share ``Sample.rollout_id`` and the final task reward;
@@ -11,8 +11,9 @@ Expected slime contract (audited at commit 680824dd, 2026-07-07):
 * PPO is enabled, so ``rollout_data['values']`` exists;
 * ``--calculate-per-token-loss`` is enabled outside this hook.
 
-The hook relies on sibling order because slime does not currently transport a
-dedicated segment index to advantage computation.  See docs/SLIME_INTEGRATION.md.
+The rollout integration encodes chronological segment order in ``Sample.index``;
+slime transports it as ``sample_indices`` even when dynamic packing reorders
+samples. See docs/SLIME_INTEGRATION.md.
 """
 
 from __future__ import annotations
@@ -22,6 +23,32 @@ def _length_adaptive_lambda(length: int, alpha: float) -> float:
     if length <= 0:
         raise ValueError("every CompactionRL segment needs an optimized token")
     return 1.0 - 1.0 / (alpha * length)
+
+
+def _ordered_group_indices(rollout_ids, sample_indices=None) -> list[list[int]]:
+    """Group by logical rollout and restore chronological segment order."""
+
+    def as_int(value) -> int:
+        return int(value.item()) if hasattr(value, "item") else int(value)
+
+    groups: dict[int, list[int]] = {}
+    for position, rollout_id in enumerate(rollout_ids):
+        groups.setdefault(as_int(rollout_id), []).append(position)
+
+    if sample_indices is None:
+        return list(groups.values())
+    if len(sample_indices) != len(rollout_ids):
+        raise ValueError("slime sample_indices and rollout_ids are misaligned")
+
+    ordered = []
+    for positions in groups.values():
+        indices = [as_int(sample_indices[position]) for position in positions]
+        if len(set(indices)) != len(indices):
+            raise ValueError("CompactionRL siblings need unique chronological Sample.index values")
+        ordered.append(
+            sorted(positions, key=lambda position: as_int(sample_indices[position]))
+        )
+    return ordered
 
 
 def compactionrl_advantages(args, rollout_data) -> None:
@@ -46,6 +73,7 @@ def compactionrl_advantages(args, rollout_data) -> None:
     scalar_rewards = rollout_data["rewards"]
     loss_masks = rollout_data["loss_masks"]
     rollout_ids = rollout_data["rollout_ids"]
+    sample_indices = rollout_data.get("sample_indices")
     total_lengths = rollout_data["total_lengths"]
     response_lengths = rollout_data["response_lengths"]
     kls = rollout_data["kl"]
@@ -54,6 +82,13 @@ def compactionrl_advantages(args, rollout_data) -> None:
         raise ValueError("slime values and rollout_ids are misaligned")
 
     cp_size = mpu.get_context_parallel_world_size()
+    dp_size = mpu.get_data_parallel_world_size(with_context_parallel=False)
+    if dp_size != 1:
+        raise RuntimeError(
+            "CompactionRL compact siblings may be split across slime data-parallel ranks. "
+            "Use actor/critic DP=1 (for example TP=2 on two GPUs) until slime transports "
+            "whole-rollout advantage metadata across DP ranks."
+        )
     if cp_size > 1:
         from slime.backends.megatron_utils.cp_utils import all_gather_with_cp, slice_log_prob_with_cp
 
@@ -71,10 +106,7 @@ def compactionrl_advantages(args, rollout_data) -> None:
         full_values = values
         full_kls = kls
 
-    groups: dict[int, list[int]] = {}
-    for index, rollout_id in enumerate(rollout_ids):
-        key = int(rollout_id.item()) if hasattr(rollout_id, "item") else int(rollout_id)
-        groups.setdefault(key, []).append(index)
+    groups = _ordered_group_indices(rollout_ids, sample_indices)
 
     use_adaptive = getattr(args, "compactionrl_length_adaptive_lambda", True)
     alpha = float(getattr(args, "compactionrl_alpha", 1.5))
@@ -85,7 +117,7 @@ def compactionrl_advantages(args, rollout_data) -> None:
     output_returns = [None] * len(values)
 
     with torch.no_grad():
-        for indices in groups.values():
+        for indices in groups:
             optimized_counts = [int(loss_masks[index].sum().item()) for index in indices]
             if any(count <= 0 for count in optimized_counts):
                 raise ValueError("every CompactionRL segment must contain an optimized assistant token")

@@ -1,10 +1,11 @@
 # Integrating the reproduction with slime
 
 This guide targets public `THUDM/slime` at commit
-`680824dd5e01a2e83750bf87fc366ec6fa98766c` (2026-07-07). Pin a tested commit;
-the framework is moving quickly. The included hook has not been run on a live
-Megatron/slime cluster in this repository; treat it as an integration prototype
-until the one-batch parity check in section 7 passes.
+`fb42ae456fac8166afb604f13b30d22bb3c75053` (2026-07-15). The repository now
+contains an executable out-of-tree rollout, advantage hook, source-contract
+probe, and 8-GPU launcher. The interfaces and real upstream `Sample` class have
+been validated locally. SGLang/Ray/Megatron execution remains pending because
+this workspace has no CUDA GPUs or model checkpoint.
 
 ## 1. What slime already supplies
 
@@ -55,9 +56,10 @@ segment.rollout_log_probs = behavior_log_probs
 
 Rules:
 
-- Return siblings in chronological order. The adapter must currently infer
-  `segment_index` from list order because public slime does not transport a
-  dedicated segment index into advantage computation.
+- Encode chronology in `Sample.index`. The shipped rollout uses
+  `rollout_id * 1000 + segment_order`; the advantage hook sorts siblings from
+  slime's transported `sample_indices`, so dynamic token packing cannot change
+  logical order.
 - The summary-generation response has mask one. Its later copied appearance in
   the resume prompt has mask zero.
 - Tool/environment text and preserved recent-tail messages have mask zero.
@@ -66,6 +68,12 @@ Rules:
   segment's final enabled token before applying the cross-trajectory shift.
 - Preserve behavior log-probabilities from sampling. Do not decode and
   re-tokenize the response to reconstruct training targets.
+
+Current upstream may place siblings from one rollout on different
+data-parallel ranks. Since a custom advantage hook runs rank-locally, the
+shipped adapter requires actor and critic data parallel size one. The launcher
+uses two-way tensor parallelism on each two-GPU actor/critic group and fails
+fast if the invariant is violated.
 
 ## 3. Advantage hook
 
@@ -79,7 +87,7 @@ Make this repository importable on every actor and critic worker, then add:
 
 The hook:
 
-1. groups samples by `rollout_ids`;
+1. groups samples by `rollout_ids` and sorts by `sample_indices`;
 2. counts enabled tokens from the full loss masks;
 3. computes local GAE on enabled positions;
 4. applies `(gamma * lambda_s) ** N_after`;
@@ -96,77 +104,42 @@ compactionrl_alpha: 1.5
 
 Set the boolean false to use slime's fixed `--lambd` for an ablation.
 
-## 4. Rollout controller sketch
+## 4. Shipped rollout
 
-Use `CompactionController` inside the agent loop but count tokens with the
-served model's actual chat template:
+`integrations/slime/rollout.py` is a real `--custom-generate-function-path`,
+not pseudocode. It:
 
-```python
-controller = CompactionController(
-    CompactionConfig(
-        context_budget=64 * 1024,
-        trigger_threshold=10_240,
-        keep_recent_steps=2,
-        max_compactions=3,
-    ),
-    token_counter=count_rendered_chat_template_tokens,
-)
+1. reads `metadata.events` and `metadata.answer` from each synthetic JSONL row;
+2. calls the active SGLang policy for each `next` or `submit` action;
+3. appends generated tokens with mask one and environment observations with
+   mask zero using slime's `Sample.append_response_tokens`;
+4. triggers when real served-token count leaves fewer than 128 tokens;
+5. samples a separate summary segment from the same policy;
+6. reconstructs `original goal + copied summary + newest fitting k=2 steps`;
+7. returns all execution/summary siblings with one `rollout_id` and verifier
+   reward.
 
-while not done:
-    history = controller.history(system_prompt, original_instruction, steps)
-    if controller.should_compact(history, compactions_used=compaction_count):
-        summary_output = await sample_same_policy(controller.summary_prompt(history))
-        segments.append(export_summary_sample(summary_output))
-        resumed = controller.reconstruct(
-            system_prompt=system_prompt,
-            summary=summary_output.text,
-            steps=steps,
-        )
-        active_messages = resumed.messages
-        compaction_count += 1
-    else:
-        action_output = await sample_same_policy(active_messages)
-        observation = await environment.step(action_output)
-        steps.append(HistoryStep(action_output.message, observation.message))
-        append_to_current_execution_segment(action_output, observation)
-```
+The custom values are loaded from `integrations/slime/compactionrl.yaml`.
 
-The production loop must additionally handle terminal actions, timeouts,
-invalid tool calls, maximum turns, logging, and sandbox cleanup.
+## 5. Launch
 
-## 5. Minimal launch delta
-
-Start from a known-working slime PPO launcher, not the public GLM-5.2 GRPO
-script. The algorithm-specific delta is conceptually:
+The included launcher targets Qwen2.5-0.5B-Instruct on eight GPUs:
 
 ```bash
-ROLLOUT_ARGS+=(
-  --custom-generate-function-path your_package.compaction_rollout:generate
-  --rollout-batch-size 128
-  --n-samples-per-prompt 1
-  --rollout-max-context-len 65536
-  --rollout-max-response-len 10240
-)
-
-PPO_ARGS+=(
-  --advantage-estimator ppo
-  --custom-advantage-function-path compactionrl.adapters.slime:compactionrl_advantages
-  --calculate-per-token-loss
-  --gamma 1.0
-  --eps-clip 0.2  # assumption; the paper does not disclose epsilon
-)
-
-CRITIC_ARGS+=(
-  --critic-load /path/to/critic_checkpoint
-  --critic-lr 3e-6
-  --num-critic-only-steps 50
-)
+export SLIME_ROOT=/path/to/slime
+export MEGATRON_ROOT=/path/to/Megatron-LM
+export HF_CHECKPOINT=/path/to/Qwen2.5-0.5B-Instruct
+export TORCH_DIST_CHECKPOINT=/path/to/Qwen2.5-0.5B-Instruct_torch_dist
+bash integrations/slime/run_qwen25_05b_8gpu.sh
 ```
 
-Do not treat the illustrative epsilon, gamma, or framework defaults as reported
-paper settings. Record them as reproduction assumptions.
+For a one-update plumbing run, set `NUM_ROLLOUT=1`,
+`NUM_CRITIC_ONLY_STEPS=0`, `ROLLOUT_BATCH_SIZE=4`, and `GLOBAL_BATCH_SIZE=4`.
+Also set `SAVE_DEBUG_ROLLOUTS=1` to retain the audit batch. The launcher pins
+the upstream commit before starting Ray; rollout dumps are disabled by default
+to avoid writing one large file per update.
 
-## 6. One upstream change worth making
+## 6. Upstream changes still worth making
 
 The cleanest slime contribution would add explicit training-side segment
 metadata:
@@ -178,18 +151,33 @@ segment_kind = execution | summary
 optimized_token_count
 ```
 
-`rollout_id` already covers the first field. Public slime's `Sample` also has
-`train_metadata`, but the audited `_split_train_data_by_dp` key list does not
-transport `metadata` to the train-side advantage function. Passing it through
-would remove the adapter's ordering assumption and make trace audits much
-easier.
+`rollout_id` already covers the first field. `Sample.index` is the current
+out-of-tree ordering channel because `train_metadata` is not passed through
+`_split_train_data_by_dp` to the advantage hook. Transporting it directly
+would make trace audits clearer.
+
+More importantly, slime should optionally keep every compact sibling on the
+same data-parallel rank or compute custom advantages before DP partitioning.
+That would remove the present DP=1 restriction.
 
 A second, larger upstream change could register `compactionrl` as a built-in
 advantage estimator. Keeping it as a custom hook first is safer: it allows the
 paper ambiguities around lambda and boundary bootstrapping to be ablated before
 locking an API.
 
-## 7. Pre-flight audit before expensive training
+## 7. Validation and pre-flight audit
+
+Run the pinned source and real-`Sample` compatibility probe:
+
+```bash
+python3 scripts/check_slime_compat.py --slime-root /path/to/slime
+```
+
+The committed `results/slime_compatibility.json` records all 19 source
+contracts plus a runtime construction of three siblings using upstream's real
+`slime.utils.types.Sample` class.
+
+Before expensive training, dump one live logical rollout and verify:
 
 Dump one logical rollout and verify:
 

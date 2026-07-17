@@ -30,9 +30,11 @@ several infrastructure details are not public.
 - A deterministic 360-task synthetic memory environment with exact rewards,
   balanced train/dev/test splits, and pinned regeneration hashes.
 - Versioned reported-paper, eight-GPU debug, and causal-ablation settings.
-- An experimental lazy-import `slime` custom-advantage hook, including
-  context-parallel gather/slice support. Its pure algorithm is tested here;
-  live multi-GPU slime execution still needs cluster validation.
+- An out-of-tree integration for pinned public `slime`: native compact
+  `list[Sample]` rollout generation, exact token provenance, verifier rewards,
+  chronological segment recovery, a custom advantage hook, and an 8-GPU PPO
+  launcher. Source/API compatibility is validated; live CUDA execution remains
+  pending.
 
 ## Quick start
 
@@ -55,6 +57,12 @@ Generate or validate the simulation data:
 ```bash
 PYTHONPATH=src python3 scripts/generate_sim_data.py
 PYTHONPATH=src python3 scripts/summarize_sim_data.py
+```
+
+Validate against a pinned slime checkout:
+
+```bash
+python3 scripts/check_slime_compat.py --slime-root /path/to/slime
 ```
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
@@ -86,7 +94,7 @@ prompt must be masked.
 ## Why this is separate from slime
 
 The public `slime` main branch audited for this project (commit
-`680824dd5e01a2e83750bf87fc366ec6fa98766c`, 2026-07-07) already provides most
+`fb42ae456fac8166afb604f13b30d22bb3c75053`, 2026-07-15) provides the required
 infrastructure primitives:
 
 - PPO with a critic;
@@ -96,11 +104,10 @@ infrastructure primitives:
 - loss masks and token-in/token-out agent adapters;
 - compacted/sub-agent trajectory grouping.
 
-It does not publicly expose a `CompactionRL` estimator, cross-trajectory GAE,
-or the paper's compaction rollout. Its `scripts/run-glm5.2-744B-A40B.sh` is a
-large math-GRPO launcher, not a CompactionRL recipe. Keeping the research logic
-here makes the equations testable without a 256-GPU framework checkout; the
-adapter maps the verified core into slime.
+It does not expose a built-in `CompactionRL` estimator or the paper's rollout,
+so this repository supplies both through slime's supported customization
+interfaces. Keeping the research logic here makes the equations testable
+without a large framework deployment.
 
 See [the slime integration guide](docs/SLIME_INTEGRATION.md) for the concrete
 contract and [the technical analysis](docs/TECHNICAL_ANALYSIS.md) for report
@@ -113,6 +120,8 @@ src/compactionrl/advantages.py       paper equations and exact reference
 src/compactionrl/compaction.py       trigger and context reconstruction
 src/compactionrl/losses.py           token-level PPO reducer and ablation
 src/compactionrl/adapters/slime.py   optional public-slime advantage hook
+integrations/slime/rollout.py        slime custom compact rollout
+integrations/slime/run_*.sh          pinned 8-GPU PPO launcher
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
 experiments/long_horizon_memory_chain.py  96-step multi-compaction experiment
 src/compactionrl/simulation.py       deterministic environment and verifier

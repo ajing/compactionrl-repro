@@ -1,0 +1,202 @@
+from __future__ import annotations
+
+import asyncio
+from enum import Enum
+import sys
+from types import ModuleType, SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from integrations.slime.rollout import (
+    chronological_sample_index,
+    extract_command,
+    reconstruct_prompt_ids,
+    validate_compact_samples,
+    generate,
+)
+
+
+class FakeTokenizer:
+    def encode(self, text, add_special_tokens=False):
+        return list(range(1, len(str(text).split()) + 1))
+
+    def decode(self, token_ids, skip_special_tokens=False):
+        return " ".join(str(token) for token in token_ids)
+
+
+class FakeSample:
+    class Status(Enum):
+        PENDING = "pending"
+        COMPLETED = "completed"
+        TRUNCATED = "truncated"
+        ABORTED = "aborted"
+
+    def __init__(self):
+        self.group_index = 0
+        self.index = 5
+        self.rollout_id = 5
+        self.prompt = "Read records, then submit the requested JSON."
+        self.tokens = []
+        self.response = ""
+        self.response_length = 0
+        self.label = '{"access_code":"123456"}'
+        self.reward = None
+        self.loss_mask = None
+        self.weight_versions = []
+        self.rollout_log_probs = None
+        self.rollout_top_p_token_ids = None
+        self.rollout_top_p_token_offsets = None
+        self.rollout_routed_experts = None
+        self.remove_sample = False
+        self.train_metadata = None
+        self.status = self.Status.PENDING
+        self.metadata = {
+            "task_id": "fake-task",
+            "events": [
+                {
+                    "event_id": 0,
+                    "kind": "fact",
+                    "relevant": True,
+                    "text": "Authoritative fact: the required access_code is 123456. Preserve this exact value.",
+                }
+            ],
+            "answer": {"access_code": "123456"},
+        }
+
+    def append_response_tokens(
+        self,
+        args=None,
+        *,
+        tokens=None,
+        log_probs=None,
+        trainable=True,
+        meta_info=None,
+        text=None,
+        update_terminal_info=True,
+    ):
+        tokens = list(tokens or [])
+        if self.loss_mask is None:
+            self.loss_mask = []
+        if self.rollout_log_probs is None:
+            self.rollout_log_probs = []
+        self.tokens.extend(tokens)
+        self.response_length += len(tokens)
+        self.loss_mask.extend([1 if trainable else 0] * len(tokens))
+        self.rollout_log_probs.extend(list(log_probs or [0.0] * len(tokens)))
+        if text:
+            self.response += text
+
+
+class SlimeRolloutTests(unittest.TestCase):
+    def test_command_extraction_preserves_first_generated_command(self) -> None:
+        self.assertEqual(extract_command("\nnext\nextra"), "next")
+        self.assertEqual(
+            extract_command('submit {"access_code":"123456"}'),
+            'submit {"access_code":"123456"}',
+        )
+
+    def test_reconstruction_keeps_only_newest_fitting_atomic_steps(self) -> None:
+        prompt, kept = reconstruct_prompt_ids(
+            original_prompt_ids=[1, 2],
+            resume_ids=[3, 4],
+            atomic_steps=[[10, 11, 12], [20, 21, 22], [30, 31, 32]],
+            keep_recent_steps=2,
+            context_budget=8,
+        )
+        self.assertEqual(kept, 1)
+        self.assertEqual(prompt, [1, 2, 3, 4, 30, 31, 32])
+
+    def test_compact_sample_contract(self) -> None:
+        rollout_id = 9
+        samples = []
+        for order, mask in enumerate(([1, 0], [1], [1, 0, 1])):
+            samples.append(
+                SimpleNamespace(
+                    rollout_id=rollout_id,
+                    index=chronological_sample_index(rollout_id, order),
+                    reward=1.0,
+                    response_length=len(mask),
+                    loss_mask=list(mask),
+                    rollout_log_probs=[-0.1] * len(mask),
+                )
+            )
+        validate_compact_samples(samples)
+
+    def test_copied_or_observation_only_segment_is_rejected(self) -> None:
+        sample = SimpleNamespace(
+            rollout_id=1,
+            index=chronological_sample_index(1, 0),
+            reward=0.0,
+            response_length=2,
+            loss_mask=[0, 0],
+            rollout_log_probs=[0.0, 0.0],
+        )
+        with self.assertRaises(ValueError):
+            validate_compact_samples([sample])
+
+    def test_end_to_end_custom_generate_emits_compact_siblings(self) -> None:
+        responses = iter(
+            [
+                ("next", [101]),
+                ("access_code=123456", [201, 202]),
+                ("next", [102]),
+                ('submit {"access_code":"123456"}', [103, 104]),
+            ]
+        )
+
+        async def fake_post(url, payload):
+            text, tokens = next(responses)
+            return {
+                "text": text,
+                "meta_info": {
+                    "finish_reason": {"type": "stop"},
+                    "output_token_logprobs": [[-0.1, token] for token in tokens],
+                },
+            }
+
+        class GenerateState:
+            def __init__(self, args):
+                self.tokenizer = FakeTokenizer()
+
+        rollout_module = ModuleType("slime.rollout.sglang_rollout")
+        rollout_module.GenerateState = GenerateState
+        http_module = ModuleType("slime.utils.http_utils")
+        http_module.post = fake_post
+        modules = {
+            "slime": ModuleType("slime"),
+            "slime.rollout": ModuleType("slime.rollout"),
+            "slime.rollout.sglang_rollout": rollout_module,
+            "slime.utils": ModuleType("slime.utils"),
+            "slime.utils.http_utils": http_module,
+        }
+        args = SimpleNamespace(
+            partial_rollout=False,
+            sglang_router_ip="127.0.0.1",
+            sglang_router_port=30000,
+            compactionrl_context_budget=80,
+            compactionrl_trigger_threshold=75,
+            compactionrl_keep_recent_steps=1,
+            compactionrl_max_compactions=1,
+            compactionrl_max_turns=4,
+            compactionrl_action_max_new_tokens=4,
+            compactionrl_summary_max_new_tokens=8,
+            compactionrl_summary_instruction="Preserve the current state only.",
+            compactionrl_resume_template="Resume from: {summary}",
+        )
+
+        with patch.dict(sys.modules, modules):
+            samples = asyncio.run(generate(args, FakeSample(), {"temperature": 1.0}))
+
+        self.assertEqual(
+            [sample.metadata["compactionrl_segment_kind"] for sample in samples],
+            ["execution", "summary", "execution"],
+        )
+        self.assertEqual([sample.reward for sample in samples], [1.0, 1.0, 1.0])
+        self.assertEqual(len({sample.rollout_id for sample in samples}), 1)
+        self.assertTrue(all(sum(sample.loss_mask) > 0 for sample in samples))
+        self.assertTrue(any(0 in sample.loss_mask for sample in (samples[0], samples[2])))
+        self.assertTrue(all(value == 1 for value in samples[1].loss_mask))
+
+
+if __name__ == "__main__":
+    unittest.main()
