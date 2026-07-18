@@ -96,6 +96,11 @@ summary from critic training; the value-function fix below supersedes that
 ablation contract.
 The [value-function fix report](reports/value_function_fix_20260718.md) records
 the corrected mask/critic wiring and a passing bounded 4×A10 runtime audit.
+The subsequent [three-arm scale comparison](reports/modal_scale_value_comparison_20260718.md)
+completed 60 updates per arm with 50 critic-only warmup updates. It verifies
+the corrected value path at scale, while keeping the capability claim bounded:
+the full arm improved only directionally and the stitched-bootstrap ablation
+did not improve value explained variance.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -160,6 +165,7 @@ integrations/slime/modal_e2e.py      official-image Modal preflight and E2E
 integrations/slime/patches/           minimal pinned-slime critic-loop patch
 scripts/audit_slime_e2e.py           independent live-artifact E2E gate
 scripts/summarize_training_curve.py  logical reward curve from slime dumps
+scripts/summarize_value_diagnostics.py critic and boundary-value log summary
 scripts/build_final_e2e_report.py     publication-blocking evidence report
 scripts/download_modal_evidence.sh    lightweight Modal evidence retrieval
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
@@ -174,6 +180,8 @@ docs/TECHNICAL_ANALYSIS.md           deep report analysis and disclosure gaps
 docs/SLIME_INTEGRATION.md            integration contract and launch sketch
 docs/SIMULATION.md                    data design and first experiment settings
 reports/modal_scale_pilot_20260718.md bounded live comparison and claim boundary
+reports/modal_scale_value_comparison_20260718.md corrected three-arm scale report
+results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 ```
 
 ## Claim boundary

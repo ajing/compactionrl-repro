@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "source_commit": "e439f4b6683e7c42d79d281a316bc4481e5dfb31",
+  "source_dirty": false,
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "seed": 17,
+  "num_rollout": 60,
+  "critic_only_steps": 50,
+  "critic_updates_per_rollout": 2,
+  "actor_updates": 10,
+  "logical_rollouts_per_update": 8,
+  "completed_gpu_hours": 5.90458001149,
+  "arms": {
+    "full": {
+      "run_id": "20260718T171137Z_e439f4b6683e_full_s17",
+      "elapsed_seconds": 1601.251797422,
+      "passed": true,
+      "audit_passed": true,
+      "critic_updates": 120,
+      "first_critic_value_loss": 7.45372665777439,
+      "last_critic_value_loss": 0.01487501743251225,
+      "actor_grad_norm": 0.42434248059472895,
+      "critic_grad_norm": 32.38122640114465,
+      "max_advantage_error": 4.3890804996005173e-07,
+      "overall_exact_match": 0.1375,
+      "warmup_exact_match": 0.135,
+      "joint_exact_match": 0.15,
+      "joint_mean_boundary_value_gap": 0.16327265352010728,
+      "joint_mean_value_explained_variance": 0.14416269063949586
+    },
+    "summary_loss_masked": {
+      "run_id": "20260718T210618Z_e439f4b6683e_summary_loss_masked_s17",
+      "elapsed_seconds": 1645.029389216,
+      "passed": true,
+      "audit_passed": true,
+      "critic_updates": 120,
+      "first_critic_value_loss": 9.66731122385458,
+      "last_critic_value_loss": 0.02200467262594907,
+      "actor_grad_norm": 4.051761225406794,
+      "critic_grad_norm": 67.13559768530031,
+      "max_advantage_error": 1.94760217661627e-07,
+      "overall_exact_match": 0.12083333333333333,
+      "warmup_exact_match": 0.125,
+      "joint_exact_match": 0.1,
+      "joint_mean_boundary_value_gap": 0.1239225871860981,
+      "joint_mean_value_explained_variance": 0.0210132360458374
+    },
+    "stitched_bootstrap": {
+      "run_id": "20260718T210623Z_e439f4b6683e_stitched_bootstrap_s17",
+      "elapsed_seconds": 2066.971823703,
+      "passed": true,
+      "audit_passed": true,
+      "critic_updates": 120,
+      "first_critic_value_loss": 11.714867418005795,
+      "last_critic_value_loss": 0.03244952573121049,
+      "actor_grad_norm": 2.312466904686901,
+      "critic_grad_norm": 28.803817665534808,
+      "max_advantage_error": 2.0100151998381222e-07,
+      "overall_exact_match": 0.12916666666666668,
+      "warmup_exact_match": 0.13,
+      "joint_exact_match": 0.125,
+      "joint_mean_boundary_value_gap": 0.11485685631632805,
+      "joint_mean_value_explained_variance": -0.5509402990341187
+    }
+  },
+  "conclusion": {
+    "training_path_verified": true,
+    "value_function_training_verified": true,
+    "clear_capability_gain_demonstrated": false,
+    "directional_best_arm": "full"
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "arms": {
+    "full": {
+      "actor_diagnostic_count": 10,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.11731310933828354,
+          "compactionrl_boundary_value_gap_max": 0.33935546875,
+          "compactionrl_boundary_value_gap_mean": 0.12297363579273224,
+          "compactionrl_value_explained_variance": -0.3636288642883301,
+          "compactionrl_value_mask_sums": 29.392857142857142,
+          "raw_reward": 0,
+          "returns": -0.12255775928497314,
+          "rewards": 0,
+          "update": 50,
+          "values": -0.23987087607383728
+        },
+        "last": {
+          "advantages": 0.08449599891901016,
+          "compactionrl_boundary_value_gap_max": 0.5009765625,
+          "compactionrl_boundary_value_gap_mean": 0.3122798502445221,
+          "compactionrl_value_explained_variance": 0.5181894302368164,
+          "compactionrl_value_mask_sums": 79.36111111111111,
+          "raw_reward": 0.08333333333333333,
+          "returns": 0.04505418241024017,
+          "rewards": 0.08333333333333333,
+          "update": 59,
+          "values": -0.03944181650876999
+        },
+        "means": {
+          "advantages": 0.008883519470691681,
+          "compactionrl_boundary_value_gap_max": 0.3973541259765625,
+          "compactionrl_boundary_value_gap_mean": 0.16327265352010728,
+          "compactionrl_value_explained_variance": 0.14416269063949586,
+          "compactionrl_value_mask_sums": 48.682235689147454,
+          "raw_reward": 0.11979395604395604,
+          "returns": 0.15233862847089769,
+          "rewards": 0.11979395604395604,
+          "values": 0.14345510751008989
+        }
+      },
+      "critic": {
+        "first": {
+          "grad_norm": 729.7565518719239,
+          "value_loss": 7.45372665777439
+        },
+        "joint_last_10_mean_value_loss": 0.029278758149673872,
+        "joint_mean_value_loss": 0.028491914437307458,
+        "last": {
+          "grad_norm": 32.38122640114465,
+          "value_loss": 0.01487501743251225
+        },
+        "warmup_last_10_mean_value_loss": 0.08239229788426333,
+        "warmup_mean_value_loss": 0.9127898994574791
+      },
+      "critic_update_count": 120,
+      "train_log": "work/scale_logs/full.log"
+    },
+    "stitched_bootstrap": {
+      "actor_diagnostic_count": 10,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.22920121252536774,
+          "compactionrl_boundary_value_gap_max": 0.275390625,
+          "compactionrl_boundary_value_gap_mean": 0.12033914029598236,
+          "compactionrl_value_explained_variance": -0.025655508041381836,
+          "compactionrl_value_mask_sums": 36.3,
+          "raw_reward": 0.1,
+          "returns": -0.1760396659374237,
+          "rewards": 0.1,
+          "update": 50,
+          "values": -0.40524083375930786
+        },
+        "last": {
+          "advantages": -0.05301300063729286,
+          "compactionrl_boundary_value_gap_max": 0.26123046875,
+          "compactionrl_boundary_value_gap_mean": 0.125518798828125,
+          "compactionrl_value_explained_variance": 0.1323123574256897,
+          "compactionrl_value_mask_sums": 32.75,
+          "raw_reward": 0.125,
+          "returns": 0.1706099510192871,
+          "rewards": 0.125,
+          "update": 59,
+          "values": 0.22362293303012848
+        },
+        "means": {
+          "advantages": 0.019042151607573034,
+          "compactionrl_boundary_value_gap_max": 0.2783935546875,
+          "compactionrl_boundary_value_gap_mean": 0.11485685631632805,
+          "compactionrl_value_explained_variance": -0.5509402990341187,
+          "compactionrl_value_mask_sums": 41.90164758615997,
+          "raw_reward": 0.11782967032967033,
+          "returns": 0.09128935523331165,
+          "rewards": 0.11782967032967033,
+          "values": 0.0722471907734871
+        }
+      },
+      "critic": {
+        "first": {
+          "grad_norm": 1121.6972630794817,
+          "value_loss": 11.714867418005795
+        },
+        "joint_last_10_mean_value_loss": 0.04600149875477853,
+        "joint_mean_value_loss": 0.0447128430542735,
+        "last": {
+          "grad_norm": 28.803817665534808,
+          "value_loss": 0.03244952573121049
+        },
+        "warmup_last_10_mean_value_loss": 0.04856882830406807,
+        "warmup_mean_value_loss": 1.7442382297110468
+      },
+      "critic_update_count": 120,
+      "train_log": "work/scale_logs/stitched_bootstrap.log"
+    },
+    "summary_loss_masked": {
+      "actor_diagnostic_count": 10,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.02309100516140461,
+          "compactionrl_boundary_value_gap_max": 0.274566650390625,
+          "compactionrl_boundary_value_gap_mean": 0.09346478432416916,
+          "compactionrl_value_explained_variance": 0.32451462745666504,
+          "compactionrl_value_mask_sums": 56.411764705882355,
+          "raw_reward": 0.17647058823529413,
+          "returns": 0.213578999042511,
+          "rewards": 0.17647058823529413,
+          "update": 50,
+          "values": 0.19048798084259033
+        },
+        "last": {
+          "advantages": 0.14579832553863525,
+          "compactionrl_boundary_value_gap_max": 0.41064453125,
+          "compactionrl_boundary_value_gap_mean": 0.153765007853508,
+          "compactionrl_value_explained_variance": -0.7981287240982056,
+          "compactionrl_value_mask_sums": 37.13636363636363,
+          "raw_reward": 0,
+          "returns": -0.11085177958011627,
+          "rewards": 0,
+          "update": 59,
+          "values": -0.2566501200199127
+        },
+        "means": {
+          "advantages": -0.022580832615494727,
+          "compactionrl_boundary_value_gap_max": 0.3319488525390625,
+          "compactionrl_boundary_value_gap_mean": 0.1239225871860981,
+          "compactionrl_value_explained_variance": 0.0210132360458374,
+          "compactionrl_value_mask_sums": 40.36656497097674,
+          "raw_reward": 0.10431372549019609,
+          "returns": 0.09905498493462801,
+          "rewards": 0.10431372549019609,
+          "values": 0.12163580134510994
+        }
+      },
+      "critic": {
+        "first": {
+          "grad_norm": 1560.3294523913853,
+          "value_loss": 9.66731122385458
+        },
+        "joint_last_10_mean_value_loss": 0.07224597280395559,
+        "joint_mean_value_loss": 0.044865368305457703,
+        "last": {
+          "grad_norm": 67.13559768530031,
+          "value_loss": 0.02200467262594907
+        },
+        "warmup_last_10_mean_value_loss": 0.043620328322912544,
+        "warmup_mean_value_loss": 1.1776683879000835
+      },
+      "critic_update_count": 120,
+      "train_log": "work/scale_logs/summary_loss_masked.log"
+    }
+  },
+  "schema_version": 1
+}
