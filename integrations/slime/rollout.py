@@ -465,6 +465,8 @@ async def generate(args, sample, sampling_params, evaluation=False):
             segment_order=segment_order,
             segment_kind="execution",
         )
+        current.metadata["compactionrl_prior_summary_sampled"] = True
+        current.metadata["compactionrl_prior_summary_text"] = summary_text
 
     if current.response_length > 0 and current not in segments:
         if current.status == type(sample).Status.PENDING:

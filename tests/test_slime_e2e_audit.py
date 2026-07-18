@@ -100,6 +100,48 @@ class SlimeE2EAuditTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertIn("cross_trajectory_gae_numerical_parity", report["failed_checks"])
 
+    def test_summary_loss_masked_arm_proves_sampling_without_training_sibling(self) -> None:
+        rollout_dump, train_dump = fixture_payloads()
+        rollout_dump["samples"] = [rollout_dump["samples"][0], rollout_dump["samples"][2]]
+        rollout_dump["samples"][1]["metadata"]["compactionrl_prior_summary_sampled"] = True
+        rollout_data = train_dump["rollout_data"]
+        for key in (
+            "rollout_ids",
+            "sample_indices",
+            "loss_masks",
+            "values",
+            "kl",
+            "rewards",
+            "metadata",
+        ):
+            rollout_data[key] = [rollout_data[key][0], rollout_data[key][2]]
+        estimates = cross_trajectory_gae(
+            [
+                SegmentSignals((0.0, 1.0), (0.1, 0.2), "execution"),
+                SegmentSignals((0.0, 1.0), (0.2, 0.1), "execution"),
+            ],
+            gamma=1.0,
+            alpha=1.5,
+        )
+        rollout_data["advantages"] = [
+            [estimates[0].advantages[0], 0.0, estimates[0].advantages[1]],
+            [estimates[1].advantages[0], 0.0, estimates[1].advantages[1]],
+        ]
+        rollout_data["returns"] = [
+            [estimates[0].returns[0], 0.0, estimates[0].returns[1]],
+            [estimates[1].returns[0], 0.0, estimates[1].returns[1]],
+        ]
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            train_summaries=False,
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        names = {check["name"] for check in report["checks"] if check["passed"]}
+        self.assertIn("summary_sampled_but_excluded_from_loss", names)
+
     def test_missing_live_summary_fails_compaction_gate(self) -> None:
         rollout_dump, train_dump = fixture_payloads()
         for sample in rollout_dump["samples"]:

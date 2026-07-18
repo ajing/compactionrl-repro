@@ -178,16 +178,25 @@ def probe_policy(num_tasks: int = 4) -> dict:
 
 
 @app.function(image=image, gpu="A10:4", timeout=60 * 60, volumes={"/models": models, "/results": results})
-def run_one_batch(source_commit: str = "unknown") -> dict:
+def run_one_batch(
+    source_commit: str = "unknown",
+    arm: str = "full",
+    seed: int = 1234,
+    num_rollout: int = 1,
+) -> dict:
     import json
     import os
     import subprocess
     import time
     from datetime import datetime, timezone
 
+    if arm not in {"full", "summary_loss_masked"}:
+        raise ValueError(f"unknown experiment arm: {arm!r}")
+    if num_rollout <= 0 or num_rollout > 20:
+        raise ValueError("num_rollout must be in [1, 20]")
     started_at = datetime.now(timezone.utc)
     safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
-    run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}"
+    run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
     log_path = f"{run_dir}/train.log"
     os.makedirs(run_dir, exist_ok=True)
@@ -199,12 +208,12 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
             "HF_CHECKPOINT": "/models/Qwen2.5-0.5B-Instruct",
             "TORCH_DIST_CHECKPOINT": "/models/Qwen2.5-0.5B-Instruct_torch_dist",
             "SAVE_DIR": f"{run_dir}/checkpoints",
-            "NUM_ROLLOUT": "1",
+            "NUM_ROLLOUT": str(num_rollout),
             "NUM_CRITIC_ONLY_STEPS": "0",
             "ROLLOUT_BATCH_SIZE": "8",
             "GLOBAL_BATCH_SIZE": "8",
             "SAVE_DEBUG_ROLLOUTS": "1",
-            "SAVE_INTERVAL": "1",
+            "SAVE_INTERVAL": str(num_rollout),
             "TOTAL_GPUS": "4",
             "ACTOR_GPUS": "1",
             "ROLLOUT_GPUS": "2",
@@ -213,6 +222,12 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl",
+            "COMPACTIONRL_CONFIG_PATH": (
+                "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml"
+                if arm == "full"
+                else "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml"
+            ),
+            "SEED": str(seed),
         }
     )
     gpu_inventory = subprocess.run(
@@ -231,6 +246,8 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
         "source_commit": source_commit,
         "slime_commit": SLIME_COMMIT,
         "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "arm": arm,
+        "seed": seed,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
@@ -251,6 +268,8 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
                 "RAY_BIN",
                 "NCCL_NVLS_ENABLE",
                 "PROMPT_DATA_PATH",
+                "COMPACTIONRL_CONFIG_PATH",
+                "SEED",
             )
         },
     }
@@ -263,6 +282,9 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
                 "run_id": run_id,
                 "run_dir": run_dir,
                 "source_commit": source_commit,
+                "arm": arm,
+                "seed": seed,
+                "num_rollout": num_rollout,
                 "started_at": started_at.isoformat(),
             },
             handle,
@@ -293,6 +315,9 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
         "log_path": log_path,
         "run_dir": run_dir,
         "source_commit": source_commit,
+        "arm": arm,
+        "seed": seed,
+        "num_rollout": num_rollout,
         "slime_commit": SLIME_COMMIT,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "elapsed_seconds": time.monotonic() - started_clock,
@@ -309,7 +334,7 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
-def audit_one_batch(run_dir: str = "") -> dict:
+def audit_one_batch(run_dir: str = "", rollout_id: int = 0, arm: str = "full") -> dict:
     import json
     import os
     import subprocess
@@ -322,21 +347,27 @@ def audit_one_batch(run_dir: str = "") -> dict:
         raise ValueError(f"audit run_dir must be under /results/runs: {run_dir!r}")
     run_dir = normalized_run_dir
     checkpoint_dir = f"{run_dir}/checkpoints"
-    audit_path = f"{run_dir}/e2e_audit.json"
-    audit_log_path = f"{run_dir}/e2e_audit.log"
+    if rollout_id < 0:
+        raise ValueError("rollout_id cannot be negative")
+    if arm not in {"full", "summary_loss_masked"}:
+        raise ValueError(f"unknown audit arm: {arm!r}")
+    audit_path = f"{run_dir}/e2e_audit_{rollout_id}.json"
+    audit_log_path = f"{run_dir}/e2e_audit_{rollout_id}.log"
     command = [
         NATIVE_PYTHON,
         "/workspace/compactionrl-repro/scripts/audit_slime_e2e.py",
         "--rollout-dump",
-        f"{checkpoint_dir}/rollout_0.pt",
+        f"{checkpoint_dir}/rollout_{rollout_id}.pt",
         "--train-dump",
-        f"{checkpoint_dir}/train_0_rank_0.pt",
+        f"{checkpoint_dir}/train_{rollout_id}_rank_0.pt",
         "--grad-norm-glob",
-        f"{checkpoint_dir}/grad_norm_*_0_*.pt",
+        f"{checkpoint_dir}/grad_norm_*_{rollout_id}_*.pt",
         "--checkpoint-dir",
         checkpoint_dir,
         "--output",
         audit_path,
+        "--summary-mode",
+        "full" if arm == "full" else "masked",
     ]
     environment = {
         **__import__("os").environ,
@@ -397,8 +428,54 @@ def trace_one_batch(run_dir: str = "") -> dict:
         return json.load(handle)
 
 
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def summarize_curve(run_dir: str = "", arm: str = "full") -> dict:
+    import json
+    import os
+    import subprocess
+
+    if not run_dir:
+        with open("/results/latest_run.json", "r", encoding="utf-8") as handle:
+            run_dir = str(json.load(handle)["run_dir"])
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError(f"curve run_dir must be under /results/runs: {run_dir!r}")
+    if arm not in {"full", "summary_loss_masked"}:
+        raise ValueError(f"unknown curve arm: {arm!r}")
+    output_path = f"{run_dir}/training_curve.json"
+    environment = {
+        **os.environ,
+        "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+    }
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/summarize_training_curve.py",
+            "--rollout-glob",
+            f"{run_dir}/checkpoints/rollout_*.pt",
+            "--arm",
+            arm,
+            "--output",
+            output_path,
+        ],
+        text=True,
+        env=environment,
+    )
+    results.commit()
+    if completed.returncode != 0:
+        raise RuntimeError(f"curve summary failed with return code {completed.returncode}")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 @app.local_entrypoint()
-def main(mode: str = "inspect", confirm: str = "") -> None:
+def main(
+    mode: str = "inspect",
+    confirm: str = "",
+    arm: str = "full",
+    seed: int = 1234,
+    num_rollout: int = 1,
+) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
         return
@@ -407,6 +484,9 @@ def main(mode: str = "inspect", confirm: str = "") -> None:
         return
     if mode == "trace":
         print(trace_one_batch.remote())
+        return
+    if mode == "curve":
+        print(summarize_curve.remote(arm=arm))
         return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
@@ -425,8 +505,32 @@ def main(mode: str = "inspect", confirm: str = "") -> None:
             ).strip()
         except (OSError, subprocess.CalledProcessError):
             source_commit = "unknown"
-        run_result = run_one_batch.remote(source_commit)
+        run_result = run_one_batch.remote(source_commit, arm=arm, seed=seed, num_rollout=1)
         print(run_result)
-        print(audit_one_batch.remote(run_result["run_dir"]))
+        print(audit_one_batch.remote(run_result["run_dir"], rollout_id=0, arm=arm))
+    elif mode == "experiment":
+        import subprocess
+
+        try:
+            source_commit = subprocess.check_output(
+                ["git", "-C", str(REPRO_ROOT), "rev-parse", "HEAD"], text=True
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            source_commit = "unknown"
+        run_result = run_one_batch.remote(
+            source_commit,
+            arm=arm,
+            seed=seed,
+            num_rollout=num_rollout,
+        )
+        print(run_result)
+        print(summarize_curve.remote(run_result["run_dir"], arm=arm))
+        print(
+            audit_one_batch.remote(
+                run_result["run_dir"],
+                rollout_id=num_rollout - 1,
+                arm=arm,
+            )
+        )
     else:
         raise SystemExit(f"unknown mode: {mode}")

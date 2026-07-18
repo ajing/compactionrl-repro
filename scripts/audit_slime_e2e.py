@@ -102,6 +102,7 @@ def audit_payloads(
     alpha: float = 1.5,
     kl_coefficient: float = 0.0,
     tolerance: float = 5e-5,
+    train_summaries: bool = True,
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     trainable_samples = [
@@ -133,7 +134,11 @@ def audit_payloads(
     compact_groups = []
     for group in rollout_groups:
         kinds = [_kind(sample) for sample in group]
-        if "summary" in kinds:
+        metadata = [sample.get("metadata") or {} for sample in group]
+        if "summary" in kinds or (
+            not train_summaries
+            and any(int(item.get("compactionrl_compactions_used", 0)) > 0 for item in metadata)
+        ):
             compact_groups.append(group)
     _check(
         checks,
@@ -146,6 +151,7 @@ def audit_payloads(
     summary_masks: list[list[int]] = []
     execution_masks: list[list[int]] = []
     complete_compaction_paths = 0
+    prior_summary_markers = 0
     for group in compact_groups:
         rollout_id = _integer(group[0]["rollout_id"])
         rewards = {float(sample["reward"]) for sample in group}
@@ -160,7 +166,15 @@ def audit_payloads(
             for index in range(len(kinds))
         ):
             complete_compaction_paths += 1
+        elif kinds and all(kind == "execution" for kind in kinds) and any(
+            bool((sample.get("metadata") or {}).get("compactionrl_prior_summary_sampled"))
+            for sample in group
+        ):
+            complete_compaction_paths += 1
         for sample in group:
+            prior_summary_markers += int(
+                bool((sample.get("metadata") or {}).get("compactionrl_prior_summary_sampled"))
+            )
             mask = [int(value) for value in sample.get("loss_mask") or []]
             response_length = int(sample.get("response_length", 0))
             log_probs = sample.get("rollout_log_probs") or []
@@ -179,12 +193,23 @@ def audit_payloads(
         complete_compaction_paths > 0,
         {"complete_compaction_paths": complete_compaction_paths},
     )
-    _check(
-        checks,
-        "summary_sampled_tokens_trainable",
-        bool(summary_masks) and all(mask and all(value == 1 for value in mask) for mask in summary_masks),
-        {"summary_segments": len(summary_masks)},
-    )
+    if train_summaries:
+        _check(
+            checks,
+            "summary_sampled_tokens_trainable",
+            bool(summary_masks) and all(mask and all(value == 1 for value in mask) for mask in summary_masks),
+            {"summary_segments": len(summary_masks)},
+        )
+    else:
+        _check(
+            checks,
+            "summary_sampled_but_excluded_from_loss",
+            not summary_masks and prior_summary_markers > 0,
+            {
+                "summary_training_segments": len(summary_masks),
+                "prior_summary_execution_markers": prior_summary_markers,
+            },
+        )
     _check(
         checks,
         "execution_observations_masked",
@@ -385,6 +410,7 @@ def main() -> None:
     parser.add_argument("--alpha", type=float, default=1.5)
     parser.add_argument("--kl-coefficient", type=float, default=0.0)
     parser.add_argument("--tolerance", type=float, default=5e-5)
+    parser.add_argument("--summary-mode", choices=("full", "masked"), default="full")
     args = parser.parse_args()
 
     checkpoint_paths = [path for path in sorted(Path(args.checkpoint_dir).rglob("*")) if path.is_file()]
@@ -399,6 +425,7 @@ def main() -> None:
         alpha=args.alpha,
         kl_coefficient=args.kl_coefficient,
         tolerance=args.tolerance,
+        train_summaries=args.summary_mode == "full",
     )
     tracker_paths = [path for path in checkpoint_paths if path.name == "latest_checkpointed_iteration.txt"]
     report["artifact_inventory"] = {
