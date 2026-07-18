@@ -88,6 +88,7 @@ RUNTIME_ENV_JSON="$(
   --entropy-coef 0.0 \
   --optimizer adam \
   --lr 2e-6 \
+  --lr-decay-iters 1 \
   --lr-decay-style constant \
   --weight-decay 0.0 \
   --adam-beta1 0.9 \
