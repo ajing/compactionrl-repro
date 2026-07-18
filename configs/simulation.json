@@ -19,7 +19,7 @@
   },
   "compaction": {
     "context_budget": 512,
-    "trigger_threshold": 128,
+    "trigger_threshold": 192,
     "keep_recent_steps": 2,
     "max_compactions": 2,
     "provenance": {

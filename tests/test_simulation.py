@@ -84,6 +84,16 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(stats["task_type_counts"], {"early_fact": 80, "latest_update": 80, "ordered_plan": 80})
         self.assertEqual(stats["required_state_outside_recent_tail_fraction"], 1.0)
 
+    def test_phase_one_curriculum_keeps_long_horizon_single_state_tasks(self) -> None:
+        train = generate_dataset(load_config())["train"]
+        curriculum = [row for row in train if row["metadata"]["task_type"] != "ordered_plan"]
+        self.assertEqual(len(curriculum), 160)
+        self.assertEqual(
+            {row["metadata"]["task_type"] for row in curriculum},
+            {"early_fact", "latest_update"},
+        )
+        self.assertTrue(all(row["metadata"]["events_after_last_relevant"] > 2 for row in curriculum))
+
 
 if __name__ == "__main__":
     unittest.main()

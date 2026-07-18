@@ -19,6 +19,7 @@ SAVE_DEBUG_ROLLOUTS="${SAVE_DEBUG_ROLLOUTS:-0}"
 SAVE_INTERVAL="${SAVE_INTERVAL:-100}"
 COMPACTIONRL_CONFIG_PATH="${COMPACTIONRL_CONFIG_PATH:-${REPRO_ROOT}/integrations/slime/compactionrl.yaml}"
 SEED="${SEED:-1234}"
+PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/train.jsonl}"
 TOTAL_GPUS="${TOTAL_GPUS:-8}"
 ACTOR_GPUS="${ACTOR_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
@@ -52,7 +53,7 @@ CKPT_ARGS=(
 )
 
 ROLLOUT_ARGS=(
-  --prompt-data "${REPRO_ROOT}/data/synthetic/train.jsonl"
+  --prompt-data "${PROMPT_DATA_PATH}"
   --input-key prompt
   --label-key label
   --metadata-key metadata

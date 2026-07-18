@@ -58,6 +58,20 @@ def main() -> None:
             "statistics": dataset_statistics(rows),
         }
 
+    curriculum_rows = [
+        row
+        for row in dataset["train"]
+        if row["metadata"]["task_type"] in {"early_fact", "latest_update"}
+    ]
+    curriculum_filename = "curriculum_train.jsonl"
+    curriculum_sha256 = write_jsonl(output_dir / curriculum_filename, curriculum_rows)
+    manifest["curriculum"] = {
+        "description": "Phase-1 long-horizon tasks with one exact state value; ordered_plan is introduced after nonzero reward.",
+        "file": curriculum_filename,
+        "sha256": curriculum_sha256,
+        "statistics": dataset_statistics(curriculum_rows),
+    }
+
     manifest_path = output_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(manifest["splits"], indent=2, sort_keys=True))

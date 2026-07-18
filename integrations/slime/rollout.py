@@ -240,6 +240,16 @@ def format_observation_turn(observation: str, answer: dict[str, Any]) -> str:
     )
 
 
+def format_summary_turn(observation: str, instruction: str) -> str:
+    """Replace the pending next-action turn with an explicit summary request."""
+    return (
+        "<|im_end|>\n<|im_start|>user\n"
+        f"<environment>{observation}</environment>\n"
+        f"<summary_instruction>{instruction}</summary_instruction>"
+        "<|im_end|>\n<|im_start|>assistant\n"
+    )
+
+
 def _append_observation(
     segment,
     args,
@@ -371,8 +381,19 @@ async def generate(args, sample, sampling_params, evaluation=False):
         current.status = type(sample).Status.COMPLETED
         segments.append(current)
         segment_order += 1
-        summary_instruction = "\n<summary_instruction>" + str(args.compactionrl_summary_instruction) + "</summary_instruction>\n"
-        summary_prompt_ids = list(current.tokens) + _encode_text(tokenizer, summary_instruction)
+        answer_keys = ", ".join(json.dumps(key) for key in environment.answer)
+        summary_instruction = (
+            str(args.compactionrl_summary_instruction)
+            + f" The only answer key(s) are: {answer_keys}. You have observed "
+            + f"{environment.cursor} records. Preserve exact authoritative values seen so far. "
+            + "For an incomplete ordered plan, preserve only observed milestones in order. "
+            + "Return plain compact text, never a table, XML tag, or invented record."
+        )
+        summary_prefix_ids = list(current.tokens[: -len(observation_tokens)])
+        summary_prompt_ids = summary_prefix_ids + _encode_text(
+            tokenizer,
+            format_summary_turn(result.observation, summary_instruction),
+        )
         summary_available = context_budget - len(summary_prompt_ids)
         if summary_available <= 0:
             current.status = type(sample).Status.TRUNCATED

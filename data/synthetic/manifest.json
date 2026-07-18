@@ -10,7 +10,7 @@
         "max_compactions": "simulation scale assumption; the paper uses 3",
         "trigger_threshold": "simulation scale assumption preserving the paper's threshold=max assistant response pattern"
       },
-      "trigger_threshold": 128
+      "trigger_threshold": 192
     },
     "dataset": {
       "distractor_words": 20,
@@ -31,12 +31,30 @@
     "name": "synthetic-memory-v1",
     "purpose": "Force a policy to preserve task state across context compaction with deterministic exact-match rewards."
   },
+  "curriculum": {
+    "description": "Phase-1 long-horizon tasks with one exact state value; ordered_plan is introduced after nonzero reward.",
+    "file": "curriculum_train.jsonl",
+    "sha256": "349711072da28eb671abb213df4be15d3179f107959549c080d6ddd08f7432b1",
+    "statistics": {
+      "average_events": 22.61875,
+      "average_observation_words": 32.16523901630285,
+      "max_events": 28,
+      "min_events": 18,
+      "required_state_outside_recent_tail_fraction": 1.0,
+      "rows": 160,
+      "task_type_counts": {
+        "early_fact": 80,
+        "latest_update": 80,
+        "ordered_plan": 0
+      }
+    }
+  },
   "format_version": 1,
   "generator": "scripts/generate_sim_data.py",
   "splits": {
     "dev": {
       "file": "dev.jsonl",
-      "sha256": "0937d846ddc07d8d335cec5b18866412c4435276b4174d5789d27d6c75e1df48",
+      "sha256": "24aa39938f5ab67820f107f20a09087c43a18af7786aca7275fb1566117d4c33",
       "statistics": {
         "average_events": 22.883333333333333,
         "average_observation_words": 31.698470502549164,
@@ -53,7 +71,7 @@
     },
     "test": {
       "file": "test.jsonl",
-      "sha256": "ff48f475156e26817449c310a6364fb4f84ddfc030d6db48ba938a057127c927",
+      "sha256": "4028094fdd6fcf53e0b765ab280080aede98bfb5cfba58216f0eb8dd91293575",
       "statistics": {
         "average_events": 22.766666666666666,
         "average_observation_words": 31.686676427525622,
@@ -70,7 +88,7 @@
     },
     "train": {
       "file": "train.jsonl",
-      "sha256": "d92aeb889f0ee46679e07717fcb3234aeba0d70dd480fca796916e7daecd61b5",
+      "sha256": "0d468801732e5223367b509141fe01555843d7f8cc0926fc653ec9502f2068d9",
       "statistics": {
         "average_events": 22.583333333333332,
         "average_observation_words": 31.66789667896679,

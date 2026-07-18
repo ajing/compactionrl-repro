@@ -212,6 +212,7 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
             "PYTHON_BIN": NATIVE_PYTHON,
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
+            "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl",
         }
     )
     gpu_inventory = subprocess.run(
@@ -249,6 +250,7 @@ def run_one_batch(source_commit: str = "unknown") -> dict:
                 "PYTHON_BIN",
                 "RAY_BIN",
                 "NCCL_NVLS_ENABLE",
+                "PROMPT_DATA_PATH",
             )
         },
     }
@@ -359,6 +361,42 @@ def audit_one_batch(run_dir: str = "") -> dict:
     return report
 
 
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def trace_one_batch(run_dir: str = "") -> dict:
+    import json
+    import os
+    import subprocess
+
+    if not run_dir:
+        with open("/results/latest_run.json", "r", encoding="utf-8") as handle:
+            run_dir = str(json.load(handle)["run_dir"])
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError(f"trace run_dir must be under /results/runs: {run_dir!r}")
+    output_path = f"{run_dir}/rollout_trace.json"
+    environment = {
+        **os.environ,
+        "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+    }
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/export_rollout_trace.py",
+            "--rollout-dump",
+            f"{run_dir}/checkpoints/rollout_0.pt",
+            "--output",
+            output_path,
+        ],
+        text=True,
+        env=environment,
+    )
+    results.commit()
+    if completed.returncode != 0:
+        raise RuntimeError(f"rollout trace export failed with return code {completed.returncode}")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 @app.local_entrypoint()
 def main(mode: str = "inspect", confirm: str = "") -> None:
     if mode == "inspect":
@@ -366,6 +404,9 @@ def main(mode: str = "inspect", confirm: str = "") -> None:
         return
     if mode == "audit":
         print(audit_one_batch.remote())
+        return
+    if mode == "trace":
+        print(trace_one_batch.remote())
         return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
