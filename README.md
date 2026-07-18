@@ -98,9 +98,14 @@ The [value-function fix report](reports/value_function_fix_20260718.md) records
 the corrected mask/critic wiring and a passing bounded 4×A10 runtime audit.
 The subsequent [three-arm scale comparison](reports/modal_scale_value_comparison_20260718.md)
 completed 60 updates per arm with 50 critic-only warmup updates. It verifies
-the corrected value path at scale, while keeping the capability claim bounded:
-the full arm improved only directionally and the stitched-bootstrap ablation
-did not improve value explained variance.
+the corrected value path at scale, but its saved-checkpoint capability result
+is superseded: actor and critic inherited one save directory, and the later
+critic save replaced the actor shards. The
+[deterministic checkpoint evaluation](reports/modal_checkpoint_evaluation_20260718.md)
+documents the diagnosis, role-specific checkpoint fix, passing fixed-run audit,
+and a paired dev-60 result. After two actor updates the fixed model scored
+12/60 versus 14/60 for the base model, so there is not yet evidence of held-out
+LLM capability improvement.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -166,6 +171,8 @@ integrations/slime/patches/           minimal pinned-slime critic-loop patch
 scripts/audit_slime_e2e.py           independent live-artifact E2E gate
 scripts/summarize_training_curve.py  logical reward curve from slime dumps
 scripts/summarize_value_diagnostics.py critic and boundary-value log summary
+scripts/summarize_eval_rollout.py    fixed held-out logical-task metrics
+scripts/render_megatron_roles.py     isolated actor/critic checkpoint paths
 scripts/build_final_e2e_report.py     publication-blocking evidence report
 scripts/download_modal_evidence.sh    lightweight Modal evidence retrieval
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
@@ -181,7 +188,9 @@ docs/SLIME_INTEGRATION.md            integration contract and launch sketch
 docs/SIMULATION.md                    data design and first experiment settings
 reports/modal_scale_pilot_20260718.md bounded live comparison and claim boundary
 reports/modal_scale_value_comparison_20260718.md corrected three-arm scale report
+reports/modal_checkpoint_evaluation_20260718.md checkpoint diagnosis and dev eval
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
+results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```
 
 ## Claim boundary
