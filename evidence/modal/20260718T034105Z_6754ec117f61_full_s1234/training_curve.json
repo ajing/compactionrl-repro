@@ -1,0 +1,18 @@
+{
+  "arm": "full",
+  "curve": [
+    {
+      "compact_logical_rollouts": 7,
+      "exact_match_rate": 0.25,
+      "logical_rollouts": 8,
+      "positive_compact_logical_rollouts": 2,
+      "positive_logical_rollouts": 2,
+      "summary_training_segments": 12,
+      "update": 0
+    }
+  ],
+  "mean_exact_match": 0.25,
+  "schema_version": 1,
+  "total_positive_logical_rollouts": 2,
+  "updates": 1
+}

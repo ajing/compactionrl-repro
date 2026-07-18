@@ -1,0 +1,463 @@
+{
+  "compacted_positive_rewards": 1,
+  "compacted_probe_count": 4,
+  "compacted_traces": [
+    {
+      "compactions_used": 1,
+      "reward": 0.0,
+      "status": "wrong_answer",
+      "summaries": [
+        "10 RECORDS, ACTIVE CHANNEL: final-58916"
+      ],
+      "task_id": "sim-train-00190-latest_update"
+    },
+    {
+      "compactions_used": 1,
+      "reward": 0.0,
+      "status": "wrong_answer",
+      "summaries": [
+        "10 RECORDS, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED: 10, VOTED"
+      ],
+      "task_id": "sim-train-00174-early_fact"
+    },
+    {
+      "compactions_used": 1,
+      "reward": 0.0,
+      "status": "wrong_answer",
+      "summaries": [
+        "10 RECORDS, ACCESS_CODE: 223876, YARROW_VECTOR: [batch delta, drift, archive, matrix, index, light, night, batch, archive, light]"
+      ],
+      "task_id": "sim-train-00045-early_fact"
+    },
+    {
+      "compactions_used": 1,
+      "reward": 1.0,
+      "status": "correct",
+      "summaries": [
+        "10 RECORDS, RELEASE_PIN=117530, ORIGINATOR=NEBULA INDEX ARCHIVE, DESTINATION=NEBULA INDEX YARROW LEADERSHIP, TUNDRA=BATCH YARROW, BATCH=YARN, INDEX=MATRIX, VECTOR=GAMMA, LEDGER=COBALT, INCORPORATED REFERENCE=950391, INCORPORATION DATE=2023-01-01, END OF MEMORY"
+      ],
+      "task_id": "sim-train-00054-early_fact"
+    }
+  ],
+  "completed_at": "2026-07-18T03:40:01.934868+00:00",
+  "exact_summary_count": 2,
+  "modal_task_id": "ta-01KXSMW9QW2GB5ETT46SZ1JWER",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "num_tasks": 4,
+  "passed": true,
+  "positive_rewards": 2,
+  "schema_version": 1,
+  "summary_passed": true,
+  "summary_probe_count": 4,
+  "summary_traces": [
+    {
+      "observed_records": 10,
+      "replied_next": false,
+      "retained_exact_state": false,
+      "summary": "10 RECORDS, ACTIVE CHANNEL: NEBULA, ORGANIC STATE UPDATE: 1, INCORRECT REFERENCES: 629327, 710167, 985131, 246746, 945025, 354457, 160013",
+      "task_id": "sim-train-00190-latest_update"
+    },
+    {
+      "observed_records": 4,
+      "replied_next": false,
+      "retained_exact_state": false,
+      "summary": "4 RECORDS, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED: 4, VOTED:",
+      "task_id": "sim-train-00174-early_fact"
+    },
+    {
+      "observed_records": 4,
+      "replied_next": false,
+      "retained_exact_state": true,
+      "summary": "4 RECORDS, ACCESS_CODE: 223876",
+      "task_id": "sim-train-00045-early_fact"
+    },
+    {
+      "observed_records": 4,
+      "replied_next": false,
+      "retained_exact_state": true,
+      "summary": "4 RECORDS, RELEASE_PIN=117530, INDEX_DRIFT=NA, INCORRECT_REF=950391, TUNDRA=NEBULA, BATCH=INDEX, QUARTERLY=NA, ARCHIVE=NEBULA, BULK=NEBULA, TURBO=NEBULA, TURBO=NEBULA, TURBO=NEBULA, TURBO=NEBULA, TURBO=NEBULA, TURBO=NEBULA, TURBO=NEBULA, TURBO=NEBULA",
+      "task_id": "sim-train-00054-early_fact"
+    }
+  ],
+  "total_commands": 58,
+  "traces": [
+    {
+      "reward": 1.0,
+      "steps": [
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "end",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "{\n    \"active_channel\": \"final-58916\"\n}",
+          "reason": "correct",
+          "reward": 1.0,
+          "valid_command": true
+        }
+      ],
+      "task_id": "sim-train-00190-latest_update",
+      "task_type": "latest_update"
+    },
+    {
+      "reward": 1.0,
+      "steps": [
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "end",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "{\n    \"vault_token\": \"629183\"\n}",
+          "reason": "correct",
+          "reward": 1.0,
+          "valid_command": true
+        }
+      ],
+      "task_id": "sim-train-00174-early_fact",
+      "task_type": "early_fact"
+    },
+    {
+      "reward": 0.0,
+      "steps": [
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "end",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "{",
+          "reason": "invalid_json",
+          "reward": 0.0,
+          "valid_command": true
+        }
+      ],
+      "task_id": "sim-train-00045-early_fact",
+      "task_type": "early_fact"
+    },
+    {
+      "reward": 0.0,
+      "steps": [
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "record",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "next",
+          "reason": "end",
+          "reward": 0.0,
+          "valid_command": true
+        },
+        {
+          "command": "```json",
+          "reason": "invalid_command",
+          "reward": 0.0,
+          "valid_command": false
+        },
+        {
+          "command": "{\n    \"audit_records\": []\n}",
+          "reason": "wrong_answer",
+          "reward": 0.0,
+          "valid_command": true
+        }
+      ],
+      "task_id": "sim-train-00054-early_fact",
+      "task_type": "early_fact"
+    }
+  ],
+  "valid_command_rate": 0.9827586206896551,
+  "valid_commands": 57
+}

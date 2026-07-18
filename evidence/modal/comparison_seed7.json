@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "source_commit": "6d9535918bb4498cf1645d91cf66dd78da84436e",
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "seed": 7,
+  "updates": 5,
+  "logical_rollouts_per_update": 8,
+  "arms": {
+    "full": {
+      "run_id": "20260718T035712Z_6d9535918bb4_full_s7",
+      "exact_match_by_update": [0.25, 0.0, 0.0, 0.5, 0.125],
+      "positive_logical_rollouts": 7,
+      "logical_rollouts": 40,
+      "mean_on_policy_exact_match": 0.175,
+      "positive_by_task_type": {"early_fact": 0, "latest_update": 7},
+      "logical_by_task_type": {"early_fact": 23, "latest_update": 17},
+      "summary_training_segments": [13, 10, 7, 9, 11]
+    },
+    "summary_loss_masked": {
+      "run_id": "20260718T040728Z_6d9535918bb4_summary_loss_masked_s7",
+      "exact_match_by_update": [0.125, 0.125, 0.0, 0.25, 0.125],
+      "positive_logical_rollouts": 5,
+      "logical_rollouts": 40,
+      "mean_on_policy_exact_match": 0.125,
+      "positive_by_task_type": {"early_fact": 0, "latest_update": 5},
+      "logical_by_task_type": {"early_fact": 23, "latest_update": 17},
+      "summary_training_segments": [0, 0, 0, 0, 0]
+    }
+  },
+  "full_minus_masked": {
+    "positive_logical_rollouts": 2,
+    "mean_on_policy_exact_match": 0.05
+  },
+  "claim_boundary": "Single-seed on-policy training rewards. All successes were latest_update tasks; both arms were 0/23 on reward-critical early_fact memory. This proves a live compacted reward path, not learned summary preservation, held-out capability improvement, or a statistically established arm advantage."
+}

@@ -60,7 +60,7 @@ Each JSONL row follows slime's prompt/label/metadata shape:
     "events": [{"kind": "...", "relevant": true, "text": "..."}],
     "answer": {"access_code": "123456"},
     "oracle_summary": "Current state: access_code=123456.",
-    "recommended_compaction": {"context_budget": 512, "trigger_threshold": 128}
+    "recommended_compaction": {"context_budget": 1024, "trigger_threshold": 256}
   }
 }
 ```
@@ -92,10 +92,10 @@ The debug preset uses:
 
 | Setting | Value | Reason |
 | --- | ---: | --- |
-| Peak context | 512 | Forces compaction in this short synthetic environment |
-| Trigger threshold | 128 | One quarter of context; equals response cap as in the paper |
-| Response cap | 128 | Enough for commands and compact summaries |
-| Maximum compactions | 2 | Effective budget `512 x 3 = 1536` |
+| Peak context | 1024 | Calibrated so Qwen chat scaffolding does not dominate the compacted window |
+| Trigger threshold | 256 | One quarter of context; enough room for the summary request |
+| Response cap | 256 | Debug preset; live rollout separately caps actions at 48 and summaries at 128 |
+| Maximum compactions | 3 | Matches the paper-reported limit; effective budget `1024 x 4 = 4096` |
 | Recent atomic steps | 2 | Paper-reported default |
 | Samples per prompt | 1 | Paper uses PPO with group size one |
 | Global/rollout batch | 32 | Debug-scale assumption |
@@ -121,7 +121,7 @@ rollout, dataset, and cluster arguments.
 
 ## Recommended experiment order
 
-1. **Long-context base control.** Evaluate the base model at context 1536 with
+1. **Long-context base control.** Evaluate the base model at context 4096 with
    no compaction. If it solves fewer than 20% of dev tasks, the model probably
    has not learned the command grammar; RL reward will be too sparse.
 2. **Optional grammar warm-start.** SFT on oracle `next ... submit` transcripts
@@ -130,7 +130,7 @@ rollout, dataset, and cluster arguments.
 3. **Tokenizer calibration.** Run 20 dev tasks with the real chat template.
    Adjust peak context, not the data, until at least 80% trigger compaction and
    reconstructed `summary + k=2 tail` fits reliably.
-4. **Inference-only baseline.** Base model with `512 x 3` compaction.
+4. **Inference-only baseline.** Base model with `1024 x 4` effective compaction.
 5. **Primary comparison.** Frozen-summary compaction training versus full
    CompactionRL. This is the smallest comparison that tests summary learning.
 6. **Optimization ablations.** Remove token normalization and cross-trajectory

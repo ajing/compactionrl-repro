@@ -1,0 +1,144 @@
+{
+  "artifact_inventory": {
+    "checkpoint_trackers": [
+      {
+        "path": "/results/runs/20260718T035712Z_6d9535918bb4_full_s7/checkpoints/latest_checkpointed_iteration.txt",
+        "sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        "size_bytes": 1
+      }
+    ],
+    "checkpoint_tree": {
+      "file_count": 27,
+      "total_bytes": 6922321557
+    },
+    "grad_norms": [
+      {
+        "path": "/results/runs/20260718T035712Z_6d9535918bb4_full_s7/checkpoints/grad_norm_actor_4_0.pt",
+        "sha256": "bff9b80ad879ebfb8af9902352ca2e413b75876499b523bb5f5b92b239b4c2cb",
+        "size_bytes": 1333
+      },
+      {
+        "path": "/results/runs/20260718T035712Z_6d9535918bb4_full_s7/checkpoints/grad_norm_critic_4_0.pt",
+        "sha256": "73366acb73cc3b1abd261dc2baf1a1f80d9b7dc0bd41902dbdee8303775d5e41",
+        "size_bytes": 1339
+      }
+    ],
+    "rollout_dump": {
+      "path": "/results/runs/20260718T035712Z_6d9535918bb4_full_s7/checkpoints/rollout_4.pt",
+      "sha256": "1a703e098b22842404909b3bdc04b1941852ef69e4e1755a790d990fbd785bd7",
+      "size_bytes": 330105
+    },
+    "train_dump": {
+      "path": "/results/runs/20260718T035712Z_6d9535918bb4_full_s7/checkpoints/train_4_rank_0.pt",
+      "sha256": "950d1928bb267c3e25fae57dcd90ac0b2f73bceec44a59af11fefebf04e402e9",
+      "size_bytes": 571622
+    }
+  },
+  "checks": [
+    {
+      "detail": {
+        "count": 30
+      },
+      "name": "completed_rollout_samples_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_groups": 7,
+        "total_groups": 8
+      },
+      "name": "live_compaction_observed",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "compact_sibling_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "complete_compaction_paths": 7
+      },
+      "name": "execution_summary_execution_path_observed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "summary_segments": 11
+      },
+      "name": "summary_sampled_tokens_trainable",
+      "passed": true
+    },
+    {
+      "detail": {
+        "execution_segments": 18
+      },
+      "name": "execution_observations_masked",
+      "passed": true
+    },
+    {
+      "detail": {
+        "missing": []
+      },
+      "name": "train_dump_has_advantage_inputs_and_outputs",
+      "passed": true
+    },
+    {
+      "detail": {
+        "audited_groups": 8,
+        "errors": [],
+        "max_advantage_error": 2.9993935872774102e-06,
+        "max_return_error": 2.9993935872774102e-06,
+        "tolerance": 5e-05
+      },
+      "name": "cross_trajectory_gae_numerical_parity",
+      "passed": true
+    },
+    {
+      "detail": [
+        40.796016244312995
+      ],
+      "name": "actor_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": [
+        1073.8083511502414
+      ],
+      "name": "critic_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": {
+        "file_count": 27,
+        "tracker_files": [
+          "/results/runs/20260718T035712Z_6d9535918bb4_full_s7/checkpoints/latest_checkpointed_iteration.txt"
+        ]
+      },
+      "name": "post_update_checkpoint_written",
+      "passed": true
+    }
+  ],
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_grad_norms": [
+      40.796016244312995
+    ],
+    "audited_train_groups": 8,
+    "checkpoint_file_count": 27,
+    "compact_logical_rollouts": 7,
+    "completed_samples": 30,
+    "critic_grad_norms": [
+      1073.8083511502414
+    ],
+    "logical_rollouts": 8,
+    "max_advantage_error": 2.9993935872774102e-06,
+    "max_return_error": 2.9993935872774102e-06,
+    "mean_task_reward": 0.1,
+    "positive_reward_samples": 3,
+    "reward_sample_count": 30,
+    "trainable_samples": 30
+  }
+}

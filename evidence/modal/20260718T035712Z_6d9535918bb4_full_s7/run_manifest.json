@@ -1,0 +1,36 @@
+{
+  "arm": "full",
+  "environment": {
+    "ACTOR_GPUS": "1",
+    "COMPACTIONRL_CONFIG_PATH": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
+    "GLOBAL_BATCH_SIZE": "8",
+    "NCCL_NVLS_ENABLE": "0",
+    "NUM_CRITIC_ONLY_STEPS": "0",
+    "NUM_ROLLOUT": "5",
+    "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl",
+    "PYTHON_BIN": "/usr/bin/python3",
+    "RAY_BIN": "/usr/local/bin/ray",
+    "ROLLOUT_BATCH_SIZE": "8",
+    "ROLLOUT_GPUS": "2",
+    "SAVE_DEBUG_ROLLOUTS": "1",
+    "SAVE_INTERVAL": "5",
+    "SEED": "7",
+    "TENSOR_PARALLEL_SIZE": "1",
+    "TOTAL_GPUS": "4"
+  },
+  "gpu_inventory": [
+    "0, NVIDIA A10G, GPU-bbc4f486-9e43-4715-2efd-a47fd911e77d, 23028 MiB, 580.95.05",
+    "1, NVIDIA A10G, GPU-d8fd34ef-805a-198f-05c0-fc6f6bf96fb4, 23028 MiB, 580.95.05",
+    "2, NVIDIA A10G, GPU-7aa58814-a0e5-a364-dee6-6aa350c67971, 23028 MiB, 580.95.05",
+    "3, NVIDIA A10G, GPU-fbfa403a-4ad0-08e5-877a-3ef9e65fbc5f, 23028 MiB, 580.95.05"
+  ],
+  "modal_task_id": "ta-01KXSNXN8XX0KY4CJM3HEDKKZR",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "run_dir": "/results/runs/20260718T035712Z_6d9535918bb4_full_s7",
+  "run_id": "20260718T035712Z_6d9535918bb4_full_s7",
+  "schema_version": 1,
+  "seed": 7,
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "source_commit": "6d9535918bb4498cf1645d91cf66dd78da84436e",
+  "started_at": "2026-07-18T03:57:12.688717+00:00"
+}

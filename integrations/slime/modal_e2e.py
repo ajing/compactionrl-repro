@@ -475,6 +475,7 @@ def main(
     arm: str = "full",
     seed: int = 1234,
     num_rollout: int = 1,
+    run_dir: str = "",
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -486,7 +487,7 @@ def main(
         print(trace_one_batch.remote())
         return
     if mode == "curve":
-        print(summarize_curve.remote(arm=arm))
+        print(summarize_curve.remote(run_dir=run_dir, arm=arm))
         return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(

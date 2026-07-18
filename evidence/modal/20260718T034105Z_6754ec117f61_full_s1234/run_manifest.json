@@ -1,0 +1,32 @@
+{
+  "environment": {
+    "ACTOR_GPUS": "1",
+    "GLOBAL_BATCH_SIZE": "8",
+    "NCCL_NVLS_ENABLE": "0",
+    "NUM_CRITIC_ONLY_STEPS": "0",
+    "NUM_ROLLOUT": "1",
+    "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl",
+    "PYTHON_BIN": "/usr/bin/python3",
+    "RAY_BIN": "/usr/local/bin/ray",
+    "ROLLOUT_BATCH_SIZE": "8",
+    "ROLLOUT_GPUS": "2",
+    "SAVE_DEBUG_ROLLOUTS": "1",
+    "SAVE_INTERVAL": "1",
+    "TENSOR_PARALLEL_SIZE": "1",
+    "TOTAL_GPUS": "4"
+  },
+  "gpu_inventory": [
+    "0, NVIDIA A10G, GPU-6934f10a-d712-8d03-03ac-c3f03c9ff964, 23028 MiB, 580.95.05",
+    "1, NVIDIA A10G, GPU-7550a307-148c-5c2a-2f31-ad6b04a44e3f, 23028 MiB, 580.95.05",
+    "2, NVIDIA A10G, GPU-31dffb32-e487-e4c7-45ca-a03f697274f3, 23028 MiB, 580.95.05",
+    "3, NVIDIA A10G, GPU-63758530-4d55-88a2-ce51-03f73c4bad92, 23028 MiB, 580.95.05"
+  ],
+  "modal_task_id": "ta-01KXSN058V12D4K42SMKH90HPR",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "run_dir": "/results/runs/20260718T034105Z_6754ec117f61",
+  "run_id": "20260718T034105Z_6754ec117f61",
+  "schema_version": 1,
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "source_commit": "6754ec117f61a3bb9892f3b6f4fb9e00daa4afeb",
+  "started_at": "2026-07-18T03:41:05.076909+00:00"
+}

@@ -23,9 +23,12 @@ def summarize_rollout(path: str) -> dict:
     compact = 0
     positive_compact = 0
     summary_segments = 0
+    logical_by_task_type = defaultdict(int)
+    positive_by_task_type = defaultdict(int)
     for samples in groups.values():
         reward = max(float(sample.get("reward") or 0.0) for sample in samples)
         metadata = [sample.get("metadata") or {} for sample in samples]
+        task_type = str(metadata[0].get("task_type", "unknown"))
         is_compact = any(int(item.get("compactionrl_compactions_used", 0)) > 0 for item in metadata)
         positive += int(reward > 0)
         compact += int(is_compact)
@@ -34,6 +37,8 @@ def summarize_rollout(path: str) -> dict:
             (sample.get("metadata") or {}).get("compactionrl_segment_kind") == "summary"
             for sample in samples
         )
+        logical_by_task_type[task_type] += 1
+        positive_by_task_type[task_type] += int(reward > 0)
     total = len(groups)
     update = int(Path(path).stem.split("_")[-1])
     return {
@@ -44,6 +49,8 @@ def summarize_rollout(path: str) -> dict:
         "compact_logical_rollouts": compact,
         "positive_compact_logical_rollouts": positive_compact,
         "summary_training_segments": summary_segments,
+        "logical_by_task_type": dict(sorted(logical_by_task_type.items())),
+        "positive_by_task_type": dict(sorted(positive_by_task_type.items())),
     }
 
 
@@ -68,6 +75,12 @@ def main() -> None:
         "total_positive_logical_rollouts": sum(
             item["positive_logical_rollouts"] for item in curve
         ),
+        "total_positive_by_task_type": {
+            task_type: sum(item["positive_by_task_type"].get(task_type, 0) for item in curve)
+            for task_type in sorted(
+                {key for item in curve for key in item["logical_by_task_type"]}
+            )
+        },
     }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

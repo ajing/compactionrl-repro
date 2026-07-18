@@ -34,7 +34,8 @@ several infrastructure details are not public.
   `list[Sample]` rollout generation, exact token provenance, verifier rewards,
   chronological segment recovery, a custom advantage hook, and an 8-GPU PPO
   launcher. Source/API compatibility, the official slime container runtime,
-  and a four-A10 one-update actor/critic/rollout job are validated live.
+  a four-A10 one-update actor/critic/rollout job, and a bounded five-update
+  Full-vs-summary-loss-masked pilot are validated live.
 - A publication-blocking live E2E audit: immutable run identity, independent
   advantage/return recomputation, actor/critic gradient artifacts, checkpoint
   inventory, lightweight evidence download, and a final report that cannot be
@@ -81,6 +82,11 @@ missing or unsuccessful.
 
 The committed [final E2E report](results/final_e2e_report.md) passed both the
 96-step causal-learning gate and the live pinned-slime integration gate.
+The newer [Modal scale-pilot report](reports/modal_scale_pilot_20260718.md)
+records nonzero post-compaction rewards and the single-seed arm comparison.
+Its task-type audit is also the current LLM blocker: both arms scored `0/23`
+on reward-critical `early_fact` memory, so the pilot is not presented as proof
+of learned LLM summary retention.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -141,6 +147,7 @@ integrations/slime/rollout.py        slime custom compact rollout
 integrations/slime/run_*.sh          pinned configurable-GPU PPO launcher
 integrations/slime/modal_e2e.py      official-image Modal preflight and E2E
 scripts/audit_slime_e2e.py           independent live-artifact E2E gate
+scripts/summarize_training_curve.py  logical reward curve from slime dumps
 scripts/build_final_e2e_report.py     publication-blocking evidence report
 scripts/download_modal_evidence.sh    lightweight Modal evidence retrieval
 examples/toy_joint_training.py       joint-vs-frozen summary smoke test
@@ -154,6 +161,7 @@ tests/                               deterministic algorithm tests
 docs/TECHNICAL_ANALYSIS.md           deep report analysis and disclosure gaps
 docs/SLIME_INTEGRATION.md            integration contract and launch sketch
 docs/SIMULATION.md                    data design and first experiment settings
+reports/modal_scale_pilot_20260718.md bounded live comparison and claim boundary
 ```
 
 ## Claim boundary
@@ -162,8 +170,9 @@ There are three separate evidence levels:
 
 1. **Verified here:** equations, trigger/reconstruction state transition,
    token-loss weighting, deterministic tests, the controlled 96-step learning
-   experiment, and one live Qwen/slime actor+critic update with independently
-   audited gradients, GAE, masks, compact paths, and checkpoint artifacts.
+   experiment, and live Qwen/slime actor+critic updates with independently
+   audited gradients, GAE, masks, compact paths, checkpoint artifacts, and
+   nonzero exact-match rewards after compaction.
 2. **Specified by the paper but not run here:** SWE-Dev training through slime,
    GLM-4.7-Flash / GLM-4.5-Air-SFT, Harbor, Terminus-KIRA, and paper-scale
    ablations.

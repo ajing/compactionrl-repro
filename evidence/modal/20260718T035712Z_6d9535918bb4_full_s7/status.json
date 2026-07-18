@@ -1,0 +1,15 @@
+{
+  "arm": "full",
+  "completed_at": "2026-07-18T04:06:41.399405+00:00",
+  "elapsed_seconds": 567.019710026,
+  "log_path": "/results/runs/20260718T035712Z_6d9535918bb4_full_s7/train.log",
+  "modal_task_id": "ta-01KXSNXN8XX0KY4CJM3HEDKKZR",
+  "num_rollout": 5,
+  "passed": true,
+  "returncode": 0,
+  "run_dir": "/results/runs/20260718T035712Z_6d9535918bb4_full_s7",
+  "run_id": "20260718T035712Z_6d9535918bb4_full_s7",
+  "seed": 7,
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "source_commit": "6d9535918bb4498cf1645d91cf66dd78da84436e"
+}

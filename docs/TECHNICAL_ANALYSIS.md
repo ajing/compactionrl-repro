@@ -342,14 +342,20 @@ reached 99.69% mean accuracy versus 51.81% for a frozen-summary control, a
 small discrete policy experiment rather than an LLM benchmark.
 
 The live public-stack experiment tests whether the implementation actually
-runs through pinned slime. Qwen2.5-0.5B-Instruct completed one PPO update with
-separate actor, critic, and two rollout GPUs. The saved batch contained 16
-trainable segments in four logical rollouts; three rollouts crossed at least
-one compaction and exposed an execution-summary-execution path. An independent
-auditor recomputed all four groups' advantages and returns within `6.99e-6`,
-observed nonzero actor and critic gradients, and verified a post-update
-checkpoint. This proves the integration and numerical plumbing, not capability
-improvement or reproduction of the paper's GLM-scale benchmark gains.
+runs through pinned slime. After tokenizer/prompt calibration, a bounded
+Qwen2.5-0.5B-Instruct pilot ran separate actor, critic, and two rollout GPUs on
+four A10s. At seed 7, five Full updates produced `7/40` successful on-policy
+logical rollouts versus `5/40` for a summary-loss-masked arm. A task-type audit
+found all successes in `latest_update`; both arms scored `0/23` on the
+reward-critical `early_fact` tasks. Both final
+updates passed independent advantage/return recomputation within `3.0e-6`,
+nonzero finite actor/critic gradient checks, compaction-path checks, and
+checkpoint inventory. The direction favors summary-token training, but the
+single-seed curves are noisy, are not held-out evaluation, and do not yet show
+LLM retention of an early fact through summary. This proves a live compacted
+sparse-reward training path rather than capability improvement or the paper's
+GLM-scale benchmark gains.
 
 The gated identities and artifact hashes are in
-[`results/final_e2e_report.md`](../results/final_e2e_report.md).
+[`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
+[`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).

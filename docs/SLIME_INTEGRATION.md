@@ -157,6 +157,14 @@ uvx --from modal modal run integrations/slime/modal_e2e.py \
 
 uvx --from modal modal run integrations/slime/modal_e2e.py \
   --mode one-batch --confirm spend_modal_credits
+
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode experiment --arm full --seed 7 --num-rollout 5 \
+  --confirm spend_modal_credits
+
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode experiment --arm summary_loss_masked --seed 7 --num-rollout 5 \
+  --confirm spend_modal_credits
 ```
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
@@ -214,6 +222,15 @@ benchmark improvement. The separate 96-step multi-seed experiment provides
 the repository's causal learning evidence. See
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) for identities,
 hashes, and the exact claim boundary.
+
+A later calibrated pilot at peak context 1024 obtained real post-compaction
+rewards. Over five updates at seed 7, Full produced `7/40` successful on-policy
+logical rollouts versus `5/40` for summary-loss-masked. Both final updates
+passed the numerical/gradient/checkpoint audit. All successes were
+`latest_update`; both arms scored `0/23` on the reward-critical `early_fact`
+subset. This is a live compacted reward-path result, not proof of learned
+summary retention or held-out improvement; see
+[`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
 
 ## 6. Upstream changes still worth making
 

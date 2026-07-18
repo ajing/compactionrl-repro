@@ -1,0 +1,145 @@
+{
+  "artifact_inventory": {
+    "checkpoint_trackers": [
+      {
+        "path": "/results/runs/20260718T040728Z_6d9535918bb4_summary_loss_masked_s7/checkpoints/latest_checkpointed_iteration.txt",
+        "sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        "size_bytes": 1
+      }
+    ],
+    "checkpoint_tree": {
+      "file_count": 27,
+      "total_bytes": 6921516439
+    },
+    "grad_norms": [
+      {
+        "path": "/results/runs/20260718T040728Z_6d9535918bb4_summary_loss_masked_s7/checkpoints/grad_norm_actor_4_0.pt",
+        "sha256": "ea3e89c1d2152b7ef041776d6df3b3f6640a5073bbb225a3646db8012480a33d",
+        "size_bytes": 1333
+      },
+      {
+        "path": "/results/runs/20260718T040728Z_6d9535918bb4_summary_loss_masked_s7/checkpoints/grad_norm_critic_4_0.pt",
+        "sha256": "b480583b6f2342bbf06290c8ee15c177df702a0ba95ab113d37be61ba2aa7dcc",
+        "size_bytes": 1339
+      }
+    ],
+    "rollout_dump": {
+      "path": "/results/runs/20260718T040728Z_6d9535918bb4_summary_loss_masked_s7/checkpoints/rollout_4.pt",
+      "sha256": "fddef5e47f0925ef6378887a264a7d79c9384e61a93df141128e6cfa04af4474",
+      "size_bytes": 255417
+    },
+    "train_dump": {
+      "path": "/results/runs/20260718T040728Z_6d9535918bb4_summary_loss_masked_s7/checkpoints/train_4_rank_0.pt",
+      "sha256": "6470645377fcdb5c261c1e2f477e9be1584878295024f7f593a6ccbe34f68b92",
+      "size_bytes": 437403
+    }
+  },
+  "checks": [
+    {
+      "detail": {
+        "count": 19
+      },
+      "name": "completed_rollout_samples_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_groups": 7,
+        "total_groups": 8
+      },
+      "name": "live_compaction_observed",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "compact_sibling_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "complete_compaction_paths": 7
+      },
+      "name": "execution_summary_execution_path_observed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "prior_summary_execution_markers": 11,
+        "summary_training_segments": 0
+      },
+      "name": "summary_sampled_but_excluded_from_loss",
+      "passed": true
+    },
+    {
+      "detail": {
+        "execution_segments": 18
+      },
+      "name": "execution_observations_masked",
+      "passed": true
+    },
+    {
+      "detail": {
+        "missing": []
+      },
+      "name": "train_dump_has_advantage_inputs_and_outputs",
+      "passed": true
+    },
+    {
+      "detail": {
+        "audited_groups": 8,
+        "errors": [],
+        "max_advantage_error": 2.4044239497200692e-06,
+        "max_return_error": 2.4044239497200692e-06,
+        "tolerance": 5e-05
+      },
+      "name": "cross_trajectory_gae_numerical_parity",
+      "passed": true
+    },
+    {
+      "detail": [
+        36.84243795373754
+      ],
+      "name": "actor_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": [
+        1287.7492477186697
+      ],
+      "name": "critic_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": {
+        "file_count": 27,
+        "tracker_files": [
+          "/results/runs/20260718T040728Z_6d9535918bb4_summary_loss_masked_s7/checkpoints/latest_checkpointed_iteration.txt"
+        ]
+      },
+      "name": "post_update_checkpoint_written",
+      "passed": true
+    }
+  ],
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_grad_norms": [
+      36.84243795373754
+    ],
+    "audited_train_groups": 8,
+    "checkpoint_file_count": 27,
+    "compact_logical_rollouts": 7,
+    "completed_samples": 19,
+    "critic_grad_norms": [
+      1287.7492477186697
+    ],
+    "logical_rollouts": 8,
+    "max_advantage_error": 2.4044239497200692e-06,
+    "max_return_error": 2.4044239497200692e-06,
+    "mean_task_reward": 0.10526315789473684,
+    "positive_reward_samples": 2,
+    "reward_sample_count": 19,
+    "trainable_samples": 19
+  }
+}

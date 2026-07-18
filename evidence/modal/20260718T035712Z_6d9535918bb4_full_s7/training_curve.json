@@ -1,0 +1,98 @@
+{
+  "arm": "full",
+  "curve": [
+    {
+      "compact_logical_rollouts": 8,
+      "exact_match_rate": 0.25,
+      "logical_by_task_type": {
+        "early_fact": 4,
+        "latest_update": 4
+      },
+      "logical_rollouts": 8,
+      "positive_by_task_type": {
+        "early_fact": 0,
+        "latest_update": 2
+      },
+      "positive_compact_logical_rollouts": 2,
+      "positive_logical_rollouts": 2,
+      "summary_training_segments": 13,
+      "update": 0
+    },
+    {
+      "compact_logical_rollouts": 7,
+      "exact_match_rate": 0.0,
+      "logical_by_task_type": {
+        "early_fact": 5,
+        "latest_update": 3
+      },
+      "logical_rollouts": 8,
+      "positive_by_task_type": {
+        "early_fact": 0,
+        "latest_update": 0
+      },
+      "positive_compact_logical_rollouts": 0,
+      "positive_logical_rollouts": 0,
+      "summary_training_segments": 10,
+      "update": 1
+    },
+    {
+      "compact_logical_rollouts": 6,
+      "exact_match_rate": 0.0,
+      "logical_by_task_type": {
+        "early_fact": 7,
+        "latest_update": 1
+      },
+      "logical_rollouts": 8,
+      "positive_by_task_type": {
+        "early_fact": 0,
+        "latest_update": 0
+      },
+      "positive_compact_logical_rollouts": 0,
+      "positive_logical_rollouts": 0,
+      "summary_training_segments": 7,
+      "update": 2
+    },
+    {
+      "compact_logical_rollouts": 7,
+      "exact_match_rate": 0.5,
+      "logical_by_task_type": {
+        "early_fact": 4,
+        "latest_update": 4
+      },
+      "logical_rollouts": 8,
+      "positive_by_task_type": {
+        "early_fact": 0,
+        "latest_update": 4
+      },
+      "positive_compact_logical_rollouts": 4,
+      "positive_logical_rollouts": 4,
+      "summary_training_segments": 9,
+      "update": 3
+    },
+    {
+      "compact_logical_rollouts": 7,
+      "exact_match_rate": 0.125,
+      "logical_by_task_type": {
+        "early_fact": 3,
+        "latest_update": 5
+      },
+      "logical_rollouts": 8,
+      "positive_by_task_type": {
+        "early_fact": 0,
+        "latest_update": 1
+      },
+      "positive_compact_logical_rollouts": 1,
+      "positive_logical_rollouts": 1,
+      "summary_training_segments": 11,
+      "update": 4
+    }
+  ],
+  "mean_exact_match": 0.175,
+  "schema_version": 1,
+  "total_positive_by_task_type": {
+    "early_fact": 0,
+    "latest_update": 7
+  },
+  "total_positive_logical_rollouts": 7,
+  "updates": 5
+}
