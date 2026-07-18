@@ -15,10 +15,15 @@ import glob
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from compactionrl.advantages import SegmentSignals, cross_trajectory_gae
+from compactionrl.advantages import (
+    SegmentSignals,
+    cross_trajectory_gae,
+    stitched_trajectory_gae,
+)
 
 
 def _to_builtin(value: Any) -> Any:
@@ -92,6 +97,19 @@ def _finite_nonzero(values: Iterable[float]) -> bool:
     return bool(values) and all(math.isfinite(value) for value in values) and any(value > 0 for value in values)
 
 
+def critic_update_metrics(log_text: str) -> list[dict[str, float]]:
+    """Extract one value-loss/grad-norm record per completed critic step."""
+
+    pattern = re.compile(
+        r"train/critic-value_loss': ([0-9.eE+-]+).*?"
+        r"train/critic-grad_norm': ([0-9.eE+-]+)"
+    )
+    return [
+        {"value_loss": float(value_loss), "grad_norm": float(grad_norm)}
+        for value_loss, grad_norm in pattern.findall(log_text)
+    ]
+
+
 def audit_payloads(
     rollout_dump: Mapping[str, Any],
     train_dump: Mapping[str, Any],
@@ -103,7 +121,11 @@ def audit_payloads(
     kl_coefficient: float = 0.0,
     tolerance: float = 5e-5,
     train_summaries: bool = True,
+    value_target_mode: str = "reported_local",
+    correction_mode: str = "source_lambda",
 ) -> dict[str, Any]:
+    if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
+        raise ValueError("unknown value_target_mode")
     checks: list[dict[str, Any]] = []
     trainable_samples = [
         sample
@@ -178,7 +200,17 @@ def audit_payloads(
             mask = [int(value) for value in sample.get("loss_mask") or []]
             response_length = int(sample.get("response_length", 0))
             log_probs = sample.get("rollout_log_probs") or []
-            if len(mask) != response_length or len(log_probs) != response_length or sum(mask) <= 0:
+            clean_masked_summary = (
+                not train_summaries
+                and _kind(sample) == "summary"
+                and bool(mask)
+                and sum(mask) == 0
+            )
+            if (
+                len(mask) != response_length
+                or len(log_probs) != response_length
+                or (sum(mask) <= 0 and not clean_masked_summary)
+            ):
                 group_contract_errors.append(
                     f"rollout {rollout_id}, sample {sample.get('index')}: response arrays misaligned"
                 )
@@ -203,10 +235,12 @@ def audit_payloads(
     else:
         _check(
             checks,
-            "summary_sampled_but_excluded_from_loss",
-            not summary_masks and prior_summary_markers > 0,
+            "summary_sampled_but_excluded_from_actor_loss",
+            bool(summary_masks)
+            and all(mask and sum(mask) == 0 for mask in summary_masks)
+            and prior_summary_markers > 0,
             {
-                "summary_training_segments": len(summary_masks),
+                "summary_actor_masked_segments": len(summary_masks),
                 "prior_summary_execution_markers": prior_summary_markers,
             },
         )
@@ -258,24 +292,26 @@ def audit_payloads(
                 signals = []
                 prepared = []
                 for position in positions:
-                    mask = [bool(value) for value in _vector(rollout_data["loss_masks"][position])]
+                    policy_mask = [
+                        bool(value)
+                        for value in _vector(rollout_data["loss_masks"][position])
+                    ]
                     values = _vector(rollout_data["values"][position])
                     kls = _vector(rollout_data["kl"][position])
                     advantages = _vector(rollout_data["advantages"][position])
                     returns = _vector(rollout_data["returns"][position])
-                    lengths = {len(mask), len(values), len(kls), len(advantages), len(returns)}
+                    lengths = {
+                        len(policy_mask),
+                        len(values),
+                        len(kls),
+                        len(advantages),
+                        len(returns),
+                    }
                     if len(lengths) != 1:
                         parity_errors.append(
                             f"sample {sample_indices[position]} response tensors are misaligned: {sorted(lengths)}"
                         )
                         continue
-                    optimized_values = [value for value, enabled in zip(values, mask) if enabled]
-                    optimized_kls = [value for value, enabled in zip(kls, mask) if enabled]
-                    token_rewards = [-kl_coefficient * value for value in optimized_kls]
-                    if not token_rewards:
-                        parity_errors.append(f"sample {sample_indices[position]} has no optimized token")
-                        continue
-                    token_rewards[-1] += float(_to_builtin(rollout_data["rewards"][position]))
                     sample_index = _integer(sample_indices[position])
                     rollout_sample = next(
                         (
@@ -291,17 +327,56 @@ def audit_payloads(
                             f"sample {sample_index} cannot be joined to rollout segment metadata"
                         )
                         continue
+                    value_mask = (
+                        [True] * len(policy_mask)
+                        if kind == "summary" and not train_summaries
+                        else policy_mask
+                    )
+                    optimized_values = [
+                        value for value, enabled in zip(values, value_mask) if enabled
+                    ]
+                    optimized_kls = [
+                        value for value, enabled in zip(kls, value_mask) if enabled
+                    ]
+                    token_rewards = [-kl_coefficient * value for value in optimized_kls]
+                    if not token_rewards:
+                        parity_errors.append(
+                            f"sample {sample_indices[position]} has no critic-enabled token"
+                        )
+                        continue
+                    if value_target_mode == "reported_local" or position == positions[-1]:
+                        token_rewards[-1] += float(
+                            _to_builtin(rollout_data["rewards"][position])
+                        )
                     signals.append(
                         SegmentSignals(tuple(token_rewards), tuple(optimized_values), kind=kind)
                     )
-                    prepared.append((position, mask, values, advantages, returns))
+                    prepared.append(
+                        (position, policy_mask, value_mask, values, advantages, returns)
+                    )
                 if len(signals) != len(positions):
                     continue
-                estimates = cross_trajectory_gae(signals, gamma=gamma, alpha=alpha)
-                for estimate, (position, mask, values, advantages, returns) in zip(estimates, prepared):
+                estimates = (
+                    cross_trajectory_gae(
+                        signals,
+                        gamma=gamma,
+                        alpha=alpha,
+                        correction_mode=correction_mode,
+                    )
+                    if value_target_mode == "reported_local"
+                    else stitched_trajectory_gae(signals, gamma=gamma, alpha=alpha)
+                )
+                for estimate, (
+                    position,
+                    policy_mask,
+                    value_mask,
+                    values,
+                    advantages,
+                    returns,
+                ) in zip(estimates, prepared):
                     expected_advantages = iter(estimate.advantages)
                     expected_returns = iter(estimate.returns)
-                    for token, enabled in enumerate(mask):
+                    for token, enabled in enumerate(value_mask):
                         expected_advantage = next(expected_advantages) if enabled else 0.0
                         expected_return = next(expected_returns) if enabled else 0.0
                         advantage_error = abs(advantages[token] - expected_advantage)
@@ -312,6 +387,12 @@ def audit_payloads(
                             parity_errors.append(
                                 f"sample {sample_indices[position]} token {token}: "
                                 f"adv_error={advantage_error:.3g}, return_error={return_error:.3g}"
+                            )
+                    if not train_summaries and not any(policy_mask):
+                        value_mask_sum = sum(value_mask)
+                        if value_mask_sum != len(policy_mask):
+                            parity_errors.append(
+                                f"sample {sample_indices[position]} summary critic mask is incomplete"
                             )
                 audited_groups += 1
     _check(
@@ -359,6 +440,8 @@ def audit_payloads(
     ]
     return {
         "schema_version": 1,
+        "value_target_mode": value_target_mode,
+        "correction_mode": correction_mode,
         "passed": not failed,
         "failed_checks": failed,
         "checks": checks,
@@ -406,11 +489,23 @@ def main() -> None:
     parser.add_argument("--grad-norm-glob", required=True)
     parser.add_argument("--checkpoint-dir", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--train-log")
+    parser.add_argument("--expected-critic-updates", type=int, default=1)
     parser.add_argument("--gamma", type=float, default=1.0)
     parser.add_argument("--alpha", type=float, default=1.5)
     parser.add_argument("--kl-coefficient", type=float, default=0.0)
     parser.add_argument("--tolerance", type=float, default=5e-5)
     parser.add_argument("--summary-mode", choices=("full", "masked"), default="full")
+    parser.add_argument(
+        "--value-target-mode",
+        choices=("reported_local", "stitched_bootstrap"),
+        default="reported_local",
+    )
+    parser.add_argument(
+        "--correction-mode",
+        choices=("source_lambda", "tokenwise_lambda"),
+        default="source_lambda",
+    )
     args = parser.parse_args()
 
     checkpoint_paths = [path for path in sorted(Path(args.checkpoint_dir).rglob("*")) if path.is_file()]
@@ -426,11 +521,34 @@ def main() -> None:
         kl_coefficient=args.kl_coefficient,
         tolerance=args.tolerance,
         train_summaries=args.summary_mode == "full",
+        value_target_mode=args.value_target_mode,
+        correction_mode=args.correction_mode,
     )
+    critic_metrics = []
+    if args.train_log:
+        critic_metrics = critic_update_metrics(
+            Path(args.train_log).read_text(encoding="utf-8", errors="replace")
+        )
+        _check(
+            report["checks"],
+            "configured_critic_updates_completed",
+            len(critic_metrics) == args.expected_critic_updates,
+            {
+                "expected": args.expected_critic_updates,
+                "observed": len(critic_metrics),
+                "updates": critic_metrics,
+            },
+        )
+        report["failed_checks"] = [
+            check["name"] for check in report["checks"] if not check["passed"]
+        ]
+        report["passed"] = not report["failed_checks"]
+        report["summary"]["critic_update_metrics"] = critic_metrics
     tracker_paths = [path for path in checkpoint_paths if path.name == "latest_checkpointed_iteration.txt"]
     report["artifact_inventory"] = {
         "rollout_dump": _file_record(args.rollout_dump),
         "train_dump": _file_record(args.train_dump),
+        "train_log": _file_record(args.train_log) if args.train_log else None,
         "grad_norms": [_file_record(path) for path in grad_norm_paths],
         "checkpoint_trackers": [_file_record(path) for path in tracker_paths],
         "checkpoint_tree": {

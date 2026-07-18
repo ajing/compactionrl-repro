@@ -1,0 +1,16 @@
+{
+  "arm": "summary_loss_masked",
+  "completed_at": "2026-07-18T16:34:31.433724+00:00",
+  "critic_only_steps": 0,
+  "elapsed_seconds": 353.103074908,
+  "log_path": "/results/runs/20260718T162835Z_98769ceffc76_summary_loss_masked_s17/train.log",
+  "modal_task_id": "ta-01KXV0XMHTR4DJ1KPJNHD6KV3R",
+  "num_rollout": 1,
+  "passed": true,
+  "returncode": 0,
+  "run_dir": "/results/runs/20260718T162835Z_98769ceffc76_summary_loss_masked_s17",
+  "run_id": "20260718T162835Z_98769ceffc76_summary_loss_masked_s17",
+  "seed": 17,
+  "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+  "source_commit": "98769ceffc76a509eb75fa1fc63824e1172c08d6"
+}

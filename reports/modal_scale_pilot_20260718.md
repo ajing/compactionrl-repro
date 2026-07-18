@@ -1,5 +1,11 @@
 # Modal scale pilot: CompactionRL in pinned slime
 
+> Historical implementation note: this pilot's masked arm omitted summary
+> siblings from both actor and critic training and from `N_after`. It is therefore
+> a confounded early pilot, not the clean actor-only summary-loss ablation now
+> implemented and audited in
+> [`value_function_fix_20260718.md`](value_function_fix_20260718.md).
+
 ## Outcome
 
 The reproduction now executes real summary-conditioned PPO updates in pinned

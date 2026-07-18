@@ -44,6 +44,16 @@ if [[ "${ACTUAL_COMMIT}" != "${PINNED_COMMIT}" ]]; then
   exit 2
 fi
 
+CRITIC_PATCH="${REPRO_ROOT}/integrations/slime/patches/compactionrl_critic.patch"
+if git -C "${SLIME_ROOT}" apply --reverse --check "${CRITIC_PATCH}" >/dev/null 2>&1; then
+  echo "CompactionRL critic patch already applied"
+elif git -C "${SLIME_ROOT}" apply --check "${CRITIC_PATCH}"; then
+  git -C "${SLIME_ROOT}" apply "${CRITIC_PATCH}"
+else
+  echo "CompactionRL critic patch does not apply cleanly to pinned slime" >&2
+  exit 2
+fi
+
 source "${SLIME_ROOT}/scripts/models/qwen2.5-0.5B.sh"
 
 CKPT_ARGS=(

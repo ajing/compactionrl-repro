@@ -7,6 +7,11 @@ compactionrl_max_turns: 40
 compactionrl_action_max_new_tokens: 48
 compactionrl_summary_max_new_tokens: 128
 compactionrl_train_summaries: true
+compactionrl_value_train_summaries: true
+compactionrl_value_target_mode: reported_local
+compactionrl_cross_correction_mode: source_lambda
+compactionrl_critic_updates_per_actor_update: 2
+compactionrl_custom_critic_advantages: true
 compactionrl_length_adaptive_lambda: true
 compactionrl_alpha: 1.5
 compactionrl_summary_instruction: >-

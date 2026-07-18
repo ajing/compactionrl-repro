@@ -14,9 +14,18 @@ Expected slime contract (audited at commit fb42ae45, 2026-07-15):
 The rollout integration encodes chronological segment order in ``Sample.index``;
 slime transports it as ``sample_indices`` even when dynamic packing reorders
 samples. See docs/SLIME_INTEGRATION.md.
+
+The summary-loss-masked arm keeps summary siblings in the batch with an actor
+mask of zero.  This hook reconstructs a separate critic mask for those sampled
+summary tokens.  A small pinned-slime patch preserves this custom hook on the
+critic role and lets the critic perform the report's two updates per actor
+update.
 """
 
 from __future__ import annotations
+
+
+SEGMENT_INDEX_STRIDE = 1000
 
 
 def _length_adaptive_lambda(length: int, alpha: float) -> float:
@@ -49,6 +58,34 @@ def _ordered_group_indices(rollout_ids, sample_indices=None) -> list[list[int]]:
             sorted(positions, key=lambda position: as_int(sample_indices[position]))
         )
     return ordered
+
+
+def _group_segment_kinds(indices, sample_indices=None) -> list[str]:
+    """Recover execution/summary kind from the rollout's ordering channel."""
+
+    if sample_indices is None:
+        orders = list(range(len(indices)))
+    else:
+        orders = []
+        for position in indices:
+            value = sample_indices[position]
+            sample_index = int(value.item()) if hasattr(value, "item") else int(value)
+            orders.append(sample_index % SEGMENT_INDEX_STRIDE)
+    return ["summary" if order % 2 else "execution" for order in orders]
+
+
+def _tokenwise_correction_factors(counts, lambdas, gamma: float) -> list[float]:
+    """Exact zero-critic boundary factors for per-segment lambdas."""
+
+    corrections = [1.0] * len(counts)
+    for index in range(len(counts) - 2, -1, -1):
+        corrections[index] = (
+            gamma
+            * lambdas[index]
+            * (gamma * lambdas[index + 1]) ** (counts[index + 1] - 1)
+            * corrections[index + 1]
+        )
+    return corrections
 
 
 def compactionrl_advantages(args, rollout_data) -> None:
@@ -112,15 +149,65 @@ def compactionrl_advantages(args, rollout_data) -> None:
     alpha = float(getattr(args, "compactionrl_alpha", 1.5))
     gamma = float(args.gamma)
     kl_coefficient = float(args.kl_coef)
+    value_target_mode = str(
+        getattr(args, "compactionrl_value_target_mode", "reported_local")
+    )
+    correction_mode = str(
+        getattr(args, "compactionrl_cross_correction_mode", "source_lambda")
+    )
+    training_role = str(getattr(args, "compactionrl_training_role", "actor"))
+    value_train_summaries = bool(
+        getattr(args, "compactionrl_value_train_summaries", True)
+    )
+    if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
+        raise ValueError(
+            "compactionrl_value_target_mode must be 'reported_local' or 'stitched_bootstrap'"
+        )
+    if correction_mode not in {"source_lambda", "tokenwise_lambda"}:
+        raise ValueError(
+            "compactionrl_cross_correction_mode must be 'source_lambda' or 'tokenwise_lambda'"
+        )
+    if training_role not in {"actor", "critic"}:
+        raise ValueError("compactionrl_training_role must be 'actor' or 'critic'")
+
+    # Actor masks come from Sample.loss_mask. A masked summary remains a real
+    # sampled segment, so the critic gets a separate all-generated-token mask.
+    value_masks = [mask.clone() for mask in loss_masks]
+    for indices in groups:
+        kinds = _group_segment_kinds(indices, sample_indices)
+        for index, kind in zip(indices, kinds):
+            if kind == "summary" and value_train_summaries:
+                value_masks[index] = torch.ones_like(loss_masks[index])
 
     output_advantages = [None] * len(values)
     output_returns = [None] * len(values)
+    diagnostic_full_returns = [None] * len(values)
+    boundary_gaps = []
 
     with torch.no_grad():
         for indices in groups:
-            optimized_counts = [int(loss_masks[index].sum().item()) for index in indices]
+            masks = [
+                value_masks[index].to(device=full_values[index].device, dtype=torch.bool)
+                for index in indices
+            ]
+            segment_values = [
+                full_values[index][mask] for index, mask in zip(indices, masks)
+            ]
+            segment_kls = [
+                full_kls[index][mask] for index, mask in zip(indices, masks)
+            ]
+            optimized_counts = [int(mask.sum().item()) for mask in masks]
             if any(count <= 0 for count in optimized_counts):
-                raise ValueError("every CompactionRL segment must contain an optimized assistant token")
+                raise ValueError(
+                    "every CompactionRL segment must contain a critic-enabled assistant token"
+                )
+
+            gae_lambdas = [
+                _length_adaptive_lambda(count, alpha)
+                if use_adaptive
+                else float(args.lambd)
+                for count in optimized_counts
+            ]
 
             later_counts = []
             running = 0
@@ -129,37 +216,99 @@ def compactionrl_advantages(args, rollout_data) -> None:
                 running += count
             later_counts.reverse()
 
-            for index, optimized_count, later_count in zip(
-                indices, optimized_counts, later_counts
-            ):
-                mask = loss_masks[index].to(device=full_values[index].device, dtype=torch.bool)
-                segment_values = full_values[index][mask]
-                segment_kl = full_kls[index][mask]
-                token_rewards = -kl_coefficient * segment_kl
-                token_rewards = token_rewards.clone()
-                token_rewards[-1] += float(scalar_rewards[index])
-
-                gae_lambda = (
-                    _length_adaptive_lambda(optimized_count, alpha)
-                    if use_adaptive
-                    else float(args.lambd)
+            if correction_mode == "tokenwise_lambda":
+                corrections = _tokenwise_correction_factors(
+                    optimized_counts, gae_lambdas, gamma
                 )
-                local = torch.zeros_like(segment_values)
-                next_advantage = torch.zeros((), dtype=segment_values.dtype, device=segment_values.device)
-                next_value = torch.zeros((), dtype=segment_values.dtype, device=segment_values.device)
-                for token_index in range(optimized_count - 1, -1, -1):
-                    delta = token_rewards[token_index] + gamma * next_value - segment_values[token_index]
-                    next_advantage = delta + gamma * gae_lambda * next_advantage
-                    local[token_index] = next_advantage
-                    next_value = segment_values[token_index]
+            else:
+                corrections = [
+                    (gamma * gae_lambda) ** later_count
+                    for gae_lambda, later_count in zip(gae_lambdas, later_counts)
+                ]
 
-                corrected = local * ((gamma * gae_lambda) ** later_count)
-                segment_returns = corrected + segment_values
+            for left_values, right_values in zip(segment_values, segment_values[1:]):
+                boundary_gaps.append(torch.abs(left_values[-1] - right_values[0]))
+
+            if value_target_mode == "stitched_bootstrap":
+                flat_values = torch.cat(segment_values)
+                flat_rewards = torch.cat(
+                    [-kl_coefficient * segment_kl for segment_kl in segment_kls]
+                ).clone()
+                # The logical task terminates once, not once per compact sibling.
+                flat_rewards[-1] += float(scalar_rewards[indices[-1]])
+                flat_lambdas = torch.cat(
+                    [
+                        torch.full_like(values_for_segment, gae_lambda)
+                        for values_for_segment, gae_lambda in zip(
+                            segment_values, gae_lambdas
+                        )
+                    ]
+                )
+                flat_advantages = torch.zeros_like(flat_values)
+                next_advantage = torch.zeros(
+                    (), dtype=flat_values.dtype, device=flat_values.device
+                )
+                next_value = torch.zeros(
+                    (), dtype=flat_values.dtype, device=flat_values.device
+                )
+                for token_index in range(flat_values.numel() - 1, -1, -1):
+                    delta = (
+                        flat_rewards[token_index]
+                        + gamma * next_value
+                        - flat_values[token_index]
+                    )
+                    next_advantage = (
+                        delta
+                        + gamma * flat_lambdas[token_index] * next_advantage
+                    )
+                    flat_advantages[token_index] = next_advantage
+                    next_value = flat_values[token_index]
+                group_advantages = list(flat_advantages.split(optimized_counts))
+            else:
+                group_advantages = []
+                for values_for_segment, segment_kl, gae_lambda, correction, index in zip(
+                    segment_values,
+                    segment_kls,
+                    gae_lambdas,
+                    corrections,
+                    indices,
+                ):
+                    token_rewards = (-kl_coefficient * segment_kl).clone()
+                    token_rewards[-1] += float(scalar_rewards[index])
+                    local = torch.zeros_like(values_for_segment)
+                    next_advantage = torch.zeros(
+                        (),
+                        dtype=values_for_segment.dtype,
+                        device=values_for_segment.device,
+                    )
+                    next_value = torch.zeros(
+                        (),
+                        dtype=values_for_segment.dtype,
+                        device=values_for_segment.device,
+                    )
+                    for token_index in range(values_for_segment.numel() - 1, -1, -1):
+                        delta = (
+                            token_rewards[token_index]
+                            + gamma * next_value
+                            - values_for_segment[token_index]
+                        )
+                        next_advantage = (
+                            delta + gamma * gae_lambda * next_advantage
+                        )
+                        local[token_index] = next_advantage
+                        next_value = values_for_segment[token_index]
+                    group_advantages.append(local * correction)
+
+            for index, mask, values_for_segment, corrected in zip(
+                indices, masks, segment_values, group_advantages
+            ):
+                segment_returns = corrected + values_for_segment
 
                 full_advantage = torch.zeros_like(full_values[index])
                 full_return = torch.zeros_like(full_values[index])
                 full_advantage[mask] = corrected
                 full_return[mask] = segment_returns
+                diagnostic_full_returns[index] = full_return
 
                 if cp_size > 1:
                     output_advantages[index] = slice_log_prob_with_cp(
@@ -174,3 +323,54 @@ def compactionrl_advantages(args, rollout_data) -> None:
 
     rollout_data["advantages"] = output_advantages
     rollout_data["returns"] = output_returns
+    rollout_data["compactionrl_value_mask_sums"] = [
+        int(mask.sum().item()) for mask in value_masks
+    ]
+    diagnostic_device = full_values[0].device
+    diagnostic_dtype = full_values[0].dtype
+    if boundary_gaps:
+        gap_tensor = torch.stack(boundary_gaps)
+        rollout_data["compactionrl_boundary_value_gap_mean"] = gap_tensor.mean()
+        rollout_data["compactionrl_boundary_value_gap_max"] = gap_tensor.max()
+    else:
+        zero = torch.zeros((), device=diagnostic_device, dtype=diagnostic_dtype)
+        rollout_data["compactionrl_boundary_value_gap_mean"] = zero
+        rollout_data["compactionrl_boundary_value_gap_max"] = zero
+
+    enabled_values = torch.cat(
+        [
+            full_values[index][
+                value_masks[index].to(full_values[index].device, dtype=torch.bool)
+            ]
+            for index in range(len(values))
+        ]
+    )
+    enabled_returns = torch.cat(
+        [
+            diagnostic_full_returns[index][
+                value_masks[index].to(
+                    diagnostic_full_returns[index].device, dtype=torch.bool
+                )
+            ]
+            for index in range(len(values))
+        ]
+    )
+    return_variance = torch.var(enabled_returns, unbiased=False)
+    residual_variance = torch.var(enabled_returns - enabled_values, unbiased=False)
+    rollout_data["compactionrl_value_explained_variance"] = torch.where(
+        return_variance > torch.finfo(return_variance.dtype).eps,
+        1.0 - residual_variance / return_variance,
+        torch.zeros_like(return_variance),
+    )
+
+    if training_role == "critic":
+        # slime uses one field for both losses.  Critic and actor receive
+        # separate copies of rollout_data, so changing only the critic copy is
+        # safe and gives the summary-masked arm a clean value target.
+        rollout_data["loss_masks"] = value_masks
+        totals = [0] * len(value_masks)
+        for indices in groups:
+            total = sum(int(value_masks[index].sum().item()) for index in indices)
+            for index in indices:
+                totals[index] = total
+        rollout_data["rollout_mask_sums"] = totals

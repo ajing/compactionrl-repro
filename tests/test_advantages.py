@@ -9,6 +9,7 @@ from compactionrl.advantages import (
     full_terminal_gae_reference,
     length_adaptive_lambda,
     local_gae,
+    stitched_trajectory_gae,
     terminal_reward_vector,
 )
 
@@ -54,11 +55,60 @@ class AdvantageTests(unittest.TestCase):
         value = length_adaptive_lambda(10_000, alpha=1.5) ** 10_000
         self.assertAlmostEqual(value, math.exp(-1.0 / 1.5), delta=1e-4)
 
+    def test_tokenwise_lambda_correction_uses_each_segment_lambda(self) -> None:
+        segments = (
+            SegmentSignals((0.0, 1.0), (0.0, 0.0), "execution"),
+            SegmentSignals((1.0,), (0.0,), "summary"),
+            SegmentSignals((0.0, 1.0), (0.0, 0.0), "execution"),
+        )
+        reported = cross_trajectory_gae(
+            segments,
+            gamma=1.0,
+            lambdas=(0.5, 0.8, 0.9),
+            correction_mode="source_lambda",
+        )
+        tokenwise = cross_trajectory_gae(
+            segments,
+            gamma=1.0,
+            lambdas=(0.5, 0.8, 0.9),
+            correction_mode="tokenwise_lambda",
+        )
+        self.assertAlmostEqual(reported[0].correction, 0.5**3)
+        self.assertAlmostEqual(tokenwise[0].correction, 0.5 * 0.8 * 0.9)
+        self.assertAlmostEqual(tokenwise[1].correction, 0.8 * 0.9)
+
+    def test_stitched_trajectory_bootstraps_across_segment_values(self) -> None:
+        segments = (
+            SegmentSignals((0.0, 0.0), (0.1, 0.2), "execution"),
+            SegmentSignals((0.0, 1.0), (0.4, 0.3), "summary"),
+        )
+        stitched = stitched_trajectory_gae(
+            segments, gamma=1.0, lambdas=0.5
+        )
+        flat_advantages, flat_returns = local_gae(
+            (0.0, 0.0, 0.0, 1.0),
+            (0.1, 0.2, 0.4, 0.3),
+            gamma=1.0,
+            gae_lambda=0.5,
+        )
+        self.assertEqual(
+            tuple(value for estimate in stitched for value in estimate.advantages),
+            flat_advantages,
+        )
+        self.assertEqual(
+            tuple(value for estimate in stitched for value in estimate.returns),
+            flat_returns,
+        )
+
     def test_invalid_segment(self) -> None:
         with self.assertRaises(ValueError):
             SegmentSignals((), ())
         with self.assertRaises(ValueError):
             terminal_reward_vector(0, 1.0)
+        with self.assertRaises(ValueError):
+            cross_trajectory_gae(
+                (SegmentSignals((1.0,), (0.0,)),), correction_mode="unknown"
+            )
 
 
 if __name__ == "__main__":

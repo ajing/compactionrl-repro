@@ -244,7 +244,7 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertTrue(any(0 in sample.loss_mask for sample in (samples[0], samples[2])))
         self.assertTrue(all(value == 1 for value in samples[1].loss_mask))
 
-    def test_summary_loss_masked_omits_summary_training_sibling(self) -> None:
+    def test_summary_loss_masked_keeps_critic_sibling_with_zero_actor_mask(self) -> None:
         responses = iter(
             [
                 ("next", [101]),
@@ -300,13 +300,17 @@ class SlimeRolloutTests(unittest.TestCase):
 
         self.assertEqual(
             [sample.metadata["compactionrl_segment_kind"] for sample in samples],
-            ["execution", "execution"],
+            ["execution", "summary", "execution"],
         )
         self.assertEqual(
             [sample.metadata["compactionrl_segment_order"] for sample in samples],
-            [0, 2],
+            [0, 1, 2],
         )
         self.assertTrue(all(sample.metadata["compactionrl_train_summaries"] is False for sample in samples))
+        self.assertEqual(samples[1].loss_mask, [0, 0])
+        self.assertTrue(samples[1].metadata["compactionrl_policy_loss_enabled"] is False)
+        self.assertGreater(sum(samples[0].loss_mask), 0)
+        self.assertGreater(sum(samples[2].loss_mask), 0)
 
 
 if __name__ == "__main__":

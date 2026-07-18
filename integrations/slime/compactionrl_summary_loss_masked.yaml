@@ -1,6 +1,7 @@
 # Same rollout and learned summary generation as compactionrl.yaml, but summary
-# tokens are omitted from PPO training. Because actor and summarizer share model
-# weights, this is a direct-summary-loss ablation, not a frozen summary policy.
+# tokens have actor mask zero while remaining critic-enabled and included in
+# cross-trajectory distance. Because actor and summarizer share model weights,
+# this is a direct-summary-policy-loss ablation, not a frozen summary policy.
 compactionrl_context_budget: 1024
 compactionrl_trigger_threshold: 256
 compactionrl_keep_recent_steps: 2
@@ -9,6 +10,11 @@ compactionrl_max_turns: 40
 compactionrl_action_max_new_tokens: 48
 compactionrl_summary_max_new_tokens: 128
 compactionrl_train_summaries: false
+compactionrl_value_train_summaries: true
+compactionrl_value_target_mode: reported_local
+compactionrl_cross_correction_mode: source_lambda
+compactionrl_critic_updates_per_actor_update: 2
+compactionrl_custom_critic_advantages: true
 compactionrl_length_adaptive_lambda: true
 compactionrl_alpha: 1.5
 compactionrl_summary_instruction: >-

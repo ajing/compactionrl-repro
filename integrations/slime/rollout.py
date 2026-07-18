@@ -113,7 +113,13 @@ def validate_compact_samples(samples: Sequence[Any]) -> None:
         if sample.response_length != len(sample.rollout_log_probs or []):
             raise ValueError("response_length and behavior log-probabilities are misaligned")
         if sum(sample.loss_mask or []) <= 0:
-            raise ValueError("every compact sibling needs a sampled policy token")
+            metadata = getattr(sample, "metadata", None) or {}
+            clean_masked_summary = (
+                metadata.get("compactionrl_segment_kind") == "summary"
+                and metadata.get("compactionrl_train_summaries") is False
+            )
+            if not clean_masked_summary:
+                raise ValueError("every actor-enabled compact sibling needs a sampled policy token")
 
 
 def _encode_prompt(tokenizer, prompt) -> list[int]:
@@ -442,8 +448,13 @@ async def generate(args, sample, sampling_params, evaluation=False):
             summary_meta,
         )
         summary_segment.status = type(sample).Status.COMPLETED
-        if train_summaries:
-            segments.append(summary_segment)
+        if not train_summaries:
+            # Keep the sampled sibling so it remains part of critic training
+            # and cross-trajectory distance. Only its actor gradient is masked.
+            summary_segment.loss_mask = [0] * summary_segment.response_length
+        summary_segment.metadata["compactionrl_policy_loss_enabled"] = train_summaries
+        summary_segment.train_metadata["compactionrl_policy_loss_enabled"] = train_summaries
+        segments.append(summary_segment)
 
         resume_text = "\n" + str(args.compactionrl_resume_template).format(summary=summary_text) + "\n"
         reconstructed_ids, kept_steps = reconstruct_prompt_ids(

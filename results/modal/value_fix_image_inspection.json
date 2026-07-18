@@ -1,0 +1,74 @@
+{
+  "hf_cli": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "/usr/local/bin/hf\n#!/usr/bin/python3"
+  },
+  "integration_import": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "ok"
+  },
+  "megatron_path": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "/root/Megatron-LM"
+  },
+  "modal_python": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "Python 3.11.5"
+  },
+  "modal_task_id": "ta-01KXV0S51C4C2NNSSPBRKCB3CR",
+  "native_python": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "Python 3.12.3"
+  },
+  "passed": true,
+  "python_paths": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "lrwxrwxrwx 1 root root      19 Jun 11 09:21 /usr/bin/python -> /usr/bin/python3.12\nlrwxrwxrwx 1 root root      25 Jun 11 09:20 /usr/bin/python3 -> /etc/alternatives/python3\n-rwxr-xr-x 1 root root 8020928 Mar 23 19:04 /usr/bin/python3.12\nlrwxrwxrwx 1 root root      34 Mar 23 19:04 /usr/bin/python3.12-config -> x86_64-linux-gnu-python3.12-config\nlrwxrwxrwx 1 root root      17 Nov 12  2025 /usr/bin/python3-config -> python3.12-config\nlrwxrwxrwx 1 root root      22 Jul 17 16:55 /usr/local/bin/python -> /usr/local/bin/python3\n-rwxrwxr-x 1 root root   20944 Jul 17 16:48 /usr/local/bin/python3\n-rwxrwxr-x 1 root root   20944 Jul 17 16:48 /usr/local/bin/python3.11\n-rwxrwxr-x 1 root root    3145 Jul 17 16:48 /usr/local/bin/python3.11-config\n-rwxrwxr-x 1 root root    3145 Jul 17 16:48 /usr/local/bin/python3-config\n-rwxr-xr-x 1 root root     211 Jun 11 09:32 /usr/local/bin/python-argcomplete-check-easy-install-script"
+  },
+  "ray": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "2.56.0"
+  },
+  "ray_cli": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "Usage: ray [OPTIONS] COMMAND [ARGS]...\n\nOptions:\n  --logging-level TEXT   The logging level threshold, choices=['debug',\n                         'info', 'warning', 'error', 'critical'],\n                         default='info'\n  --logging-format TEXT  The logging format.\n                         default=\"%%(asctime)s\\t%%(levelname)s\n                         %%(filename)s:%%(lineno)s -- %%(message)s\"\n  --version              Show the version and exit.\n  --help                 Show this message and exit.\n\nCommands:\n  attach               Create or attach to a SSH session to a Ray cluster.\n  check-open-ports     Check open ports in the local Ray cluster.\n  cluster-dump         Get log data from one or more nodes.\n  cpp                  Show the cpp library path and generate the bazel...\n  dashboard            Port-forward a Ray cluster's dashboard to the...\n  debug                Show all active breakpoints and exceptions in the...\n  disable-usage-stats  Disable usage stats collection.\n  down                 Tear down a Ray cluster.\n  enable-usage-stats   Enable usage stats collection.\n  exec                 Execute a command via SSH on a Ray cluster.\n  get-auth-token       Prints the Ray authentication token to stdout.\n  get-head-ip          Return the head node IP of a Ray cluster.\n  get-worker-ips       Return the list of worker IPs of a Ray cluster.\n  job                  Submit, stop, delete, or list Ray jobs.\n  kill-actor           Kill an actor by name.\n  memory               Print object references held in a Ray cluster.\n  metrics\n  microbenchmark       Run a local Ray microbenchmark on the current...\n  monitor              Tails the autoscaler logs of a Ray cluster.\n  rsync-down           Download specific files from a Ray cluster.\n  rsync-up             Upload specific files to a Ray cluster.\n  serve                CLI for managing Serve applications on a Ray cluster.\n  stack                Take a stack dump of all Python workers on the...\n  start                Start Ray processes manually on the local machine.\n  status               Print cluster status, including autoscaling info.\n  stop                 Stop Ray processes manually on the local machine.\n  submit               Uploads and runs a script on the specified cluster.\n  symmetric-run        Command to start Ray across all nodes and execute...\n  timeline             Take a Chrome tracing timeline for a Ray cluster.\n  up                   Create or update a Ray cluster.\n\nObservability:\n  get      Get a state of a given resource by ID.\n  list     List all states of a given resource.\n  logs     Get logs based on filename (cluster) or resource...\n  summary  Return the summarized information of a given..."
+  },
+  "ray_cli_path": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "#!/usr/bin/python3"
+  },
+  "sglang": {
+    "returncode": 0,
+    "stderr": "/usr/local/lib/python3.12/dist-packages/torchao/quantization/quant_api.py:1731: SyntaxWarning: invalid escape sequence '\\.'\n  \"\"\"Configuration class for applying different quantization configs to modules or parameters based on their fully qualified names (FQNs).",
+    "stdout": "0.5.13"
+  },
+  "slime_commit": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "fb42ae456fac8166afb604f13b30d22bb3c75053"
+  },
+  "slime_train_cli": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "ok"
+  },
+  "torch": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "2.11.0+cu129"
+  },
+  "value_adapter_smoke": {
+    "returncode": 0,
+    "stderr": "W0718 16:27:00.059000 62 torch/utils/cpp_extension.py:140] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'",
+    "stdout": "{\"actor_summary_mask\": [0, 0], \"boundary_gap_mean\": 0.15000000596046448, \"critic_rollout_mask_sums\": [6, 6, 6], \"critic_summary_mask\": [1, 1], \"passed\": true, \"value_mask_sums\": [2, 2, 2]}"
+  }
+}

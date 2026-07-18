@@ -3,8 +3,13 @@ from __future__ import annotations
 import copy
 import unittest
 
-from compactionrl.advantages import SegmentSignals, cross_trajectory_gae, terminal_reward_vector
-from scripts.audit_slime_e2e import audit_payloads
+from compactionrl.advantages import (
+    SegmentSignals,
+    cross_trajectory_gae,
+    stitched_trajectory_gae,
+    terminal_reward_vector,
+)
+from scripts.audit_slime_e2e import audit_payloads, critic_update_metrics
 
 
 def fixture_payloads():
@@ -73,6 +78,21 @@ def fixture_payloads():
 
 
 class SlimeE2EAuditTests(unittest.TestCase):
+    def test_critic_update_metrics_count_sequential_updates(self) -> None:
+        log = "\n".join(
+            [
+                "critic-step 0: {'train/critic-value_loss': 6.4, 'train/critic-grad_norm': 1200.0}",
+                "critic-step 0: {'train/critic-value_loss': 5.7, 'train/critic-grad_norm': 1098.9}",
+            ]
+        )
+        self.assertEqual(
+            critic_update_metrics(log),
+            [
+                {"value_loss": 6.4, "grad_norm": 1200.0},
+                {"value_loss": 5.7, "grad_norm": 1098.9},
+            ],
+        )
+
     def test_complete_live_artifact_contract_passes(self) -> None:
         rollout_dump, train_dump = fixture_payloads()
         report = audit_payloads(
@@ -100,37 +120,12 @@ class SlimeE2EAuditTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertIn("cross_trajectory_gae_numerical_parity", report["failed_checks"])
 
-    def test_summary_loss_masked_arm_proves_sampling_without_training_sibling(self) -> None:
+    def test_summary_loss_masked_arm_keeps_summary_value_target(self) -> None:
         rollout_dump, train_dump = fixture_payloads()
-        rollout_dump["samples"] = [rollout_dump["samples"][0], rollout_dump["samples"][2]]
-        rollout_dump["samples"][1]["metadata"]["compactionrl_prior_summary_sampled"] = True
+        rollout_dump["samples"][1]["loss_mask"] = [0, 0]
+        rollout_dump["samples"][2]["metadata"]["compactionrl_prior_summary_sampled"] = True
         rollout_data = train_dump["rollout_data"]
-        for key in (
-            "rollout_ids",
-            "sample_indices",
-            "loss_masks",
-            "values",
-            "kl",
-            "rewards",
-            "metadata",
-        ):
-            rollout_data[key] = [rollout_data[key][0], rollout_data[key][2]]
-        estimates = cross_trajectory_gae(
-            [
-                SegmentSignals((0.0, 1.0), (0.1, 0.2), "execution"),
-                SegmentSignals((0.0, 1.0), (0.2, 0.1), "execution"),
-            ],
-            gamma=1.0,
-            alpha=1.5,
-        )
-        rollout_data["advantages"] = [
-            [estimates[0].advantages[0], 0.0, estimates[0].advantages[1]],
-            [estimates[1].advantages[0], 0.0, estimates[1].advantages[1]],
-        ]
-        rollout_data["returns"] = [
-            [estimates[0].returns[0], 0.0, estimates[0].returns[1]],
-            [estimates[1].returns[0], 0.0, estimates[1].returns[1]],
-        ]
+        rollout_data["loss_masks"][1] = [0, 0]
         report = audit_payloads(
             rollout_dump,
             train_dump,
@@ -140,7 +135,7 @@ class SlimeE2EAuditTests(unittest.TestCase):
         )
         self.assertTrue(report["passed"], report["failed_checks"])
         names = {check["name"] for check in report["checks"] if check["passed"]}
-        self.assertIn("summary_sampled_but_excluded_from_loss", names)
+        self.assertIn("summary_sampled_but_excluded_from_actor_loss", names)
 
     def test_missing_live_summary_fails_compaction_gate(self) -> None:
         rollout_dump, train_dump = fixture_payloads()
@@ -154,6 +149,51 @@ class SlimeE2EAuditTests(unittest.TestCase):
         )
         self.assertFalse(report["passed"])
         self.assertIn("live_compaction_observed", report["failed_checks"])
+
+    def test_stitched_bootstrap_artifact_parity(self) -> None:
+        rollout_dump, train_dump = fixture_payloads()
+        rollout_data = train_dump["rollout_data"]
+        signals = []
+        for position, (kind, mask, values) in enumerate(
+            zip(
+                ("execution", "summary", "execution"),
+                rollout_data["loss_masks"],
+                rollout_data["values"],
+            )
+        ):
+            optimized_values = tuple(
+                value for value, enabled in zip(values, mask) if enabled
+            )
+            reward = 1.0 if position == 2 else 0.0
+            signals.append(
+                SegmentSignals(
+                    terminal_reward_vector(len(optimized_values), reward),
+                    optimized_values,
+                    kind,
+                )
+            )
+        estimates = stitched_trajectory_gae(signals, gamma=1.0, alpha=1.5)
+        for position, (mask, estimate) in enumerate(
+            zip(rollout_data["loss_masks"], estimates)
+        ):
+            advantage_iter = iter(estimate.advantages)
+            return_iter = iter(estimate.returns)
+            rollout_data["advantages"][position] = [
+                next(advantage_iter) if enabled else 0.0 for enabled in mask
+            ]
+            rollout_data["returns"][position] = [
+                next(return_iter) if enabled else 0.0 for enabled in mask
+            ]
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            value_target_mode="stitched_bootstrap",
+            correction_mode="tokenwise_lambda",
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertEqual(report["value_target_mode"], "stitched_bootstrap")
 
     def test_truncated_trainable_sample_is_included_in_parity_join(self) -> None:
         rollout_dump, train_dump = fixture_payloads()

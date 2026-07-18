@@ -1,0 +1,45 @@
+diff --git a/train.py b/train.py
+index 420d8bb..68e9982 100644
+--- a/train.py
++++ b/train.py
+@@ -59,12 +59,22 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
+             actor_model.create()
+ 
+         actor_trains = (not args.use_critic) or rollout_id >= args.num_critic_only_steps
+         if args.use_critic:
+-            value_refs = critic_model.async_train(rollout_id, rollout_data_ref)
++            critic_updates = int(getattr(args, "compactionrl_critic_updates_per_actor_update", 1))
++            if critic_updates < 1:
++                raise ValueError("compactionrl_critic_updates_per_actor_update must be positive")
++            value_refs = None
++            for critic_update in range(critic_updates):
++                value_refs = critic_model.async_train(rollout_id, rollout_data_ref)
++                # The next critic update must observe the preceding optimizer
++                # step. Keep the final refs asynchronous so the actor can use
++                # the matching pre-update values without another forward pass.
++                if critic_update + 1 < critic_updates:
++                    ray.get(value_refs)
+             if actor_trains:
+                 ray.get(actor_model.async_train(rollout_id, rollout_data_ref, external_data=value_refs))
+             else:
+                 ray.get(value_refs)
+         else:
+             ray.get(actor_model.async_train(rollout_id, rollout_data_ref))
+ 
+diff --git a/slime/utils/arguments.py b/slime/utils/arguments.py
+index 26705fe..e2000e2 100644
+--- a/slime/utils/arguments.py
++++ b/slime/utils/arguments.py
+@@ -1618,7 +1618,11 @@ def _apply_megatron_role_overrides(base_args, overrides, role):
+         # Critic-specific: disable features that only apply to actors.
+         role_args.kl_coef = 0
+         role_args.use_opd = False
+-        role_args.custom_advantage_function_path = None
++        # CompactionRL needs identical cross-segment targets on critic and
++        # actor. Preserve its explicit opt-in hook; retain slime's default for
++        # every other integration.
++        if not getattr(role_args, "compactionrl_custom_critic_advantages", False):
++            role_args.custom_advantage_function_path = None
+         role_args.untie_embeddings_and_output_weights = True
+         if "disable_param_buffers_cpu_backup" not in overrides:
+             role_args.disable_param_buffers_cpu_backup = False

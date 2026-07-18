@@ -61,8 +61,10 @@ Rules:
   `rollout_id * 1000 + segment_order`; the advantage hook sorts siblings from
   slime's transported `sample_indices`, so dynamic token packing cannot change
   logical order.
-- The summary-generation response has mask one. Its later copied appearance in
-  the resume prompt has mask zero.
+- The summary-generation response has actor mask one in Full. In the clean
+  summary-loss-masked arm it is still returned, but its actor mask is zero and
+  the advantage hook reconstructs an all-one critic mask. Its later copied
+  appearance in the resume prompt always has mask zero.
 - Tool/environment text and preserved recent-tail messages have mask zero.
 - Keep the tool call and its observation in the same atomic history step.
 - Assign the task reward to every sibling; the advantage hook places it at each
@@ -89,11 +91,14 @@ Make this repository importable on every actor and critic worker, then add:
 The hook:
 
 1. groups samples by `rollout_ids` and sorts by `sample_indices`;
-2. counts enabled tokens from the full loss masks;
-3. computes local GAE on enabled positions;
-4. applies `(gamma * lambda_s) ** N_after`;
-5. scatters corrected advantages/returns back into response-shaped tensors;
-6. gathers/slices response tensors when context parallelism is greater than one.
+2. reconstructs separate critic masks for actor-masked summary siblings;
+3. counts critic-enabled tokens, including masked summaries;
+4. computes local GAE and applies `(gamma * lambda_s) ** N_after` in the
+   default `reported_local` mode;
+5. optionally computes one logically stitched GAE recursion with cross-boundary
+   value bootstrap in `stitched_bootstrap` mode;
+6. scatters advantages/returns back into response-shaped tensors;
+7. records boundary value gaps, explained variance, and critic token counts.
 
 It defaults to length-adaptive lambda with `alpha=1.5`. A custom slime config
 may inject:
@@ -104,6 +109,9 @@ compactionrl_alpha: 1.5
 ```
 
 Set the boolean false to use slime's fixed `--lambd` for an ablation.
+`compactionrl_cross_correction_mode: tokenwise_lambda` tests the mixed-lambda
+boundary ambiguity. `integrations/slime/compactionrl_stitched_bootstrap.yaml`
+is the experimental compaction-aware value target.
 
 ## 4. Shipped rollout
 
@@ -121,6 +129,9 @@ not pseudocode. It:
    reward.
 
 The custom values are loaded from `integrations/slime/compactionrl.yaml`.
+The launcher applies `integrations/slime/patches/compactionrl_critic.patch` to
+the exact pinned slime tree. The patch keeps the custom advantage function on
+the critic and implements `compactionrl_critic_updates_per_actor_update: 2`.
 
 ## 5. Launch
 
@@ -159,11 +170,18 @@ uvx --from modal modal run integrations/slime/modal_e2e.py \
   --mode one-batch --confirm spend_modal_credits
 
 uvx --from modal modal run integrations/slime/modal_e2e.py \
-  --mode experiment --arm full --seed 7 --num-rollout 5 \
+  --mode experiment --arm full --seed 7 --num-rollout 51 \
+  --critic-only-steps 50 \
   --confirm spend_modal_credits
 
 uvx --from modal modal run integrations/slime/modal_e2e.py \
-  --mode experiment --arm summary_loss_masked --seed 7 --num-rollout 5 \
+  --mode experiment --arm summary_loss_masked --seed 7 --num-rollout 51 \
+  --critic-only-steps 50 \
+  --confirm spend_modal_credits
+
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode experiment --arm stitched_bootstrap --seed 7 --num-rollout 51 \
+  --critic-only-steps 50 \
   --confirm spend_modal_credits
 ```
 
@@ -171,7 +189,7 @@ The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result
 artifacts persist in the `compactionrl-models` and `compactionrl-results`
 volumes.
-The corresponding 30-minute and 60-minute timeouts cap GPU use if either
+The corresponding 30-minute and six-hour timeouts cap GPU use if either
 preflight hangs; successful runs stop and stop billing earlier.
 
 The committed `results/modal/image_inspection.json` is the CPU-side preflight
@@ -185,16 +203,19 @@ The one-batch entrypoint automatically runs a CPU post-hoc audit after the GPU
 job. It independently checks the live execution-summary-execution path, shared
 rollout/reward contract, summary and observation masks, saved actor/critic
 gradient norms, checkpoint creation, and numerical parity between slime's
-saved advantages/returns and `compactionrl.advantages.cross_trajectory_gae`.
+saved advantages/returns and the selected CPU estimator. It also parses the
+training log and fails unless both configured critic updates completed.
 It exits non-zero if any gate fails. Re-run only the audit without GPU with:
 
 ```bash
 uvx --from modal modal run integrations/slime/modal_e2e.py --mode audit
 ```
 
-Each attempt writes an immutable `/results/runs/<UTC>_<source-commit>` bundle
+Each attempt writes an `/results/runs/<UTC>_<source-commit>` bundle
 plus `/results/latest_run.json`; the audit receives that exact run directory,
-so a retry cannot accidentally pass using stale artifacts. Download the latest
+so a retry cannot accidentally pass using stale artifacts. New runs record a
+SHA-256 of all mounted source/config/test files and the git dirty flag, rather
+than treating HEAD as sufficient identity. Download the latest
 lightweight publication evidence with:
 
 ```bash
@@ -231,6 +252,15 @@ passed the numerical/gradient/checkpoint audit. All successes were
 subset. This is a live compacted reward-path result, not proof of learned
 summary retention or held-out improvement; see
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
+
+After the value fix, run
+`20260718T162835Z_98769ceffc76_summary_loss_masked_s17` completed a bounded
+masked-summary update in 353.1 seconds. Eleven sampled summary segments had
+actor mask zero while remaining critic-enabled; independent GAE parity was
+`5.36e-6`. Two critic steps completed, with value loss decreasing from `6.4666`
+to `5.7646`; every one of the 12 runtime gates passed. This is wiring evidence,
+not a capability result. See
+[`reports/value_function_fix_20260718.md`](../reports/value_function_fix_20260718.md).
 
 ## 6. Upstream changes still worth making
 
@@ -277,6 +307,8 @@ segment order:        execution, summary, execution, ...
 same rollout_id:      yes
 same terminal reward: yes
 summary sampled mask: ones
+masked-arm actor mask: zeros, sibling retained
+masked-arm critic mask: ones
 summary copied mask:  zeros
 tool observations:    zeros
 N_after:              enabled tokens in later siblings only

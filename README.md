@@ -21,6 +21,11 @@ several infrastructure details are not public.
 - Local token-level GAE plus the paper's cross-trajectory correction:
   `A_hat[s,i] = (gamma * lambda_s) ** N_after[s] * A_local[s,i]`.
 - VAPO-style length-adaptive `lambda = 1 - 1 / (1.5 * response_length)`.
+- Separate actor/critic summary masks for a clean direct-summary-loss ablation.
+- Paper-reported 50-step critic warm-up and `2 critic : 1 actor` update support
+  through a minimal patch against the pinned public slime commit.
+- Optional tokenwise-lambda and stitched-bootstrap value-target ablations, plus
+  compaction-boundary value-gap and explained-variance diagnostics.
 - Exact zero-critic full-trajectory reference used to test reward-distance
   correction.
 - A dependency-free toy actor-critic experiment comparing joint summary
@@ -86,7 +91,11 @@ The newer [Modal scale-pilot report](reports/modal_scale_pilot_20260718.md)
 records nonzero post-compaction rewards and the single-seed arm comparison.
 Its task-type audit is also the current LLM blocker: both arms scored `0/23`
 on reward-critical `early_fact` memory, so the pilot is not presented as proof
-of learned LLM summary retention.
+of learned LLM summary retention. Its historical masked arm also omitted the
+summary from critic training; the value-function fix below supersedes that
+ablation contract.
+The [value-function fix report](reports/value_function_fix_20260718.md) records
+the corrected mask/critic wiring and a passing bounded 4×A10 runtime audit.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -103,6 +112,8 @@ For history `h_t = (system, user, (action_1, observation_1), ...)`:
 3. Export every execution and summary response as a chronological segment.
    Optimize only tokens actually sampled by the policy; mask prompts,
    observations, copied summaries, and copied tail turns.
+   In the summary-loss-masked ablation, keep the summary segment and its critic
+   mask but set only its actor mask to zero.
 4. Give every segment from one logical rollout the same verifier reward.
 5. Compute local GAE inside each segment. If `N_after[s]` optimized tokens occur
    in later segments, multiply all local advantages in segment `s` by
@@ -146,6 +157,7 @@ src/compactionrl/adapters/slime.py   optional public-slime advantage hook
 integrations/slime/rollout.py        slime custom compact rollout
 integrations/slime/run_*.sh          pinned configurable-GPU PPO launcher
 integrations/slime/modal_e2e.py      official-image Modal preflight and E2E
+integrations/slime/patches/           minimal pinned-slime critic-loop patch
 scripts/audit_slime_e2e.py           independent live-artifact E2E gate
 scripts/summarize_training_curve.py  logical reward curve from slime dumps
 scripts/build_final_e2e_report.py     publication-blocking evidence report

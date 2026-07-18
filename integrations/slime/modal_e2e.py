@@ -24,6 +24,40 @@ REPRO_ROOT = (
     else Path("/workspace/compactionrl-repro")
 )
 
+
+def local_source_identity() -> dict[str, object]:
+    """Hash mounted source files, including uncommitted and untracked code."""
+
+    import hashlib
+    import subprocess
+
+    commit = subprocess.check_output(
+        ["git", "-C", str(REPRO_ROOT), "rev-parse", "HEAD"], text=True
+    ).strip()
+    status = subprocess.check_output(
+        ["git", "-C", str(REPRO_ROOT), "status", "--porcelain"], text=True
+    ).splitlines()
+    digest = hashlib.sha256()
+    roots = ("src", "integrations", "scripts", "configs", "tests")
+    files = sorted(
+        path
+        for root in roots
+        for path in (REPRO_ROOT / root).rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts
+    )
+    for path in files:
+        relative = path.relative_to(REPRO_ROOT).as_posix().encode("utf-8")
+        digest.update(len(relative).to_bytes(4, "big"))
+        digest.update(relative)
+        digest.update(path.read_bytes())
+    return {
+        "commit": commit,
+        "dirty": bool(status),
+        "status": status,
+        "source_tree_sha256": digest.hexdigest(),
+        "source_file_count": len(files),
+    }
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -68,6 +102,11 @@ def inspect_image() -> dict:
             sys.executable,
             "-c",
             "import sys; sys.path[:0]=['/workspace/compactionrl-repro','/workspace/compactionrl-repro/src']; from integrations.slime.rollout import generate; from compactionrl.adapters.slime import compactionrl_advantages; from scripts.audit_slime_e2e import audit_payloads; print('ok')",
+        ],
+        "value_adapter_smoke": [
+            "bash",
+            "-lc",
+            "PYTHONPATH=/root/Megatron-LM:/root/slime:/workspace/compactionrl-repro/src:/workspace/compactionrl-repro /usr/bin/python3 /workspace/compactionrl-repro/scripts/smoke_slime_value_adapter.py",
         ],
         "slime_train_cli": [
             "bash",
@@ -177,12 +216,15 @@ def probe_policy(num_tasks: int = 4) -> dict:
     return payload
 
 
-@app.function(image=image, gpu="A10:4", timeout=60 * 60, volumes={"/models": models, "/results": results})
+@app.function(image=image, gpu="A10:4", timeout=6 * 60 * 60, volumes={"/models": models, "/results": results})
 def run_one_batch(
     source_commit: str = "unknown",
+    source_tree_sha256: str = "unknown",
+    source_dirty: bool = True,
     arm: str = "full",
     seed: int = 1234,
     num_rollout: int = 1,
+    critic_only_steps: int = 0,
 ) -> dict:
     import json
     import os
@@ -190,10 +232,12 @@ def run_one_batch(
     import time
     from datetime import datetime, timezone
 
-    if arm not in {"full", "summary_loss_masked"}:
+    if arm not in {"full", "summary_loss_masked", "stitched_bootstrap"}:
         raise ValueError(f"unknown experiment arm: {arm!r}")
-    if num_rollout <= 0 or num_rollout > 20:
-        raise ValueError("num_rollout must be in [1, 20]")
+    if num_rollout <= 0 or num_rollout > 100:
+        raise ValueError("num_rollout must be in [1, 100]")
+    if critic_only_steps < 0 or critic_only_steps >= num_rollout:
+        raise ValueError("critic_only_steps must be non-negative and smaller than num_rollout")
     started_at = datetime.now(timezone.utc)
     safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_s{seed}"
@@ -209,7 +253,7 @@ def run_one_batch(
             "TORCH_DIST_CHECKPOINT": "/models/Qwen2.5-0.5B-Instruct_torch_dist",
             "SAVE_DIR": f"{run_dir}/checkpoints",
             "NUM_ROLLOUT": str(num_rollout),
-            "NUM_CRITIC_ONLY_STEPS": "0",
+            "NUM_CRITIC_ONLY_STEPS": str(critic_only_steps),
             "ROLLOUT_BATCH_SIZE": "8",
             "GLOBAL_BATCH_SIZE": "8",
             "SAVE_DEBUG_ROLLOUTS": "1",
@@ -222,11 +266,11 @@ def run_one_batch(
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl",
-            "COMPACTIONRL_CONFIG_PATH": (
-                "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml"
-                if arm == "full"
-                else "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml"
-            ),
+            "COMPACTIONRL_CONFIG_PATH": {
+                "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
+                "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
+                "stitched_bootstrap": "/workspace/compactionrl-repro/integrations/slime/compactionrl_stitched_bootstrap.yaml",
+            }[arm],
             "SEED": str(seed),
         }
     )
@@ -244,10 +288,13 @@ def run_one_batch(
         "run_id": run_id,
         "run_dir": run_dir,
         "source_commit": source_commit,
+        "source_tree_sha256": source_tree_sha256,
+        "source_dirty": source_dirty,
         "slime_commit": SLIME_COMMIT,
         "model": "Qwen/Qwen2.5-0.5B-Instruct",
         "arm": arm,
         "seed": seed,
+        "expected_critic_updates_per_rollout": 2,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
@@ -315,9 +362,12 @@ def run_one_batch(
         "log_path": log_path,
         "run_dir": run_dir,
         "source_commit": source_commit,
+        "source_tree_sha256": source_tree_sha256,
+        "source_dirty": source_dirty,
         "arm": arm,
         "seed": seed,
         "num_rollout": num_rollout,
+        "critic_only_steps": critic_only_steps,
         "slime_commit": SLIME_COMMIT,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "elapsed_seconds": time.monotonic() - started_clock,
@@ -349,8 +399,13 @@ def audit_one_batch(run_dir: str = "", rollout_id: int = 0, arm: str = "full") -
     checkpoint_dir = f"{run_dir}/checkpoints"
     if rollout_id < 0:
         raise ValueError("rollout_id cannot be negative")
-    if arm not in {"full", "summary_loss_masked"}:
+    if arm not in {"full", "summary_loss_masked", "stitched_bootstrap"}:
         raise ValueError(f"unknown audit arm: {arm!r}")
+    with open(f"{run_dir}/run_manifest.json", "r", encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    expected_critic_updates = int(manifest["environment"]["NUM_ROLLOUT"]) * int(
+        manifest.get("expected_critic_updates_per_rollout", 2)
+    )
     audit_path = f"{run_dir}/e2e_audit_{rollout_id}.json"
     audit_log_path = f"{run_dir}/e2e_audit_{rollout_id}.log"
     command = [
@@ -366,9 +421,22 @@ def audit_one_batch(run_dir: str = "", rollout_id: int = 0, arm: str = "full") -
         checkpoint_dir,
         "--output",
         audit_path,
+        "--train-log",
+        f"{run_dir}/train.log",
+        "--expected-critic-updates",
+        str(expected_critic_updates),
         "--summary-mode",
-        "full" if arm == "full" else "masked",
+        "masked" if arm == "summary_loss_masked" else "full",
     ]
+    if arm == "stitched_bootstrap":
+        command.extend(
+            [
+                "--value-target-mode",
+                "stitched_bootstrap",
+                "--correction-mode",
+                "tokenwise_lambda",
+            ]
+        )
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
@@ -440,7 +508,7 @@ def summarize_curve(run_dir: str = "", arm: str = "full") -> dict:
     run_dir = os.path.normpath(run_dir)
     if not run_dir.startswith("/results/runs/"):
         raise ValueError(f"curve run_dir must be under /results/runs: {run_dir!r}")
-    if arm not in {"full", "summary_loss_masked"}:
+    if arm not in {"full", "summary_loss_masked", "stitched_bootstrap"}:
         raise ValueError(f"unknown curve arm: {arm!r}")
     output_path = f"{run_dir}/training_curve.json"
     environment = {
@@ -475,13 +543,14 @@ def main(
     arm: str = "full",
     seed: int = 1234,
     num_rollout: int = 1,
+    critic_only_steps: int = 50,
     run_dir: str = "",
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
         return
     if mode == "audit":
-        print(audit_one_batch.remote())
+        print(audit_one_batch.remote(run_dir=run_dir, arm=arm))
         return
     if mode == "trace":
         print(trace_one_batch.remote())
@@ -498,31 +567,28 @@ def main(
     elif mode == "probe":
         print(probe_policy.remote())
     elif mode == "one-batch":
-        import subprocess
-
-        try:
-            source_commit = subprocess.check_output(
-                ["git", "-C", str(REPRO_ROOT), "rev-parse", "HEAD"], text=True
-            ).strip()
-        except (OSError, subprocess.CalledProcessError):
-            source_commit = "unknown"
-        run_result = run_one_batch.remote(source_commit, arm=arm, seed=seed, num_rollout=1)
+        identity = local_source_identity()
+        run_result = run_one_batch.remote(
+            str(identity["commit"]),
+            str(identity["source_tree_sha256"]),
+            bool(identity["dirty"]),
+            arm=arm,
+            seed=seed,
+            num_rollout=1,
+            critic_only_steps=0,
+        )
         print(run_result)
         print(audit_one_batch.remote(run_result["run_dir"], rollout_id=0, arm=arm))
     elif mode == "experiment":
-        import subprocess
-
-        try:
-            source_commit = subprocess.check_output(
-                ["git", "-C", str(REPRO_ROOT), "rev-parse", "HEAD"], text=True
-            ).strip()
-        except (OSError, subprocess.CalledProcessError):
-            source_commit = "unknown"
+        identity = local_source_identity()
         run_result = run_one_batch.remote(
-            source_commit,
+            str(identity["commit"]),
+            str(identity["source_tree_sha256"]),
+            bool(identity["dirty"]),
             arm=arm,
             seed=seed,
             num_rollout=num_rollout,
+            critic_only_steps=critic_only_steps,
         )
         print(run_result)
         print(summarize_curve.remote(run_result["run_dir"], arm=arm))

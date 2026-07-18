@@ -2,6 +2,13 @@
   "actual_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
   "all_source_contracts_pass": true,
   "commit_matches": true,
+  "compactionrl_critic_patch": {
+    "compatible": true,
+    "forward_error": "",
+    "path": "integrations/slime/patches/compactionrl_critic.patch",
+    "reverse_error": "error: patch failed: slime/utils/arguments.py:1618\nerror: slime/utils/arguments.py: patch does not apply\nerror: patch failed: train.py:59\nerror: train.py: patch does not apply",
+    "state": "cleanly_applicable"
+  },
   "expected_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
   "framework": "THUDM/slime",
   "known_constraint": "Actor and critic data-parallel size must be 1 so every compact sibling is visible to the rank-local custom advantage hook",
@@ -22,7 +29,7 @@
       "python",
       "/Users/ajing/Documents/Codex/2026-07-13/pppp/outputs/compactionrl-repro/scripts/probe_slime_sample_contract.py",
       "--slime-root",
-      "/Users/ajing/Documents/Codex/2026-07-13/pppp/work/slime-upstream",
+      "/Users/ajing/Documents/Codex/2026-07-13/pppp/work/slime-pinned-source",
       "--repro-root",
       "/Users/ajing/Documents/Codex/2026-07-13/pppp/outputs/compactionrl-repro"
     ],

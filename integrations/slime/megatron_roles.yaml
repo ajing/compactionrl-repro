@@ -3,7 +3,10 @@ megatron:
     role: actor
     overrides:
       lr: 2.0e-6
+      compactionrl_training_role: actor
   - name: default
     role: critic
     overrides:
       lr: 3.0e-6
+      compactionrl_training_role: critic
+      compactionrl_custom_critic_advantages: true

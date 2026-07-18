@@ -74,6 +74,19 @@ def main() -> None:
         ["git", "-C", str(slime_root), "rev-parse", "HEAD"], text=True
     ).strip()
 
+    critic_patch = ROOT / "integrations" / "slime" / "patches" / "compactionrl_critic.patch"
+    forward_patch = subprocess.run(
+        ["git", "-C", str(slime_root), "apply", "--check", str(critic_patch)],
+        text=True,
+        capture_output=True,
+    )
+    reverse_patch = subprocess.run(
+        ["git", "-C", str(slime_root), "apply", "--reverse", "--check", str(critic_patch)],
+        text=True,
+        capture_output=True,
+    )
+    critic_patch_compatible = forward_patch.returncode == 0 or reverse_patch.returncode == 0
+
     checks = []
     for relative_path, needles in SOURCE_CONTRACTS.items():
         path = slime_root / relative_path
@@ -109,6 +122,13 @@ def main() -> None:
         "commit_matches": actual_commit == expected_commit,
         "source_contract_checks": checks,
         "all_source_contracts_pass": all(check["passed"] for check in checks),
+        "compactionrl_critic_patch": {
+            "path": str(critic_patch.relative_to(ROOT)),
+            "compatible": critic_patch_compatible,
+            "state": "already_applied" if reverse_patch.returncode == 0 else "cleanly_applicable",
+            "forward_error": forward_patch.stderr.strip(),
+            "reverse_error": reverse_patch.stderr.strip(),
+        },
         "runtime_validation": runtime_validation,
         "known_constraint": "Actor and critic data-parallel size must be 1 so every compact sibling is visible to the rank-local custom advantage hook",
     }
@@ -144,6 +164,7 @@ def main() -> None:
     payload["passed"] = (
         payload["commit_matches"]
         and payload["all_source_contracts_pass"]
+        and critic_patch_compatible
         and runtime_probe["passed"]
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)

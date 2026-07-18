@@ -57,6 +57,32 @@ class SegmentEstimate:
     correction: float
 
 
+def _tokenwise_corrections(
+    segments: Sequence[SegmentSignals],
+    gamma: float,
+    lambdas: Sequence[float],
+) -> tuple[float, ...]:
+    """Return exact zero-critic boundary factors for segment-wise lambdas.
+
+    A segment uses its own lambda for every transition originating in that
+    segment.  This matters when short summaries and long execution responses
+    receive different length-adaptive lambdas.  The paper does not disclose
+    this mixed-lambda boundary convention, so it is exposed as an ablation
+    instead of replacing the reported source-lambda approximation.
+    """
+
+    corrections = [1.0] * len(segments)
+    for index in range(len(segments) - 2, -1, -1):
+        next_segment = segments[index + 1]
+        corrections[index] = (
+            gamma
+            * lambdas[index]
+            * (gamma * lambdas[index + 1]) ** (next_segment.token_count - 1)
+            * corrections[index + 1]
+        )
+    return tuple(corrections)
+
+
 def _validate_discount(name: str, value: float) -> None:
     if not isfinite(value) or not 0.0 <= value <= 1.0:
         raise ValueError(f"{name} must be finite and in [0, 1]")
@@ -150,18 +176,26 @@ def cross_trajectory_gae(
     gamma: float = 1.0,
     lambdas: float | Sequence[float] | None = None,
     alpha: float = 1.5,
+    correction_mode: str = "source_lambda",
 ) -> tuple[SegmentEstimate, ...]:
     """Apply CompactionRL's cross-trajectory correction.
 
     The segments must be in chronological order.  Local GAE treats every
     segment as independently terminal, matching the paper.  The complete local
-    advantage is then multiplied by ``(gamma * lambda_s) ** N_after``.  This is
-    the reported approximation, not exact GAE across reconstructed contexts.
+    advantage is then shifted to its logical position. ``source_lambda`` uses
+    the reported ``(gamma * lambda_s) ** N_after`` approximation.
+    ``tokenwise_lambda`` uses the lambda belonging to the segment from which
+    each transition originates; it is an explicit ambiguity ablation.
+
+    Neither mode stitches learned values across reconstructed contexts. Use
+    :func:`stitched_trajectory_gae` for that experimental target.
     """
 
     _validate_discount("gamma", gamma)
     if not segments:
         raise ValueError("at least one segment is required")
+    if correction_mode not in {"source_lambda", "tokenwise_lambda"}:
+        raise ValueError("correction_mode must be 'source_lambda' or 'tokenwise_lambda'")
     resolved_lambdas = _resolve_lambdas(segments, lambdas, alpha)
 
     suffix_counts = [0] * len(segments)
@@ -170,8 +204,13 @@ def cross_trajectory_gae(
         suffix_counts[index] = running
         running += segments[index].token_count
 
+    tokenwise_corrections = _tokenwise_corrections(
+        segments, gamma, resolved_lambdas
+    )
     estimates: list[SegmentEstimate] = []
-    for segment, gae_lambda, later_tokens in zip(segments, resolved_lambdas, suffix_counts):
+    for segment_index, (segment, gae_lambda, later_tokens) in enumerate(
+        zip(segments, resolved_lambdas, suffix_counts)
+    ):
         local_advantages, _ = local_gae(
             segment.rewards,
             segment.values,
@@ -179,7 +218,11 @@ def cross_trajectory_gae(
             gae_lambda=gae_lambda,
             bootstrap_value=0.0,
         )
-        correction = (gamma * gae_lambda) ** later_tokens
+        correction = (
+            (gamma * gae_lambda) ** later_tokens
+            if correction_mode == "source_lambda"
+            else tokenwise_corrections[segment_index]
+        )
         advantages = tuple(correction * value for value in local_advantages)
         returns = tuple(
             advantage + value for advantage, value in zip(advantages, segment.values)
@@ -195,6 +238,70 @@ def cross_trajectory_gae(
                 correction=correction,
             )
         )
+    return tuple(estimates)
+
+
+def stitched_trajectory_gae(
+    segments: Sequence[SegmentSignals],
+    *,
+    gamma: float = 1.0,
+    lambdas: float | Sequence[float] | None = None,
+    alpha: float = 1.5,
+) -> tuple[SegmentEstimate, ...]:
+    """Compute GAE over the chronological token stream across compactions.
+
+    The caller supplies the logical reward stream: task reward should appear
+    only once, on the final token of the final segment.  At a segment boundary
+    the last value bootstraps from the first value of the next reconstructed
+    segment instead of from zero.  This treats both contexts as adjacent states
+    in one logical MDP and is therefore an experimental, compaction-aware value
+    target rather than a claim about the paper's published estimator.
+    """
+
+    _validate_discount("gamma", gamma)
+    if not segments:
+        raise ValueError("at least one segment is required")
+    resolved_lambdas = _resolve_lambdas(segments, lambdas, alpha)
+
+    flat_rewards = [reward for segment in segments for reward in segment.rewards]
+    flat_values = [value for segment in segments for value in segment.values]
+    flat_lambdas = [
+        gae_lambda
+        for segment, gae_lambda in zip(segments, resolved_lambdas)
+        for _ in range(segment.token_count)
+    ]
+    advantages = [0.0] * len(flat_values)
+    next_advantage = 0.0
+    next_value = 0.0
+    for index in range(len(flat_values) - 1, -1, -1):
+        delta = flat_rewards[index] + gamma * next_value - flat_values[index]
+        next_advantage = delta + gamma * flat_lambdas[index] * next_advantage
+        advantages[index] = next_advantage
+        next_value = flat_values[index]
+
+    estimates: list[SegmentEstimate] = []
+    offset = 0
+    remaining = sum(segment.token_count for segment in segments)
+    for segment, gae_lambda in zip(segments, resolved_lambdas):
+        count = segment.token_count
+        remaining -= count
+        segment_advantages = tuple(advantages[offset : offset + count])
+        segment_returns = tuple(
+            advantage + value
+            for advantage, value in zip(segment_advantages, segment.values)
+        )
+        estimates.append(
+            SegmentEstimate(
+                kind=segment.kind,
+                local_advantages=segment_advantages,
+                advantages=segment_advantages,
+                returns=segment_returns,
+                later_optimized_tokens=remaining,
+                gae_lambda=gae_lambda,
+                correction=1.0,
+            )
+        )
+        offset += count
     return tuple(estimates)
 
 
