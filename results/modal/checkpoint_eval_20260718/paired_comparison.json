@@ -1,0 +1,29 @@
+{
+  "base_checkpoint_run_id": "base_qwen25_05b_instruct",
+  "by_task_type": {
+    "early_fact": {"improved": 1, "regressed": 2, "unchanged_correct": 0, "unchanged_incorrect": 17},
+    "latest_update": {"improved": 1, "regressed": 2, "unchanged_correct": 10, "unchanged_incorrect": 7},
+    "ordered_plan": {"improved": 0, "regressed": 0, "unchanged_correct": 0, "unchanged_incorrect": 20}
+  },
+  "candidate_checkpoint_run_id": "20260718T222227Z_85f2bb994f04_full_s23",
+  "improved_task_ids": ["sim-dev-00006-early_fact", "sim-dev-00025-latest_update"],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {"base": 0.23333333333333334, "candidate": 0.2, "delta": -0.033333333333333326},
+    "early_submit_rate": {"base": 0.0, "candidate": 0.0, "delta": 0.0},
+    "exact_match_rate": {"base": 0.23333333333333334, "candidate": 0.2, "delta": -0.033333333333333326},
+    "invalid_command_rate": {"base": 0.18958502847843775, "candidate": 0.21479713603818615, "delta": 0.025212107559748398},
+    "mean_compactions": {"base": 1.9, "candidate": 1.9833333333333334, "delta": 0.08333333333333348},
+    "mean_summary_tokens": {"base": 94.26666666666667, "candidate": 99.83333333333333, "delta": 5.566666666666663},
+    "truncated_rate": {"base": 0.3, "candidate": 0.3333333333333333, "delta": 0.033333333333333326}
+  },
+  "paired_exact_match": {
+    "improved": 2,
+    "mcnemar_exact_two_sided_p": 0.6875,
+    "regressed": 4,
+    "unchanged_correct": 10,
+    "unchanged_incorrect": 44
+  },
+  "regressed_task_ids": ["sim-dev-00012-early_fact", "sim-dev-00013-latest_update", "sim-dev-00015-early_fact", "sim-dev-00052-latest_update"],
+  "schema_version": 1,
+  "tasks": 60
+}

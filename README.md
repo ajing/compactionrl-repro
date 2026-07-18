@@ -172,6 +172,7 @@ scripts/audit_slime_e2e.py           independent live-artifact E2E gate
 scripts/summarize_training_curve.py  logical reward curve from slime dumps
 scripts/summarize_value_diagnostics.py critic and boundary-value log summary
 scripts/summarize_eval_rollout.py    fixed held-out logical-task metrics
+scripts/compare_eval_runs.py         paired checkpoint comparison and exact test
 scripts/render_megatron_roles.py     isolated actor/critic checkpoint paths
 scripts/build_final_e2e_report.py     publication-blocking evidence report
 scripts/download_modal_evidence.sh    lightweight Modal evidence retrieval
