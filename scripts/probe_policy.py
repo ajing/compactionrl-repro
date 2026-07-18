@@ -13,7 +13,12 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, StoppingCriteria, StoppingCriteriaList
 
 from compactionrl.simulation import SyntheticMemoryEnv
-from integrations.slime.rollout import extract_command, format_observation_turn, format_summary_turn
+from integrations.slime.rollout import (
+    extract_command,
+    format_observation_turn,
+    format_summary_turn,
+    reconstruct_prompt_ids,
+)
 
 
 SUMMARY_INSTRUCTION = (
@@ -61,6 +66,7 @@ def main() -> None:
 
     traces = []
     summary_traces = []
+    compacted_traces = []
     total_commands = 0
     valid_commands = 0
     for row in rows:
@@ -181,9 +187,110 @@ def main() -> None:
             }
         )
 
+        compact_env = SyntheticMemoryEnv(row)
+        encoded_compact_prompt = tokenizer.apply_chat_template(
+            [{"role": "user", "content": compact_env.reset()}],
+            tokenize=True,
+            add_generation_prompt=True,
+            return_tensors="pt",
+        )
+        original_ids = (
+            encoded_compact_prompt["input_ids"]
+            if hasattr(encoded_compact_prompt, "keys")
+            else encoded_compact_prompt
+        )[0].tolist()
+        current_ids = torch.tensor([original_ids], device=model.device)
+        atomic_steps = []
+        compactions_used = 0
+        compact_reward = 0.0
+        compact_summaries = []
+        compact_status = "max_turns"
+        for _ in range(40):
+            available = 1024 - current_ids.shape[1]
+            if available <= 0:
+                compact_status = "context_exhausted"
+                break
+            with torch.inference_mode():
+                compact_output_ids = model.generate(
+                    current_ids,
+                    max_new_tokens=min(48, available),
+                    do_sample=False,
+                    pad_token_id=tokenizer.eos_token_id,
+                    stopping_criteria=StoppingCriteriaList([]) if compact_env.end_observed else stopping,
+                )
+            compact_generated = compact_output_ids[0, current_ids.shape[1] :]
+            if compact_generated.numel() and compact_generated[-1].item() == tokenizer.eos_token_id:
+                compact_generated = compact_generated[:-1]
+            command = extract_command(tokenizer.decode(compact_generated, skip_special_tokens=True))
+            result = compact_env.step(command)
+            observation_text = format_observation_turn(result.observation, compact_env.answer)
+            observation_ids = tokenizer.encode(observation_text, add_special_tokens=False)
+            step_ids = compact_generated.tolist() + observation_ids
+            atomic_steps.append(step_ids)
+            current_ids = torch.tensor(
+                [current_ids[0].tolist() + step_ids],
+                device=model.device,
+            )
+            if result.done:
+                compact_reward = float(result.reward)
+                compact_status = result.reason
+                break
+            if 1024 - current_ids.shape[1] >= 256 or compactions_used >= 3:
+                continue
+            answer_keys = ", ".join(json.dumps(key) for key in compact_env.answer)
+            instruction = (
+                SUMMARY_INSTRUCTION
+                + f" The only answer key(s) are: {answer_keys}. You have observed "
+                + f"{compact_env.cursor} records. Preserve exact authoritative values seen so far. "
+                + "Your first output token must not begin the word next."
+            )
+            summary_prefix = current_ids[0].tolist()[: -len(observation_ids)]
+            summary_prompt = summary_prefix + tokenizer.encode(
+                format_summary_turn(result.observation, instruction),
+                add_special_tokens=False,
+            )
+            summary_available = 1024 - len(summary_prompt)
+            if summary_available <= 0:
+                compact_status = "summary_prompt_exhausted"
+                break
+            with torch.inference_mode():
+                compact_summary_output = model.generate(
+                    torch.tensor([summary_prompt], device=model.device),
+                    max_new_tokens=min(128, summary_available),
+                    do_sample=False,
+                    pad_token_id=tokenizer.eos_token_id,
+                )
+            compact_summary_ids = compact_summary_output[0, len(summary_prompt) :]
+            compact_summary = tokenizer.decode(compact_summary_ids, skip_special_tokens=True).strip()
+            compact_summaries.append(compact_summary)
+            resume_text = (
+                "\nContinue the original sequential-records task from this compacted state. "
+                f"The compacted state is: {compact_summary} Follow the next action_instruction "
+                "exactly and output only one command line.\n"
+            )
+            reconstructed_ids, _ = reconstruct_prompt_ids(
+                original_prompt_ids=original_ids,
+                resume_ids=tokenizer.encode(resume_text, add_special_tokens=False),
+                atomic_steps=atomic_steps,
+                keep_recent_steps=2,
+                context_budget=1024,
+            )
+            current_ids = torch.tensor([reconstructed_ids], device=model.device)
+            compactions_used += 1
+        compacted_traces.append(
+            {
+                "task_id": row["metadata"]["task_id"],
+                "reward": compact_reward,
+                "status": compact_status,
+                "compactions_used": compactions_used,
+                "summaries": compact_summaries,
+            }
+        )
+
     positive_rewards = sum(trace["reward"] > 0 for trace in traces)
     valid_command_rate = valid_commands / total_commands if total_commands else 0.0
     exact_summary_count = sum(trace["retained_exact_state"] for trace in summary_traces)
+    compacted_positive_rewards = sum(trace["reward"] > 0 for trace in compacted_traces)
     payload = {
         "schema_version": 1,
         "model": "Qwen/Qwen2.5-0.5B-Instruct",
@@ -197,7 +304,15 @@ def main() -> None:
         "exact_summary_count": exact_summary_count,
         "summary_probe_count": len(summary_traces),
         "summary_passed": exact_summary_count >= 1,
-        "passed": valid_command_rate >= 0.5 and positive_rewards >= 1 and exact_summary_count >= 1,
+        "compacted_positive_rewards": compacted_positive_rewards,
+        "compacted_probe_count": len(compacted_traces),
+        "compacted_traces": compacted_traces,
+        "passed": (
+            valid_command_rate >= 0.5
+            and positive_rewards >= 1
+            and exact_summary_count >= 1
+            and compacted_positive_rewards >= 1
+        ),
         "traces": traces,
         "summary_traces": summary_traces,
     }

@@ -1,16 +1,16 @@
 {
   "config": {
     "compaction": {
-      "context_budget": 512,
+      "context_budget": 1024,
       "keep_recent_steps": 2,
       "max_compactions": 3,
       "provenance": {
-        "context_budget": "simulation scale assumption",
+        "context_budget": "LLM pilot scale assumption; sized so chat scaffolding does not dominate the compacted window",
         "keep_recent_steps": "reported by CompactionRL",
         "max_compactions": "matches the CompactionRL report",
         "trigger_threshold": "simulation scale assumption preserving the paper's threshold=max assistant response pattern"
       },
-      "trigger_threshold": 192
+      "trigger_threshold": 256
     },
     "dataset": {
       "distractor_words": 12,
@@ -32,19 +32,19 @@
     "purpose": "Force a policy to preserve task state across context compaction with deterministic exact-match rewards."
   },
   "curriculum": {
-    "description": "Phase-1 long-horizon tasks with one exact state value; ordered_plan is introduced after nonzero reward.",
+    "description": "Phase-1 12-14-record tasks with one exact state value and at least one compaction; ordered_plan and longer horizons are introduced only after nonzero reward.",
     "file": "curriculum_train.jsonl",
-    "sha256": "87957eec6f30aaecba1e23c7d842fb2be0034dad0ae188b782ea6c898c7f5fc4",
+    "sha256": "f2f3e8e33b6c539f84eaed474d6771e10db4ed587efd2a5a7357c38abaf9ebf4",
     "statistics": {
-      "average_events": 14.725,
-      "average_observation_words": 24.268251273344653,
-      "max_events": 18,
+      "average_events": 12.818181818181818,
+      "average_observation_words": 24.085106382978722,
+      "max_events": 14,
       "min_events": 12,
       "required_state_outside_recent_tail_fraction": 1.0,
-      "rows": 160,
+      "rows": 77,
       "task_type_counts": {
-        "early_fact": 80,
-        "latest_update": 80,
+        "early_fact": 42,
+        "latest_update": 35,
         "ordered_plan": 0
       }
     }
@@ -54,7 +54,7 @@
   "splits": {
     "dev": {
       "file": "dev.jsonl",
-      "sha256": "0e9174a415d6009eb4d208c5af61a9db8f751db2e72a63c9e64d1418ecfaffbd",
+      "sha256": "2593a692d01c53609f16ec402fa7c9c7bfa751cf3244ddfc6de5e79f64d2fbc0",
       "statistics": {
         "average_events": 14.783333333333333,
         "average_observation_words": 23.70011273957159,
@@ -71,7 +71,7 @@
     },
     "test": {
       "file": "test.jsonl",
-      "sha256": "506a068305a60e67c1587e7982b86c9b3e615e62c9706873e53b725206081ce4",
+      "sha256": "c6b3c09bb4827e06e346c6deaece71575e947332518604a7843abbb55233c32b",
       "statistics": {
         "average_events": 15.016666666666667,
         "average_observation_words": 23.735849056603772,
@@ -88,7 +88,7 @@
     },
     "train": {
       "file": "train.jsonl",
-      "sha256": "6f3dd4022fe48dd12a2fb1d3356d8c83a607110235885fee3e30a24d1f5c3306",
+      "sha256": "225fd0af3297a2738fa12e9b7b6672a3076618196acfd959d761cb4142ac99f4",
       "statistics": {
         "average_events": 14.795833333333333,
         "average_observation_words": 23.702055758941142,

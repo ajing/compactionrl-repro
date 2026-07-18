@@ -1,8 +1,8 @@
 # Same rollout and learned summary generation as compactionrl.yaml, but summary
 # tokens are omitted from PPO training. Because actor and summarizer share model
 # weights, this is a direct-summary-loss ablation, not a frozen summary policy.
-compactionrl_context_budget: 512
-compactionrl_trigger_threshold: 192
+compactionrl_context_budget: 1024
+compactionrl_trigger_threshold: 256
 compactionrl_keep_recent_steps: 2
 compactionrl_max_compactions: 3
 compactionrl_max_turns: 40

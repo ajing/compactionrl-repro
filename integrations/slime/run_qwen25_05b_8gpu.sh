@@ -20,6 +20,7 @@ SAVE_INTERVAL="${SAVE_INTERVAL:-100}"
 COMPACTIONRL_CONFIG_PATH="${COMPACTIONRL_CONFIG_PATH:-${REPRO_ROOT}/integrations/slime/compactionrl.yaml}"
 SEED="${SEED:-1234}"
 PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/train.jsonl}"
+ROLLOUT_MAX_CONTEXT_LEN="${ROLLOUT_MAX_CONTEXT_LEN:-1024}"
 TOTAL_GPUS="${TOTAL_GPUS:-8}"
 ACTOR_GPUS="${ACTOR_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
@@ -64,8 +65,8 @@ ROLLOUT_ARGS=(
   --num-rollout "${NUM_ROLLOUT}"
   --rollout-batch-size "${ROLLOUT_BATCH_SIZE}"
   --n-samples-per-prompt 1
-  --rollout-max-context-len 512
-  --rollout-max-response-len 512
+  --rollout-max-context-len "${ROLLOUT_MAX_CONTEXT_LEN}"
+  --rollout-max-response-len "${ROLLOUT_MAX_CONTEXT_LEN}"
   --rollout-temperature 1.0
   --rollout-top-p 1.0
   --global-batch-size "${GLOBAL_BATCH_SIZE}"

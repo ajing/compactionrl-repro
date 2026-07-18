@@ -62,11 +62,12 @@ def main() -> None:
         row
         for row in dataset["train"]
         if row["metadata"]["task_type"] in {"early_fact", "latest_update"}
+        and len(row["metadata"]["events"]) <= 14
     ]
     curriculum_filename = "curriculum_train.jsonl"
     curriculum_sha256 = write_jsonl(output_dir / curriculum_filename, curriculum_rows)
     manifest["curriculum"] = {
-        "description": "Phase-1 long-horizon tasks with one exact state value; ordered_plan is introduced after nonzero reward.",
+        "description": "Phase-1 12-14-record tasks with one exact state value and at least one compaction; ordered_plan and longer horizons are introduced only after nonzero reward.",
         "file": curriculum_filename,
         "sha256": curriculum_sha256,
         "statistics": dataset_statistics(curriculum_rows),

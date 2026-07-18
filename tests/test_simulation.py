@@ -86,14 +86,19 @@ class SimulationTests(unittest.TestCase):
 
     def test_phase_one_curriculum_keeps_long_horizon_single_state_tasks(self) -> None:
         train = generate_dataset(load_config())["train"]
-        curriculum = [row for row in train if row["metadata"]["task_type"] != "ordered_plan"]
-        self.assertEqual(len(curriculum), 160)
+        curriculum = [
+            row
+            for row in train
+            if row["metadata"]["task_type"] != "ordered_plan"
+            and len(row["metadata"]["events"]) <= 14
+        ]
+        self.assertEqual(len(curriculum), 77)
         self.assertEqual(
             {row["metadata"]["task_type"] for row in curriculum},
             {"early_fact", "latest_update"},
         )
         self.assertTrue(all(row["metadata"]["events_after_last_relevant"] > 2 for row in curriculum))
-        self.assertTrue(all(12 <= len(row["metadata"]["events"]) <= 18 for row in curriculum))
+        self.assertTrue(all(12 <= len(row["metadata"]["events"]) <= 14 for row in curriculum))
 
     def test_prompt_separates_action_and_summary_modes(self) -> None:
         row = generate_row(load_config(), "train", 0, "early_fact")

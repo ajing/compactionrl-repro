@@ -18,17 +18,17 @@
     "note": "Current slime may distribute compact siblings across data-parallel ranks before the custom advantage hook. TP=2 on each two-GPU actor/critic group keeps DP=1 and is required for correctness in this out-of-tree integration."
   },
   "rollout": {
-    "context_budget": 512,
-    "trigger_threshold": 128,
-    "max_assistant_response_tokens": 128,
+    "context_budget": 1024,
+    "trigger_threshold": 256,
+    "max_assistant_response_tokens": 256,
     "keep_recent_steps": 2,
-    "max_compactions": 2,
+    "max_compactions": 3,
     "temperature": 1.0,
     "top_p": 1.0,
     "max_interaction_turns": 40,
     "rollout_batch_size": 32,
     "samples_per_prompt": 1,
-    "provenance": "Simulation-scale context assumption; tail, group size, and threshold=response-cap pattern follow the paper. Calibrate against actual chat-template token counts before training."
+    "provenance": "Pilot-scale context assumption calibrated against real Qwen chat-template traces; keep_recent_steps and max_compactions follow the report."
   },
   "optimization": {
     "algorithm": "ppo",
