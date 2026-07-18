@@ -13,6 +13,7 @@ from integrations.slime.rollout import (
     extract_command,
     format_observation_turn,
     reconstruct_prompt_ids,
+    strip_trailing_chat_end,
     validate_compact_samples,
     generate,
 )
@@ -111,10 +112,23 @@ class SlimeRolloutTests(unittest.TestCase):
 
     def test_command_extraction_preserves_first_generated_command(self) -> None:
         self.assertEqual(extract_command("\nnext\nextra"), "next")
+        self.assertEqual(extract_command("next<|im_end|>"), "next")
         self.assertEqual(
             extract_command('submit {"access_code":"123456"}'),
             '{"access_code":"123456"}',
         )
+
+    def test_sampled_chat_end_is_removed_before_environment_turn(self) -> None:
+        tokenizer = SimpleNamespace(convert_tokens_to_ids=lambda token: 99)
+        text, tokens, log_probs = strip_trailing_chat_end(
+            tokenizer,
+            "next<|im_end|>",
+            [10, 99],
+            [-0.1, -0.2],
+        )
+        self.assertEqual(text, "next")
+        self.assertEqual(tokens, [10])
+        self.assertEqual(log_probs, [-0.1])
         self.assertEqual(
             extract_command('```json\n{\n  "access_code": "123456"\n}\n```'),
             '{\n  "access_code": "123456"\n}',

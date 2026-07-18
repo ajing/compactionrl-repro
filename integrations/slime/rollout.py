@@ -25,7 +25,7 @@ SEGMENT_INDEX_STRIDE = 1000
 
 def extract_command(text: str) -> str:
     """Extract one console command without rewriting model-generated tokens."""
-    stripped = text.strip()
+    stripped = text.replace("<|im_end|>", "").strip()
     json_start = stripped.find("{")
     if json_start >= 0:
         try:
@@ -34,11 +34,27 @@ def extract_command(text: str) -> str:
             pass
         else:
             return stripped[json_start : json_start + json_end]
-    for line in text.splitlines():
+    for line in stripped.splitlines():
         command = line.strip()
         if command:
             return command
-    return text.strip()
+    return stripped
+
+
+def strip_trailing_chat_end(tokenizer, text, tokens, log_probs):
+    """Drop a sampled Qwen turn terminator before adding our environment turn."""
+    if not hasattr(tokenizer, "convert_tokens_to_ids"):
+        return text, list(tokens), list(log_probs)
+    chat_end_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
+    clean_tokens = list(tokens)
+    clean_log_probs = list(log_probs)
+    while clean_tokens and clean_tokens[-1] == chat_end_id:
+        clean_tokens.pop()
+        clean_log_probs.pop()
+    clean_text = text
+    while clean_text.rstrip().endswith("<|im_end|>"):
+        clean_text = clean_text.rstrip()[: -len("<|im_end|>")]
+    return clean_text, clean_tokens, clean_log_probs
 
 
 def logical_rollout_id(sample) -> int:
@@ -312,6 +328,15 @@ async def generate(args, sample, sampling_params, evaluation=False):
             max_new_tokens=min(action_cap, available),
             stop=None if environment.end_observed else ("\n",),
         )
+        text, action_tokens, action_log_probs = strip_trailing_chat_end(
+            tokenizer,
+            text,
+            action_tokens,
+            action_log_probs,
+        )
+        if not action_tokens:
+            current.status = type(sample).Status.TRUNCATED
+            break
         if meta.get("finish_reason", {}).get("type") == "abort":
             current.status = type(sample).Status.ABORTED
             break
@@ -368,6 +393,16 @@ async def generate(args, sample, sampling_params, evaluation=False):
             sampling_params=sampling_params,
             max_new_tokens=min(summary_cap, summary_available),
         )
+        summary_text, summary_tokens, summary_log_probs = strip_trailing_chat_end(
+            tokenizer,
+            summary_text,
+            summary_tokens,
+            summary_log_probs,
+        )
+        if not summary_tokens:
+            summary_segment.status = type(sample).Status.ABORTED
+            segments.append(summary_segment)
+            break
         if summary_meta.get("finish_reason", {}).get("type") == "abort" or not summary_tokens:
             summary_segment.status = type(sample).Status.ABORTED
             segments.append(summary_segment)
