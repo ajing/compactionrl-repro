@@ -39,7 +39,8 @@ class SimulationTests(unittest.TestCase):
         env.reset()
         for _ in row["metadata"]["events"]:
             env.step("next")
-        wrong = env.step('submit {"wrong":"value"}')
+        env.step("next")
+        wrong = env.step('{"wrong":"value"}')
         self.assertTrue(wrong.done)
         self.assertEqual(wrong.reward, 0.0)
         self.assertEqual(wrong.reason, "wrong_answer")
@@ -49,6 +50,16 @@ class SimulationTests(unittest.TestCase):
         env = SyntheticMemoryEnv(row)
         env.reset()
         result = env.step(f"submit {row['label']}")
+        self.assertEqual(result.reason, "early_submit")
+        self.assertEqual(result.reward, 0.0)
+
+    def test_submission_requires_observing_end(self) -> None:
+        row = generate_row(load_config(), "test", 2, "early_fact")
+        env = SyntheticMemoryEnv(row)
+        env.reset()
+        for _ in row["metadata"]["events"]:
+            env.step("next")
+        result = env.step(row["label"])
         self.assertEqual(result.reason, "early_submit")
         self.assertEqual(result.reward, 0.0)
 

@@ -141,6 +141,42 @@ find {torch_dist_path} -maxdepth 3 -type f -printf '%P %s\n' | sort | head -n 10
     return payload
 
 
+@app.function(image=image, gpu="A10", timeout=20 * 60, volumes={"/models": models, "/results": results})
+def probe_policy(num_tasks: int = 4) -> dict:
+    """Cheaply test command compliance and base reward before a 4-GPU run."""
+    import json
+    import subprocess
+
+    output_path = "/results/protocol_probe.json"
+    environment = {
+        **__import__("os").environ,
+        "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+    }
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/probe_policy.py",
+            "--model",
+            "/models/Qwen2.5-0.5B-Instruct",
+            "--data",
+            "/workspace/compactionrl-repro/data/synthetic/dev.jsonl",
+            "--output",
+            output_path,
+            "--num-tasks",
+            str(num_tasks),
+        ],
+        text=True,
+        env=environment,
+    )
+    results.commit()
+    if completed.returncode != 0:
+        raise RuntimeError(f"policy probe failed with return code {completed.returncode}")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    print(json.dumps(payload, indent=2, sort_keys=True))
+    return payload
+
+
 @app.function(image=image, gpu="A10:4", timeout=60 * 60, volumes={"/models": models, "/results": results})
 def run_one_batch(source_commit: str = "unknown") -> dict:
     import json
@@ -337,6 +373,8 @@ def main(mode: str = "inspect", confirm: str = "") -> None:
         )
     if mode == "prepare":
         print(prepare_model.remote())
+    elif mode == "probe":
+        print(probe_policy.remote())
     elif mode == "one-batch":
         import subprocess
 

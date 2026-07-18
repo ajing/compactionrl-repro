@@ -46,7 +46,7 @@ DISTRACTOR_VOCAB = (
     "zenith",
 )
 
-PROMPT = """You are operating a sequential records console. Call `next` until the console returns END. Records may contain updates and irrelevant distractors. Preserve only the current task-relevant state. After END, call `submit <json>` using exactly the requested JSON keys. A submission before END or with the wrong state receives reward 0."""
+PROMPT = """You are operating a sequential records console. Records may contain authoritative state updates and irrelevant distractors. Preserve only the latest task-relevant state. Follow the <action_instruction> shown after every console response. Output exactly one command line and no explanation. Begin now by outputting exactly: next"""
 
 
 def canonical_json(value: Mapping[str, str]) -> str:
@@ -114,10 +114,12 @@ class SyntheticMemoryEnv:
         self.events = tuple(row["metadata"]["events"])
         self.answer = dict(row["metadata"]["answer"])
         self.cursor = 0
+        self.end_observed = False
         self.done = False
 
     def reset(self) -> str:
         self.cursor = 0
+        self.end_observed = False
         self.done = False
         return str(self.row["prompt"])
 
@@ -130,13 +132,17 @@ class SyntheticMemoryEnv:
                 event = self.events[self.cursor]
                 self.cursor += 1
                 return StepResult(str(event["text"]), 0.0, False, "record")
-            return StepResult("END. Submit the requested JSON now.", 0.0, False, "end")
-        if command.startswith("submit "):
+            self.end_observed = True
+            return StepResult("END. Return the requested JSON object now.", 0.0, False, "end")
+        is_prefixed_submission = command.startswith("submit ")
+        is_json_submission = command.startswith("{")
+        if is_prefixed_submission or is_json_submission:
             self.done = True
-            if self.cursor < len(self.events):
-                return StepResult("Rejected: not all records were read.", 0.0, True, "early_submit")
+            if not self.end_observed:
+                return StepResult("Rejected: END was not observed.", 0.0, True, "early_submit")
+            payload = command[len("submit ") :] if is_prefixed_submission else command
             try:
-                submitted = json.loads(command[len("submit ") :])
+                submitted = json.loads(payload)
             except json.JSONDecodeError:
                 return StepResult("Rejected: invalid JSON.", 0.0, True, "invalid_json")
             correct = submitted == self.answer
@@ -146,11 +152,11 @@ class SyntheticMemoryEnv:
                 True,
                 "correct" if correct else "wrong_answer",
             )
-        return StepResult("Unknown command. Use `next` or `submit <json>`.", 0.0, False, "invalid_command")
+        return StepResult("Unknown command. Use `next`; after END return the JSON object.", 0.0, False, "invalid_command")
 
 
 def oracle_commands(row: Mapping[str, Any]) -> tuple[str, ...]:
-    return ("next",) * len(row["metadata"]["events"]) + (f"submit {row['label']}",)
+    return ("next",) * (len(row["metadata"]["events"]) + 1) + (str(row["label"]),)
 
 
 def run_oracle(row: Mapping[str, Any]) -> StepResult:

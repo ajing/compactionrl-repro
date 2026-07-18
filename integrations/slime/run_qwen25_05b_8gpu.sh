@@ -17,6 +17,8 @@ ROLLOUT_BATCH_SIZE="${ROLLOUT_BATCH_SIZE:-32}"
 GLOBAL_BATCH_SIZE="${GLOBAL_BATCH_SIZE:-32}"
 SAVE_DEBUG_ROLLOUTS="${SAVE_DEBUG_ROLLOUTS:-0}"
 SAVE_INTERVAL="${SAVE_INTERVAL:-100}"
+COMPACTIONRL_CONFIG_PATH="${COMPACTIONRL_CONFIG_PATH:-${REPRO_ROOT}/integrations/slime/compactionrl.yaml}"
+SEED="${SEED:-1234}"
 TOTAL_GPUS="${TOTAL_GPUS:-8}"
 ACTOR_GPUS="${ACTOR_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
@@ -57,7 +59,7 @@ ROLLOUT_ARGS=(
   --apply-chat-template
   --rollout-shuffle
   --custom-generate-function-path integrations.slime.rollout.generate
-  --custom-config-path "${REPRO_ROOT}/integrations/slime/compactionrl.yaml"
+  --custom-config-path "${COMPACTIONRL_CONFIG_PATH}"
   --num-rollout "${NUM_ROLLOUT}"
   --rollout-batch-size "${ROLLOUT_BATCH_SIZE}"
   --n-samples-per-prompt 1
@@ -66,6 +68,7 @@ ROLLOUT_ARGS=(
   --rollout-temperature 1.0
   --rollout-top-p 1.0
   --global-batch-size "${GLOBAL_BATCH_SIZE}"
+  --seed "${SEED}"
 )
 if [[ "${SAVE_DEBUG_ROLLOUTS}" == "1" ]]; then
   ROLLOUT_ARGS+=(--save-debug-rollout-data "${SAVE_DIR}/rollout_{rollout_id}.pt")

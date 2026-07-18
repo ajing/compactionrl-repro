@@ -25,6 +25,15 @@ SEGMENT_INDEX_STRIDE = 1000
 
 def extract_command(text: str) -> str:
     """Extract one console command without rewriting model-generated tokens."""
+    stripped = text.strip()
+    json_start = stripped.find("{")
+    if json_start >= 0:
+        try:
+            _, json_end = json.JSONDecoder().raw_decode(stripped[json_start:])
+        except json.JSONDecodeError:
+            pass
+        else:
+            return stripped[json_start : json_start + json_end]
     for line in text.splitlines():
         command = line.strip()
         if command:
@@ -192,8 +201,37 @@ def _append_generated(segment, args, text, tokens, log_probs, meta) -> None:
     )
 
 
-def _append_observation(segment, args, tokenizer, observation: str) -> list[int]:
-    text = f"\n<environment>{observation}</environment>\n"
+def action_instruction(observation: str, answer: dict[str, Any]) -> str:
+    """Return protocol scaffolding without leaking the remembered answer."""
+    if observation.startswith("END."):
+        keys = ", ".join(json.dumps(key) for key in answer)
+        return (
+            "Reply with exactly one JSON object and no prefix or explanation. "
+            f"Its only key(s) must be: {keys}. Fill every value with the exact authoritative "
+            "state retained from earlier records. Do not use a placeholder."
+        )
+    return "Reply with exactly one line: next"
+
+
+def format_observation_turn(observation: str, answer: dict[str, Any]) -> str:
+    """Close the Qwen assistant turn and open a fresh user/assistant turn."""
+    instruction = action_instruction(observation, answer)
+    return (
+        "<|im_end|>\n<|im_start|>user\n"
+        f"<environment>{observation}</environment>\n"
+        f"<action_instruction>{instruction}</action_instruction>"
+        "<|im_end|>\n<|im_start|>assistant\n"
+    )
+
+
+def _append_observation(
+    segment,
+    args,
+    tokenizer,
+    observation: str,
+    answer: dict[str, Any],
+) -> list[int]:
+    text = format_observation_turn(observation, answer)
     tokens = _encode_text(tokenizer, text)
     segment.append_response_tokens(
         args,
@@ -236,6 +274,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
     max_turns = int(args.compactionrl_max_turns)
     action_cap = int(args.compactionrl_action_max_new_tokens)
     summary_cap = int(args.compactionrl_summary_max_new_tokens)
+    train_summaries = bool(getattr(args, "compactionrl_train_summaries", True))
 
     if not 0 < trigger_threshold < context_budget:
         raise ValueError("CompactionRL trigger threshold must be inside the context budget")
@@ -271,7 +310,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
             input_ids=current.tokens,
             sampling_params=sampling_params,
             max_new_tokens=min(action_cap, available),
-            stop=("\n",),
+            stop=None if environment.end_observed else ("\n",),
         )
         if meta.get("finish_reason", {}).get("type") == "abort":
             current.status = type(sample).Status.ABORTED
@@ -282,7 +321,13 @@ async def generate(args, sample, sampling_params, evaluation=False):
         _append_generated(current, args, text, action_tokens, action_log_probs, meta)
 
         result = environment.step(extract_command(text))
-        observation_tokens = _append_observation(current, args, tokenizer, result.observation)
+        observation_tokens = _append_observation(
+            current,
+            args,
+            tokenizer,
+            result.observation,
+            environment.answer,
+        )
         atomic_steps.append(list(action_tokens) + observation_tokens)
         if result.done:
             final_reward = float(result.reward)
@@ -336,7 +381,8 @@ async def generate(args, sample, sampling_params, evaluation=False):
             summary_meta,
         )
         summary_segment.status = type(sample).Status.COMPLETED
-        segments.append(summary_segment)
+        if train_summaries:
+            segments.append(summary_segment)
 
         resume_text = "\n" + str(args.compactionrl_resume_template).format(summary=summary_text) + "\n"
         reconstructed_ids, kept_steps = reconstruct_prompt_ids(
@@ -368,6 +414,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
         segment.reward = final_reward
         segment.metadata["compactionrl_compactions_used"] = compactions_used
         segment.metadata["compactionrl_terminal_reward"] = final_reward
+        segment.metadata["compactionrl_train_summaries"] = train_summaries
 
     completed = [
         segment

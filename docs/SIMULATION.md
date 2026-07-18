@@ -32,10 +32,10 @@ The action grammar is deliberately tiny:
 
 ```text
 next
-submit {"requested_key":"value"}
+{"requested_key":"value"}
 ```
 
-The exact verifier gives reward `1` only if the agent reads through `END` and
+The exact verifier gives reward `1` only if the agent observes `END` and
 submits the exact current JSON state. Early submission, malformed JSON, and an
 incorrect state get `0`.
 

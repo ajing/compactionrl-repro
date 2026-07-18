@@ -8,8 +8,10 @@ import unittest
 from unittest.mock import patch
 
 from integrations.slime.rollout import (
+    action_instruction,
     chronological_sample_index,
     extract_command,
+    format_observation_turn,
     reconstruct_prompt_ids,
     validate_compact_samples,
     generate,
@@ -88,11 +90,34 @@ class FakeSample:
 
 
 class SlimeRolloutTests(unittest.TestCase):
+    def test_action_instruction_scaffolds_protocol_without_leaking_answer(self) -> None:
+        answer = {"access_code": "123456"}
+        self.assertEqual(
+            action_instruction("Audit record", answer),
+            "Reply with exactly one line: next",
+        )
+        terminal = action_instruction("END. Return the requested JSON object now.", answer)
+        self.assertIn('key(s) must be: "access_code"', terminal)
+        self.assertIn("exactly one JSON object and no prefix", terminal)
+        self.assertIn("Do not use a placeholder", terminal)
+        self.assertNotIn("123456", terminal)
+
+    def test_observation_is_a_fresh_chat_turn(self) -> None:
+        turn = format_observation_turn("Audit record", {"access_code": "123456"})
+        self.assertTrue(turn.startswith("<|im_end|>\n<|im_start|>user\n"))
+        self.assertTrue(turn.endswith("<|im_end|>\n<|im_start|>assistant\n"))
+        self.assertIn("Reply with exactly one line: next", turn)
+        self.assertNotIn("123456", turn)
+
     def test_command_extraction_preserves_first_generated_command(self) -> None:
         self.assertEqual(extract_command("\nnext\nextra"), "next")
         self.assertEqual(
             extract_command('submit {"access_code":"123456"}'),
-            'submit {"access_code":"123456"}',
+            '{"access_code":"123456"}',
+        )
+        self.assertEqual(
+            extract_command('```json\n{\n  "access_code": "123456"\n}\n```'),
+            '{\n  "access_code": "123456"\n}',
         )
 
     def test_reconstruction_keeps_only_newest_fitting_atomic_steps(self) -> None:
@@ -180,6 +205,7 @@ class SlimeRolloutTests(unittest.TestCase):
             compactionrl_max_turns=4,
             compactionrl_action_max_new_tokens=4,
             compactionrl_summary_max_new_tokens=8,
+            compactionrl_train_summaries=True,
             compactionrl_summary_instruction="Preserve the current state only.",
             compactionrl_resume_template="Resume from: {summary}",
         )
@@ -196,6 +222,70 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertTrue(all(sum(sample.loss_mask) > 0 for sample in samples))
         self.assertTrue(any(0 in sample.loss_mask for sample in (samples[0], samples[2])))
         self.assertTrue(all(value == 1 for value in samples[1].loss_mask))
+
+    def test_summary_loss_masked_omits_summary_training_sibling(self) -> None:
+        responses = iter(
+            [
+                ("next", [101]),
+                ("access_code=123456", [201, 202]),
+                ("next", [102]),
+                ('submit {"access_code":"123456"}', [103, 104]),
+            ]
+        )
+
+        async def fake_post(url, payload):
+            text, tokens = next(responses)
+            return {
+                "text": text,
+                "meta_info": {
+                    "finish_reason": {"type": "stop"},
+                    "output_token_logprobs": [[-0.1, token] for token in tokens],
+                },
+            }
+
+        class GenerateState:
+            def __init__(self, args):
+                self.tokenizer = FakeTokenizer()
+
+        rollout_module = ModuleType("slime.rollout.sglang_rollout")
+        rollout_module.GenerateState = GenerateState
+        http_module = ModuleType("slime.utils.http_utils")
+        http_module.post = fake_post
+        modules = {
+            "slime": ModuleType("slime"),
+            "slime.rollout": ModuleType("slime.rollout"),
+            "slime.rollout.sglang_rollout": rollout_module,
+            "slime.utils": ModuleType("slime.utils"),
+            "slime.utils.http_utils": http_module,
+        }
+        args = SimpleNamespace(
+            partial_rollout=False,
+            sglang_router_ip="127.0.0.1",
+            sglang_router_port=30000,
+            compactionrl_context_budget=80,
+            compactionrl_trigger_threshold=75,
+            compactionrl_keep_recent_steps=1,
+            compactionrl_max_compactions=1,
+            compactionrl_max_turns=4,
+            compactionrl_action_max_new_tokens=4,
+            compactionrl_summary_max_new_tokens=8,
+            compactionrl_train_summaries=False,
+            compactionrl_summary_instruction="Preserve the current state only.",
+            compactionrl_resume_template="Resume from: {summary}",
+        )
+
+        with patch.dict(sys.modules, modules):
+            samples = asyncio.run(generate(args, FakeSample(), {"temperature": 1.0}))
+
+        self.assertEqual(
+            [sample.metadata["compactionrl_segment_kind"] for sample in samples],
+            ["execution", "execution"],
+        )
+        self.assertEqual(
+            [sample.metadata["compactionrl_segment_order"] for sample in samples],
+            [0, 2],
+        )
+        self.assertTrue(all(sample.metadata["compactionrl_train_summaries"] is False for sample in samples))
 
 
 if __name__ == "__main__":
