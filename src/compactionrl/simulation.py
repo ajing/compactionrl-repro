@@ -46,7 +46,7 @@ DISTRACTOR_VOCAB = (
     "zenith",
 )
 
-PROMPT = """You are operating a sequential records console. Records may contain authoritative state updates and irrelevant distractors. Preserve only the latest task-relevant state. Follow the <action_instruction> shown after every console response. Output exactly one command line and no explanation. Begin now by outputting exactly: next"""
+PROMPT = """You are operating a sequential records console. Records may contain authoritative state updates and irrelevant distractors. Preserve only the latest task-relevant state. Follow the tagged instruction in the newest user turn. For <action_instruction>, output exactly one command line and no explanation. For <summary_instruction>, output only a compact memory summary; never reply with next. Begin now by outputting exactly: next"""
 
 
 def canonical_json(value: Mapping[str, str]) -> str:

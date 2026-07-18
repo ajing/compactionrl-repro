@@ -3,19 +3,19 @@
     "compaction": {
       "context_budget": 512,
       "keep_recent_steps": 2,
-      "max_compactions": 2,
+      "max_compactions": 3,
       "provenance": {
         "context_budget": "simulation scale assumption",
         "keep_recent_steps": "reported by CompactionRL",
-        "max_compactions": "simulation scale assumption; the paper uses 3",
+        "max_compactions": "matches the CompactionRL report",
         "trigger_threshold": "simulation scale assumption preserving the paper's threshold=max assistant response pattern"
       },
       "trigger_threshold": 192
     },
     "dataset": {
-      "distractor_words": 20,
-      "event_count_max": 28,
-      "event_count_min": 18,
+      "distractor_words": 12,
+      "event_count_max": 18,
+      "event_count_min": 12,
       "seed": 20260714,
       "split_sizes": {
         "dev": 60,
@@ -34,12 +34,12 @@
   "curriculum": {
     "description": "Phase-1 long-horizon tasks with one exact state value; ordered_plan is introduced after nonzero reward.",
     "file": "curriculum_train.jsonl",
-    "sha256": "349711072da28eb671abb213df4be15d3179f107959549c080d6ddd08f7432b1",
+    "sha256": "87957eec6f30aaecba1e23c7d842fb2be0034dad0ae188b782ea6c898c7f5fc4",
     "statistics": {
-      "average_events": 22.61875,
-      "average_observation_words": 32.16523901630285,
-      "max_events": 28,
-      "min_events": 18,
+      "average_events": 14.725,
+      "average_observation_words": 24.268251273344653,
+      "max_events": 18,
+      "min_events": 12,
       "required_state_outside_recent_tail_fraction": 1.0,
       "rows": 160,
       "task_type_counts": {
@@ -54,12 +54,12 @@
   "splits": {
     "dev": {
       "file": "dev.jsonl",
-      "sha256": "24aa39938f5ab67820f107f20a09087c43a18af7786aca7275fb1566117d4c33",
+      "sha256": "0e9174a415d6009eb4d208c5af61a9db8f751db2e72a63c9e64d1418ecfaffbd",
       "statistics": {
-        "average_events": 22.883333333333333,
-        "average_observation_words": 31.698470502549164,
-        "max_events": 28,
-        "min_events": 18,
+        "average_events": 14.783333333333333,
+        "average_observation_words": 23.70011273957159,
+        "max_events": 18,
+        "min_events": 12,
         "required_state_outside_recent_tail_fraction": 1.0,
         "rows": 60,
         "task_type_counts": {
@@ -71,12 +71,12 @@
     },
     "test": {
       "file": "test.jsonl",
-      "sha256": "4028094fdd6fcf53e0b765ab280080aede98bfb5cfba58216f0eb8dd91293575",
+      "sha256": "506a068305a60e67c1587e7982b86c9b3e615e62c9706873e53b725206081ce4",
       "statistics": {
-        "average_events": 22.766666666666666,
-        "average_observation_words": 31.686676427525622,
-        "max_events": 28,
-        "min_events": 18,
+        "average_events": 15.016666666666667,
+        "average_observation_words": 23.735849056603772,
+        "max_events": 18,
+        "min_events": 12,
         "required_state_outside_recent_tail_fraction": 1.0,
         "rows": 60,
         "task_type_counts": {
@@ -88,12 +88,12 @@
     },
     "train": {
       "file": "train.jsonl",
-      "sha256": "0d468801732e5223367b509141fe01555843d7f8cc0926fc653ec9502f2068d9",
+      "sha256": "6f3dd4022fe48dd12a2fb1d3356d8c83a607110235885fee3e30a24d1f5c3306",
       "statistics": {
-        "average_events": 22.583333333333332,
-        "average_observation_words": 31.66789667896679,
-        "max_events": 28,
-        "min_events": 18,
+        "average_events": 14.795833333333333,
+        "average_observation_words": 23.702055758941142,
+        "max_events": 18,
+        "min_events": 12,
         "required_state_outside_recent_tail_fraction": 1.0,
         "rows": 240,
         "task_type_counts": {

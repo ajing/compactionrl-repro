@@ -241,12 +241,16 @@ def format_observation_turn(observation: str, answer: dict[str, Any]) -> str:
 
 
 def format_summary_turn(observation: str, instruction: str) -> str:
-    """Replace the pending next-action turn with an explicit summary request."""
+    """Replace the pending action with a summary request and decode-mode prefix.
+
+    ``MEMORY:`` is fixed non-trainable scaffolding. It carries no task value;
+    it prevents a small policy from continuing the repeated ``next`` pattern.
+    """
     return (
         "<|im_end|>\n<|im_start|>user\n"
         f"<environment>{observation}</environment>\n"
         f"<summary_instruction>{instruction}</summary_instruction>"
-        "<|im_end|>\n<|im_start|>assistant\n"
+        "<|im_end|>\n<|im_start|>assistant\nMEMORY: "
     )
 
 
@@ -387,7 +391,8 @@ async def generate(args, sample, sampling_params, evaluation=False):
             + f" The only answer key(s) are: {answer_keys}. You have observed "
             + f"{environment.cursor} records. Preserve exact authoritative values seen so far. "
             + "For an incomplete ordered plan, preserve only observed milestones in order. "
-            + "Return plain compact text, never a table, XML tag, or invented record."
+            + "Return plain compact text, never a table, XML tag, or invented record. "
+            + "Your first output token must not begin the word next."
         )
         summary_prefix_ids = list(current.tokens[: -len(observation_tokens)])
         summary_prompt_ids = summary_prefix_ids + _encode_text(

@@ -93,6 +93,13 @@ class SimulationTests(unittest.TestCase):
             {"early_fact", "latest_update"},
         )
         self.assertTrue(all(row["metadata"]["events_after_last_relevant"] > 2 for row in curriculum))
+        self.assertTrue(all(12 <= len(row["metadata"]["events"]) <= 18 for row in curriculum))
+
+    def test_prompt_separates_action_and_summary_modes(self) -> None:
+        row = generate_row(load_config(), "train", 0, "early_fact")
+        self.assertIn("For <action_instruction>", row["prompt"])
+        self.assertIn("For <summary_instruction>", row["prompt"])
+        self.assertIn("never reply with next", row["prompt"])
 
 
 if __name__ == "__main__":

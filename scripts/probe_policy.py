@@ -13,7 +13,14 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, StoppingCriteria, StoppingCriteriaList
 
 from compactionrl.simulation import SyntheticMemoryEnv
-from integrations.slime.rollout import extract_command, format_observation_turn
+from integrations.slime.rollout import extract_command, format_observation_turn, format_summary_turn
+
+
+SUMMARY_INSTRUCTION = (
+    "Create a compact continuation summary. Preserve the requested output keys and "
+    "exact authoritative values seen so far. Do not invent values. Return only the "
+    "summary. This is a summary request, not a console action: do not reply with next."
+)
 
 
 class StopOnTokenSequence(StoppingCriteria):
@@ -53,6 +60,7 @@ def main() -> None:
             rows.append(json.loads(line))
 
     traces = []
+    summary_traces = []
     total_commands = 0
     valid_commands = 0
     for row in rows:
@@ -118,8 +126,64 @@ def main() -> None:
             }
         )
 
+        # Isolate the base model's summary behavior at the first realistic
+        # compaction boundary. Console actions are injected deterministically so
+        # this probe does not confound summary extraction with command sampling.
+        summary_env = SyntheticMemoryEnv(row)
+        encoded_summary_prompt = tokenizer.apply_chat_template(
+            [{"role": "user", "content": summary_env.reset()}],
+            tokenize=True,
+            add_generation_prompt=True,
+            return_tensors="pt",
+        )
+        summary_ids = (
+            encoded_summary_prompt["input_ids"]
+            if hasattr(encoded_summary_prompt, "keys")
+            else encoded_summary_prompt
+        ).to(model.device)
+        target_boundary = min(
+            len(summary_env.events),
+            max(row["metadata"]["relevant_event_indices"]) + 3,
+        )
+        for observed_index in range(target_boundary):
+            result = summary_env.step("next")
+            if observed_index + 1 == target_boundary:
+                answer_keys = ", ".join(json.dumps(key) for key in summary_env.answer)
+                instruction = (
+                    SUMMARY_INSTRUCTION
+                    + f" The only answer key(s) are: {answer_keys}. You have observed "
+                    + f"{summary_env.cursor} records. Your first output token must not begin the word next."
+                )
+                turn = "next" + format_summary_turn(result.observation, instruction)
+            else:
+                turn = "next" + format_observation_turn(result.observation, summary_env.answer)
+            turn_ids = tokenizer.encode(turn, add_special_tokens=False, return_tensors="pt").to(model.device)
+            summary_ids = torch.cat([summary_ids, turn_ids], dim=1)
+        with torch.inference_mode():
+            summary_output_ids = model.generate(
+                summary_ids,
+                max_new_tokens=128,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id,
+            )
+        summary = tokenizer.decode(
+            summary_output_ids[0, summary_ids.shape[1] :],
+            skip_special_tokens=True,
+        ).strip()
+        retained_exact_state = all(str(value) in summary for value in summary_env.answer.values())
+        summary_traces.append(
+            {
+                "task_id": row["metadata"]["task_id"],
+                "observed_records": target_boundary,
+                "summary": summary,
+                "retained_exact_state": retained_exact_state,
+                "replied_next": summary.lower().startswith("next"),
+            }
+        )
+
     positive_rewards = sum(trace["reward"] > 0 for trace in traces)
     valid_command_rate = valid_commands / total_commands if total_commands else 0.0
+    exact_summary_count = sum(trace["retained_exact_state"] for trace in summary_traces)
     payload = {
         "schema_version": 1,
         "model": "Qwen/Qwen2.5-0.5B-Instruct",
@@ -130,8 +194,12 @@ def main() -> None:
         "valid_commands": valid_commands,
         "valid_command_rate": valid_command_rate,
         "positive_rewards": positive_rewards,
-        "passed": valid_command_rate >= 0.5 and positive_rewards >= 1,
+        "exact_summary_count": exact_summary_count,
+        "summary_probe_count": len(summary_traces),
+        "summary_passed": exact_summary_count >= 1,
+        "passed": valid_command_rate >= 0.5 and positive_rewards >= 1 and exact_summary_count >= 1,
         "traces": traces,
+        "summary_traces": summary_traces,
     }
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)

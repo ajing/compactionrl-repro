@@ -115,7 +115,7 @@ class SlimeRolloutTests(unittest.TestCase):
         turn = format_summary_turn("Audit record", "Preserve exact state.")
         self.assertTrue(turn.startswith("<|im_end|>\n<|im_start|>user\n"))
         self.assertIn("<summary_instruction>Preserve exact state.</summary_instruction>", turn)
-        self.assertTrue(turn.endswith("<|im_end|>\n<|im_start|>assistant\n"))
+        self.assertTrue(turn.endswith("<|im_start|>assistant\nMEMORY: "))
 
     def test_command_extraction_preserves_first_generated_command(self) -> None:
         self.assertEqual(extract_command("\nnext\nextra"), "next")
