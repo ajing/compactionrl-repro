@@ -88,6 +88,17 @@ if [[ "${SAVE_DEBUG_ROLLOUTS}" == "1" ]]; then
   ROLLOUT_ARGS+=(--ci-save-grad-norm "${SAVE_DIR}/grad_norm_{role}_{rollout_id}_{step_id}.pt")
 fi
 
+# slime saves actor and critic sequentially. If both roles inherit the same
+# --save directory, the critic overwrites the actor checkpoint at each save.
+# Materialize role-specific paths so the root remains an actor-loadable model.
+ROLE_CONFIG_PATH="${SAVE_DIR}/megatron_roles.generated.json"
+CRITIC_SAVE_DIR="${SAVE_DIR}/critic"
+mkdir -p "${SAVE_DIR}" "${CRITIC_SAVE_DIR}"
+"${PYTHON_BIN}" "${REPRO_ROOT}/scripts/render_megatron_roles.py" \
+  --actor-save "${SAVE_DIR}" \
+  --critic-save "${CRITIC_SAVE_DIR}" \
+  --output "${ROLE_CONFIG_PATH}"
+
 PPO_ARGS=(
   --advantage-estimator ppo
   --custom-advantage-function-path compactionrl.adapters.slime.compactionrl_advantages
@@ -132,7 +143,7 @@ SGLANG_ARGS=(
 )
 
 MISC_ARGS=(
-  --megatron-config-path "${REPRO_ROOT}/integrations/slime/megatron_roles.yaml"
+  --megatron-config-path "${ROLE_CONFIG_PATH}"
   --attention-dropout 0.0
   --hidden-dropout 0.0
   --accumulate-allreduce-grads-in-fp32
