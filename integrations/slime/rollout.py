@@ -326,6 +326,9 @@ async def generate(args, sample, sampling_params, evaluation=False):
     segment_order = 0
     compactions_used = 0
     final_reward = 0.0
+    action_count = 0
+    invalid_command_count = 0
+    termination_reason = "max_turns"
     current = _new_segment(
         sample,
         prompt_ids=original_prompt_ids,
@@ -339,6 +342,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
         available = context_budget - len(current.tokens)
         if available <= 0:
             current.status = type(sample).Status.TRUNCATED
+            termination_reason = "context_exhausted"
             break
         text, action_tokens, action_log_probs, meta = await _sample_tokens(
             post=post,
@@ -356,9 +360,11 @@ async def generate(args, sample, sampling_params, evaluation=False):
         )
         if not action_tokens:
             current.status = type(sample).Status.TRUNCATED
+            termination_reason = "empty_generation"
             break
         if meta.get("finish_reason", {}).get("type") == "abort":
             current.status = type(sample).Status.ABORTED
+            termination_reason = "generation_aborted"
             break
         if not action_tokens:
             current.status = type(sample).Status.TRUNCATED
@@ -366,6 +372,9 @@ async def generate(args, sample, sampling_params, evaluation=False):
         _append_generated(current, args, text, action_tokens, action_log_probs, meta)
 
         result = environment.step(extract_command(text))
+        action_count += 1
+        invalid_command_count += int(result.reason == "invalid_command")
+        termination_reason = str(result.reason)
         observation_tokens = _append_observation(
             current,
             args,
@@ -489,6 +498,12 @@ async def generate(args, sample, sampling_params, evaluation=False):
         segment.metadata["compactionrl_compactions_used"] = compactions_used
         segment.metadata["compactionrl_terminal_reward"] = final_reward
         segment.metadata["compactionrl_train_summaries"] = train_summaries
+        segment.metadata["compactionrl_action_count"] = action_count
+        segment.metadata["compactionrl_invalid_command_count"] = invalid_command_count
+        segment.metadata["compactionrl_termination_reason"] = termination_reason
+        segment.metadata["compactionrl_early_submit"] = termination_reason == "early_submit"
+        segment.metadata["compactionrl_end_observed"] = bool(environment.end_observed)
+        segment.metadata["compactionrl_records_observed"] = int(environment.cursor)
 
     completed = [
         segment

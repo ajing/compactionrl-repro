@@ -216,6 +216,177 @@ def probe_policy(num_tasks: int = 4) -> dict:
     return payload
 
 
+@app.function(image=image, gpu="A10:2", timeout=2 * 60 * 60, volumes={"/models": models, "/results": results})
+def evaluate_checkpoint(
+    source_commit: str = "unknown",
+    source_tree_sha256: str = "unknown",
+    source_dirty: bool = True,
+    checkpoint_run_dir: str = "",
+    arm: str = "base",
+    split: str = "dev",
+    num_tasks: int = 60,
+) -> dict:
+    """Run deterministic held-out evaluation from a Megatron actor checkpoint."""
+    import hashlib
+    import json
+    import os
+    import subprocess
+    import time
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    if arm not in {"base", "full", "summary_loss_masked", "stitched_bootstrap"}:
+        raise ValueError(f"unknown evaluation arm: {arm!r}")
+    if split not in {"dev", "test"}:
+        raise ValueError("split must be dev or test")
+    if not 1 <= num_tasks <= 60:
+        raise ValueError("num_tasks must be in [1, 60]")
+    if checkpoint_run_dir:
+        checkpoint_run_dir = os.path.normpath(checkpoint_run_dir)
+        if not checkpoint_run_dir.startswith("/results/runs/"):
+            raise ValueError("checkpoint_run_dir must be under /results/runs")
+        load_checkpoint = f"{checkpoint_run_dir}/checkpoints"
+        checkpoint_run_id = Path(checkpoint_run_dir).name
+    else:
+        load_checkpoint = "/models/Qwen2.5-0.5B-Instruct_torch_dist"
+        checkpoint_run_id = "base_qwen25_05b_instruct"
+
+    started_at = datetime.now(timezone.utc)
+    safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
+    eval_id = (
+        f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{split}_n{num_tasks}"
+    )
+    eval_dir = f"/results/evaluations/{eval_id}"
+    os.makedirs(eval_dir, exist_ok=True)
+
+    source_data = Path(f"/workspace/compactionrl-repro/data/synthetic/{split}.jsonl")
+    rows = [json.loads(line) for line in source_data.read_text(encoding="utf-8").splitlines()]
+    rows = rows[:num_tasks]
+    if len(rows) != num_tasks:
+        raise ValueError(f"requested {num_tasks} tasks, but {source_data} only has {len(rows)}")
+    eval_data_path = Path(eval_dir) / "heldout.jsonl"
+    eval_data = "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
+    eval_data_path.write_text(eval_data, encoding="utf-8")
+    heldout_sha256 = hashlib.sha256(eval_data.encode("utf-8")).hexdigest()
+
+    config_path = {
+        "base": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
+        "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
+        "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
+        "stitched_bootstrap": "/workspace/compactionrl-repro/integrations/slime/compactionrl_stitched_bootstrap.yaml",
+    }[arm]
+    environment = os.environ.copy()
+    environment.update(
+        {
+            "SLIME_ROOT": "/root/slime",
+            "MEGATRON_ROOT": "/root/Megatron-LM",
+            "HF_CHECKPOINT": "/models/Qwen2.5-0.5B-Instruct",
+            "LOAD_CHECKPOINT": load_checkpoint,
+            "EVAL_DATA_PATH": str(eval_data_path),
+            "EVAL_DIR": eval_dir,
+            "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl",
+            "COMPACTIONRL_CONFIG_PATH": config_path,
+            "TOTAL_GPUS": "2",
+            "ROLLOUT_GPUS": "1",
+            "SEED": "17",
+            "PYTHON_BIN": NATIVE_PYTHON,
+            "RAY_BIN": NATIVE_RAY,
+            "NCCL_NVLS_ENABLE": "0",
+        }
+    )
+    manifest = {
+        "schema_version": 1,
+        "eval_id": eval_id,
+        "eval_dir": eval_dir,
+        "arm": arm,
+        "split": split,
+        "num_tasks": num_tasks,
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "seed": 17,
+        "checkpoint_run_id": checkpoint_run_id,
+        "load_checkpoint": load_checkpoint,
+        "source_commit": source_commit,
+        "source_tree_sha256": source_tree_sha256,
+        "source_dirty": source_dirty,
+        "slime_commit": SLIME_COMMIT,
+        "heldout_sha256": heldout_sha256,
+        "task_ids": [row["metadata"]["task_id"] for row in rows],
+        "started_at": started_at.isoformat(),
+        "modal_task_id": os.environ.get("MODAL_TASK_ID"),
+    }
+    with open(f"{eval_dir}/eval_manifest.json", "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    results.commit()
+
+    log_path = f"{eval_dir}/eval.log"
+    started_clock = time.monotonic()
+    completed = None
+    try:
+        with open(log_path, "w", encoding="utf-8") as log:
+            completed = subprocess.run(
+                ["bash", "/workspace/compactionrl-repro/integrations/slime/run_qwen25_05b_eval.sh"],
+                text=True,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                env=environment,
+            )
+    finally:
+        subprocess.run([NATIVE_RAY, "stop", "--force"], check=False)
+        results.commit()
+
+    summary_path = f"{eval_dir}/evaluation.json"
+    summary_log_path = f"{eval_dir}/summarize.log"
+    if completed is not None and completed.returncode == 0:
+        summary_command = [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/summarize_eval_rollout.py",
+            "--rollout-dump",
+            f"{eval_dir}/rollout_eval_0.pt",
+            "--output",
+            summary_path,
+            "--arm",
+            arm,
+            "--split",
+            split,
+            "--checkpoint-run-id",
+            checkpoint_run_id,
+        ]
+        with open(summary_log_path, "w", encoding="utf-8") as log:
+            summarized = subprocess.run(
+                summary_command,
+                text=True,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                env={**os.environ, "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro"},
+            )
+    else:
+        summarized = None
+
+    payload = {
+        "passed": completed is not None and completed.returncode == 0 and summarized is not None and summarized.returncode == 0,
+        "returncode": completed.returncode if completed is not None else None,
+        "summary_returncode": summarized.returncode if summarized is not None else None,
+        "eval_id": eval_id,
+        "eval_dir": eval_dir,
+        "arm": arm,
+        "split": split,
+        "num_tasks": num_tasks,
+        "checkpoint_run_id": checkpoint_run_id,
+        "elapsed_seconds": time.monotonic() - started_clock,
+        "completed_at": datetime.now(timezone.utc).isoformat(),
+    }
+    with open(f"{eval_dir}/status.json", "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    results.commit()
+    print(json.dumps(payload, indent=2, sort_keys=True))
+    if not payload["passed"]:
+        raise RuntimeError(f"held-out evaluation failed; inspect {log_path}")
+    return payload
+
+
 @app.function(image=image, gpu="A10:4", timeout=6 * 60 * 60, volumes={"/models": models, "/results": results})
 def run_one_batch(
     source_commit: str = "unknown",

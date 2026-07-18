@@ -243,6 +243,13 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertTrue(all(sum(sample.loss_mask) > 0 for sample in samples))
         self.assertTrue(any(0 in sample.loss_mask for sample in (samples[0], samples[2])))
         self.assertTrue(all(value == 1 for value in samples[1].loss_mask))
+        for sample in samples:
+            self.assertEqual(sample.metadata["compactionrl_action_count"], 3)
+            self.assertEqual(sample.metadata["compactionrl_invalid_command_count"], 0)
+            self.assertEqual(sample.metadata["compactionrl_termination_reason"], "correct")
+            self.assertFalse(sample.metadata["compactionrl_early_submit"])
+            self.assertTrue(sample.metadata["compactionrl_end_observed"])
+            self.assertEqual(sample.metadata["compactionrl_records_observed"], 1)
 
     def test_summary_loss_masked_keeps_critic_sibling_with_zero_actor_mask(self) -> None:
         responses = iter(
