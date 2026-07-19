@@ -369,6 +369,7 @@ def evaluate_checkpoint(
     plan_schema_hint: bool = False,
     plan_example_hint: bool = False,
     task_type: str = "",
+    dataset_name: str = "synthetic",
 ) -> dict:
     """Run deterministic held-out evaluation from a Megatron actor checkpoint."""
     import hashlib
@@ -393,6 +394,11 @@ def evaluate_checkpoint(
         raise ValueError("select at most one plan hint profile")
     if task_type not in {"", "early_fact", "latest_update", "ordered_plan"}:
         raise ValueError(f"unknown task_type filter: {task_type!r}")
+    if not dataset_name or not all(
+        character.isalnum() or character in {"-", "_"}
+        for character in dataset_name
+    ):
+        raise ValueError("dataset_name must use letters, digits, '-' or '_'")
     if checkpoint_iteration < -1:
         raise ValueError("checkpoint_iteration must be -1 (latest) or non-negative")
     checkpoint_view = None
@@ -432,6 +438,8 @@ def evaluate_checkpoint(
         evaluation_profile += "_planexample"
     if task_type:
         evaluation_profile += f"_{task_type}"
+    if dataset_name != "synthetic":
+        evaluation_profile += f"_{dataset_name}"
     if checkpoint_iteration >= 0:
         evaluation_profile += f"_iter{checkpoint_iteration:07d}"
     eval_id = (
@@ -441,7 +449,9 @@ def evaluate_checkpoint(
     eval_dir = f"/results/evaluations/{eval_id}"
     os.makedirs(eval_dir, exist_ok=True)
 
-    source_data = Path(f"/workspace/compactionrl-repro/data/synthetic/{split}.jsonl")
+    source_data = Path(
+        f"/workspace/compactionrl-repro/data/{dataset_name}/{split}.jsonl"
+    )
     rows = [json.loads(line) for line in source_data.read_text(encoding="utf-8").splitlines()]
     if task_type:
         rows = [row for row in rows if row["metadata"]["task_type"] == task_type]
@@ -525,6 +535,9 @@ def evaluate_checkpoint(
         "plan_schema_hint": plan_schema_hint,
         "plan_example_hint": plan_example_hint,
         "task_type_filter": task_type or None,
+        "dataset_name": dataset_name,
+        "source_data_path": str(source_data),
+        "source_data_sha256": hashlib.sha256(source_data.read_bytes()).hexdigest(),
         "evaluation_profile": evaluation_profile,
         "eval_max_context_len": eval_max_context_len,
         "compaction_config_path": config_path,
@@ -609,6 +622,7 @@ def evaluate_checkpoint(
         "plan_schema_hint": plan_schema_hint,
         "plan_example_hint": plan_example_hint,
         "task_type_filter": task_type or None,
+        "dataset_name": dataset_name,
         "evaluation_profile": evaluation_profile,
         "eval_max_context_len": eval_max_context_len,
         "checkpoint_run_id": checkpoint_run_id,
@@ -647,6 +661,7 @@ def run_one_batch(
     deterministic_rollout: bool = False,
     deterministic_training: bool = False,
     rollout_seed: int = 42,
+    rollout_batch_size: int = 8,
 ) -> dict:
     import math
     import json
@@ -660,6 +675,11 @@ def run_one_batch(
     ordered_plan_profiles = {
         "ordered_plan_phase2",
         "ordered_plan_phase2_reward_gated",
+        "ordered_plan_phase3_reward_gated",
+    }
+    reward_gated_profiles = {
+        "ordered_plan_phase2_reward_gated",
+        "ordered_plan_phase3_reward_gated",
     }
     if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
@@ -681,6 +701,8 @@ def run_one_batch(
         raise ValueError("kl_loss_type must be k1, k2, k3, or low_var_kl")
     if rollout_seed < 0:
         raise ValueError("rollout_seed must be non-negative")
+    if not 1 <= rollout_batch_size <= 64:
+        raise ValueError("rollout_batch_size must be in [1, 64]")
     if resume_run_dir and warmstart_run_dir:
         raise ValueError("resume_run_dir and warmstart_run_dir are mutually exclusive")
     if warmstart_iteration < -1:
@@ -734,6 +756,7 @@ def run_one_batch(
         "phase1": "phase1",
         "ordered_plan_phase2": "planphase2",
         "ordered_plan_phase2_reward_gated": "planphase2gated",
+        "ordered_plan_phase3_reward_gated": "planphase3gated",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -749,8 +772,8 @@ def run_one_batch(
             "SAVE_DIR": f"{run_dir}/checkpoints",
             "NUM_ROLLOUT": str(num_rollout),
             "NUM_CRITIC_ONLY_STEPS": str(critic_only_steps),
-            "ROLLOUT_BATCH_SIZE": "8",
-            "GLOBAL_BATCH_SIZE": "8",
+            "ROLLOUT_BATCH_SIZE": str(rollout_batch_size),
+            "GLOBAL_BATCH_SIZE": str(rollout_batch_size),
             "MAX_TOKENS_PER_GPU": str(max_tokens_per_gpu),
             "ACTOR_LR": str(actor_lr),
             "CRITIC_LR": str(critic_lr),
@@ -769,14 +792,18 @@ def run_one_batch(
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": (
-                "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
-                if training_profile in ordered_plan_profiles
-                else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
+                if training_profile == "ordered_plan_phase3_reward_gated"
+                else (
+                    "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
+                    if training_profile in ordered_plan_profiles
+                    else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                )
             ),
             "COMPACTIONRL_CONFIG_PATH": (
                 (
                     "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
-                    if training_profile == "ordered_plan_phase2_reward_gated"
+                    if training_profile in reward_gated_profiles
                     else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
                 )
                 if training_profile in ordered_plan_profiles
@@ -825,8 +852,9 @@ def run_one_batch(
         "warmstart_iteration": selected_warmstart_iteration,
         "training_profile": training_profile,
         "actor_requires_positive_reward": (
-            training_profile == "ordered_plan_phase2_reward_gated"
+            training_profile in reward_gated_profiles
         ),
+        "rollout_batch_size": rollout_batch_size,
         "max_tokens_per_gpu": max_tokens_per_gpu,
         "actor_lr": actor_lr,
         "critic_lr": critic_lr,
@@ -889,10 +917,11 @@ def run_one_batch(
                 "arm": arm,
                 "training_profile": training_profile,
                 "actor_requires_positive_reward": (
-                    training_profile == "ordered_plan_phase2_reward_gated"
+                    training_profile in reward_gated_profiles
                 ),
                 "seed": seed,
                 "num_rollout": num_rollout,
+                "rollout_batch_size": rollout_batch_size,
                 "actor_lr": actor_lr,
                 "critic_lr": critic_lr,
                 "kl_loss_coef": kl_loss_coef,
@@ -941,8 +970,9 @@ def run_one_batch(
         "resume_run_dir": resume_run_dir or None,
         "training_profile": training_profile,
         "actor_requires_positive_reward": (
-            training_profile == "ordered_plan_phase2_reward_gated"
+            training_profile in reward_gated_profiles
         ),
+        "rollout_batch_size": rollout_batch_size,
         "max_tokens_per_gpu": max_tokens_per_gpu,
         "actor_lr": actor_lr,
         "critic_lr": critic_lr,
@@ -1319,10 +1349,12 @@ def main(
     plan_schema_hint: bool = False,
     plan_example_hint: bool = False,
     task_type: str = "",
+    dataset_name: str = "synthetic",
     sft_num_epoch: int = 3,
     sft_batch_size: int = 8,
     sft_learning_rate: float = 2.0e-6,
     expect_actor_skipped: bool = False,
+    rollout_batch_size: int = 8,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -1401,6 +1433,7 @@ def main(
             deterministic_rollout=deterministic_rollout,
             deterministic_training=deterministic_training,
             rollout_seed=rollout_seed,
+            rollout_batch_size=rollout_batch_size,
         )
         print(run_result)
         print(audit_one_batch.remote(run_result["run_dir"], rollout_id=0, arm=arm))
@@ -1426,6 +1459,7 @@ def main(
             deterministic_rollout=deterministic_rollout,
             deterministic_training=deterministic_training,
             rollout_seed=rollout_seed,
+            rollout_batch_size=rollout_batch_size,
         )
         print(run_result)
         curve_result = summarize_curve.remote(run_result["run_dir"], arm=arm)
@@ -1450,7 +1484,11 @@ def main(
                     f"training curve is missing final update {num_rollout - 1}"
                 )
             final_actor_was_reward_gated = (
-                training_profile == "ordered_plan_phase2_reward_gated"
+                training_profile
+                in {
+                    "ordered_plan_phase2_reward_gated",
+                    "ordered_plan_phase3_reward_gated",
+                }
                 and int(final_curve_row.get("positive_logical_rollouts", -1)) == 0
             )
             print(
@@ -1479,6 +1517,7 @@ def main(
                 plan_schema_hint=plan_schema_hint,
                 plan_example_hint=plan_example_hint,
                 task_type=task_type,
+                dataset_name=dataset_name,
             )
         )
     else:

@@ -1,4 +1,4 @@
-# Reward-gated phase-2 variant. It preserves the original plan-example profile
+# Reward-gated ordered-plan variant. It preserves the original plan-example profile
 # verbatim and only requires a positive raw task reward before an actor update.
 compactionrl_context_budget: 1024
 compactionrl_trigger_threshold: 256

@@ -57,6 +57,13 @@ class ConfigTests(unittest.TestCase):
             config["shared"]["peak_context"] * (config["shared"]["max_compactions"] + 1),
         )
 
+    def test_phase3_dataset_is_fresh_balanced_and_sized_for_batch_24(self) -> None:
+        config = load("simulation_phase3.json")
+        dataset = config["dataset"]
+        self.assertEqual(dataset["namespace"], "phase3")
+        self.assertEqual(dataset["split_sizes"], {"train": 1440, "dev": 180, "test": 180})
+        self.assertEqual(dataset["split_sizes"]["train"] // 3, 20 * 24)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -240,6 +240,15 @@ scale-up. Across all runs, the evidence is small-model synthetic long-horizon
 wiring and capability evidence through pinned slime, not a GLM-scale benchmark
 claim or a universal Pareto improvement.
 
+That next experiment is now preregistered, but has no result yet. The
+[phase-3 protocol](reports/modal_phase3_preregistered_protocol_20260719.md)
+uses new `phase3` task IDs, 480 train-only ordered-plan rows, and fresh 60-task
+ordered-plan dev/test slices. It selects rollout/global batch 24 from the
+frozen-actor reward estimate (`12/288`) and requires at least four
+reward-bearing actor batches plus a 10-point dev gain on two independent seeds
+before opening the new locked test. The exact seed order and hashes are fixed
+in `configs/phase3_reward_bearing.json`.
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.
@@ -314,6 +323,7 @@ examples/toy_joint_training.py       joint-vs-frozen summary smoke test
 experiments/long_horizon_memory_chain.py  96-step multi-compaction experiment
 src/compactionrl/simulation.py       deterministic environment and verifier
 data/synthetic/*.jsonl               240/60/60 generated task splits
+data/synthetic_phase3/*.jsonl        fresh 1440/180/180 preregistered splits
 configs/                             reported settings and debug presets
 results/long_horizon_memory_chain.*  measured multi-seed result and path trace
 results/modal/image_inspection.json  measured official-image runtime preflight
@@ -332,6 +342,7 @@ reports/modal_deterministic_training_validation_20260719.md exact optimizer repe
 reports/modal_deterministic_seed17_kl_replication_20260719.md eight-update second-seed gate
 reports/modal_full_context_learnability_20260719.md no-compaction grammar gate
 reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md current phase-2 conclusion
+reports/modal_phase3_preregistered_protocol_20260719.md fresh-data scale-up gate
 reports/modal_plan_schema_hint_20260719.md non-leaking plan-schema calibration
 reports/modal_plan_example_gate_20260719.md fixed-example gate and SFT decision
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics

@@ -29,6 +29,19 @@ class SimulationTests(unittest.TestCase):
         second = generate_row(config, "train", 3, "early_fact")
         self.assertEqual(first, second)
 
+    def test_namespace_changes_ids_without_reusing_old_split_ids(self) -> None:
+        raw = json.loads((ROOT / "configs" / "simulation.json").read_text())
+        raw["dataset"]["namespace"] = "phase3"
+        namespaced = SimulationConfig.from_mapping(raw)
+        row = generate_row(namespaced, "dev", 2, "latest_update")
+        self.assertEqual(row["metadata"]["task_id"], "sim-phase3-dev-00002-latest_update")
+
+    def test_invalid_namespace_is_rejected(self) -> None:
+        raw = json.loads((ROOT / "configs" / "simulation.json").read_text())
+        raw["dataset"]["namespace"] = "../phase3"
+        with self.assertRaisesRegex(ValueError, "namespace"):
+            SimulationConfig.from_mapping(raw)
+
     def test_oracle_and_wrong_answer(self) -> None:
         row = generate_row(load_config(), "dev", 2, "latest_update")
         oracle = run_oracle(row)

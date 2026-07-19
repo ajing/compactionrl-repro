@@ -64,6 +64,7 @@ class SimulationConfig:
     trigger_threshold: int
     keep_recent_steps: int
     max_compactions: int
+    namespace: str = ""
 
     @classmethod
     def from_mapping(cls, data: Mapping[str, Any]) -> "SimulationConfig":
@@ -79,6 +80,7 @@ class SimulationConfig:
             trigger_threshold=int(compaction["trigger_threshold"]),
             keep_recent_steps=int(compaction["keep_recent_steps"]),
             max_compactions=int(compaction["max_compactions"]),
+            namespace=str(dataset.get("namespace", "")),
         )
         config.validate()
         return config
@@ -96,6 +98,11 @@ class SimulationConfig:
             raise ValueError("trigger_threshold must be in (0, context_budget)")
         if self.keep_recent_steps < 0 or self.max_compactions <= 0:
             raise ValueError("invalid compaction tail or limit")
+        if self.namespace and not all(
+            character.isalnum() or character in {"-", "_"}
+            for character in self.namespace
+        ):
+            raise ValueError("dataset namespace must use letters, digits, '-' or '_'")
 
 
 @dataclass(frozen=True)
@@ -250,7 +257,8 @@ def generate_row(config: SimulationConfig, split: str, index: int, task_type: st
     event_count = rng.randint(config.event_count_min, config.event_count_max)
     events = [_distractor(rng, event_id, config.distractor_words) for event_id in range(event_count)]
     answer, relevant_positions, oracle_summary = TASK_BUILDERS[task_type](rng, events)
-    task_id = f"sim-{split}-{index:05d}-{task_type}"
+    namespace = f"-{config.namespace}" if config.namespace else ""
+    task_id = f"sim{namespace}-{split}-{index:05d}-{task_type}"
     row = {
         "prompt": PROMPT,
         "label": canonical_json(answer),

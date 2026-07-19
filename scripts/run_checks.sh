@@ -6,6 +6,7 @@ cd "${ROOT}"
 
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 PYTHONPATH=src python3 scripts/summarize_sim_data.py data/synthetic >/dev/null
+PYTHONPATH=src python3 scripts/summarize_sim_data.py data/synthetic_phase3 >/dev/null
 python3 scripts/render_slime_args.py >/dev/null
 PYTHONPATH=src python3 examples/toy_joint_training.py --seed 7 --episodes 12000
 PYTHONPATH=src python3 experiments/long_horizon_memory_chain.py

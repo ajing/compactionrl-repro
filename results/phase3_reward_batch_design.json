@@ -1,0 +1,74 @@
+{
+  "assumptions": [
+    "Per-rollout positives are approximated as independent Bernoulli events at the pooled frozen-actor warm-up rate.",
+    "The calculation sizes compute; it is not a confidence interval or a guarantee because tasks, seeds, and on-policy actor changes are correlated.",
+    "No phase-2 test result is used in the batch-size calculation."
+  ],
+  "candidate_batch_sizes": [
+    {
+      "estimated_actor_batches_with_reward": 2.308552403981283,
+      "estimated_probability_at_least_one_reward_bearing_actor_batch": 0.934376100176354,
+      "estimated_probability_meeting_minimum_reward_bearing_actor_batches": 0.17387375184722098,
+      "estimated_reward_bearing_batch_probability": 0.28856905049766035,
+      "rollout_batch_size": 8
+    },
+    {
+      "estimated_actor_batches_with_reward": 3.9509280327215963,
+      "estimated_probability_at_least_one_reward_bearing_actor_batch": 0.9956935037719362,
+      "estimated_probability_meeting_minimum_reward_bearing_actor_batches": 0.6232203651503678,
+      "estimated_reward_bearing_batch_probability": 0.49386600409019954,
+      "rollout_batch_size": 16
+    },
+    {
+      "estimated_actor_batches_with_reward": 5.119364885715819,
+      "estimated_probability_at_least_one_reward_bearing_actor_batch": 0.9997173909229387,
+      "estimated_probability_meeting_minimum_reward_bearing_actor_batches": 0.8818779296781186,
+      "estimated_reward_bearing_batch_probability": 0.6399206107144774,
+      "rollout_batch_size": 24
+    },
+    {
+      "estimated_actor_batches_with_reward": 5.950627025475024,
+      "estimated_probability_at_least_one_reward_bearing_actor_batch": 0.9999814540902375,
+      "estimated_probability_meeting_minimum_reward_bearing_actor_batches": 0.9697474876641831,
+      "estimated_reward_bearing_batch_probability": 0.743828378184378,
+      "rollout_batch_size": 32
+    }
+  ],
+  "empirical_basis": {
+    "logical_rollouts": 288,
+    "per_rollout_positive_rate": 0.041666666666666664,
+    "positive_logical_rollouts": 12,
+    "scope": "critic-only frozen-actor phase from three phase-2 seeds",
+    "sources": [
+      {
+        "warmup_logical_rollouts": 96,
+        "warmup_positive_logical_rollouts": 3
+      },
+      {
+        "warmup_logical_rollouts": 96,
+        "warmup_positive_logical_rollouts": 5
+      },
+      {
+        "warmup_logical_rollouts": 96,
+        "warmup_positive_logical_rollouts": 4
+      }
+    ]
+  },
+  "protocol": {
+    "actor_phase_batches": 8,
+    "locked_test_open_condition": "open only after the predeclared dev and reward-bearing-batch gates pass",
+    "maximum_total_updates": 20,
+    "minimum_reward_bearing_actor_batches": 4,
+    "raw_reward_actor_gate": true,
+    "selected_rollout_batch_size": 24,
+    "warmup_updates": 12
+  },
+  "schema_version": 1,
+  "selected_estimate": {
+    "estimated_actor_batches_with_reward": 5.119364885715819,
+    "estimated_probability_at_least_one_reward_bearing_actor_batch": 0.9997173909229387,
+    "estimated_probability_meeting_minimum_reward_bearing_actor_batches": 0.8818779296781186,
+    "estimated_reward_bearing_batch_probability": 0.6399206107144774,
+    "rollout_batch_size": 24
+  }
+}

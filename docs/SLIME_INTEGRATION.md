@@ -213,6 +213,18 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --critic-only-steps 12 --actor-lr 1e-6 --critic-lr 3e-6 \
   --kl-loss-coef 0 --deterministic-rollout --deterministic-training \
   --confirm spend_modal_credits
+
+# Preregistered phase-3 run: fresh train IDs and a reward-density-sized batch.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full \
+  --training-profile ordered_plan_phase3_reward_gated \
+  --rollout-batch-size 24 \
+  --warmstart-run-dir /results/runs/20260719T055604Z_b57793840f73_plan_grammar_sft_s23 \
+  --warmstart-iteration 9 \
+  --seed 41 --rollout-seed 47 --num-rollout 20 \
+  --critic-only-steps 12 --actor-lr 1e-6 --critic-lr 3e-6 \
+  --kl-loss-coef 0 --deterministic-rollout --deterministic-training \
+  --confirm spend_modal_credits
 ```
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
@@ -366,6 +378,30 @@ gradient, all critic steps, and aligned iteration-19 trackers. Because the
 actor path is skipped, slime emits no actor debug train dump; the audit records
 GAE parity as unavailable instead of inferring it. This validates a safe no-op,
 not reward-effective learning.
+
+Phase 3 keeps that gate and exposes `--rollout-batch-size` as a recorded
+rollout/global-batch setting. It uses 24 rather than 8 based only on the pooled
+frozen-actor warm-up rate (`12/288` positives): the approximate chance that at
+least four of eight actor-phase batches contain reward rises from 17.4% to
+88.2%. Its profile selects the fresh train-only
+`data/synthetic_phase3/ordered_plan_train.jsonl`; the fixed settings and
+locked-test-open rule are in
+[`configs/phase3_reward_bearing.json`](../configs/phase3_reward_bearing.json).
+Evaluate the new dev namespace explicitly with:
+
+```bash
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode evaluate --arm full \
+  --checkpoint-run-dir /results/runs/<phase3-run> \
+  --checkpoint-iteration 19 \
+  --dataset-name synthetic_phase3 --split dev \
+  --task-type ordered_plan --num-tasks 60 \
+  --plan-example-hint --deterministic-rollout --rollout-seed 42 \
+  --confirm spend_modal_credits
+```
+
+The evaluator records both the dataset name and full source-file SHA256. Do
+not substitute `--split test` until the preregistered two-seed dev gate passes.
 
 ## 6. Upstream changes still worth making
 

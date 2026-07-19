@@ -17,7 +17,7 @@ The committed `synthetic-memory-v1` dataset contains 360 deterministic tasks:
 | Dev | 60 | 20 | 20 | 20 |
 | Test | 60 | 20 | 20 | 20 |
 
-Each task has 18-28 sequential records. Average observation length is about 32
+Each task has 12-18 sequential records. Average observation length is about 24
 whitespace-delimited words. In every task, the final required fact is more than
 two records before submission, so a `k=2` recent tail is insufficient.
 
@@ -48,6 +48,17 @@ data/synthetic/test.jsonl
 data/synthetic/manifest.json
 ```
 
+Phase 3 adds a separately namespaced, preregistered dataset so the opened
+phase-2 test is not reused for selection:
+
+```text
+data/synthetic_phase3/train.jsonl               1440 rows
+data/synthetic_phase3/ordered_plan_train.jsonl   480 train-only rows
+data/synthetic_phase3/dev.jsonl                  180 rows, 60 per task type
+data/synthetic_phase3/test.jsonl                 180 rows, 60 per task type
+data/synthetic_phase3/manifest.json
+```
+
 Each JSONL row follows slime's prompt/label/metadata shape:
 
 ```json
@@ -73,6 +84,11 @@ Generate and verify:
 ```bash
 PYTHONPATH=src python3 scripts/generate_sim_data.py
 PYTHONPATH=src python3 scripts/summarize_sim_data.py
+
+PYTHONPATH=src python3 scripts/generate_sim_data.py \
+  --config configs/simulation_phase3.json \
+  --output-dir data/synthetic_phase3
+PYTHONPATH=src python3 scripts/summarize_sim_data.py data/synthetic_phase3
 ```
 
 The manifest pins SHA-256 hashes. `summarize_sim_data.py` checks hashes, split

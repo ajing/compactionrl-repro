@@ -73,6 +73,22 @@ def main() -> None:
         "statistics": dataset_statistics(curriculum_rows),
     }
 
+    ordered_plan_rows = [
+        row
+        for row in dataset["train"]
+        if row["metadata"]["task_type"] == "ordered_plan"
+    ]
+    ordered_plan_filename = "ordered_plan_train.jsonl"
+    ordered_plan_sha256 = write_jsonl(
+        output_dir / ordered_plan_filename, ordered_plan_rows
+    )
+    manifest["ordered_plan_train"] = {
+        "description": "Train-only ordered-plan rows for grammar-warm-started CompactRL.",
+        "file": ordered_plan_filename,
+        "sha256": ordered_plan_sha256,
+        "statistics": dataset_statistics(ordered_plan_rows),
+    }
+
     manifest_path = output_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(manifest["splits"], indent=2, sort_keys=True))
