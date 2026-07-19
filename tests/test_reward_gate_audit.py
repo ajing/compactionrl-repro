@@ -11,6 +11,7 @@ def fixtures():
         "training_profile": "ordered_plan_phase2_reward_gated",
         "actor_requires_positive_reward": True,
         "deterministic_training": True,
+        "environment": {"NUM_CRITIC_ONLY_STEPS": "12"},
     }
     curve = {
         "curve": [
@@ -92,6 +93,48 @@ class RewardGateAuditTests(unittest.TestCase):
             "rollout_batch_has_no_positive_task_reward", report["failed_checks"]
         )
         self.assertIn("actor_gradient_artifact_absent", report["failed_checks"])
+
+    def test_final_skip_allows_earlier_reward_bearing_actor_updates(self) -> None:
+        manifest, curve, diagnostics, rollout, log = fixtures()
+        manifest["training_profile"] = "ordered_plan_phase4_reward_gated"
+        curve["curve"] = [
+            {"update": 12, "positive_logical_rollouts": 2},
+            {"update": 13, "positive_logical_rollouts": 0},
+        ]
+        diagnostics["arms"]["run"] = {
+            "actor_update_count": 1,
+            "critic_update_count": 2,
+        }
+        report = audit_skip(
+            manifest,
+            curve,
+            diagnostics,
+            rollout,
+            grad_norms={"grad_norm_critic_13_0.pt": 0.5},
+            tracker_values={"actor": "13", "critic": "13"},
+            train_log=log,
+            rollout_id=13,
+            expected_critic_updates=2,
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+
+        diagnostics["arms"]["run"]["actor_update_count"] = 2
+        broken = audit_skip(
+            manifest,
+            curve,
+            diagnostics,
+            rollout,
+            grad_norms={"grad_norm_critic_13_0.pt": 0.5},
+            tracker_values={"actor": "13", "critic": "13"},
+            train_log=log,
+            rollout_id=13,
+            expected_critic_updates=2,
+        )
+        self.assertFalse(broken["passed"])
+        self.assertIn(
+            "actor_optimizer_update_count_matches_reward_bearing_actor_batches",
+            broken["failed_checks"],
+        )
 
 
 if __name__ == "__main__":

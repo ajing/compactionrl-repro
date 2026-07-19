@@ -83,10 +83,22 @@ def audit_skip(
         curve_row,
     )
     run_diagnostics = diagnostics.get("arms", {}).get("run", {})
+    critic_only_steps = int(
+        (manifest.get("environment") or {}).get("NUM_CRITIC_ONLY_STEPS", 0)
+    )
+    expected_actor_updates = sum(
+        int(row.get("positive_logical_rollouts", 0)) > 0
+        for row in curve.get("curve", [])
+        if int(row.get("update", -1)) >= critic_only_steps
+    )
     check(
-        "actor_optimizer_update_count_is_zero",
-        int(run_diagnostics.get("actor_update_count", -1)) == 0,
-        run_diagnostics.get("actor_update_count"),
+        "actor_optimizer_update_count_matches_reward_bearing_actor_batches",
+        int(run_diagnostics.get("actor_update_count", -1)) == expected_actor_updates,
+        {
+            "critic_only_steps": critic_only_steps,
+            "expected": expected_actor_updates,
+            "observed": run_diagnostics.get("actor_update_count"),
+        },
     )
     check(
         "configured_critic_updates_completed",
@@ -116,9 +128,14 @@ def audit_skip(
         len(tracker_values) >= 2 and len(set(tracker_values.values())) == 1,
         tracker_values,
     )
+    reward_gated_profiles = {
+        "ordered_plan_phase2_reward_gated",
+        "ordered_plan_phase3_reward_gated",
+        "ordered_plan_phase4_reward_gated",
+    }
     check(
         "reward_gate_enabled_in_run_manifest",
-        manifest.get("training_profile") == "ordered_plan_phase2_reward_gated"
+        manifest.get("training_profile") in reward_gated_profiles
         and manifest.get("actor_requires_positive_reward") is True,
         {
             "training_profile": manifest.get("training_profile"),
