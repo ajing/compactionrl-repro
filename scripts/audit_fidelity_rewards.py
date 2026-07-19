@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconstruct phase-7 scalar fidelity rewards from saved rollout artifacts."""
+"""Reconstruct scalar fidelity rewards from saved rollout artifacts."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from compactionrl.rewards import (
     aggregate_summary_fidelity,
     observed_ordered_plan_milestones,
     plan_summary_fidelity,
+    shape_dense_failure_fidelity_reward,
     shape_terminal_reward,
 )
 from scripts.audit_slime_e2e import load_artifact
@@ -36,7 +37,11 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
     summary_segments = 0
     task_successes = 0
     positive_shaped_rewards = 0
+    zero_shaped_rewards = 0
+    negative_shaped_rewards = 0
     nontrivially_shaped_rewards = 0
+    reward_modes: set[str] = set()
+    observed_rewards: list[float] = []
 
     for path in sorted(paths):
         artifact = load_artifact(path)
@@ -64,9 +69,15 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
                 for row in metadata_rows
             }
             identity = {"artifact": path, "rollout_id": rollout_id}
-            if modes != {"ordered_plan_fidelity"}:
+            supported_modes = {
+                "ordered_plan_fidelity",
+                "ordered_plan_dense_failure_fidelity",
+            }
+            if len(modes) != 1 or not modes.issubset(supported_modes):
                 errors.append({**identity, "error": "reward_mode", "observed": sorted(modes)})
                 continue
+            reward_mode = next(iter(modes))
+            reward_modes.add(reward_mode)
             if aggregations != {"minimum"}:
                 errors.append(
                     {**identity, "error": "aggregation", "observed": sorted(aggregations)}
@@ -92,6 +103,9 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
             observed_multiplier = next(iter(multipliers))
             task_successes += int(task_reward > 0)
             positive_shaped_rewards += int(observed_reward > 0)
+            zero_shaped_rewards += int(_close(observed_reward, 0.0))
+            negative_shaped_rewards += int(observed_reward < 0)
+            observed_rewards.append(observed_reward)
 
             summary_scores: list[float] = []
             summary_samples = [
@@ -140,7 +154,14 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
             expected_multiplier = aggregate_summary_fidelity(
                 summary_scores, aggregation="minimum"
             )
-            expected_reward = shape_terminal_reward(task_reward, expected_multiplier)
+            expected_reward = (
+                shape_dense_failure_fidelity_reward(
+                    task_reward,
+                    expected_multiplier,
+                )
+                if reward_mode == "ordered_plan_dense_failure_fidelity"
+                else shape_terminal_reward(task_reward, expected_multiplier)
+            )
             if not _close(observed_multiplier, expected_multiplier):
                 errors.append(
                     {
@@ -160,7 +181,7 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
                     }
                 )
             nontrivially_shaped_rewards += int(
-                task_reward > 0 and observed_reward < task_reward - 1e-7
+                not _close(observed_reward, task_reward)
             )
 
     if not paths:
@@ -174,7 +195,12 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
         "summary_segments": summary_segments,
         "task_successes": task_successes,
         "positive_shaped_rewards": positive_shaped_rewards,
+        "zero_shaped_rewards": zero_shaped_rewards,
+        "negative_shaped_rewards": negative_shaped_rewards,
         "nontrivially_shaped_rewards": nontrivially_shaped_rewards,
+        "reward_modes": sorted(reward_modes),
+        "minimum_shaped_reward": min(observed_rewards) if observed_rewards else None,
+        "maximum_shaped_reward": max(observed_rewards) if observed_rewards else None,
         "errors": errors[:100],
     }
 

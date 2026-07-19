@@ -506,6 +506,93 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertEqual(record["repeated_tokens"], ("prepare-11111",))
         self.assertEqual(record["invented_tokens"], ())
 
+    def test_dense_failure_fidelity_assigns_negative_shared_return(self) -> None:
+        sample = FakeSample()
+        sample.label = '{"plan":"prepare-11111"}'
+        sample.metadata = {
+            "task_id": "fake-plan-task",
+            "task_type": "ordered_plan",
+            "events": [
+                {
+                    "event_id": 0,
+                    "kind": "milestone",
+                    "relevant": True,
+                    "text": (
+                        "Required plan milestone 1: prepare-11111. "
+                        "Preserve the milestone order."
+                    ),
+                }
+            ],
+            "answer": {"plan": "prepare-11111"},
+            "relevant_event_indices": [0],
+        }
+        responses = iter(
+            [
+                ("next", [101]),
+                ("prepare-11111 prepare-11111", [201, 202]),
+                ("next", [102]),
+                ('submit {"plan":"prepare-99999"}', [103, 104]),
+            ]
+        )
+
+        async def fake_post(url, payload):
+            text, tokens = next(responses)
+            return {
+                "text": text,
+                "meta_info": {
+                    "finish_reason": {"type": "stop"},
+                    "output_token_logprobs": [[-0.1, token] for token in tokens],
+                },
+            }
+
+        class GenerateState:
+            def __init__(self, args):
+                self.tokenizer = FakeTokenizer()
+
+        rollout_module = ModuleType("slime.rollout.sglang_rollout")
+        rollout_module.GenerateState = GenerateState
+        http_module = ModuleType("slime.utils.http_utils")
+        http_module.post = fake_post
+        modules = {
+            "slime": ModuleType("slime"),
+            "slime.rollout": ModuleType("slime.rollout"),
+            "slime.rollout.sglang_rollout": rollout_module,
+            "slime.utils": ModuleType("slime.utils"),
+            "slime.utils.http_utils": http_module,
+        }
+        args = SimpleNamespace(
+            partial_rollout=False,
+            sglang_router_ip="127.0.0.1",
+            sglang_router_port=30000,
+            compactionrl_context_budget=80,
+            compactionrl_trigger_threshold=75,
+            compactionrl_keep_recent_steps=1,
+            compactionrl_max_compactions=1,
+            compactionrl_max_turns=4,
+            compactionrl_action_max_new_tokens=4,
+            compactionrl_summary_max_new_tokens=8,
+            compactionrl_train_summaries=True,
+            compactionrl_summary_instruction="Preserve observed milestones once.",
+            compactionrl_resume_template="Resume from: {summary}",
+            compactionrl_summary_reward_mode="ordered_plan_dense_failure_fidelity",
+            compactionrl_summary_reward_aggregation="minimum",
+        )
+
+        with patch.dict(sys.modules, modules):
+            samples = asyncio.run(generate(args, sample, {"temperature": 1.0}))
+
+        for row in samples:
+            self.assertAlmostEqual(row.reward, -1 / 3)
+        self.assertTrue(
+            all(row.metadata["compactionrl_task_reward"] == 0.0 for row in samples)
+        )
+        self.assertTrue(
+            all(
+                row.metadata["compactionrl_summary_fidelity_multiplier"] == 2 / 3
+                for row in samples
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

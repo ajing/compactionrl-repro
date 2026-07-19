@@ -136,3 +136,27 @@ def shape_terminal_reward(task_reward: float, summary_fidelity: float) -> float:
     if not math.isfinite(fidelity) or not 0.0 <= fidelity <= 1.0:
         raise ValueError("summary fidelity must be finite and in [0, 1]")
     return reward * fidelity
+
+
+def shape_dense_failure_fidelity_reward(
+    task_reward: float,
+    summary_fidelity: float,
+) -> float:
+    """Keep the success reward while ordering failed rollouts by fidelity.
+
+    This opt-in engineering objective is defined for the binary ordered-plan
+    verifier used by the simulation:
+
+    ``R = task_reward + summary_fidelity - 1``.
+
+    A successful rollout therefore receives exactly the same ``fidelity``
+    return as the multiplicative phase-7 objective.  A failed rollout receives
+    a value in ``[-1, 0]`` instead of collapsing every summary quality to zero.
+    """
+    reward = float(task_reward)
+    fidelity = float(summary_fidelity)
+    if not math.isfinite(reward) or reward not in {0.0, 1.0}:
+        raise ValueError("dense failure-fidelity reward requires a binary task reward")
+    if not math.isfinite(fidelity) or not 0.0 <= fidelity <= 1.0:
+        raise ValueError("summary fidelity must be finite and in [0, 1]")
+    return reward + fidelity - 1.0

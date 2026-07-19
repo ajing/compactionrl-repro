@@ -22,6 +22,7 @@ from compactionrl.rewards import (
     aggregate_summary_fidelity,
     observed_ordered_plan_milestones,
     plan_summary_fidelity,
+    shape_dense_failure_fidelity_reward,
     shape_terminal_reward,
 )
 from compactionrl.simulation import SyntheticMemoryEnv
@@ -433,9 +434,14 @@ async def generate(args, sample, sampling_params, evaluation=False):
         raise ValueError("CompactionRL trigger threshold must be inside the context budget")
     if action_cap >= trigger_threshold:
         raise ValueError("action cap must be smaller than trigger threshold to avoid overflow")
-    if summary_reward_mode not in {"none", "ordered_plan_fidelity"}:
+    fidelity_reward_modes = {
+        "ordered_plan_fidelity",
+        "ordered_plan_dense_failure_fidelity",
+    }
+    if summary_reward_mode not in {"none", *fidelity_reward_modes}:
         raise ValueError(
-            "CompactionRL summary reward mode must be none or ordered_plan_fidelity"
+            "CompactionRL summary reward mode must be none, "
+            "ordered_plan_fidelity, or ordered_plan_dense_failure_fidelity"
         )
     if summary_reward_aggregation not in {"minimum", "mean"}:
         raise ValueError(
@@ -612,15 +618,15 @@ async def generate(args, sample, sampling_params, evaluation=False):
             summary_meta,
         )
         summary_segment.status = type(sample).Status.COMPLETED
-        if summary_reward_mode == "ordered_plan_fidelity":
+        if summary_reward_mode in fidelity_reward_modes:
             metadata = dict(sample.metadata or {})
             if metadata.get("task_type") != "ordered_plan":
                 raise ValueError(
-                    "ordered_plan_fidelity reward requires an ordered_plan task"
+                    f"{summary_reward_mode} reward requires an ordered_plan task"
                 )
             answer = dict(metadata.get("answer") or {})
             if "plan" not in answer:
-                raise ValueError("ordered_plan_fidelity reward requires answer.plan")
+                raise ValueError(f"{summary_reward_mode} reward requires answer.plan")
             observed_milestones = observed_ordered_plan_milestones(
                 str(answer["plan"]),
                 metadata.get("relevant_event_indices") or (),
@@ -676,10 +682,16 @@ async def generate(args, sample, sampling_params, evaluation=False):
             (record["f1"] for record in summary_fidelity_records),
             aggregation=summary_reward_aggregation,
         )
-        if summary_reward_mode == "ordered_plan_fidelity"
+        if summary_reward_mode in fidelity_reward_modes
         else 1.0
     )
-    final_reward = shape_terminal_reward(task_reward, summary_fidelity_multiplier)
+    if summary_reward_mode == "ordered_plan_dense_failure_fidelity":
+        final_reward = shape_dense_failure_fidelity_reward(
+            task_reward,
+            summary_fidelity_multiplier,
+        )
+    else:
+        final_reward = shape_terminal_reward(task_reward, summary_fidelity_multiplier)
 
     for segment in segments:
         segment.reward = final_reward

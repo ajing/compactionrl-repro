@@ -250,6 +250,53 @@ def audit_pair(
         },
         {"passed": True, "minimum_compacted_logical_rollouts": minimum_compacted},
     )
+    required_reward_mode = protocol["candidate_training_gate"].get(
+        "required_reward_mode"
+    )
+    if required_reward_mode is not None:
+        observed_modes = candidate_reward_audit.get("reward_modes")
+        check(
+            "reward_audit",
+            "fidelity_reward",
+            "reward_mode",
+            observed_modes == [required_reward_mode],
+            observed_modes,
+            [required_reward_mode],
+        )
+    minimum_negative = protocol["candidate_training_gate"].get(
+        "minimum_negative_shaped_rollouts"
+    )
+    if minimum_negative is not None:
+        observed_negative = int(
+            candidate_reward_audit.get("negative_shaped_rewards", -1)
+        )
+        check(
+            "reward_audit",
+            "fidelity_reward",
+            "negative_failure_signal_observed",
+            observed_negative >= int(minimum_negative),
+            observed_negative,
+            {"minimum": int(minimum_negative)},
+        )
+    required_range = protocol["candidate_training_gate"].get(
+        "required_reward_range"
+    )
+    if required_range is not None:
+        observed_range = [
+            candidate_reward_audit.get("minimum_shaped_reward"),
+            candidate_reward_audit.get("maximum_shaped_reward"),
+        ]
+        finite_range = all(isinstance(value, (int, float)) for value in observed_range)
+        check(
+            "reward_audit",
+            "fidelity_reward",
+            "shaped_reward_range",
+            finite_range
+            and float(observed_range[0]) >= float(required_range[0])
+            and float(observed_range[1]) <= float(required_range[1]),
+            observed_range,
+            {"within": required_range},
+        )
 
     candidate_gate = protocol["candidate_dev_gate_vs_sft"]
     candidate_deltas = {

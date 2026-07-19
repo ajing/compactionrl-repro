@@ -27,7 +27,7 @@ class ActorRewardGateTests(unittest.TestCase):
         return value
 
     def test_positive_raw_reward_enables_actor(self) -> None:
-        refs = [Box({"raw_reward": [ScalarTensor(0.0), ScalarTensor(1.0)]})]
+        refs = [Box({"raw_reward": [ScalarTensor(-0.5), ScalarTensor(1.0)]})]
         self.assertTrue(
             actor_batch_has_positive_raw_reward(refs, object_getter=self.resolve)
         )

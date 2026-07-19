@@ -49,6 +49,20 @@ class AdvantageTests(unittest.TestCase):
         self.assertAlmostEqual(estimates[0].advantages[0], 1.8)
         self.assertAlmostEqual(estimates[1].advantages[0], 2.0)
 
+    def test_negative_shared_reward_propagates_across_segments(self) -> None:
+        estimates = cross_trajectory_gae(
+            (
+                SegmentSignals(terminal_reward_vector(1, -0.5), (0.0,), "summary"),
+                SegmentSignals(terminal_reward_vector(1, -0.5), (0.0,), "execution"),
+            ),
+            gamma=1.0,
+            lambdas=0.9,
+        )
+        self.assertAlmostEqual(estimates[0].advantages[0], -0.45)
+        self.assertAlmostEqual(estimates[1].advantages[0], -0.5)
+        self.assertAlmostEqual(estimates[0].returns[0], -0.45)
+        self.assertAlmostEqual(estimates[1].returns[0], -0.5)
+
     def test_length_adaptive_lambda(self) -> None:
         self.assertAlmostEqual(length_adaptive_lambda(10, alpha=1.5), 1.0 - 1.0 / 15.0)
         # One response-length worth of discount is close to exp(-1/alpha).

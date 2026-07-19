@@ -20,6 +20,8 @@ def summarize_rollout(path: str) -> dict:
             continue
         groups[int(sample["rollout_id"])].append(sample)
     positive = 0
+    zero = 0
+    negative = 0
     task_successes = 0
     reward_sum = 0.0
     fidelity_multiplier_sum = 0.0
@@ -42,6 +44,8 @@ def summarize_rollout(path: str) -> dict:
         task_type = str(metadata[0].get("task_type", "unknown"))
         is_compact = any(int(item.get("compactionrl_compactions_used", 0)) > 0 for item in metadata)
         positive += int(reward > 0)
+        zero += int(reward == 0)
+        negative += int(reward < 0)
         task_successes += int(task_reward > 0)
         reward_sum += reward
         fidelity_multiplier_sum += fidelity_multiplier
@@ -60,6 +64,8 @@ def summarize_rollout(path: str) -> dict:
         "update": update,
         "logical_rollouts": total,
         "positive_logical_rollouts": positive,
+        "zero_reward_logical_rollouts": zero,
+        "negative_reward_logical_rollouts": negative,
         "task_successes": task_successes,
         "exact_match_rate": task_successes / total if total else None,
         "mean_shaped_reward": reward_sum / total if total else None,
@@ -97,6 +103,12 @@ def main() -> None:
         ),
         "total_positive_logical_rollouts": sum(
             item["positive_logical_rollouts"] for item in curve
+        ),
+        "total_zero_reward_logical_rollouts": sum(
+            item["zero_reward_logical_rollouts"] for item in curve
+        ),
+        "total_negative_reward_logical_rollouts": sum(
+            item["negative_reward_logical_rollouts"] for item in curve
         ),
         "total_task_successes": sum(item["task_successes"] for item in curve),
         "mean_shaped_reward": (

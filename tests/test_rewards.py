@@ -6,6 +6,7 @@ from compactionrl.rewards import (
     aggregate_summary_fidelity,
     observed_ordered_plan_milestones,
     plan_summary_fidelity,
+    shape_dense_failure_fidelity_reward,
     shape_terminal_reward,
 )
 
@@ -59,6 +60,14 @@ class RewardTests(unittest.TestCase):
         self.assertEqual(aggregate_summary_fidelity([]), 1.0)
         self.assertEqual(shape_terminal_reward(1.0, 0.75), 0.75)
         self.assertEqual(shape_terminal_reward(0.0, 1.0), 0.0)
+
+    def test_dense_failure_reward_preserves_success_and_orders_failures(self) -> None:
+        self.assertEqual(shape_dense_failure_fidelity_reward(1.0, 0.75), 0.75)
+        self.assertEqual(shape_dense_failure_fidelity_reward(0.0, 1.0), 0.0)
+        self.assertEqual(shape_dense_failure_fidelity_reward(0.0, 0.75), -0.25)
+        self.assertEqual(shape_dense_failure_fidelity_reward(0.0, 0.0), -1.0)
+        with self.assertRaisesRegex(ValueError, "binary task reward"):
+            shape_dense_failure_fidelity_reward(0.5, 0.75)
 
 
 if __name__ == "__main__":

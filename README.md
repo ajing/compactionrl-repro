@@ -333,6 +333,16 @@ credit (`R=0` for every failed task), not to the scalar critic architecture.
 The phase-7 locked test remains unopened. See the
 [phase-7 result](reports/modal_phase7_fidelity_reward_results_20260719.md).
 
+Phase 8 is preregistered on another fresh namespace. It keeps the successful
+phase-7 return unchanged but gives failed trajectories a dense quality cost:
+`R = task_exact + minimum_summary_F1 - 1`. Thus faithful failures receive zero
+and degenerate failures receive a negative scalar. Negative trajectories stay
+in both actor and critic training whenever a positive trajectory admits the
+batch; the scalar head, GAE, cross-trajectory correction, masks, schedule, and
+control remain unchanged. The fixed hashes, seed pairs, negative-return audit,
+dev gates, and locked-test rule are in the
+[phase-8 preregistration](reports/modal_phase8_dense_failure_fidelity_protocol_20260719.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

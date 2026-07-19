@@ -50,14 +50,15 @@ def actor_batch_has_positive_raw_reward(
     object_getter=None,
     threshold: float = 0.0,
 ) -> bool:
-    """Return whether a slime rollout batch contains positive task reward.
+    """Return whether a slime rollout batch contains positive scalar return.
 
-    This is an opt-in sparse-binary-reward guard used by the pinned slime
-    patch.  The driver receives one ``Box`` per data-parallel rank; each box's
-    payload carries the unsplit ``raw_reward`` vector.  Reading raw rather than
-    normalized rewards keeps the decision independent of framework-side reward
-    centering.  ``object_getter`` is injectable so the contract is testable
-    without importing Ray.
+    This is an opt-in reward guard used by the pinned slime patch. The driver
+    receives one ``Box`` per data-parallel rank; each box's payload carries the
+    unsplit ``raw_reward`` vector. Reading raw rather than normalized rewards
+    keeps the decision independent of framework-side reward centering. In a
+    dense-reward batch admitted by any positive trajectory, negative
+    trajectories remain training data. ``object_getter`` is injectable so the
+    contract is testable without importing Ray.
     """
 
     if object_getter is None:

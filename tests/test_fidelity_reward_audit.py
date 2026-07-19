@@ -8,7 +8,12 @@ import unittest
 from scripts.audit_fidelity_rewards import audit_paths
 
 
-def artifact(reward: float = 2 / 3) -> dict:
+def artifact(
+    reward: float = 2 / 3,
+    *,
+    mode: str = "ordered_plan_fidelity",
+    task_reward: float = 1.0,
+) -> dict:
     record = {
         "compaction_index": 0,
         "records_observed": 1,
@@ -25,9 +30,9 @@ def artifact(reward: float = 2 / 3) -> dict:
         "task_type": "ordered_plan",
         "answer": {"plan": "prepare-11111"},
         "relevant_event_indices": [0],
-        "compactionrl_summary_reward_mode": "ordered_plan_fidelity",
+        "compactionrl_summary_reward_mode": mode,
         "compactionrl_summary_reward_aggregation": "minimum",
-        "compactionrl_task_reward": 1.0,
+        "compactionrl_task_reward": task_reward,
         "compactionrl_summary_fidelity_multiplier": 2 / 3,
         "compactionrl_summary_fidelity_records": [record],
     }
@@ -69,6 +74,28 @@ class FidelityRewardAuditTests(unittest.TestCase):
             result = audit_paths([str(path)])
         self.assertFalse(result["passed"])
         self.assertIn("shaped_reward_mismatch", {row["error"] for row in result["errors"]})
+
+    def test_reconstructs_dense_negative_failure_reward(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rollout_0.json"
+            path.write_text(
+                json.dumps(
+                    artifact(
+                        reward=-1 / 3,
+                        mode="ordered_plan_dense_failure_fidelity",
+                        task_reward=0.0,
+                    )
+                ),
+                encoding="utf-8",
+            )
+            result = audit_paths([str(path)])
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["negative_shaped_rewards"], 1)
+        self.assertEqual(result["positive_shaped_rewards"], 0)
+        self.assertEqual(
+            result["reward_modes"],
+            ["ordered_plan_dense_failure_fidelity"],
+        )
 
 
 if __name__ == "__main__":

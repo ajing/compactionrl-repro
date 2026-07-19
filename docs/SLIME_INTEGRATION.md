@@ -272,6 +272,21 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
 uvx --from modal modal run integrations/slime/modal_e2e.py \
   --mode reward-audit --run-dir /results/runs/<phase7-fidelity-run>
 
+# Phase 8 retains phase-7 rewards on successes and adds q - 1 on failures.
+# Use ordered_plan_phase8_reward_gated for the matched terminal control.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full \
+  --training-profile ordered_plan_phase8_dense_failure_fidelity \
+  --rollout-batch-size 48 \
+  --warmstart-run-dir /results/runs/20260719T055604Z_b57793840f73_plan_grammar_sft_s23 \
+  --warmstart-iteration 9 \
+  --seed <phase8-training-seed> --rollout-seed <phase8-rollout-seed> \
+  --num-rollout 36 --critic-only-steps 12 \
+  --max-tokens-per-gpu 2048 \
+  --actor-lr 1e-6 --critic-lr 3e-6 --kl-loss-coef 0 \
+  --deterministic-rollout --deterministic-training \
+  --confirm spend_modal_credits
+
 # Sparse-reward phase-2 safety profile. The critic always trains; the actor
 # trains only on a batch containing at least one positive raw verifier reward.
 uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
@@ -319,6 +334,14 @@ cross-trajectory returns reconstruct successfully, and candidate final
 on-policy critic explained variance is 0.813 and 0.795. The locked test stays
 closed; see
 [`reports/modal_phase7_fidelity_reward_results_20260719.md`](../reports/modal_phase7_fidelity_reward_results_20260719.md).
+Phase 8 is frozen before opening its dev set. It uses the same scalar critic
+and successful-trajectory reward, but failed trajectories receive
+`minimum_summary_F1 - 1` and remain in admitted PPO batches. Its new data
+hashes, two seed pairs, minimum negative-return exposure, dev gates, and
+locked-test policy are in
+[`configs/phase8_dense_failure_fidelity.json`](../configs/phase8_dense_failure_fidelity.json)
+and
+[`reports/modal_phase8_dense_failure_fidelity_protocol_20260719.md`](../reports/modal_phase8_dense_failure_fidelity_protocol_20260719.md).
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result

@@ -197,6 +197,31 @@ class DeterministicLauncherTests(unittest.TestCase):
             'compactionrl_summary_reward_aggregation: minimum', config
         )
 
+    def test_phase8_selects_dense_negative_reward_profile(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_dense_failure_fidelity_reward.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase8_reward_gated"', modal_runner)
+        self.assertIn(
+            '"ordered_plan_phase8_dense_failure_fidelity"', modal_runner
+        )
+        self.assertIn(
+            'data/synthetic_phase8/ordered_plan_train.jsonl', modal_runner
+        )
+        self.assertIn(
+            'compactionrl_summary_reward_mode: ordered_plan_dense_failure_fidelity',
+            config,
+        )
+        self.assertIn(
+            'compactionrl_actor_requires_positive_reward: true', config
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"
