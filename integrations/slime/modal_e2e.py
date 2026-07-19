@@ -442,8 +442,9 @@ def evaluate_checkpoint(
         evaluation_profile += f"_{dataset_name}"
     if checkpoint_iteration >= 0:
         evaluation_profile += f"_iter{checkpoint_iteration:07d}"
+    checkpoint_tag = hashlib.sha256(checkpoint_run_id.encode("utf-8")).hexdigest()[:10]
     eval_id = (
-        f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_"
+        f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_ckpt{checkpoint_tag}_"
         f"{evaluation_profile}_{split}_n{num_tasks}"
     )
     eval_dir = f"/results/evaluations/{eval_id}"
@@ -542,6 +543,7 @@ def evaluate_checkpoint(
         "eval_max_context_len": eval_max_context_len,
         "compaction_config_path": config_path,
         "checkpoint_run_id": checkpoint_run_id,
+        "checkpoint_tag": checkpoint_tag,
         "checkpoint_iteration": checkpoint_iteration if checkpoint_iteration >= 0 else None,
         "checkpoint_source": checkpoint_source,
         "load_checkpoint": load_checkpoint,

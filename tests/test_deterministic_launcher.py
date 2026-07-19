@@ -192,6 +192,8 @@ class DeterministicLauncherTests(unittest.TestCase):
             "expect_actor_skipped=final_actor_was_reward_gated", modal_runner
         )
         self.assertIn("--expected-kl-loss-coefficient", modal_runner)
+        self.assertIn("checkpoint_tag = hashlib.sha256", modal_runner)
+        self.assertIn("_ckpt{checkpoint_tag}_", modal_runner)
 
 
 if __name__ == "__main__":
