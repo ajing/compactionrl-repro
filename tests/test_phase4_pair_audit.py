@@ -110,11 +110,13 @@ def fixtures():
         curve,
         diagnostics,
         audit,
+        audit,
         no_eval,
         no_summary,
         kl_manifest,
         curve,
         kl_diagnostics,
+        audit,
         audit,
         kl_eval,
         kl_summary,
@@ -129,8 +131,8 @@ class Phase4PairAuditTests(unittest.TestCase):
 
     def test_kl_capability_regression_fails(self) -> None:
         items = list(fixtures())
-        items[13] = copy.deepcopy(items[13])
-        items[13]["exact_match_rate"] = 0.40
+        items[15] = copy.deepcopy(items[15])
+        items[15]["exact_match_rate"] = 0.40
         report = audit_pair(*items)
         self.assertFalse(report["passed"])
         self.assertIn(
@@ -140,16 +142,16 @@ class Phase4PairAuditTests(unittest.TestCase):
 
     def test_manifest_mismatch_fails(self) -> None:
         items = list(fixtures())
-        items[9] = copy.deepcopy(items[9])
-        items[9]["rollout_seed"] = 99
+        items[10] = copy.deepcopy(items[10])
+        items[10]["rollout_seed"] = 99
         report = audit_pair(*items)
         self.assertFalse(report["passed"])
         self.assertIn("pair:both:matched_run_manifests", report["failed_checks"])
 
     def test_task_stream_mismatch_fails(self) -> None:
         items = list(fixtures())
-        items[15] = copy.deepcopy(items[15])
-        items[15]["all_task_streams_match"] = False
+        items[17] = copy.deepcopy(items[17])
+        items[17]["all_task_streams_match"] = False
         report = audit_pair(*items)
         self.assertFalse(report["passed"])
         self.assertIn("pair:both:matched_logical_task_streams", report["failed_checks"])
@@ -164,8 +166,8 @@ class Phase4PairAuditTests(unittest.TestCase):
 
     def test_kl_objective_mismatch_fails(self) -> None:
         items = list(fixtures())
-        items[11] = copy.deepcopy(items[11])
-        items[11]["arms"]["run"]["actor_training"]["objective_parity"][
+        items[12] = copy.deepcopy(items[12])
+        items[12]["arms"]["run"]["actor_training"]["objective_parity"][
             "passed"
         ] = False
         report = audit_pair(*items)

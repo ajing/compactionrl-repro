@@ -20,7 +20,8 @@ def _training_observations(
     protocol: Mapping[str, Any],
     curve: Mapping[str, Any],
     diagnostics: Mapping[str, Any],
-    audit: Mapping[str, Any],
+    actor_audit: Mapping[str, Any],
+    final_audit: Mapping[str, Any],
 ) -> dict[str, Any]:
     actor_start = int(protocol["shared_training"]["critic_only_updates"])
     actor_rows = [
@@ -36,9 +37,9 @@ def _training_observations(
         ),
         "actor_optimizer_updates": int(values.get("actor_update_count", -1)),
         "critic_optimizer_updates": int(values.get("critic_update_count", -1)),
-        "gae_audit_passed": audit.get("passed") is True
-        and _check_passed(audit, "cross_trajectory_gae_numerical_parity"),
-        "final_schedule_audit_passed": audit.get("passed") is True,
+        "gae_audit_passed": actor_audit.get("passed") is True
+        and _check_passed(actor_audit, "cross_trajectory_gae_numerical_parity"),
+        "final_schedule_audit_passed": final_audit.get("passed") is True,
     }
 
 
@@ -49,13 +50,15 @@ def audit_pair(
     no_kl_manifest: Mapping[str, Any],
     no_kl_curve: Mapping[str, Any],
     no_kl_diagnostics: Mapping[str, Any],
-    no_kl_audit: Mapping[str, Any],
+    no_kl_actor_audit: Mapping[str, Any],
+    no_kl_final_audit: Mapping[str, Any],
     no_kl_eval: Mapping[str, Any],
     no_kl_summary: Mapping[str, Any],
     kl_manifest: Mapping[str, Any],
     kl_curve: Mapping[str, Any],
     kl_diagnostics: Mapping[str, Any],
-    kl_audit: Mapping[str, Any],
+    kl_actor_audit: Mapping[str, Any],
+    kl_final_audit: Mapping[str, Any],
     kl_eval: Mapping[str, Any],
     kl_summary: Mapping[str, Any],
     stream_comparison: Mapping[str, Any],
@@ -154,10 +157,18 @@ def audit_pair(
     training_gate = protocol["training_gate_per_arm"]
     observations = {
         "no_kl": _training_observations(
-            protocol, no_kl_curve, no_kl_diagnostics, no_kl_audit
+            protocol,
+            no_kl_curve,
+            no_kl_diagnostics,
+            no_kl_actor_audit,
+            no_kl_final_audit,
         ),
         "kl_001": _training_observations(
-            protocol, kl_curve, kl_diagnostics, kl_audit
+            protocol,
+            kl_curve,
+            kl_diagnostics,
+            kl_actor_audit,
+            kl_final_audit,
         ),
     }
     kl_objective = (
@@ -334,7 +345,8 @@ def main() -> None:
         parser.add_argument(f"--{arm}-manifest", required=True)
         parser.add_argument(f"--{arm}-curve", required=True)
         parser.add_argument(f"--{arm}-diagnostics", required=True)
-        parser.add_argument(f"--{arm}-audit", required=True)
+        parser.add_argument(f"--{arm}-actor-audit", required=True)
+        parser.add_argument(f"--{arm}-final-audit", required=True)
         parser.add_argument(f"--{arm}-eval", required=True)
         parser.add_argument(f"--{arm}-summary", required=True)
     parser.add_argument("--output", required=True)
@@ -347,13 +359,15 @@ def main() -> None:
         _load(args.no_kl_manifest),
         _load(args.no_kl_curve),
         _load(args.no_kl_diagnostics),
-        _load(args.no_kl_audit),
+        _load(args.no_kl_actor_audit),
+        _load(args.no_kl_final_audit),
         _load(args.no_kl_eval),
         _load(args.no_kl_summary),
         _load(args.kl_manifest),
         _load(args.kl_curve),
         _load(args.kl_diagnostics),
-        _load(args.kl_audit),
+        _load(args.kl_actor_audit),
+        _load(args.kl_final_audit),
         _load(args.kl_eval),
         _load(args.kl_summary),
         _load(args.stream_comparison),

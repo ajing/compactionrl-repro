@@ -1,0 +1,432 @@
+{
+  "checks": [
+    {
+      "arm": "both",
+      "name": "matched_run_manifests",
+      "observed": {},
+      "passed": true,
+      "required": {},
+      "section": "pair"
+    },
+    {
+      "arm": "both",
+      "name": "preregistered_seed_pair",
+      "observed": {
+        "matching_orders": [
+          1
+        ],
+        "rollout_seed": 79,
+        "training_seed": 73
+      },
+      "passed": true,
+      "required": {
+        "exactly_one_match_in_protocol": true
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "both",
+      "name": "matched_logical_task_streams",
+      "observed": {
+        "all_task_streams_match": true,
+        "logical_tasks": 480,
+        "updates": 20
+      },
+      "passed": true,
+      "required": {
+        "all_task_streams_match": true,
+        "logical_tasks": 480,
+        "updates": 20
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "no_kl",
+      "name": "no_kl_coefficient",
+      "observed": 0.0,
+      "passed": true,
+      "required": 0.0,
+      "section": "pair"
+    },
+    {
+      "arm": "kl_001",
+      "name": "kl_coefficient",
+      "observed": 0.01,
+      "passed": true,
+      "required": 0.01,
+      "section": "pair"
+    },
+    {
+      "arm": "kl_001",
+      "name": "actor_loss_matches_pg_plus_configured_kl",
+      "observed": {
+        "checked_updates": 4,
+        "expected_entropy_loss_coefficient": 0.0,
+        "expected_kl_loss_coefficient": 0.01,
+        "max_abs_residual": 1.4104324019478809e-09,
+        "mean_abs_residual": 9.700907713846435e-10,
+        "passed": true,
+        "tolerance": 1e-06
+      },
+      "passed": true,
+      "required": {
+        "checked_updates": 4,
+        "expected_kl_loss_coefficient": 0.01,
+        "passed": true
+      },
+      "section": "training"
+    },
+    {
+      "arm": "no_kl",
+      "name": "actor_phase_batches",
+      "observed": 8,
+      "passed": true,
+      "required": {
+        "exact": 8
+      },
+      "section": "training"
+    },
+    {
+      "arm": "no_kl",
+      "name": "reward_bearing_actor_batches",
+      "observed": 5,
+      "passed": true,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "arm": "no_kl",
+      "name": "actor_optimizer_updates",
+      "observed": 5,
+      "passed": true,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "arm": "no_kl",
+      "name": "critic_optimizer_updates",
+      "observed": 40,
+      "passed": true,
+      "required": {
+        "exact": 40
+      },
+      "section": "training"
+    },
+    {
+      "arm": "no_kl",
+      "name": "gae_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "no_kl",
+      "name": "final_schedule_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "kl_001",
+      "name": "actor_phase_batches",
+      "observed": 8,
+      "passed": true,
+      "required": {
+        "exact": 8
+      },
+      "section": "training"
+    },
+    {
+      "arm": "kl_001",
+      "name": "reward_bearing_actor_batches",
+      "observed": 4,
+      "passed": true,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "arm": "kl_001",
+      "name": "actor_optimizer_updates",
+      "observed": 4,
+      "passed": true,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "arm": "kl_001",
+      "name": "critic_optimizer_updates",
+      "observed": 40,
+      "passed": true,
+      "required": {
+        "exact": 40
+      },
+      "section": "training"
+    },
+    {
+      "arm": "kl_001",
+      "name": "gae_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "kl_001",
+      "name": "final_schedule_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "no_kl",
+      "name": "exact_match_rate_delta",
+      "observed": -0.016666666666666663,
+      "passed": false,
+      "required": {
+        "minimum": 0.1
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "no_kl",
+      "name": "summary_micro_recall_delta",
+      "observed": 0.02777777777777779,
+      "passed": false,
+      "required": {
+        "minimum": 0.15
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "no_kl",
+      "name": "invented_plan_token_rate_delta",
+      "observed": 0.03125,
+      "passed": true,
+      "required": {
+        "maximum": 0.05
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "no_kl",
+      "name": "repeated_plan_token_rate_delta",
+      "observed": 0.10416666666666667,
+      "passed": true,
+      "required": {
+        "maximum": 0.2
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "no_kl",
+      "name": "invalid_command_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "no_kl",
+      "name": "truncated_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "no_kl",
+      "name": "early_submit_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "kl_001",
+      "name": "exact_match_rate_delta",
+      "observed": -0.06666666666666665,
+      "passed": false,
+      "required": {
+        "minimum": 0.1
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "kl_001",
+      "name": "summary_micro_recall_delta",
+      "observed": -0.03968253968253971,
+      "passed": false,
+      "required": {
+        "minimum": 0.15
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "kl_001",
+      "name": "invented_plan_token_rate_delta",
+      "observed": -0.010416666666666666,
+      "passed": true,
+      "required": {
+        "maximum": 0.05
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "kl_001",
+      "name": "repeated_plan_token_rate_delta",
+      "observed": 0.03125,
+      "passed": true,
+      "required": {
+        "maximum": 0.2
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "kl_001",
+      "name": "invalid_command_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "kl_001",
+      "name": "truncated_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "kl_001",
+      "name": "early_submit_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "kl_001",
+      "name": "exact_match_rate_delta_kl_minus_no_kl",
+      "observed": -0.04999999999999999,
+      "passed": true,
+      "required": {
+        "minimum": -0.05
+      },
+      "section": "paired_kl_vs_no_kl"
+    },
+    {
+      "arm": "kl_001",
+      "name": "summary_micro_recall_delta_kl_minus_no_kl",
+      "observed": -0.0674603174603175,
+      "passed": false,
+      "required": {
+        "minimum": -0.05
+      },
+      "section": "paired_kl_vs_no_kl"
+    },
+    {
+      "arm": "kl_001",
+      "name": "invented_plan_token_rate_delta_kl_minus_no_kl",
+      "observed": -0.04166666666666667,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "paired_kl_vs_no_kl"
+    },
+    {
+      "arm": "kl_001",
+      "name": "mean_summary_token_delta_kl_minus_no_kl",
+      "observed": -11.816666666666677,
+      "passed": true,
+      "required": {
+        "maximum": 10.0
+      },
+      "section": "paired_kl_vs_no_kl"
+    },
+    {
+      "arm": "kl_001",
+      "name": "best_invention_or_repetition_improvement",
+      "observed": 0.07291666666666667,
+      "passed": true,
+      "required": {
+        "minimum": 0.05
+      },
+      "section": "paired_kl_vs_no_kl"
+    }
+  ],
+  "dev_metrics_vs_sft": {
+    "kl_001": {
+      "exact_match_rate_delta": -0.06666666666666665,
+      "invented_plan_token_rate_delta": -0.010416666666666666,
+      "repeated_plan_token_rate_delta": 0.03125,
+      "summary_micro_recall_delta": -0.03968253968253971
+    },
+    "no_kl": {
+      "exact_match_rate_delta": -0.016666666666666663,
+      "invented_plan_token_rate_delta": 0.03125,
+      "repeated_plan_token_rate_delta": 0.10416666666666667,
+      "summary_micro_recall_delta": 0.02777777777777779
+    }
+  },
+  "failed_checks": [
+    "dev_vs_sft:no_kl:exact_match_rate_delta",
+    "dev_vs_sft:no_kl:summary_micro_recall_delta",
+    "dev_vs_sft:kl_001:exact_match_rate_delta",
+    "dev_vs_sft:kl_001:summary_micro_recall_delta",
+    "paired_kl_vs_no_kl:kl_001:summary_micro_recall_delta_kl_minus_no_kl"
+  ],
+  "paired_metrics": {
+    "best_invention_or_repetition_improvement": 0.07291666666666667,
+    "exact_match_rate_delta_kl_minus_no_kl": -0.04999999999999999,
+    "invented_plan_token_rate_delta_kl_minus_no_kl": -0.04166666666666667,
+    "mean_summary_token_delta_kl_minus_no_kl": -11.816666666666677,
+    "repeated_plan_token_rate_delta_kl_minus_no_kl": -0.07291666666666667,
+    "summary_micro_recall_delta_kl_minus_no_kl": -0.0674603174603175
+  },
+  "passed": false,
+  "protocol_name": "ordered-plan-phase4-kl-stability-v1",
+  "schema_version": 1,
+  "training_observations": {
+    "kl_001": {
+      "actor_optimizer_updates": 4,
+      "actor_phase_batches": 8,
+      "critic_optimizer_updates": 40,
+      "final_schedule_audit_passed": true,
+      "gae_audit_passed": true,
+      "reward_bearing_actor_batches": 4
+    },
+    "no_kl": {
+      "actor_optimizer_updates": 5,
+      "actor_phase_batches": 8,
+      "critic_optimizer_updates": 40,
+      "final_schedule_audit_passed": true,
+      "gae_audit_passed": true,
+      "reward_bearing_actor_batches": 5
+    }
+  }
+}
