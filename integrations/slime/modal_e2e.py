@@ -1272,7 +1272,7 @@ def main(
         print(audit_one_batch.remote(run_dir=run_dir, arm=arm))
         return
     if mode == "trace":
-        print(trace_one_batch.remote())
+        print(trace_one_batch.remote(run_dir=run_dir))
         return
     if mode == "eval-trace":
         print(trace_evaluation.remote(eval_dir))
@@ -1338,7 +1338,7 @@ def main(
         )
         print(run_result)
         print(audit_one_batch.remote(run_result["run_dir"], rollout_id=0, arm=arm))
-    elif mode == "experiment":
+    elif mode in {"experiment", "experiment-run-only"}:
         identity = local_source_identity()
         run_result = run_one_batch.remote(
             str(identity["commit"]),
@@ -1369,13 +1369,14 @@ def main(
                 critic_only_steps=critic_only_steps,
             )
         )
-        print(
-            audit_one_batch.remote(
-                run_result["run_dir"],
-                rollout_id=num_rollout - 1,
-                arm=arm,
+        if mode == "experiment":
+            print(
+                audit_one_batch.remote(
+                    run_result["run_dir"],
+                    rollout_id=num_rollout - 1,
+                    arm=arm,
+                )
             )
-        )
     elif mode == "evaluate":
         identity = local_source_identity()
         print(

@@ -10,3 +10,4 @@ megatron:
       lr: 3.0e-6
       compactionrl_training_role: critic
       compactionrl_custom_critic_advantages: true
+      compactionrl_zero_init_critic_head: true

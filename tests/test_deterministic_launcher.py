@@ -109,6 +109,28 @@ class DeterministicLauncherTests(unittest.TestCase):
             modal_runner,
         )
 
+    def test_warmstarted_critic_head_is_zero_initialized(self) -> None:
+        patch = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "patches"
+            / "compactionrl_critic.patch"
+        ).read_text(encoding="utf-8")
+        role_renderer = (
+            ROOT / "scripts" / "render_megatron_roles.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('getattr(args, "compactionrl_zero_init_critic_head", False)', patch)
+        self.assertIn("output_layer.weight.data.zero_()", patch)
+        self.assertIn('"compactionrl_zero_init_critic_head": True', role_renderer)
+
+    def test_run_only_mode_and_trace_target_explicit_run(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('mode in {"experiment", "experiment-run-only"}', modal_runner)
+        self.assertIn("trace_one_batch.remote(run_dir=run_dir)", modal_runner)
+
 
 if __name__ == "__main__":
     unittest.main()
