@@ -281,6 +281,17 @@ inside a reward-bearing batch. This engineering ablation is not part of the
 report-faithful default. The fixed data, two seed pairs, and open-test rule are
 in the [phase-5 preregistration](reports/modal_phase5_positive_advantages_protocol_20260719.md).
 
+Phase 5 is now complete and does not pass its two-pair gate. Pair 1 passes and
+favors positive-trajectory advantages: exact match rises from `42/60` to
+`44/60`, milestone recall from `86.9%` to `92.3%`, invention falls from `6%`
+to `2%`, and repetition from `13%` to `10%`. Pair 2 has zero reward-bearing
+actor batches after the 12-step critic warmup, so both arms correctly perform
+zero actor updates, continue all 40 critic updates, and exactly reproduce the
+SFT dev result (`19/60`). The second pair therefore cannot exercise the mask;
+the phase-5 locked test remains unopened. The audits, value-function behavior,
+and interpretation are in the
+[phase-5 result](reports/modal_phase5_positive_advantages_results_20260719.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.
