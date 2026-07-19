@@ -418,11 +418,15 @@ small grammar SFT and keep summary generation out of the supervised targets.
 
 The fixed fake-value demonstration produces only 1/20 exact matches under the
 audited full-context control. Prompt calibration therefore stops. The grammar
-warm-start uses 80 train-only ordered-plan transcripts and applies SFT loss to
-exactly one assistant turn per transcript: the terminal JSON. Every `next` turn
-is masked and no compact memory summary is supervised. This checkpoint is a
-shared prerequisite, not a CompactRL treatment: the frozen compacted baseline
-and the subsequent CompactRL actor/critic must start from the same warm-start.
+warm-start uses 80 train-only ordered-plan transcripts. An initial
+terminal-only attempt failed at updates 10 and 30: the model emitted invalid
+commands even with the complete uncompressed transcript. This identifies
+protocol forgetting caused by masking every legal action while optimizing only
+terminal JSON tokens. The corrected recipe supervises both legal `next`
+actions and terminal JSON at a lower learning rate. It still never supervises
+a compact memory summary. The passing checkpoint must be a shared prerequisite,
+not a CompactRL treatment: the frozen compacted baseline and subsequent
+CompactRL actor/critic start from the identical selected iteration.
 
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer

@@ -195,10 +195,10 @@ def run_plan_grammar_sft(
     seed: int = 23,
     num_epoch: int = 3,
     batch_size: int = 8,
-    learning_rate: float = 1.0e-5,
+    learning_rate: float = 2.0e-6,
     deterministic_training: bool = True,
 ) -> dict:
-    """Train only terminal ordered-plan JSON tokens; summaries remain unsupervised."""
+    """Clone action/terminal protocol tokens; summaries remain unsupervised."""
     import json
     import math
     import os
@@ -263,8 +263,8 @@ def run_plan_grammar_sft(
         "megatron_commit": MEGATRON_COMMIT,
         "base_image": SLIME_IMAGE,
         "model": "Qwen/Qwen2.5-0.5B-Instruct",
-        "training_type": "terminal_plan_grammar_sft",
-        "supervision": "terminal_plan_json_only",
+        "training_type": "action_terminal_plan_grammar_sft",
+        "supervision": "action_protocol_and_terminal_plan_json",
         "summary_supervision": False,
         "train_split_only": True,
         "training_rows": 80,
@@ -636,6 +636,9 @@ def run_one_batch(
     num_rollout: int = 1,
     critic_only_steps: int = 0,
     resume_run_dir: str = "",
+    warmstart_run_dir: str = "",
+    warmstart_iteration: int = -1,
+    training_profile: str = "phase1",
     max_tokens_per_gpu: int = 4096,
     actor_lr: float = 2.0e-6,
     critic_lr: float = 3.0e-6,
@@ -654,6 +657,10 @@ def run_one_batch(
 
     if arm not in {"full", "summary_loss_masked", "stitched_bootstrap"}:
         raise ValueError(f"unknown experiment arm: {arm!r}")
+    if training_profile not in {"phase1", "ordered_plan_phase2"}:
+        raise ValueError(f"unknown training profile: {training_profile!r}")
+    if training_profile == "ordered_plan_phase2" and arm != "full":
+        raise ValueError("ordered_plan_phase2 currently supports only the full CompactRL arm")
     if num_rollout <= 0 or num_rollout > 100:
         raise ValueError("num_rollout must be in [1, 100]")
     if critic_only_steps < 0 or critic_only_steps >= num_rollout:
@@ -670,6 +677,13 @@ def run_one_batch(
         raise ValueError("kl_loss_type must be k1, k2, k3, or low_var_kl")
     if rollout_seed < 0:
         raise ValueError("rollout_seed must be non-negative")
+    if resume_run_dir and warmstart_run_dir:
+        raise ValueError("resume_run_dir and warmstart_run_dir are mutually exclusive")
+    if warmstart_iteration < -1:
+        raise ValueError("warmstart_iteration must be -1 (latest) or non-negative")
+    if warmstart_iteration >= 0 and not warmstart_run_dir:
+        raise ValueError("warmstart_iteration requires warmstart_run_dir")
+    selected_warmstart_iteration = None
     if resume_run_dir:
         resume_run_dir = os.path.normpath(resume_run_dir)
         if not resume_run_dir.startswith("/results/runs/"):
@@ -689,12 +703,31 @@ def run_one_batch(
             raise ValueError(
                 f"resume starts at rollout {start_rollout_id}, but num_rollout={num_rollout}"
             )
+    elif warmstart_run_dir:
+        warmstart_run_dir = os.path.normpath(warmstart_run_dir)
+        if not warmstart_run_dir.startswith("/results/runs/"):
+            raise ValueError("warmstart_run_dir must be under /results/runs")
+        warmstart_checkpoint_dir = f"{warmstart_run_dir}/checkpoints"
+        actor_tracker = f"{warmstart_checkpoint_dir}/latest_checkpointed_iteration.txt"
+        with open(actor_tracker, "r", encoding="utf-8") as handle:
+            latest_warmstart_iteration = int(handle.read().strip())
+        selected_warmstart_iteration = (
+            latest_warmstart_iteration if warmstart_iteration < 0 else warmstart_iteration
+        )
+        selected_warmstart_dir = (
+            f"{warmstart_checkpoint_dir}/iter_{selected_warmstart_iteration:07d}"
+        )
+        if not os.path.isdir(selected_warmstart_dir):
+            raise ValueError(f"warm-start checkpoint iteration is missing: {selected_warmstart_dir}")
+        start_rollout_id = 0
     else:
+        selected_warmstart_iteration = None
         start_rollout_id = 0
     effective_num_rollout = num_rollout - start_rollout_id
     started_at = datetime.now(timezone.utc)
     safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
-    run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_s{seed}"
+    profile_tag = "planphase2" if training_profile == "ordered_plan_phase2" else "phase1"
+    run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
     log_path = f"{run_dir}/train.log"
     os.makedirs(run_dir, exist_ok=True)
@@ -727,18 +760,29 @@ def run_one_batch(
             "PYTHON_BIN": NATIVE_PYTHON,
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
-            "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl",
-            "COMPACTIONRL_CONFIG_PATH": {
-                "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
-                "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
-                "stitched_bootstrap": "/workspace/compactionrl-repro/integrations/slime/compactionrl_stitched_bootstrap.yaml",
-            }[arm],
+            "PROMPT_DATA_PATH": (
+                "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
+                if training_profile == "ordered_plan_phase2"
+                else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+            ),
+            "COMPACTIONRL_CONFIG_PATH": (
+                "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+                if training_profile == "ordered_plan_phase2"
+                else {
+                    "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
+                    "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
+                    "stitched_bootstrap": "/workspace/compactionrl-repro/integrations/slime/compactionrl_stitched_bootstrap.yaml",
+                }[arm]
+            ),
             "SEED": str(seed),
         }
     )
     if resume_run_dir:
         environment["LOAD_DIR"] = f"{resume_run_dir}/checkpoints"
         environment["CRITIC_LOAD_DIR"] = f"{resume_run_dir}/checkpoints/critic"
+    elif warmstart_run_dir:
+        environment["WARMSTART_DIR"] = f"{warmstart_run_dir}/checkpoints"
+        environment["WARMSTART_ITERATION"] = str(selected_warmstart_iteration)
     gpu_inventory = subprocess.run(
         [
             "nvidia-smi",
@@ -765,6 +809,9 @@ def run_one_batch(
         "start_rollout_id": start_rollout_id,
         "effective_num_rollout": effective_num_rollout,
         "resume_run_dir": resume_run_dir or None,
+        "warmstart_run_dir": warmstart_run_dir or None,
+        "warmstart_iteration": selected_warmstart_iteration,
+        "training_profile": training_profile,
         "max_tokens_per_gpu": max_tokens_per_gpu,
         "actor_lr": actor_lr,
         "critic_lr": critic_lr,
@@ -803,7 +850,15 @@ def run_one_batch(
                 "PROMPT_DATA_PATH",
                 "COMPACTIONRL_CONFIG_PATH",
                 "SEED",
-                *(('LOAD_DIR', 'CRITIC_LOAD_DIR') if resume_run_dir else ()),
+                *(
+                    ('LOAD_DIR', 'CRITIC_LOAD_DIR')
+                    if resume_run_dir
+                    else (
+                        ('WARMSTART_DIR', 'WARMSTART_ITERATION')
+                        if warmstart_run_dir
+                        else ()
+                    )
+                ),
             )
         },
     }
@@ -817,6 +872,7 @@ def run_one_batch(
                 "run_dir": run_dir,
                 "source_commit": source_commit,
                 "arm": arm,
+                "training_profile": training_profile,
                 "seed": seed,
                 "num_rollout": num_rollout,
                 "actor_lr": actor_lr,
@@ -1186,6 +1242,9 @@ def main(
     eval_dir: str = "",
     base_run_dir: str = "",
     resume_run_dir: str = "",
+    warmstart_run_dir: str = "",
+    warmstart_iteration: int = -1,
+    training_profile: str = "phase1",
     max_tokens_per_gpu: int = 4096,
     actor_lr: float = 2.0e-6,
     critic_lr: float = 3.0e-6,
@@ -1204,7 +1263,7 @@ def main(
     task_type: str = "",
     sft_num_epoch: int = 3,
     sft_batch_size: int = 8,
-    sft_learning_rate: float = 1.0e-5,
+    sft_learning_rate: float = 2.0e-6,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -1290,6 +1349,9 @@ def main(
             num_rollout=num_rollout,
             critic_only_steps=critic_only_steps,
             resume_run_dir=resume_run_dir,
+            warmstart_run_dir=warmstart_run_dir,
+            warmstart_iteration=warmstart_iteration,
+            training_profile=training_profile,
             max_tokens_per_gpu=max_tokens_per_gpu,
             actor_lr=actor_lr,
             critic_lr=critic_lr,

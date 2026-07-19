@@ -48,7 +48,7 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("compactionrl_context_budget: 4096", config)
         self.assertIn("compactionrl_max_compactions: 0", config)
 
-    def test_grammar_sft_uses_memory_safe_terminal_only_recipe(self) -> None:
+    def test_grammar_sft_uses_memory_safe_protocol_recipe(self) -> None:
         launcher = (
             ROOT / "integrations" / "slime" / "run_qwen25_05b_sft.sh"
         ).read_text(encoding="utf-8")
@@ -74,6 +74,38 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("os.symlink(iteration_dir", modal_runner)
         self.assertNotIn(
             'open(f"{checkpoint_source}/latest_checkpointed_iteration.txt", "w"',
+            modal_runner,
+        )
+
+    def test_rl_warmstart_resets_training_state_for_both_roles(self) -> None:
+        launcher = (
+            ROOT / "integrations" / "slime" / "run_qwen25_05b_8gpu.sh"
+        ).read_text(encoding="utf-8")
+        for contract in (
+            "WARMSTART_DIR is mutually exclusive with LOAD_DIR/CRITIC_LOAD_DIR",
+            '--load "${WARMSTART_DIR}"',
+            "--no-load-optim",
+            "--no-load-rng",
+            "--finetune",
+            "--start-rollout-id 0",
+            '--actor-load "${WARMSTART_DIR}"',
+            '--critic-load "${WARMSTART_DIR}"',
+            '--ckpt-step "${WARMSTART_ITERATION}"',
+        ):
+            self.assertIn(contract, launcher)
+
+    def test_ordered_plan_phase2_uses_train_only_data_and_plan_profile(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('training_profile: str = "phase1"', modal_runner)
+        self.assertIn('"ordered_plan_phase2"', modal_runner)
+        self.assertIn(
+            'data/synthetic/ordered_plan_train.jsonl',
+            modal_runner,
+        )
+        self.assertIn(
+            'integrations/slime/compactionrl_plan_example.yaml',
             modal_runner,
         )
 

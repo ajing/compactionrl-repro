@@ -19,11 +19,12 @@ class PlanGrammarSFTTests(unittest.TestCase):
             row for row in cls.source_rows if row["metadata"]["task_type"] == "ordered_plan"
         )
 
-    def test_only_terminal_answer_is_supervised(self) -> None:
+    def test_action_protocol_and_terminal_answer_are_supervised(self) -> None:
         messages = build_messages(self.plan_row)
         assistant = [message for message in messages if message["role"] == "assistant"]
         self.assertGreater(len(assistant), 10)
-        self.assertTrue(all(message["step_loss_mask"] == 0 for message in assistant[:-1]))
+        self.assertTrue(all(message["step_loss_mask"] == 1 for message in assistant))
+        self.assertTrue(all(message["content"] == "next" for message in assistant[:-1]))
         self.assertEqual(assistant[-1]["step_loss_mask"], 1)
         self.assertEqual(assistant[-1]["content"], self.plan_row["label"])
 
@@ -42,7 +43,11 @@ class PlanGrammarSFTTests(unittest.TestCase):
         )
         self.assertTrue(all(row["metadata"]["source_split"] == "train" for row in built))
         self.assertTrue(
-            all(row["metadata"]["supervision"] == "terminal_plan_json_only" for row in built)
+            all(
+                row["metadata"]["supervision"]
+                == "action_protocol_and_terminal_plan_json"
+                for row in built
+            )
         )
 
 

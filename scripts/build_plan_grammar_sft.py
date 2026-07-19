@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a train-only terminal-extraction SFT warm-start for ordered plans."""
+"""Build a train-only action/terminal grammar warm-start for ordered plans."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def build_messages(row: Mapping[str, Any]) -> list[dict[str, Any]]:
     answer = dict(metadata["answer"])
     messages: list[dict[str, Any]] = [
         {"role": "user", "content": str(row["prompt"])},
-        {"role": "assistant", "content": "next", "step_loss_mask": 0},
+        {"role": "assistant", "content": "next", "step_loss_mask": 1},
     ]
     for event in metadata["events"]:
         messages.extend(
@@ -46,7 +46,7 @@ def build_messages(row: Mapping[str, Any]) -> list[dict[str, Any]]:
                     "role": "user",
                     "content": observation_message(str(event["text"]), answer),
                 },
-                {"role": "assistant", "content": "next", "step_loss_mask": 0},
+                {"role": "assistant", "content": "next", "step_loss_mask": 1},
             ]
         )
     terminal_prompt = observation_message(END_OBSERVATION, answer)
@@ -74,7 +74,7 @@ def build_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "source_task_id": row["metadata"]["task_id"],
                 "source_split": row["metadata"]["split"],
                 "task_type": "ordered_plan",
-                "supervision": "terminal_plan_json_only",
+                "supervision": "action_protocol_and_terminal_plan_json",
             },
         }
         for row in selected
@@ -113,7 +113,7 @@ def main() -> None:
                 "sft_output": str(args.sft_output),
                 "rl_output": str(args.rl_output),
                 "ordered_plan_rows": len(plan_rows),
-                "trained_assistant_turns_per_row": 1,
+                "trained_assistant_turns_per_row": "all",
             },
             indent=2,
             sort_keys=True,

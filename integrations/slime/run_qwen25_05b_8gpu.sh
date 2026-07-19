@@ -20,6 +20,8 @@ SAVE_INTERVAL="${SAVE_INTERVAL:-100}"
 COMPACTIONRL_CONFIG_PATH="${COMPACTIONRL_CONFIG_PATH:-${REPRO_ROOT}/integrations/slime/compactionrl.yaml}"
 LOAD_DIR="${LOAD_DIR:-}"
 CRITIC_LOAD_DIR="${CRITIC_LOAD_DIR:-}"
+WARMSTART_DIR="${WARMSTART_DIR:-}"
+WARMSTART_ITERATION="${WARMSTART_ITERATION:--1}"
 SEED="${SEED:-1234}"
 ROLLOUT_SEED="${ROLLOUT_SEED:-42}"
 DETERMINISTIC_ROLLOUT="${DETERMINISTIC_ROLLOUT:-0}"
@@ -56,6 +58,10 @@ if [[ "${DETERMINISTIC_TRAINING}" != "0" && "${DETERMINISTIC_TRAINING}" != "1" ]
 fi
 if (( ROLLOUT_SEED < 0 )); then
   echo "ROLLOUT_SEED must be non-negative" >&2
+  exit 2
+fi
+if [[ ! "${WARMSTART_ITERATION}" =~ ^-?[0-9]+$ ]] || (( WARMSTART_ITERATION < -1 )); then
+  echo "WARMSTART_ITERATION must be -1 (latest) or non-negative" >&2
   exit 2
 fi
 case "${KL_LOSS_TYPE}" in
@@ -95,6 +101,10 @@ CKPT_ARGS=(
   --save "${SAVE_DIR}"
   --save-interval "${SAVE_INTERVAL}"
 )
+if [[ -n "${WARMSTART_DIR}" && ( -n "${LOAD_DIR}" || -n "${CRITIC_LOAD_DIR}" ) ]]; then
+  echo "WARMSTART_DIR is mutually exclusive with LOAD_DIR/CRITIC_LOAD_DIR" >&2
+  exit 2
+fi
 if [[ -n "${LOAD_DIR}" || -n "${CRITIC_LOAD_DIR}" ]]; then
   if [[ -z "${LOAD_DIR}" || -z "${CRITIC_LOAD_DIR}" ]]; then
     echo "LOAD_DIR and CRITIC_LOAD_DIR must be set together" >&2
@@ -123,6 +133,28 @@ if [[ -n "${LOAD_DIR}" || -n "${CRITIC_LOAD_DIR}" ]]; then
   # the new scheduler horizon; otherwise Megatron rejects (for example) a
   # 52-rollout checkpoint resumed with --num-rollout 60.
   CKPT_ARGS+=(--load "${LOAD_DIR}" --override-opt-param-scheduler)
+elif [[ -n "${WARMSTART_DIR}" ]]; then
+  if [[ ! -f "${WARMSTART_DIR}/latest_checkpointed_iteration.txt" ]]; then
+    echo "warm-start checkpoint tracker missing: ${WARMSTART_DIR}/latest_checkpointed_iteration.txt" >&2
+    exit 2
+  fi
+  if (( WARMSTART_ITERATION >= 0 )) && [[ ! -d "${WARMSTART_DIR}/iter_$(printf '%07d' "${WARMSTART_ITERATION}")" ]]; then
+    echo "warm-start iteration ${WARMSTART_ITERATION} is missing under ${WARMSTART_DIR}" >&2
+    exit 2
+  fi
+  # Warm-start both roles from actor weights, but reset optimizer, RNG, and
+  # rollout numbering. Pinned slime detects the actor LM-head/value-head shape
+  # mismatch and reinitializes only the critic output layer after loading.
+  CKPT_ARGS+=(
+    --load "${WARMSTART_DIR}"
+    --no-load-optim
+    --no-load-rng
+    --finetune
+    --start-rollout-id 0
+  )
+  if (( WARMSTART_ITERATION >= 0 )); then
+    CKPT_ARGS+=(--ckpt-step "${WARMSTART_ITERATION}")
+  fi
 fi
 
 ROLLOUT_ARGS=(
@@ -169,6 +201,15 @@ if [[ -n "${LOAD_DIR}" ]]; then
     --critic-save "${CRITIC_SAVE_DIR}" \
     --actor-load "${LOAD_DIR}" \
     --critic-load "${CRITIC_LOAD_DIR}" \
+    --actor-lr "${ACTOR_LR}" \
+    --critic-lr "${CRITIC_LR}" \
+    --output "${ROLE_CONFIG_PATH}"
+elif [[ -n "${WARMSTART_DIR}" ]]; then
+  "${PYTHON_BIN}" "${REPRO_ROOT}/scripts/render_megatron_roles.py" \
+    --actor-save "${SAVE_DIR}" \
+    --critic-save "${CRITIC_SAVE_DIR}" \
+    --actor-load "${WARMSTART_DIR}" \
+    --critic-load "${WARMSTART_DIR}" \
     --actor-lr "${ACTOR_LR}" \
     --critic-lr "${CRITIC_LR}" \
     --output "${ROLE_CONFIG_PATH}"

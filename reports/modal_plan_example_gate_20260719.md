@@ -43,11 +43,14 @@ protocol artifact.
 
 ## Bounded SFT warm-start
 
-The next gate is a small train-only grammar SFT. It uses the 80 ordered-plan
-rows from `data/synthetic/train.jsonl` and their complete interactive
-transcripts. Every intermediate assistant `next` turn has
-`step_loss_mask: 0`; only the final correct minified JSON assistant turn has
-loss mask 1. No compaction summary is a supervised target.
+The next gate is a small train-only grammar SFT using the 80 ordered-plan rows
+from `data/synthetic/train.jsonl` and their complete interactive transcripts.
+The initial terminal-only masking recipe failed because it forgot the legal
+`next` protocol within ten updates. The corrected recipe therefore supervises
+both legal action turns and final correct JSON while retaining the important
+constraint: no compaction summary is a supervised target. The diagnosis and
+corrected settings are recorded in
+`reports/modal_plan_grammar_sft_20260719.md`.
 
 This creates the required experimental separation:
 

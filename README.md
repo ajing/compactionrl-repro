@@ -182,9 +182,12 @@ tokens. A fixed fake-value demonstration is the final prompt-only gate; failure
 there routes to a small grammar SFT rather than a compacted RL comparison.
 That [fixed-example gate](reports/modal_plan_example_gate_20260719.md) reaches
 only 1/20 under full context. The repository now includes a pinned-slime,
-one-GPU grammar SFT warm-start: its 80 train-only transcripts mask every
-intermediate `next` and supervise only the terminal plan JSON. Compaction
-summaries remain entirely outside the SFT targets.
+one-GPU grammar SFT warm-start. The first terminal-only recipe failed its
+full-context gate at both update 10 and update 30 because masking every `next`
+caused protocol forgetting. The corrected recipe behavior-clones legal `next`
+actions and the terminal plan JSON at a lower LR; compaction summaries remain
+entirely outside the SFT targets. See the
+[grammar-SFT diagnosis](reports/modal_plan_grammar_sft_20260719.md).
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-GPU terminal-only ordered-plan grammar warm-start on pinned THUDM/slime.
+# One-GPU action/terminal ordered-plan grammar warm-start on pinned THUDM/slime.
 set -euo pipefail
 
 REPRO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -13,7 +13,7 @@ PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/plan_grammar_
 NUM_EPOCH="${NUM_EPOCH:-3}"
 BATCH_SIZE="${BATCH_SIZE:-8}"
 MAX_TOKENS_PER_GPU="${MAX_TOKENS_PER_GPU:-2048}"
-SFT_LR="${SFT_LR:-1e-5}"
+SFT_LR="${SFT_LR:-2e-6}"
 SAVE_INTERVAL="${SAVE_INTERVAL:-10}"
 SEED="${SEED:-23}"
 DETERMINISTIC_TRAINING="${DETERMINISTIC_TRAINING:-1}"
