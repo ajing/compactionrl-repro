@@ -130,6 +130,11 @@ versus 13/60 and 2/20 for the matched no-KL continuation (+10/-2,
 `p=0.0386`). It is the first positive long-horizon memory signal in the scaled
 LLM experiment, but it remains provisional until common-random-number and
 second-seed replication because stochastic training trajectories differ.
+The subsequent [deterministic sampling validation](reports/modal_deterministic_sampling_20260719.md)
+uses two independent 4×A10 runs to verify exact equality of all eight saved
+temperature-1 token trajectories and all 183 derived request seeds. This
+enables common-random-number KL replication while retaining an explicit
+boundary: GPU optimizer updates are not bitwise deterministic.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -215,6 +220,7 @@ reports/modal_scale_pilot_20260718.md bounded live comparison and claim boundary
 reports/modal_scale_value_comparison_20260718.md corrected three-arm scale report
 reports/modal_checkpoint_evaluation_20260718.md checkpoint diagnosis and dev eval
 reports/modal_kl_dose_response_20260719.md KL 0/0.01/0.05 candidate result
+reports/modal_deterministic_sampling_20260719.md exact SGLang trajectory gate
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```

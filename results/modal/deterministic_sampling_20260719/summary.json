@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "date": "2026-07-19",
+  "question": "Can pinned slime and SGLang reproduce every sampled CompactRL token trajectory across independent runs?",
+  "contract": {
+    "source_commit": "912aa1a178fe04532858bf51eb3010d0baf00606",
+    "source_dirty": false,
+    "model_seed": 23,
+    "rollout_seed": 42,
+    "deterministic_rollout": true,
+    "temperature": 1.0,
+    "logical_tasks": 8,
+    "actor_lr": 2e-06,
+    "critic_lr": 3e-06
+  },
+  "runs": [
+    {
+      "run_id": "20260719T030227Z_912aa1a178fe_full_s23",
+      "elapsed_seconds": 345.39318243,
+      "e2e_audit_passed": true,
+      "request_seed_records": 183,
+      "unique_request_seeds": 183,
+      "max_gae_error": 9.337721762037177e-06,
+      "actor_grad_norm": 29.328378894745445,
+      "critic_grad_norm": 892.7975344387999
+    },
+    {
+      "run_id": "20260719T030234Z_912aa1a178fe_full_s23",
+      "elapsed_seconds": 370.643635662,
+      "e2e_audit_passed": true,
+      "request_seed_records": 183,
+      "unique_request_seeds": 183,
+      "max_gae_error": 7.309032655999914e-06,
+      "actor_grad_norm": 29.294655124231387,
+      "critic_grad_norm": 881.3646733900787
+    }
+  ],
+  "exact_trajectory_gate": {
+    "all_task_streams_match": true,
+    "all_trajectories_match": true,
+    "matching_outcome_updates": "1/1",
+    "matching_trajectory_updates": "1/1",
+    "matching_logical_trajectory_hashes": "8/8"
+  },
+  "boundary": {
+    "sampling_is_exactly_reproducible": true,
+    "optimizer_is_bitwise_reproducible": false,
+    "evidence": "Actor and critic gradient norms differ slightly despite identical saved rollout trajectories.",
+    "use": "Use identical rollout seeds as common random numbers for paired CompactRL arms, and interpret later divergence as policy-dependent rather than scheduler-dependent sampling noise."
+  }
+}
