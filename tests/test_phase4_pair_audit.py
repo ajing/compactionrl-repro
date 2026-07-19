@@ -9,7 +9,11 @@ from scripts.audit_phase4_pair import audit_pair
 def fixtures():
     protocol = {
         "name": "phase4",
-        "shared_training": {"critic_only_updates": 2},
+        "shared_training": {
+            "critic_only_updates": 2,
+            "total_updates": 4,
+            "rollout_batch_size": 2,
+        },
         "training_gate_per_arm": {
             "minimum_reward_bearing_actor_batches": 2,
             "minimum_actor_optimizer_updates": 2,
@@ -83,6 +87,11 @@ def fixtures():
         "invented_plan_token_rate": 0.04,
         "repeated_plan_token_rate": 0.16,
     }
+    stream_comparison = {
+        "all_task_streams_match": True,
+        "updates": 4,
+        "logical_tasks": 8,
+    }
     return (
         protocol,
         baseline_eval,
@@ -99,6 +108,7 @@ def fixtures():
         audit,
         kl_eval,
         kl_summary,
+        stream_comparison,
     )
 
 
@@ -125,6 +135,14 @@ class Phase4PairAuditTests(unittest.TestCase):
         report = audit_pair(*items)
         self.assertFalse(report["passed"])
         self.assertIn("pair:both:matched_run_manifests", report["failed_checks"])
+
+    def test_task_stream_mismatch_fails(self) -> None:
+        items = list(fixtures())
+        items[15] = copy.deepcopy(items[15])
+        items[15]["all_task_streams_match"] = False
+        report = audit_pair(*items)
+        self.assertFalse(report["passed"])
+        self.assertIn("pair:both:matched_logical_task_streams", report["failed_checks"])
 
 
 if __name__ == "__main__":

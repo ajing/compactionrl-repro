@@ -58,6 +58,7 @@ def audit_pair(
     kl_audit: Mapping[str, Any],
     kl_eval: Mapping[str, Any],
     kl_summary: Mapping[str, Any],
+    stream_comparison: Mapping[str, Any],
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
@@ -91,6 +92,29 @@ def audit_pair(
         if no_kl_manifest.get(field) != kl_manifest.get(field)
     }
     check("pair", "both", "matched_run_manifests", not mismatches, mismatches, {})
+    expected_updates = int(protocol["shared_training"]["total_updates"])
+    expected_tasks = expected_updates * int(
+        protocol["shared_training"]["rollout_batch_size"]
+    )
+    stream_observation = {
+        "all_task_streams_match": stream_comparison.get("all_task_streams_match"),
+        "updates": stream_comparison.get("updates"),
+        "logical_tasks": stream_comparison.get("logical_tasks"),
+    }
+    check(
+        "pair",
+        "both",
+        "matched_logical_task_streams",
+        stream_comparison.get("all_task_streams_match") is True
+        and int(stream_comparison.get("updates", -1)) == expected_updates
+        and int(stream_comparison.get("logical_tasks", -1)) == expected_tasks,
+        stream_observation,
+        {
+            "all_task_streams_match": True,
+            "updates": expected_updates,
+            "logical_tasks": expected_tasks,
+        },
+    )
     check(
         "pair",
         "no_kl",
@@ -268,6 +292,7 @@ def main() -> None:
         parser.add_argument(f"--{arm}-eval", required=True)
         parser.add_argument(f"--{arm}-summary", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--stream-comparison", required=True)
     args = parser.parse_args()
     report = audit_pair(
         _load(args.protocol),
@@ -285,6 +310,7 @@ def main() -> None:
         _load(args.kl_audit),
         _load(args.kl_eval),
         _load(args.kl_summary),
+        _load(args.stream_comparison),
     )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
