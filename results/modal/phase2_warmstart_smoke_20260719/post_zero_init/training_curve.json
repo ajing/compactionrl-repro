@@ -1,0 +1,27 @@
+{
+  "arm": "full",
+  "curve": [
+    {
+      "compact_logical_rollouts": 8,
+      "exact_match_rate": 0.0,
+      "logical_by_task_type": {
+        "ordered_plan": 8
+      },
+      "logical_rollouts": 8,
+      "positive_by_task_type": {
+        "ordered_plan": 0
+      },
+      "positive_compact_logical_rollouts": 0,
+      "positive_logical_rollouts": 0,
+      "summary_training_segments": 14,
+      "update": 0
+    }
+  ],
+  "mean_exact_match": 0.0,
+  "schema_version": 1,
+  "total_positive_by_task_type": {
+    "ordered_plan": 0
+  },
+  "total_positive_logical_rollouts": 0,
+  "updates": 1
+}

@@ -1,0 +1,59 @@
+{
+  "all_task_streams_match": true,
+  "all_trajectories_match": true,
+  "by_update": [
+    {
+      "base_positive_task_ids": [],
+      "base_task_ids": [
+        "sim-train-00023-ordered_plan",
+        "sim-train-00002-ordered_plan",
+        "sim-train-00116-ordered_plan",
+        "sim-train-00050-ordered_plan",
+        "sim-train-00101-ordered_plan",
+        "sim-train-00215-ordered_plan",
+        "sim-train-00236-ordered_plan",
+        "sim-train-00158-ordered_plan"
+      ],
+      "base_trajectory_sha256": [
+        "7f0837647a4bc02a18c8f958e37158190267c40736b6be1edda9aee7d0bef97f",
+        "98eefd11b60d0ae7a01bdaa1eeaa7af0be42332f495946bb07bf054503c9c0f8",
+        "47b563a68387e795f9414308045e825a822262f2257c628b8c6362d3f49d0fb8",
+        "81ebaa3b1aacd97df3d473b55cddc9a017e388ec51e243684beca55913512ade",
+        "11ef119ab18472812d64f813d49dd315b3501f8c478b9d3c00be8f77439ae791",
+        "5a199c4d1a98edf57784b6c51f26f8e58fd48007a48d5e168b0dd958cde05cd0",
+        "7e64b853bed50d8df4a45629a9b85f5c7d4aec34678d0200bfeda01136613d78",
+        "b086f3de0b167f8c281cb3311bf9370358edd7e6680cf21dd54a3aff7e2dad42"
+      ],
+      "candidate_positive_task_ids": [],
+      "candidate_task_ids": [
+        "sim-train-00023-ordered_plan",
+        "sim-train-00002-ordered_plan",
+        "sim-train-00116-ordered_plan",
+        "sim-train-00050-ordered_plan",
+        "sim-train-00101-ordered_plan",
+        "sim-train-00215-ordered_plan",
+        "sim-train-00236-ordered_plan",
+        "sim-train-00158-ordered_plan"
+      ],
+      "candidate_trajectory_sha256": [
+        "7f0837647a4bc02a18c8f958e37158190267c40736b6be1edda9aee7d0bef97f",
+        "98eefd11b60d0ae7a01bdaa1eeaa7af0be42332f495946bb07bf054503c9c0f8",
+        "47b563a68387e795f9414308045e825a822262f2257c628b8c6362d3f49d0fb8",
+        "81ebaa3b1aacd97df3d473b55cddc9a017e388ec51e243684beca55913512ade",
+        "11ef119ab18472812d64f813d49dd315b3501f8c478b9d3c00be8f77439ae791",
+        "5a199c4d1a98edf57784b6c51f26f8e58fd48007a48d5e168b0dd958cde05cd0",
+        "7e64b853bed50d8df4a45629a9b85f5c7d4aec34678d0200bfeda01136613d78",
+        "b086f3de0b167f8c281cb3311bf9370358edd7e6680cf21dd54a3aff7e2dad42"
+      ],
+      "outcomes_match": true,
+      "task_ids_match": true,
+      "trajectories_match": true,
+      "update": 0
+    }
+  ],
+  "logical_tasks": 8,
+  "matching_outcome_updates": 1,
+  "matching_trajectory_updates": 1,
+  "schema_version": 1,
+  "updates": 1
+}

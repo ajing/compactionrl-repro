@@ -1,0 +1,120 @@
+{
+  "checks": [
+    {
+      "name": "zero_task_positive_rewards",
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "name": "zero_raw_reward",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_reward",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_value",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_return",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_advantage",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_boundary_gap_mean",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_boundary_gap_max",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_critic_first_loss",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_critic_first_grad_norm",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_critic_last_loss",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_critic_last_grad_norm",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_actor_loss",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_actor_pg_loss",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "zero_actor_grad_norm",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "two_critic_updates_observed",
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "one_actor_update_observed",
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "control_task_stream_matches",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "control_trajectories_match",
+      "observed": true,
+      "passed": true
+    }
+  ],
+  "failed_checks": [],
+  "observed": {
+    "actor_grad_norm": 0.0,
+    "actor_loss": 0.0,
+    "actor_pg_loss": 0.0,
+    "advantage": 0.0,
+    "boundary_gap_max": 0.0,
+    "boundary_gap_mean": 0.0,
+    "critic_first_grad_norm": 0.0,
+    "critic_first_loss": 0.0,
+    "critic_last_grad_norm": 0.0,
+    "critic_last_loss": 0.0,
+    "raw_reward": 0.0,
+    "return": 0.0,
+    "reward": 0.0,
+    "task_positive_rewards": 0,
+    "value": 0.0
+  },
+  "passed": true,
+  "schema_version": 1,
+  "tolerance": 1e-12
+}

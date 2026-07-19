@@ -25,6 +25,10 @@ estimator.
 5. `reported_local` remains the reproduction mode. `stitched_bootstrap` places
    terminal task reward once, bootstraps across segment boundaries, and uses
    tokenwise segment lambdas. It is labeled experimental rather than reported.
+6. An SFT actor checkpoint has no shape-compatible scalar critic head. The
+   CompactRL warm-start role now initializes only that missing head to zero,
+   giving `V(s)=0` before reward evidence while leaving learned resume heads
+   untouched.
 
 ## Verification
 
@@ -58,6 +62,13 @@ Bounded Modal 4×A10 run:
 - all 12 E2E gates passed, including observed `2/2` critic updates.
 
 The saved audit is `results/modal/value_fix_e2e_audit.json`.
+
+A later same-trajectory phase-2 safety replay isolates the warm-start head
+initializer. On an all-zero-reward batch the previous random head produced
+mean value `0.9747`, critic gradients up to `785.3`, and actor gradient `47.8`.
+The zero-head replay produces exact-zero values, returns, advantages, both
+critic losses/gradients, and actor gradient. The 19-check audit and comparison
+are documented in `reports/modal_phase2_warmstart_smoke_20260719.md`.
 
 ## Evidence boundary
 

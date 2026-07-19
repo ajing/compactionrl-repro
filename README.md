@@ -195,6 +195,13 @@ scores `8/20` with compaction versus `20/20` without compaction on the exact
 same task IDs. This clean `12`-task paired regression (`p=0.000488`) establishes
 the phase-2 summary-state-transfer target while retaining nonzero exploration
 reward for CompactRL.
+The first live phase-2 smoke then exposed an important warm-start value bug:
+slime's random missing critic head generated nonzero returns and a policy
+gradient on an all-zero-reward batch. The integration now zero-initializes only
+that missing scalar head. A same-task, byte-identical trajectory replay reduces
+values, returns, advantages, both critic updates, and the actor gradient to
+exactly zero; the automated safety audit passes 19/19 checks. See the
+[phase-2 warm-start report](reports/modal_phase2_warmstart_smoke_20260719.md).
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision

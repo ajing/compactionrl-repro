@@ -143,8 +143,10 @@ produced mean value `0.9747`, critic gradients up to `785.3`, and actor gradient
 `47.8`. That actor update was driven entirely by a random value prior.
 
 Commit `6ac64c6` now zero-initializes only the missing warm-start critic head.
-The same deterministic zero-reward batch is the next safety gate: all initial
-values, returns, advantages, critic loss/gradients, and actor policy gradient
-must be zero before a 12-rollout pilot begins. Full diagnosis and lightweight
-artifacts are in `reports/modal_phase2_warmstart_smoke_20260719.md` and
-`results/modal/phase2_warmstart_smoke_20260719/pre_zero_init/`.
+The same deterministic zero-reward batch now passes the safety gate: all
+initial values, returns, advantages, critic loss/gradients, and actor policy
+gradient are exactly zero, while all eight sampled trajectories match the
+pre-fix control digests. The 19-check audit clears a 12-rollout pilot. Full
+diagnosis and lightweight artifacts are in
+`reports/modal_phase2_warmstart_smoke_20260719.md` and
+`results/modal/phase2_warmstart_smoke_20260719/`.

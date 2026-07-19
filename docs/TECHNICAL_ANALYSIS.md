@@ -438,6 +438,18 @@ On the exact same 20 held-out task IDs, enabling compaction reduces accuracy to
 remain zero. The 12 paired regressions (`p=0.000488`) isolate summary-state
 transfer without collapsing the training distribution to all-zero reward.
 
+The subsequent live SFT-to-RL smoke identified a separate value-prior issue.
+When slime created a missing scalar critic head with its default random normal
+initializer, an eight-task all-zero-reward batch produced mean value `0.9747`,
+critic gradients up to `785.3`, and actor gradient `47.8`. This is not useful
+credit assignment: the actor update is induced by an arbitrary value prior.
+The CompactRL role config now zero-initializes only a missing warm-start head;
+normal actor/critic resume retains the learned head. On a deterministic replay
+whose eight complete trajectories match the control digests exactly, values,
+returns, advantages, boundary discontinuity, two critic losses/gradients, and
+actor policy gradient all become exactly zero. A dedicated 19-check safety
+audit records this neutral-value invariant before phase-2 scale-up.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
