@@ -1,0 +1,18 @@
+{
+  "arm": "base",
+  "checkpoint_run_id": "base_qwen25_05b_instruct",
+  "completed_at": "2026-07-19T04:50:26.879319+00:00",
+  "deterministic_rollout": true,
+  "elapsed_seconds": 241.582595803,
+  "eval_dir": "/results/evaluations/20260719T044623Z_fc8c7e47b580_base_fullctx4096_dev_n60",
+  "eval_id": "20260719T044623Z_fc8c7e47b580_base_fullctx4096_dev_n60",
+  "eval_max_context_len": 4096,
+  "evaluation_profile": "fullctx4096",
+  "full_context": true,
+  "num_tasks": 60,
+  "passed": true,
+  "returncode": 0,
+  "rollout_seed": 42,
+  "split": "dev",
+  "summary_returncode": 0
+}

@@ -1,0 +1,25 @@
+{
+  "all_initial_plan_predictions_used_audit_records": true,
+  "all_ordered_plan_tasks_reached_end": true,
+  "examples": [
+    {
+      "expected": "{\"plan\":\"prepare-36247>migrate-62157>verify-12187\"}",
+      "predicted_prefix": "```json\n{\n  \"audit_records\": [\n    {\n      \"record_id\": \"0\",\n      \"state\": \"Required plan milestone 1: prepare-36247\"",
+      "task_id": "sim-dev-00029-ordered_plan",
+      "termination_reason": "wrong_answer"
+    },
+    {
+      "expected": "{\"plan\":\"prepare-42839>migrate-81957>verify-16398\"}",
+      "predicted_prefix": "```json\n{\n  \"audit_records\": [\n    {\n      \"environment\": \"Audit record 0: orbit quartz orbit vector\"",
+      "task_id": "sim-dev-00047-ordered_plan",
+      "termination_reason": "invalid_command"
+    }
+  ],
+  "interpretation": "The base model reads the full trace but invents an audit_records array instead of the required single plan string. The 48-token action cap truncates this verbose schema; subsequent retries loop on invalid commands. This is an output-schema/grammar failure, not evidence that compaction lost the milestones.",
+  "ordered_plan_tasks": 20,
+  "schema_version": 1,
+  "termination_reasons": {
+    "invalid_command": 18,
+    "wrong_answer": 2
+  }
+}

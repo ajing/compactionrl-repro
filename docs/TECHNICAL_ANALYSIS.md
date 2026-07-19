@@ -401,8 +401,19 @@ seeds. KL `0.05` is heterogeneous: 32/60 versus no-KL 29/60 on seed 17, but
 arms are still 0/20 on ordered-plan, so a full-context learnability control is
 required before interpreting that failure as a CompactRL optimization limit.
 
+That 4096-token no-compaction control scores 40/60: the frozen base solves all
+20 early-fact and all 20 latest-update tasks, but no ordered-plan task. The
+control has zero compactions, summary tokens, and truncations. Readable traces
+show that every plan attempt invents a verbose `audit_records` array rather
+than the requested single `plan` string; 18/20 then loop on invalid commands.
+This localizes the remaining failure to output schema/grammar before CompactRL
+credit assignment. A versioned plan-schema hint states the representation but
+not the milestone values; the default reproduction prompt remains unchanged.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
 The current controlled evidence is in
-[`reports/modal_deterministic_seed17_kl_replication_20260719.md`](../reports/modal_deterministic_seed17_kl_replication_20260719.md).
+[`reports/modal_deterministic_seed17_kl_replication_20260719.md`](../reports/modal_deterministic_seed17_kl_replication_20260719.md)
+and
+[`reports/modal_full_context_learnability_20260719.md`](../reports/modal_full_context_learnability_20260719.md).

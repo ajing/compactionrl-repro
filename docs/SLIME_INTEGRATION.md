@@ -424,3 +424,10 @@ SGLang/evaluation limit to 4096 tokens, and records
 `evaluation_profile=fullctx4096`. It is not a CompactionRL arm:
 `compactionrl_max_compactions=0` must produce zero summary segments and zero
 compacted tasks.
+
+Add `--plan-schema-hint` only for the versioned grammar calibration. With
+`--full-context` it selects `compactionrl_full_context_plan_schema.yaml`;
+without it, evaluation uses `compactionrl_plan_schema.yaml` under the normal
+`1024 x 4` compaction budget. The hint contains placeholders and the `>`
+separator but never the verifier-private milestone values. Do not mix hinted
+and unhinted scores in a paired capability comparison.

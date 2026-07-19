@@ -285,10 +285,22 @@ def _append_generated(segment, args, text, tokens, log_probs, meta) -> None:
     )
 
 
-def action_instruction(observation: str, answer: dict[str, Any]) -> str:
+def action_instruction(
+    observation: str,
+    answer: dict[str, Any],
+    *,
+    plan_schema_hint: bool = False,
+) -> str:
     """Return protocol scaffolding without leaking the remembered answer."""
     if observation.startswith("END."):
         keys = ", ".join(json.dumps(key) for key in answer)
+        if plan_schema_hint and set(answer) == {"plan"}:
+            return (
+                'Reply with exactly one minified JSON object in this schema: '
+                '{"plan":"FIRST>SECOND>THIRD"}. Replace FIRST, SECOND, and THIRD '
+                "with the three exact milestone tokens in observed order. "
+                "Do not output audit_records, an array, Markdown, or any other key."
+            )
         return (
             "Reply with exactly one JSON object and no prefix or explanation. "
             f"Its only key(s) must be: {keys}. Fill every value with the exact authoritative "
@@ -297,9 +309,18 @@ def action_instruction(observation: str, answer: dict[str, Any]) -> str:
     return "Reply with exactly one line: next"
 
 
-def format_observation_turn(observation: str, answer: dict[str, Any]) -> str:
+def format_observation_turn(
+    observation: str,
+    answer: dict[str, Any],
+    *,
+    plan_schema_hint: bool = False,
+) -> str:
     """Close the Qwen assistant turn and open a fresh user/assistant turn."""
-    instruction = action_instruction(observation, answer)
+    instruction = action_instruction(
+        observation,
+        answer,
+        plan_schema_hint=plan_schema_hint,
+    )
     return (
         "<|im_end|>\n<|im_start|>user\n"
         f"<environment>{observation}</environment>\n"
@@ -328,8 +349,14 @@ def _append_observation(
     tokenizer,
     observation: str,
     answer: dict[str, Any],
+    *,
+    plan_schema_hint: bool = False,
 ) -> list[int]:
-    text = format_observation_turn(observation, answer)
+    text = format_observation_turn(
+        observation,
+        answer,
+        plan_schema_hint=plan_schema_hint,
+    )
     tokens = _encode_text(tokenizer, text)
     segment.append_response_tokens(
         args,
@@ -373,6 +400,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
     action_cap = int(args.compactionrl_action_max_new_tokens)
     summary_cap = int(args.compactionrl_summary_max_new_tokens)
     train_summaries = bool(getattr(args, "compactionrl_train_summaries", True))
+    plan_schema_hint = bool(getattr(args, "compactionrl_plan_schema_hint", False))
 
     if not 0 < trigger_threshold < context_budget:
         raise ValueError("CompactionRL trigger threshold must be inside the context budget")
@@ -459,6 +487,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
             tokenizer,
             result.observation,
             environment.answer,
+            plan_schema_hint=plan_schema_hint,
         )
         atomic_steps.append(list(action_tokens) + observation_tokens)
         if result.done:

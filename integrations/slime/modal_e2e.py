@@ -235,6 +235,7 @@ def evaluate_checkpoint(
     deterministic_rollout: bool = False,
     rollout_seed: int = 42,
     full_context: bool = False,
+    plan_schema_hint: bool = False,
 ) -> dict:
     """Run deterministic held-out evaluation from a Megatron actor checkpoint."""
     import hashlib
@@ -266,6 +267,8 @@ def evaluate_checkpoint(
     started_at = datetime.now(timezone.utc)
     safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
     evaluation_profile = "fullctx4096" if full_context else "compacted1024x4"
+    if plan_schema_hint:
+        evaluation_profile += "_planhint"
     eval_id = (
         f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_"
         f"{evaluation_profile}_{split}_n{num_tasks}"
@@ -286,9 +289,19 @@ def evaluate_checkpoint(
     if full_context:
         config_path = (
             "/workspace/compactionrl-repro/integrations/slime/"
-            "compactionrl_full_context.yaml"
+            + (
+                "compactionrl_full_context_plan_schema.yaml"
+                if plan_schema_hint
+                else "compactionrl_full_context.yaml"
+            )
         )
         eval_max_context_len = 4096
+    elif plan_schema_hint:
+        config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_schema.yaml"
+        )
+        eval_max_context_len = 1024
     else:
         config_path = {
             "base": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
@@ -332,6 +345,7 @@ def evaluate_checkpoint(
         "rollout_seed": rollout_seed,
         "deterministic_rollout": deterministic_rollout,
         "full_context": full_context,
+        "plan_schema_hint": plan_schema_hint,
         "evaluation_profile": evaluation_profile,
         "eval_max_context_len": eval_max_context_len,
         "compaction_config_path": config_path,
@@ -409,6 +423,7 @@ def evaluate_checkpoint(
         "rollout_seed": rollout_seed,
         "deterministic_rollout": deterministic_rollout,
         "full_context": full_context,
+        "plan_schema_hint": plan_schema_hint,
         "evaluation_profile": evaluation_profile,
         "eval_max_context_len": eval_max_context_len,
         "checkpoint_run_id": checkpoint_run_id,
@@ -807,6 +822,39 @@ def trace_one_batch(run_dir: str = "") -> dict:
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def trace_evaluation(eval_dir: str) -> dict:
+    """Export readable task/segment responses from a saved evaluation dump."""
+    import json
+    import os
+    import subprocess
+
+    eval_dir = os.path.normpath(eval_dir)
+    if not eval_dir.startswith("/results/evaluations/"):
+        raise ValueError(f"eval_dir must be under /results/evaluations: {eval_dir!r}")
+    output_path = f"{eval_dir}/eval_trace.json"
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/export_rollout_trace.py",
+            "--rollout-dump",
+            f"{eval_dir}/rollout_eval_0.pt",
+            "--output",
+            output_path,
+        ],
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+        },
+    )
+    results.commit()
+    if completed.returncode != 0 or not os.path.exists(output_path):
+        raise RuntimeError("evaluation trace export failed")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
 def summarize_curve(run_dir: str = "", arm: str = "full") -> dict:
     import json
     import os
@@ -949,6 +997,7 @@ def main(
     num_rollout: int = 1,
     critic_only_steps: int = 50,
     run_dir: str = "",
+    eval_dir: str = "",
     base_run_dir: str = "",
     resume_run_dir: str = "",
     max_tokens_per_gpu: int = 4096,
@@ -963,6 +1012,7 @@ def main(
     split: str = "dev",
     num_tasks: int = 60,
     full_context: bool = False,
+    plan_schema_hint: bool = False,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -972,6 +1022,9 @@ def main(
         return
     if mode == "trace":
         print(trace_one_batch.remote())
+        return
+    if mode == "eval-trace":
+        print(trace_evaluation.remote(eval_dir))
         return
     if mode == "curve":
         print(summarize_curve.remote(run_dir=run_dir, arm=arm))
@@ -1069,6 +1122,7 @@ def main(
                 deterministic_rollout=deterministic_rollout,
                 rollout_seed=rollout_seed,
                 full_context=full_context,
+                plan_schema_hint=plan_schema_hint,
             )
         )
     else:

@@ -164,6 +164,13 @@ results on both seed 17 and seed 23. KL `0.05` scores 32/60 on seed 17 but its
 direct advantage over no KL is not significant and reverses on seed 23, so KL
 `0` remains the default. Every arm remains 0/20 on ordered-plan; the next gate
 is a 4096-token no-compaction learnability control.
+That [full-context learnability control](reports/modal_full_context_learnability_20260719.md)
+scores 40/60: early-fact and latest-update are both 20/20, with zero
+compactions and zero truncations, but ordered-plan remains 0/20. Trace analysis
+shows a grammar failure: all plan responses invent an `audit_records` array
+instead of the required `{"plan":"a>b>c"}` string. The repository therefore
+keeps the default prompt unchanged and adds a versioned, non-leaking plan-schema
+hint as the next calibration gate before grammar SFT or more sparse-reward RL.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -254,6 +261,7 @@ reports/modal_controlled_kl_replication_20260719.md common-random-number KL resu
 reports/modal_deterministic_no_kl_replication_20260719.md same-seed robustness result
 reports/modal_deterministic_training_validation_20260719.md exact optimizer repeat gate
 reports/modal_deterministic_seed17_kl_replication_20260719.md eight-update second-seed gate
+reports/modal_full_context_learnability_20260719.md no-compaction grammar gate
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```

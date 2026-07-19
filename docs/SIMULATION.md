@@ -160,3 +160,10 @@ Operational guardrails:
 The main causal result is credible only if full CompactionRL beats both
 inference-only compaction and frozen-summary training while the long-context
 control confirms that the underlying task is learnable.
+
+The implemented Qwen2.5-0.5B control scores 40/60 with no compaction: both
+scalar-state families are 20/20, while ordered-plan is 0/20 because the model
+uses the wrong JSON schema. See
+[`reports/modal_full_context_learnability_20260719.md`](../reports/modal_full_context_learnability_20260719.md).
+The next calibration supplies only the plan representation
+`{"plan":"FIRST>SECOND>THIRD"}`; it does not expose milestone values.

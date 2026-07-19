@@ -146,6 +146,17 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertIn("Do not use a placeholder", terminal)
         self.assertNotIn("123456", terminal)
 
+    def test_plan_schema_hint_is_explicit_without_leaking_answer(self) -> None:
+        terminal = action_instruction(
+            "END. Return the requested JSON object now.",
+            {"plan": "prepare-11111>migrate-22222>verify-33333"},
+            plan_schema_hint=True,
+        )
+        self.assertIn('{"plan":"FIRST>SECOND>THIRD"}', terminal)
+        self.assertIn("exact milestone tokens in observed order", terminal)
+        self.assertIn("Do not output audit_records", terminal)
+        self.assertNotIn("prepare-11111", terminal)
+
     def test_observation_is_a_fresh_chat_turn(self) -> None:
         turn = format_observation_turn("Audit record", {"access_code": "123456"})
         self.assertTrue(turn.startswith("<|im_end|>\n<|im_start|>user\n"))
