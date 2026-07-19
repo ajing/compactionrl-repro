@@ -817,6 +817,45 @@ def summarize_value(run_dir: str = "", critic_only_steps: int = 50) -> dict:
         return json.load(handle)
 
 
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def compare_rollout_streams(base_run_dir: str, candidate_run_dir: str) -> dict:
+    """Verify that a checkpoint-resume ablation used the same sampled tasks."""
+    import json
+    import os
+    import subprocess
+
+    run_dirs = [os.path.normpath(path) for path in (base_run_dir, candidate_run_dir)]
+    if any(not path.startswith("/results/runs/") for path in run_dirs):
+        raise ValueError("both rollout comparison paths must be under /results/runs")
+    output_path = f"{run_dirs[1]}/rollout_stream_comparison.json"
+    environment = {
+        **os.environ,
+        "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+    }
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/compare_rollout_streams.py",
+            "--base-rollout-glob",
+            f"{run_dirs[0]}/checkpoints/rollout_*.pt",
+            "--candidate-rollout-glob",
+            f"{run_dirs[1]}/checkpoints/rollout_*.pt",
+            "--output",
+            output_path,
+        ],
+        text=True,
+        env=environment,
+    )
+    results.commit()
+    if not os.path.exists(output_path):
+        raise RuntimeError("rollout stream comparison produced no report")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    if completed.returncode != 0 or not payload.get("all_task_streams_match"):
+        raise RuntimeError(f"rollout task streams differ; inspect {output_path}")
+    return payload
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "inspect",
@@ -826,6 +865,7 @@ def main(
     num_rollout: int = 1,
     critic_only_steps: int = 50,
     run_dir: str = "",
+    base_run_dir: str = "",
     resume_run_dir: str = "",
     max_tokens_per_gpu: int = 4096,
     actor_lr: float = 2.0e-6,
@@ -853,6 +893,9 @@ def main(
                 critic_only_steps=critic_only_steps,
             )
         )
+        return
+    if mode == "compare-streams":
+        print(compare_rollout_streams.remote(base_run_dir, run_dir))
         return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
