@@ -171,6 +171,11 @@ shows a grammar failure: all plan responses invent an `audit_records` array
 instead of the required `{"plan":"a>b>c"}` string. The repository therefore
 keeps the default prompt unchanged and adds a versioned, non-leaking plan-schema
 hint as the next calibration gate before grammar SFT or more sparse-reward RL.
+The first [schema-hint calibration](reports/modal_plan_schema_hint_20260719.md)
+keeps ordered-plan at 0/20. It eliminates invalid commands, but the model emits
+placeholder ordinals or distractor records instead of the three milestone
+tokens. A fixed fake-value demonstration is the final prompt-only gate; failure
+there routes to a small grammar SFT rather than a compacted RL comparison.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -262,6 +267,7 @@ reports/modal_deterministic_no_kl_replication_20260719.md same-seed robustness r
 reports/modal_deterministic_training_validation_20260719.md exact optimizer repeat gate
 reports/modal_deterministic_seed17_kl_replication_20260719.md eight-update second-seed gate
 reports/modal_full_context_learnability_20260719.md no-compaction grammar gate
+reports/modal_plan_schema_hint_20260719.md non-leaking plan-schema calibration
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```

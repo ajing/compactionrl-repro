@@ -1,0 +1,12 @@
+{
+  "categories": {
+    "audit_record_content": 6,
+    "literal_1_2_3": 10,
+    "literal_FIRST": 4
+  },
+  "correct_plan_values": 0,
+  "interpretation": "The schema hint fixes command validity but not milestone extraction. The model either copies placeholders, emits ordinal numbers, or selects distractor audit text despite seeing all three milestones.",
+  "ordered_plan_tasks": 20,
+  "schema_version": 1,
+  "valid_json_with_plan_key": 20
+}

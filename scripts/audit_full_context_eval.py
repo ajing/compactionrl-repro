@@ -37,7 +37,11 @@ def audit_full_context(
         checks,
         "no_compaction_config_recorded",
         str(manifest.get("compaction_config_path", "")).endswith(
-            ("/compactionrl_full_context.yaml", "/compactionrl_full_context_plan_schema.yaml")
+            (
+                "/compactionrl_full_context.yaml",
+                "/compactionrl_full_context_plan_schema.yaml",
+                "/compactionrl_full_context_plan_example.yaml",
+            )
         ),
         manifest.get("compaction_config_path"),
     )

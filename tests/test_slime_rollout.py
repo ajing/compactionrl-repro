@@ -157,6 +157,16 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertIn("Do not output audit_records", terminal)
         self.assertNotIn("prepare-11111", terminal)
 
+    def test_plan_example_hint_uses_only_fixed_fake_values(self) -> None:
+        terminal = action_instruction(
+            "END. Return the requested JSON object now.",
+            {"plan": "prepare-11111>migrate-22222>verify-33333"},
+            plan_example_hint=True,
+        )
+        self.assertIn("prepare-12345>migrate-23456>verify-34567", terminal)
+        self.assertIn("actual milestone values observed in this task", terminal)
+        self.assertNotIn("prepare-11111", terminal)
+
     def test_observation_is_a_fresh_chat_turn(self) -> None:
         turn = format_observation_turn("Audit record", {"access_code": "123456"})
         self.assertTrue(turn.startswith("<|im_end|>\n<|im_start|>user\n"))

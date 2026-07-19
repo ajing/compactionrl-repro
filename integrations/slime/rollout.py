@@ -290,10 +290,20 @@ def action_instruction(
     answer: dict[str, Any],
     *,
     plan_schema_hint: bool = False,
+    plan_example_hint: bool = False,
 ) -> str:
     """Return protocol scaffolding without leaking the remembered answer."""
     if observation.startswith("END."):
         keys = ", ".join(json.dumps(key) for key in answer)
+        if plan_example_hint and set(answer) == {"plan"}:
+            return (
+                "Copy only the three tagged milestone values, in order. Example: if "
+                "milestone 1 is prepare-12345, milestone 2 is migrate-23456, and "
+                "milestone 3 is verify-34567, reply exactly "
+                "{\"plan\":\"prepare-12345>migrate-23456>verify-34567\"}. "
+                "Now do the same with the actual milestone values observed in this task. "
+                "Return one minified JSON object with only the plan key."
+            )
         if plan_schema_hint and set(answer) == {"plan"}:
             return (
                 'Reply with exactly one minified JSON object in this schema: '
@@ -314,12 +324,14 @@ def format_observation_turn(
     answer: dict[str, Any],
     *,
     plan_schema_hint: bool = False,
+    plan_example_hint: bool = False,
 ) -> str:
     """Close the Qwen assistant turn and open a fresh user/assistant turn."""
     instruction = action_instruction(
         observation,
         answer,
         plan_schema_hint=plan_schema_hint,
+        plan_example_hint=plan_example_hint,
     )
     return (
         "<|im_end|>\n<|im_start|>user\n"
@@ -351,11 +363,13 @@ def _append_observation(
     answer: dict[str, Any],
     *,
     plan_schema_hint: bool = False,
+    plan_example_hint: bool = False,
 ) -> list[int]:
     text = format_observation_turn(
         observation,
         answer,
         plan_schema_hint=plan_schema_hint,
+        plan_example_hint=plan_example_hint,
     )
     tokens = _encode_text(tokenizer, text)
     segment.append_response_tokens(
@@ -401,6 +415,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
     summary_cap = int(args.compactionrl_summary_max_new_tokens)
     train_summaries = bool(getattr(args, "compactionrl_train_summaries", True))
     plan_schema_hint = bool(getattr(args, "compactionrl_plan_schema_hint", False))
+    plan_example_hint = bool(getattr(args, "compactionrl_plan_example_hint", False))
 
     if not 0 < trigger_threshold < context_budget:
         raise ValueError("CompactionRL trigger threshold must be inside the context budget")
@@ -488,6 +503,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
             result.observation,
             environment.answer,
             plan_schema_hint=plan_schema_hint,
+            plan_example_hint=plan_example_hint,
         )
         atomic_steps.append(list(action_tokens) + observation_tokens)
         if result.done:

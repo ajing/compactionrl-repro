@@ -410,6 +410,12 @@ This localizes the remaining failure to output schema/grammar before CompactRL
 credit assignment. A versioned plan-schema hint states the representation but
 not the milestone values; the default reproduction prompt remains unchanged.
 
+That minimal schema hint removes invalid commands but leaves ordered-plan at
+0/20. All outputs now use valid JSON with a `plan` key; ten say `1,2,3`, four
+copy `FIRST`, and six select audit-record text. The next bounded calibration is
+a single fake-value demonstration of milestone extraction. If it fails, use a
+small grammar SFT and keep summary generation out of the supervised targets.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).

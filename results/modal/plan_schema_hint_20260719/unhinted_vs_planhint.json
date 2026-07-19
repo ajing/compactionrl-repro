@@ -1,0 +1,72 @@
+{
+  "base_checkpoint_run_id": "base_qwen25_05b_instruct",
+  "by_task_type": {
+    "early_fact": {
+      "improved": 0,
+      "regressed": 0,
+      "unchanged_correct": 20,
+      "unchanged_incorrect": 0
+    },
+    "latest_update": {
+      "improved": 0,
+      "regressed": 0,
+      "unchanged_correct": 20,
+      "unchanged_incorrect": 0
+    },
+    "ordered_plan": {
+      "improved": 0,
+      "regressed": 0,
+      "unchanged_correct": 0,
+      "unchanged_incorrect": 20
+    }
+  },
+  "candidate_checkpoint_run_id": "base_qwen25_05b_instruct",
+  "improved_task_ids": [],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": null,
+      "candidate": null,
+      "delta": null
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.6666666666666666,
+      "candidate": 0.6666666666666666,
+      "delta": 0.0
+    },
+    "invalid_command_rate": {
+      "base": 0.3059649122807018,
+      "candidate": 0.0,
+      "delta": -0.3059649122807018
+    },
+    "mean_compactions": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "mean_summary_tokens": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    }
+  },
+  "paired_exact_match": {
+    "improved": 0,
+    "mcnemar_exact_two_sided_p": 1.0,
+    "regressed": 0,
+    "unchanged_correct": 40,
+    "unchanged_incorrect": 20
+  },
+  "regressed_task_ids": [],
+  "schema_version": 1,
+  "tasks": 60
+}

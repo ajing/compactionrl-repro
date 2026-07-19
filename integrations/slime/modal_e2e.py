@@ -236,6 +236,8 @@ def evaluate_checkpoint(
     rollout_seed: int = 42,
     full_context: bool = False,
     plan_schema_hint: bool = False,
+    plan_example_hint: bool = False,
+    task_type: str = "",
 ) -> dict:
     """Run deterministic held-out evaluation from a Megatron actor checkpoint."""
     import hashlib
@@ -254,6 +256,10 @@ def evaluate_checkpoint(
         raise ValueError("num_tasks must be in [1, 60]")
     if rollout_seed < 0:
         raise ValueError("rollout_seed must be non-negative")
+    if plan_schema_hint and plan_example_hint:
+        raise ValueError("select at most one plan hint profile")
+    if task_type not in {"", "early_fact", "latest_update", "ordered_plan"}:
+        raise ValueError(f"unknown task_type filter: {task_type!r}")
     if checkpoint_run_dir:
         checkpoint_run_dir = os.path.normpath(checkpoint_run_dir)
         if not checkpoint_run_dir.startswith("/results/runs/"):
@@ -269,6 +275,10 @@ def evaluate_checkpoint(
     evaluation_profile = "fullctx4096" if full_context else "compacted1024x4"
     if plan_schema_hint:
         evaluation_profile += "_planhint"
+    elif plan_example_hint:
+        evaluation_profile += "_planexample"
+    if task_type:
+        evaluation_profile += f"_{task_type}"
     eval_id = (
         f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_"
         f"{evaluation_profile}_{split}_n{num_tasks}"
@@ -278,6 +288,8 @@ def evaluate_checkpoint(
 
     source_data = Path(f"/workspace/compactionrl-repro/data/synthetic/{split}.jsonl")
     rows = [json.loads(line) for line in source_data.read_text(encoding="utf-8").splitlines()]
+    if task_type:
+        rows = [row for row in rows if row["metadata"]["task_type"] == task_type]
     rows = rows[:num_tasks]
     if len(rows) != num_tasks:
         raise ValueError(f"requested {num_tasks} tasks, but {source_data} only has {len(rows)}")
@@ -290,12 +302,22 @@ def evaluate_checkpoint(
         config_path = (
             "/workspace/compactionrl-repro/integrations/slime/"
             + (
-                "compactionrl_full_context_plan_schema.yaml"
-                if plan_schema_hint
-                else "compactionrl_full_context.yaml"
+                "compactionrl_full_context_plan_example.yaml"
+                if plan_example_hint
+                else (
+                    "compactionrl_full_context_plan_schema.yaml"
+                    if plan_schema_hint
+                    else "compactionrl_full_context.yaml"
+                )
             )
         )
         eval_max_context_len = 4096
+    elif plan_example_hint:
+        config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example.yaml"
+        )
+        eval_max_context_len = 1024
     elif plan_schema_hint:
         config_path = (
             "/workspace/compactionrl-repro/integrations/slime/"
@@ -346,6 +368,8 @@ def evaluate_checkpoint(
         "deterministic_rollout": deterministic_rollout,
         "full_context": full_context,
         "plan_schema_hint": plan_schema_hint,
+        "plan_example_hint": plan_example_hint,
+        "task_type_filter": task_type or None,
         "evaluation_profile": evaluation_profile,
         "eval_max_context_len": eval_max_context_len,
         "compaction_config_path": config_path,
@@ -424,6 +448,8 @@ def evaluate_checkpoint(
         "deterministic_rollout": deterministic_rollout,
         "full_context": full_context,
         "plan_schema_hint": plan_schema_hint,
+        "plan_example_hint": plan_example_hint,
+        "task_type_filter": task_type or None,
         "evaluation_profile": evaluation_profile,
         "eval_max_context_len": eval_max_context_len,
         "checkpoint_run_id": checkpoint_run_id,
@@ -1013,6 +1039,8 @@ def main(
     num_tasks: int = 60,
     full_context: bool = False,
     plan_schema_hint: bool = False,
+    plan_example_hint: bool = False,
+    task_type: str = "",
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -1123,6 +1151,8 @@ def main(
                 rollout_seed=rollout_seed,
                 full_context=full_context,
                 plan_schema_hint=plan_schema_hint,
+                plan_example_hint=plan_example_hint,
+                task_type=task_type,
             )
         )
     else:
