@@ -12,8 +12,10 @@ def fixtures():
         "shared_training": {
             "critic_only_updates": 2,
             "total_updates": 4,
+            "actor_phase_batches": 2,
             "rollout_batch_size": 2,
         },
+        "seed_pairs": [{"order": 1, "training_seed": 1, "rollout_seed": 2}],
         "training_gate_per_arm": {
             "minimum_reward_bearing_actor_batches": 2,
             "minimum_actor_optimizer_updates": 2,
@@ -143,6 +145,14 @@ class Phase4PairAuditTests(unittest.TestCase):
         report = audit_pair(*items)
         self.assertFalse(report["passed"])
         self.assertIn("pair:both:matched_logical_task_streams", report["failed_checks"])
+
+    def test_unregistered_seed_pair_fails(self) -> None:
+        items = list(fixtures())
+        items[0] = copy.deepcopy(items[0])
+        items[0]["seed_pairs"][0]["training_seed"] = 99
+        report = audit_pair(*items)
+        self.assertFalse(report["passed"])
+        self.assertIn("pair:both:preregistered_seed_pair", report["failed_checks"])
 
 
 if __name__ == "__main__":

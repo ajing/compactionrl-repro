@@ -92,6 +92,25 @@ def audit_pair(
         if no_kl_manifest.get(field) != kl_manifest.get(field)
     }
     check("pair", "both", "matched_run_manifests", not mismatches, mismatches, {})
+    matching_seed_pairs = [
+        pair
+        for pair in protocol["seed_pairs"]
+        if int(pair["training_seed"]) == int(no_kl_manifest.get("seed", -1))
+        and int(pair["rollout_seed"])
+        == int(no_kl_manifest.get("rollout_seed", -1))
+    ]
+    check(
+        "pair",
+        "both",
+        "preregistered_seed_pair",
+        len(matching_seed_pairs) == 1,
+        {
+            "training_seed": no_kl_manifest.get("seed"),
+            "rollout_seed": no_kl_manifest.get("rollout_seed"),
+            "matching_orders": [pair.get("order") for pair in matching_seed_pairs],
+        },
+        {"exactly_one_match_in_protocol": True},
+    )
     expected_updates = int(protocol["shared_training"]["total_updates"])
     expected_tasks = expected_updates * int(
         protocol["shared_training"]["rollout_batch_size"]
@@ -143,6 +162,12 @@ def audit_pair(
     }
     for arm, observed in observations.items():
         for key, comparator, required in (
+            (
+                "actor_phase_batches",
+                lambda value: value
+                == int(protocol["shared_training"]["actor_phase_batches"]),
+                {"exact": protocol["shared_training"]["actor_phase_batches"]},
+            ),
             (
                 "reward_bearing_actor_batches",
                 lambda value: value
