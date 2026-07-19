@@ -84,6 +84,23 @@ extends a sequence of invented `prepare-*` values. This matches the observed
 28.5-token increase and points to high-variance summary-policy drift rather
 than an execution grammar failure.
 
+The reusable `scripts/analyze_summary_quality.py` audit quantifies the trace
+shift across the same 31 summary segments:
+
+| summary metric | SFT baseline | phase-2 update 12 |
+| --- | ---: | ---: |
+| trace response tokens | 52.03 | 70.42 |
+| micro milestone recall | 56.10% | 54.88% |
+| all-seen milestones preserved | 45.16% | 32.26% |
+| invented plan-token summaries | 6.45% | 45.16% |
+| repeated plan-token summaries | 22.58% | 45.16% |
+| summaries containing a `next` line | 3.23% | 38.71% |
+
+For incorrect update-12 tasks, no summary preserves all milestones seen so far,
+and 52.38% contain invented plan tokens. Exact task reward alone therefore
+permits substantial summary-format drift at this short, high-variance horizon;
+these diagnostics should accompany accuracy in every follow-up.
+
 ## Decision
 
 Do not scale this exact setting. Run a controlled 20-rollout pilot from the
