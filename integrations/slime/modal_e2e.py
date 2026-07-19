@@ -1234,24 +1234,28 @@ def trace_evaluation(eval_dir: str) -> dict:
     if not eval_dir.startswith("/results/evaluations/"):
         raise ValueError(f"eval_dir must be under /results/evaluations: {eval_dir!r}")
     output_path = f"{eval_dir}/eval_trace.json"
+    trace_log_path = f"{eval_dir}/eval_trace.log"
     quality_path = f"{eval_dir}/summary_quality.json"
     quality_log_path = f"{eval_dir}/summary_quality.log"
     environment = {
         **os.environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
     }
-    completed = subprocess.run(
-        [
-            NATIVE_PYTHON,
-            "/workspace/compactionrl-repro/scripts/export_rollout_trace.py",
-            "--rollout-dump",
-            f"{eval_dir}/rollout_eval_0.pt",
-            "--output",
-            output_path,
-        ],
-        text=True,
-        env=environment,
-    )
+    with open(trace_log_path, "w", encoding="utf-8") as trace_log:
+        completed = subprocess.run(
+            [
+                NATIVE_PYTHON,
+                "/workspace/compactionrl-repro/scripts/export_rollout_trace.py",
+                "--rollout-dump",
+                f"{eval_dir}/rollout_eval_0.pt",
+                "--output",
+                output_path,
+            ],
+            text=True,
+            stdout=trace_log,
+            stderr=subprocess.STDOUT,
+            env=environment,
+        )
     if completed.returncode != 0 or not os.path.exists(output_path):
         results.commit()
         raise RuntimeError("evaluation trace export failed")

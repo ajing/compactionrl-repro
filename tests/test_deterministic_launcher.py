@@ -199,6 +199,7 @@ class DeterministicLauncherTests(unittest.TestCase):
             modal_runner,
         )
         self.assertIn('stdout=quality_log', modal_runner)
+        self.assertIn('stdout=trace_log', modal_runner)
         self.assertIn('"micro_milestone_recall": quality[', modal_runner)
 
     def test_warmstarted_critic_head_is_zero_initialized(self) -> None:
