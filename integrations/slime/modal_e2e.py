@@ -233,7 +233,7 @@ def run_plan_grammar_sft(
             "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/plan_grammar_sft.jsonl",
             "NUM_EPOCH": str(num_epoch),
             "BATCH_SIZE": str(batch_size),
-            "MAX_TOKENS_PER_GPU": "8192",
+            "MAX_TOKENS_PER_GPU": "2048",
             "SFT_LR": str(learning_rate),
             "SAVE_INTERVAL": str(80 // batch_size),
             "SEED": str(seed),

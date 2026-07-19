@@ -12,7 +12,7 @@ REPRO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/plan_grammar_sft.jsonl}"
 NUM_EPOCH="${NUM_EPOCH:-3}"
 BATCH_SIZE="${BATCH_SIZE:-8}"
-MAX_TOKENS_PER_GPU="${MAX_TOKENS_PER_GPU:-8192}"
+MAX_TOKENS_PER_GPU="${MAX_TOKENS_PER_GPU:-2048}"
 SFT_LR="${SFT_LR:-1e-5}"
 SAVE_INTERVAL="${SAVE_INTERVAL:-10}"
 SEED="${SEED:-23}"
@@ -82,6 +82,9 @@ PARALLEL_ARGS=(
   --sequence-parallel
   --use-dynamic-batch-size
   --max-tokens-per-gpu "${MAX_TOKENS_PER_GPU}"
+  --recompute-granularity full
+  --recompute-method uniform
+  --recompute-num-layers 1
 )
 
 MISC_ARGS=(
@@ -104,7 +107,7 @@ export PYTHONUNBUFFERED=1
 
 RUNTIME_ENV_JSON="$(
   SLIME_ROOT="${SLIME_ROOT}" MEGATRON_ROOT="${MEGATRON_ROOT}" DETERMINISTIC_TRAINING="${DETERMINISTIC_TRAINING}" \
-  "${PYTHON_BIN}" -c 'import json, os; env={"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"]]), "CUDA_DEVICE_MAX_CONNECTIONS": "1", "NCCL_NVLS_ENABLE": "0"}; env.update({"NCCL_ALGO": "Ring", "NVTE_ALLOW_NONDETERMINISTIC_ALGO": "0", "CUBLAS_WORKSPACE_CONFIG": ":4096:8"}) if os.environ["DETERMINISTIC_TRAINING"] == "1" else None; print(json.dumps({"env_vars": env}))'
+  "${PYTHON_BIN}" -c 'import json, os; env={"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"]]), "CUDA_DEVICE_MAX_CONNECTIONS": "1", "NCCL_NVLS_ENABLE": "0", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}; env.update({"NCCL_ALGO": "Ring", "NVTE_ALLOW_NONDETERMINISTIC_ALGO": "0", "CUBLAS_WORKSPACE_CONFIG": ":4096:8"}) if os.environ["DETERMINISTIC_TRAINING"] == "1" else None; print(json.dumps({"env_vars": env}))'
 )"
 
 "${RAY_BIN}" job submit --address="http://${MASTER_ADDR_VALUE}:8265" \

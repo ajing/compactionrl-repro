@@ -48,6 +48,17 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("compactionrl_context_budget: 4096", config)
         self.assertIn("compactionrl_max_compactions: 0", config)
 
+    def test_grammar_sft_uses_memory_safe_terminal_only_recipe(self) -> None:
+        launcher = (
+            ROOT / "integrations" / "slime" / "run_qwen25_05b_sft.sh"
+        ).read_text(encoding="utf-8")
+        self.assertIn("slime.rollout.sft_rollout.generate_rollout", launcher)
+        self.assertIn("--loss-type sft_loss", launcher)
+        self.assertIn("--loss-mask-type qwen", launcher)
+        self.assertIn("MAX_TOKENS_PER_GPU:-2048", launcher)
+        self.assertIn("--recompute-granularity full", launcher)
+        self.assertIn("PYTORCH_CUDA_ALLOC_CONF", launcher)
+
 
 if __name__ == "__main__":
     unittest.main()
