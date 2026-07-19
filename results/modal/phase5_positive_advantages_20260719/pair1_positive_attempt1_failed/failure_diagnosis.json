@@ -4,8 +4,8 @@
   "remote_run_dir": "/results/runs/20260719T133032Z_da4441ae4ce2_full_planphase5positive_s97",
   "source_commit": "da4441ae4ce210222ec7bee57a0f06c60e817668",
   "exception": "ValueError: CompactionRL compact siblings disagree on raw reward sign",
-  "observed_contract": "Actor-side raw_reward can have mixed positive and zero signs inside one logical compact trajectory.",
-  "root_cause": "The phase-5 helper incorrectly required every compact sibling to repeat the same raw-reward sign.",
-  "resolution": "Classify a logical trajectory by whether any of its sample-aligned raw rewards is positive, then broadcast that actor-only mask after complete GAE and return computation. Critic targets and masks remain unchanged.",
+  "observed_contract": "Actor-side raw_reward had mixed positive and zero signs inside logical compact trajectories even though the saved rollout siblings shared one terminal task reward.",
+  "root_cause": "Pinned slime reorders rollout_ids and rewards by the DP partition but transports raw_reward in its original pre-partition order, so trajectory-level grouping sees misaligned raw rewards.",
+  "resolution": "Patch pinned slime to partition raw_reward alongside rollout_ids, classify each logical trajectory from its aligned group aggregate, and audit the actor flag against the saved rollout reward before accepting numerical parity. Critic targets and masks remain unchanged.",
   "scientific_disposition": "Discard this attempt as a zero-actor-update integration failure and rerun the preregistered pair-1 candidate with the same train and rollout seeds."
 }

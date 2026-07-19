@@ -327,6 +327,32 @@ class SlimeE2EAuditTests(unittest.TestCase):
             "cross_trajectory_gae_numerical_parity", report["failed_checks"]
         )
 
+    def test_positive_trajectory_actor_mask_detects_raw_reward_reordering(self) -> None:
+        rollout_dump, train_dump = positive_trajectory_actor_mask_payloads()
+        # Move the only positive raw reward from the saved positive logical
+        # rollout into the saved zero-reward rollout. This is the failure mode
+        # produced when upstream partitions rollout_ids but not raw_reward.
+        train_dump["rollout_data"]["raw_reward"] = [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+        ]
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            actor_positive_reward_advantages_only=True,
+        )
+        self.assertFalse(report["passed"])
+        self.assertIn(
+            "raw_reward_aligned_with_saved_logical_trajectory",
+            report["failed_checks"],
+        )
+
     def test_summary_loss_masked_arm_keeps_summary_value_target(self) -> None:
         rollout_dump, train_dump = fixture_payloads()
         rollout_dump["samples"][1]["loss_mask"] = [0, 0]

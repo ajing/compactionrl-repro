@@ -352,6 +352,7 @@ def audit_payloads(
     audited_groups = 0
     actor_masked_groups = 0
     actor_enabled_groups = 0
+    actor_reward_alignment_errors: list[str] = []
     if not missing:
         rollout_ids = rollout_data["rollout_ids"]
         sample_indices = rollout_data["sample_indices"]
@@ -385,10 +386,9 @@ def audit_payloads(
                             continue
                         group_raw_rewards.append(raw_reward[0])
                     if len(group_raw_rewards) == len(positions):
-                        # Live slime uses sparse terminal raw rewards: zero on
-                        # earlier compact siblings and the verifier reward on
-                        # the terminal sibling.  Aggregate before deciding the
-                        # logical-trajectory actor mask.
+                        # Aggregate before deciding the logical-trajectory
+                        # actor mask. This supports both repeated and sparse
+                        # terminal raw-reward transports.
                         actor_advantages_enabled = any(
                             reward > 0 for reward in group_raw_rewards
                         )
@@ -398,6 +398,7 @@ def audit_payloads(
                             actor_masked_groups += 1
                 signals = []
                 prepared = []
+                joined_rollout_rewards = []
                 for position in positions:
                     policy_mask = [
                         bool(value)
@@ -434,6 +435,14 @@ def audit_payloads(
                             f"sample {sample_index} cannot be joined to rollout segment metadata"
                         )
                         continue
+                    if actor_positive_reward_advantages_only:
+                        joined_reward = _vector(rollout_sample.get("reward"))
+                        if len(joined_reward) != 1:
+                            actor_reward_alignment_errors.append(
+                                f"sample {sample_index} does not have one scalar rollout reward"
+                            )
+                        else:
+                            joined_rollout_rewards.append(joined_reward[0])
                     value_mask = (
                         [True] * len(policy_mask)
                         if kind == "summary" and not train_summaries
@@ -463,6 +472,19 @@ def audit_payloads(
                     )
                 if len(signals) != len(positions):
                     continue
+                if (
+                    actor_positive_reward_advantages_only
+                    and len(joined_rollout_rewards) == len(positions)
+                ):
+                    rollout_reward_enabled = any(
+                        reward > 0 for reward in joined_rollout_rewards
+                    )
+                    if rollout_reward_enabled != actor_advantages_enabled:
+                        actor_reward_alignment_errors.append(
+                            f"rollout {rollout_ids[positions[0]]} raw-reward actor flag "
+                            f"{actor_advantages_enabled} disagrees with saved rollout reward "
+                            f"flag {rollout_reward_enabled}"
+                        )
                 estimates = (
                     cross_trajectory_gae(
                         signals,
@@ -522,6 +544,12 @@ def audit_payloads(
         },
     )
     if actor_positive_reward_advantages_only:
+        _check(
+            checks,
+            "raw_reward_aligned_with_saved_logical_trajectory",
+            not actor_reward_alignment_errors,
+            {"errors": actor_reward_alignment_errors[:20]},
+        )
         _check(
             checks,
             "zero_reward_actor_advantages_masked_after_gae",

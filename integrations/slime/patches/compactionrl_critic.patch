@@ -78,3 +78,24 @@ index c82f728..abc4189 100644
 +            output_layer.weight.data.normal_(mean=0.0, std=init_method_std)
          if output_layer.bias is not None:
              output_layer.bias.data.zero_()
+diff --git a/slime/ray/rollout.py b/slime/ray/rollout.py
+index 9d9f7f2..7b7a8e1 100644
+--- a/slime/ray/rollout.py
++++ b/slime/ray/rollout.py
+@@ -841,6 +841,7 @@ class RolloutManager:
+                 "multimodal_train_inputs",
+                 "response_lengths",
+                 "rewards",
++                "raw_reward",
+                 "truncated",
+                 "loss_masks",
+                 "round_number",
+@@ -859,7 +860,7 @@ class RolloutManager:
+                     continue
+                 rollout_data[key] = [data[key][j] for j in partition]
+             # keys that need to be splited at train side
+-            for key in ["raw_reward", "total_lengths"]:
++            for key in ["total_lengths"]:
+                 if key not in data:
+                     continue
+                 rollout_data[key] = data[key]

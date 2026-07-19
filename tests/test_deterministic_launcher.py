@@ -196,6 +196,11 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("compactionrl_actor_requires_positive_reward: true", config)
         self.assertNotIn("compactionrl_actor_requires_positive_reward", original_config)
         self.assertIn("actor_batch_has_positive_raw_reward", patch)
+        self.assertIn('+                "raw_reward",', patch)
+        self.assertIn(
+            '-            for key in ["raw_reward", "total_lengths"]:', patch
+        )
+        self.assertIn('+            for key in ["total_lengths"]:', patch)
         self.assertIn("if actor_phase_enabled:", patch)
         self.assertIn(
             'getattr(args, "compactionrl_actor_requires_positive_reward", False)',
