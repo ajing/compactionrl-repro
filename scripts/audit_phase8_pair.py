@@ -3,7 +3,10 @@
 
 from __future__ import annotations
 
-from scripts.audit_phase7_pair import main
+try:
+    from scripts.audit_phase7_pair import main
+except ModuleNotFoundError:  # Support `python scripts/audit_phase8_pair.py`.
+    from audit_phase7_pair import main
 
 
 if __name__ == "__main__":

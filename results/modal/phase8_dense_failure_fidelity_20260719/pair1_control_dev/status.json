@@ -1,0 +1,23 @@
+{
+  "arm": "full",
+  "checkpoint_iteration": 35,
+  "checkpoint_run_id": "20260719T221144Z_0eb02258b08f_full_planphase8gated_s163_iter0000035",
+  "completed_at": "2026-07-19T23:18:58.899036+00:00",
+  "dataset_name": "synthetic_phase8",
+  "deterministic_rollout": true,
+  "elapsed_seconds": 239.626093881,
+  "eval_dir": "/results/evaluations/20260719T231457Z_eb6b859b8040_full_ckptc6bf6e46b8_compacted1024x4_planexample_ordered_plan_synthetic_phase8_iter0000035_dev_n60",
+  "eval_id": "20260719T231457Z_eb6b859b8040_full_ckptc6bf6e46b8_compacted1024x4_planexample_ordered_plan_synthetic_phase8_iter0000035_dev_n60",
+  "eval_max_context_len": 1024,
+  "evaluation_profile": "compacted1024x4_planexample_ordered_plan_synthetic_phase8_iter0000035",
+  "full_context": false,
+  "num_tasks": 60,
+  "passed": true,
+  "plan_example_hint": true,
+  "plan_schema_hint": false,
+  "returncode": 0,
+  "rollout_seed": 42,
+  "split": "dev",
+  "summary_returncode": 0,
+  "task_type_filter": "ordered_plan"
+}

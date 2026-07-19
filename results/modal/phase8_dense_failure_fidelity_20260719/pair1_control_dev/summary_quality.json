@@ -1,0 +1,2858 @@
+{
+  "all_seen_preserved_rate": 0.9325842696629213,
+  "by_outcome": {
+    "correct": {
+      "all_seen_preserved_rate": 1,
+      "invented_plan_token_rate": 0.08,
+      "mean_milestone_recall": 1.0,
+      "mean_response_tokens": 76.21333333333334,
+      "repeated_plan_token_rate": 0.7866666666666666,
+      "summaries": 75
+    },
+    "incorrect": {
+      "all_seen_preserved_rate": 0.5714285714285714,
+      "invented_plan_token_rate": 0.35714285714285715,
+      "mean_milestone_recall": 0.8095238095238095,
+      "mean_response_tokens": 100.57142857142857,
+      "repeated_plan_token_rate": 1,
+      "summaries": 14
+    }
+  },
+  "contains_next_line_rate": 0.24719101123595505,
+  "invented_plan_token_rate": 0.12359550561797752,
+  "logical_rollouts": 60,
+  "mean_response_tokens": 80.04494382022472,
+  "micro_milestone_recall": 0.9665271966527197,
+  "repeated_plan_token_rate": 0.8202247191011236,
+  "rows": [
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-74655",
+        "migrate-17144",
+        "verify-94219",
+        "prepare-74655"
+      ],
+      "preserved_milestones": [
+        "prepare-74655",
+        "migrate-17144",
+        "verify-94219"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-74655": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-74655",
+        "migrate-17144",
+        "verify-94219"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00077-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-92978",
+        "migrate-51270",
+        "prepare-92978",
+        "migrate-51270"
+      ],
+      "preserved_milestones": [
+        "prepare-92978",
+        "migrate-51270"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-51270": 2,
+        "prepare-92978": 2
+      },
+      "response_tokens": 55,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-92978",
+        "migrate-51270"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00089-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-92978",
+        "migrate-51270",
+        "verify-99733",
+        "prepare-92978",
+        "migrate-51270",
+        "verify-99733"
+      ],
+      "preserved_milestones": [
+        "prepare-92978",
+        "migrate-51270",
+        "verify-99733"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-51270": 2,
+        "prepare-92978": 2,
+        "verify-99733": 2
+      },
+      "response_tokens": 71,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-92978",
+        "migrate-51270",
+        "verify-99733"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00089-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-38081",
+        "migrate-54953",
+        "prepare-38081",
+        "migrate-54953",
+        "migrate-54953",
+        "prepare-38081",
+        "prepare-38081",
+        "migrate-54953"
+      ],
+      "preserved_milestones": [
+        "prepare-38081",
+        "migrate-54953"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-54953": 4,
+        "prepare-38081": 4
+      },
+      "response_tokens": 117,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-38081",
+        "migrate-54953"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00110-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "prepare-3"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "verify-88819",
+        "prepare-38081",
+        "verify-88819",
+        "migrate-54953",
+        "verify-88819",
+        "prepare-3"
+      ],
+      "preserved_milestones": [
+        "prepare-38081",
+        "migrate-54953",
+        "verify-88819"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "verify-88819": 3
+      },
+      "response_tokens": 82,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-38081",
+        "migrate-54953",
+        "verify-88819"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00110-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-26248",
+        "migrate-25761",
+        "prepare-26248",
+        "migrate-25761",
+        "migrate-25761",
+        "prepare-26248",
+        "migrate-25761"
+      ],
+      "preserved_milestones": [
+        "prepare-26248",
+        "migrate-25761"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-25761": 4,
+        "prepare-26248": 3
+      },
+      "response_tokens": 93,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-26248",
+        "migrate-25761"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00041-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "prepare-2624"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-26248",
+        "migrate-25761",
+        "verify-54661",
+        "verify-54661",
+        "prepare-26248",
+        "prepare-26248",
+        "migrate-25761",
+        "verify-54661",
+        "prepare-26248",
+        "verify-54661",
+        "migrate-25761",
+        "prepare-2624"
+      ],
+      "preserved_milestones": [
+        "prepare-26248",
+        "migrate-25761",
+        "verify-54661"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-25761": 3,
+        "prepare-26248": 4,
+        "verify-54661": 4
+      },
+      "response_tokens": 111,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-26248",
+        "migrate-25761",
+        "verify-54661"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00041-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-61939",
+        "migrate-78821",
+        "prepare-61939",
+        "migrate-78821",
+        "prepare-61939",
+        "migrate-78821",
+        "prepare-61939",
+        "migrate-78821"
+      ],
+      "preserved_milestones": [
+        "prepare-61939",
+        "migrate-78821"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-78821": 4,
+        "prepare-61939": 4
+      },
+      "response_tokens": 107,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-61939",
+        "migrate-78821"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00080-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "verify-78418",
+        "prepare-61939",
+        "verify-78418",
+        "migrate-78821",
+        "verify-78418",
+        "prepare-61939"
+      ],
+      "preserved_milestones": [
+        "prepare-61939",
+        "migrate-78821",
+        "verify-78418"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-61939": 2,
+        "verify-78418": 3
+      },
+      "response_tokens": 93,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-61939",
+        "migrate-78821",
+        "verify-78418"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00080-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-36482",
+        "migrate-83403",
+        "verify-25761",
+        "migrate-83403"
+      ],
+      "preserved_milestones": [
+        "prepare-36482",
+        "migrate-83403",
+        "verify-25761"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-83403": 2
+      },
+      "response_tokens": 67,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-36482",
+        "migrate-83403",
+        "verify-25761"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00008-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-56956",
+        "migrate-47844",
+        "verify-44755",
+        "prepare-56956"
+      ],
+      "preserved_milestones": [
+        "prepare-56956",
+        "migrate-47844",
+        "verify-44755"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-56956": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-56956",
+        "migrate-47844",
+        "verify-44755"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00020-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "prepare-23"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-23387",
+        "migrate-79222",
+        "verify-20052",
+        "prepare-23387",
+        "prepare-23"
+      ],
+      "preserved_milestones": [
+        "prepare-23387",
+        "migrate-79222",
+        "verify-20052"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-23387": 2
+      },
+      "response_tokens": 67,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-23387",
+        "migrate-79222",
+        "verify-20052"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00044-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-14354",
+        "migrate-74695",
+        "prepare-14354",
+        "migrate-74695",
+        "prepare-14354"
+      ],
+      "preserved_milestones": [
+        "prepare-14354",
+        "migrate-74695"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-74695": 2,
+        "prepare-14354": 3
+      },
+      "response_tokens": 119,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-14354",
+        "migrate-74695"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00143-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "prepare-143"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-14354",
+        "migrate-74695",
+        "verify-36953",
+        "prepare-14354",
+        "migrate-74695",
+        "verify-36953",
+        "prepare-143"
+      ],
+      "preserved_milestones": [
+        "prepare-14354",
+        "migrate-74695",
+        "verify-36953"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-74695": 2,
+        "prepare-14354": 2,
+        "verify-36953": 2
+      },
+      "response_tokens": 80,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-14354",
+        "migrate-74695",
+        "verify-36953"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00143-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-60483",
+        "migrate-44623",
+        "prepare-60483",
+        "migrate-44623",
+        "prepare-60483",
+        "migrate-44623",
+        "prepare-60483",
+        "migrate-44623",
+        "prepare-60483",
+        "migrate-44623"
+      ],
+      "preserved_milestones": [
+        "prepare-60483",
+        "migrate-44623"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-44623": 5,
+        "prepare-60483": 5
+      },
+      "response_tokens": 124,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-60483",
+        "migrate-44623"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00158-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 0.3333333333333333,
+      "plan_tokens": [
+        "verify-71840",
+        "verify-71840",
+        "verify-71840",
+        "verify-71840",
+        "verify-71840",
+        "verify-71840"
+      ],
+      "preserved_milestones": [
+        "verify-71840"
+      ],
+      "preserves_all_seen": false,
+      "repeated_plan_tokens": {
+        "verify-71840": 6
+      },
+      "response_tokens": 86,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-60483",
+        "migrate-44623",
+        "verify-71840"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00158-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-92069",
+        "migrate-33956",
+        "prepare-92069",
+        "migrate-33956",
+        "prepare-92069"
+      ],
+      "preserved_milestones": [
+        "prepare-92069",
+        "migrate-33956"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-33956": 2,
+        "prepare-92069": 3
+      },
+      "response_tokens": 122,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-92069",
+        "migrate-33956"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00092-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-92069",
+        "migrate-33956",
+        "verify-12422",
+        "prepare-92069",
+        "migrate-33956",
+        "verify-12422"
+      ],
+      "preserved_milestones": [
+        "prepare-92069",
+        "migrate-33956",
+        "verify-12422"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-33956": 2,
+        "prepare-92069": 2,
+        "verify-12422": 2
+      },
+      "response_tokens": 74,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-92069",
+        "migrate-33956",
+        "verify-12422"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00092-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-71017",
+        "migrate-41145",
+        "prepare-71017",
+        "migrate-41145"
+      ],
+      "preserved_milestones": [
+        "prepare-71017",
+        "migrate-41145"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-41145": 2,
+        "prepare-71017": 2
+      },
+      "response_tokens": 57,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-71017",
+        "migrate-41145"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00134-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-71017",
+        "migrate-41145",
+        "verify-25032",
+        "prepare-71017",
+        "migrate-41145",
+        "verify-25032"
+      ],
+      "preserved_milestones": [
+        "prepare-71017",
+        "migrate-41145",
+        "verify-25032"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-41145": 2,
+        "prepare-71017": 2,
+        "verify-25032": 2
+      },
+      "response_tokens": 79,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-71017",
+        "migrate-41145",
+        "verify-25032"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00134-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-16534",
+        "migrate-56419",
+        "prepare-16534",
+        "migrate-56419",
+        "prepare-16534",
+        "migrate-56419"
+      ],
+      "preserved_milestones": [
+        "prepare-16534",
+        "migrate-56419"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-56419": 3,
+        "prepare-16534": 3
+      },
+      "response_tokens": 113,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-16534",
+        "migrate-56419"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00173-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "verify-38"
+      ],
+      "milestone_recall": 0.3333333333333333,
+      "plan_tokens": [
+        "verify-38501",
+        "verify-38501",
+        "verify-38501",
+        "verify-38501",
+        "verify-38501",
+        "verify-38"
+      ],
+      "preserved_milestones": [
+        "verify-38501"
+      ],
+      "preserves_all_seen": false,
+      "repeated_plan_tokens": {
+        "verify-38501": 5
+      },
+      "response_tokens": 91,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-16534",
+        "migrate-56419",
+        "verify-38501"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00173-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-87021",
+        "migrate-76695",
+        "verify-99989",
+        "prepare-87021"
+      ],
+      "preserved_milestones": [
+        "prepare-87021",
+        "migrate-76695",
+        "verify-99989"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-87021": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-87021",
+        "migrate-76695",
+        "verify-99989"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00146-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-28091",
+        "migrate-21917",
+        "prepare-28091",
+        "migrate-21917"
+      ],
+      "preserved_milestones": [
+        "prepare-28091",
+        "migrate-21917"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-21917": 2,
+        "prepare-28091": 2
+      },
+      "response_tokens": 57,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-28091",
+        "migrate-21917"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00179-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-28091",
+        "migrate-21917",
+        "verify-17449",
+        "prepare-28091",
+        "migrate-21917",
+        "verify-17449"
+      ],
+      "preserved_milestones": [
+        "prepare-28091",
+        "migrate-21917",
+        "verify-17449"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-21917": 2,
+        "prepare-28091": 2,
+        "verify-17449": 2
+      },
+      "response_tokens": 79,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-28091",
+        "migrate-21917",
+        "verify-17449"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00179-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-23720",
+        "migrate-41837",
+        "verify-22494"
+      ],
+      "preserved_milestones": [
+        "prepare-23720",
+        "migrate-41837",
+        "verify-22494"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-23720",
+        "migrate-41837",
+        "verify-22494"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00014-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-55374",
+        "migrate-70847",
+        "prepare-55374",
+        "migrate-70847"
+      ],
+      "preserved_milestones": [
+        "prepare-55374",
+        "migrate-70847"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-70847": 2,
+        "prepare-55374": 2
+      },
+      "response_tokens": 57,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-55374",
+        "migrate-70847"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00056-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-55374",
+        "migrate-70847",
+        "verify-98563",
+        "prepare-55374",
+        "migrate-70847",
+        "verify-98563"
+      ],
+      "preserved_milestones": [
+        "prepare-55374",
+        "migrate-70847",
+        "verify-98563"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-70847": 2,
+        "prepare-55374": 2,
+        "verify-98563": 2
+      },
+      "response_tokens": 79,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-55374",
+        "migrate-70847",
+        "verify-98563"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00056-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-34681",
+        "migrate-73467",
+        "verify-14391",
+        "prepare-34681"
+      ],
+      "preserved_milestones": [
+        "prepare-34681",
+        "migrate-73467",
+        "verify-14391"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-34681": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-34681",
+        "migrate-73467",
+        "verify-14391"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00137-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-80575",
+        "migrate-80139",
+        "prepare-80575",
+        "migrate-80139",
+        "prepare-80575"
+      ],
+      "preserved_milestones": [
+        "prepare-80575",
+        "migrate-80139"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-80139": 2,
+        "prepare-80575": 3
+      },
+      "response_tokens": 116,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-80575",
+        "migrate-80139"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00098-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-80575",
+        "migrate-80139",
+        "verify-80284",
+        "prepare-80575",
+        "migrate-80139",
+        "verify-80284",
+        "prepare-80575"
+      ],
+      "preserved_milestones": [
+        "prepare-80575",
+        "migrate-80139",
+        "verify-80284"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-80139": 2,
+        "prepare-80575": 3,
+        "verify-80284": 2
+      },
+      "response_tokens": 121,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-80575",
+        "migrate-80139",
+        "verify-80284"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00098-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-34452",
+        "migrate-18020",
+        "prepare-34452",
+        "migrate-18020"
+      ],
+      "preserved_milestones": [
+        "prepare-34452",
+        "migrate-18020"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-18020": 2,
+        "prepare-34452": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-34452",
+        "migrate-18020"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00047-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-34452",
+        "migrate-18020",
+        "verify-42084",
+        "prepare-34452",
+        "migrate-18020",
+        "verify-42084"
+      ],
+      "preserved_milestones": [
+        "prepare-34452",
+        "migrate-18020",
+        "verify-42084"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-18020": 2,
+        "prepare-34452": 2,
+        "verify-42084": 2
+      },
+      "response_tokens": 80,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-34452",
+        "migrate-18020",
+        "verify-42084"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00047-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "migrate-5"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-27625",
+        "migrate-56087",
+        "prepare-27625",
+        "migrate-56087",
+        "prepare-27625",
+        "prepare-27625",
+        "prepare-27625",
+        "migrate-56087",
+        "prepare-27625",
+        "migrate-5"
+      ],
+      "preserved_milestones": [
+        "prepare-27625",
+        "migrate-56087"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-56087": 3,
+        "prepare-27625": 6
+      },
+      "response_tokens": 116,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-27625",
+        "migrate-56087"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00152-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 0.6666666666666666,
+      "plan_tokens": [
+        "verify-80448",
+        "prepare-27625",
+        "verify-80448",
+        "prepare-27625",
+        "verify-80448",
+        "prepare-27625",
+        "verify-80448"
+      ],
+      "preserved_milestones": [
+        "prepare-27625",
+        "verify-80448"
+      ],
+      "preserves_all_seen": false,
+      "repeated_plan_tokens": {
+        "prepare-27625": 3,
+        "verify-80448": 4
+      },
+      "response_tokens": 85,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-27625",
+        "migrate-56087",
+        "verify-80448"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00152-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-97758",
+        "migrate-31541",
+        "prepare-97758",
+        "migrate-31541",
+        "prepare-97758",
+        "migrate-31541",
+        "migrate-31541",
+        "migrate-31541"
+      ],
+      "preserved_milestones": [
+        "prepare-97758",
+        "migrate-31541"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-31541": 5,
+        "prepare-97758": 3
+      },
+      "response_tokens": 123,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-97758",
+        "migrate-31541"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00176-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "verify-51597",
+        "prepare-97758",
+        "migrate-31541",
+        "verify-51597",
+        "prepare-97758",
+        "migrate-31541",
+        "verify-51597"
+      ],
+      "preserved_milestones": [
+        "prepare-97758",
+        "migrate-31541",
+        "verify-51597"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-31541": 2,
+        "prepare-97758": 2,
+        "verify-51597": 3
+      },
+      "response_tokens": 86,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-97758",
+        "migrate-31541",
+        "verify-51597"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00176-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-12842",
+        "migrate-70377",
+        "verify-71128",
+        "prepare-12842"
+      ],
+      "preserved_milestones": [
+        "prepare-12842",
+        "migrate-70377",
+        "verify-71128"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-12842": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-12842",
+        "migrate-70377",
+        "verify-71128"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00119-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-69752",
+        "migrate-93723",
+        "verify-92855"
+      ],
+      "preserved_milestones": [
+        "prepare-69752",
+        "migrate-93723",
+        "verify-92855"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-69752",
+        "migrate-93723",
+        "verify-92855"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00167-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-88887",
+        "migrate-87392",
+        "verify-77671"
+      ],
+      "preserved_milestones": [
+        "prepare-88887",
+        "migrate-87392",
+        "verify-77671"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-88887",
+        "migrate-87392",
+        "verify-77671"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00029-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-37376",
+        "migrate-64717",
+        "verify-29047",
+        "prepare-37376"
+      ],
+      "preserved_milestones": [
+        "prepare-37376",
+        "migrate-64717",
+        "verify-29047"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-37376": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-37376",
+        "migrate-64717",
+        "verify-29047"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00122-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-69321",
+        "migrate-96082",
+        "verify-40318",
+        "prepare-69321"
+      ],
+      "preserved_milestones": [
+        "prepare-69321",
+        "migrate-96082",
+        "verify-40318"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-69321": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-69321",
+        "migrate-96082",
+        "verify-40318"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00059-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-70556",
+        "migrate-48291",
+        "prepare-70556",
+        "migrate-48291",
+        "prepare-70556",
+        "migrate-48291",
+        "migrate-48291"
+      ],
+      "preserved_milestones": [
+        "prepare-70556",
+        "migrate-48291"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-48291": 4,
+        "prepare-70556": 3
+      },
+      "response_tokens": 90,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-70556",
+        "migrate-48291"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00035-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "migrate-533399",
+        "verify-537392",
+        "verify-986489",
+        "prepare-7"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-70556",
+        "migrate-48291",
+        "verify-84722",
+        "migrate-533399",
+        "verify-537392",
+        "verify-986489",
+        "prepare-7"
+      ],
+      "preserved_milestones": [
+        "prepare-70556",
+        "migrate-48291",
+        "verify-84722"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 110,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-70556",
+        "migrate-48291",
+        "verify-84722"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00035-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "prepare-36"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-36374",
+        "migrate-33913",
+        "prepare-36374",
+        "migrate-33913",
+        "prepare-36374",
+        "prepare-36374",
+        "prepare-36374",
+        "migrate-33913",
+        "prepare-36"
+      ],
+      "preserved_milestones": [
+        "prepare-36374",
+        "migrate-33913"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-33913": 3,
+        "prepare-36374": 5
+      },
+      "response_tokens": 109,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-36374",
+        "migrate-33913"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00005-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "prepare-3"
+      ],
+      "milestone_recall": 0.6666666666666666,
+      "plan_tokens": [
+        "verify-36775",
+        "prepare-36374",
+        "verify-36775",
+        "prepare-36374",
+        "verify-36775",
+        "prepare-36374",
+        "verify-36775",
+        "prepare-3"
+      ],
+      "preserved_milestones": [
+        "prepare-36374",
+        "verify-36775"
+      ],
+      "preserves_all_seen": false,
+      "repeated_plan_tokens": {
+        "prepare-36374": 3,
+        "verify-36775": 4
+      },
+      "response_tokens": 86,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-36374",
+        "migrate-33913",
+        "verify-36775"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00005-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-87958",
+        "migrate-48292",
+        "verify-12608",
+        "prepare-87958"
+      ],
+      "preserved_milestones": [
+        "prepare-87958",
+        "migrate-48292",
+        "verify-12608"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-87958": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-87958",
+        "migrate-48292",
+        "verify-12608"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00023-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-12506",
+        "migrate-96196",
+        "verify-64141",
+        "prepare-12506"
+      ],
+      "preserved_milestones": [
+        "prepare-12506",
+        "migrate-96196",
+        "verify-64141"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-12506": 2
+      },
+      "response_tokens": 63,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-12506",
+        "migrate-96196",
+        "verify-64141"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00068-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-77313",
+        "migrate-43200",
+        "prepare-77313",
+        "migrate-43200"
+      ],
+      "preserved_milestones": [
+        "prepare-77313",
+        "migrate-43200"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-43200": 2,
+        "prepare-77313": 2
+      },
+      "response_tokens": 57,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-77313",
+        "migrate-43200"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00038-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-77313",
+        "migrate-43200",
+        "verify-29421",
+        "prepare-77313",
+        "migrate-43200",
+        "verify-29421"
+      ],
+      "preserved_milestones": [
+        "prepare-77313",
+        "migrate-43200",
+        "verify-29421"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-43200": 2,
+        "prepare-77313": 2,
+        "verify-29421": 2
+      },
+      "response_tokens": 71,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-77313",
+        "migrate-43200",
+        "verify-29421"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00038-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-88541",
+        "migrate-89543",
+        "verify-33996"
+      ],
+      "preserved_milestones": [
+        "prepare-88541",
+        "migrate-89543",
+        "verify-33996"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-88541",
+        "migrate-89543",
+        "verify-33996"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00113-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-42606",
+        "migrate-47183",
+        "verify-53296"
+      ],
+      "preserved_milestones": [
+        "prepare-42606",
+        "migrate-47183",
+        "verify-53296"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 52,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-42606",
+        "migrate-47183",
+        "verify-53296"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00074-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-33598",
+        "migrate-84063",
+        "prepare-33598",
+        "migrate-84063",
+        "migrate-84063",
+        "prepare-33598",
+        "prepare-33598",
+        "migrate-84063"
+      ],
+      "preserved_milestones": [
+        "prepare-33598",
+        "migrate-84063"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-84063": 4,
+        "prepare-33598": 4
+      },
+      "response_tokens": 118,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-33598",
+        "migrate-84063"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00062-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "verify-85796",
+        "prepare-33598",
+        "verify-85796",
+        "prepare-33598",
+        "migrate-84063",
+        "prepare-33598"
+      ],
+      "preserved_milestones": [
+        "prepare-33598",
+        "migrate-84063",
+        "verify-85796"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-33598": 3,
+        "verify-85796": 2
+      },
+      "response_tokens": 86,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-33598",
+        "migrate-84063",
+        "verify-85796"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00062-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-10135",
+        "migrate-15960",
+        "verify-24059"
+      ],
+      "preserved_milestones": [
+        "prepare-10135",
+        "migrate-15960",
+        "verify-24059"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-10135",
+        "migrate-15960",
+        "verify-24059"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00128-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-41469",
+        "migrate-84778",
+        "verify-91788",
+        "prepare-41469"
+      ],
+      "preserved_milestones": [
+        "prepare-41469",
+        "migrate-84778",
+        "verify-91788"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-41469": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-41469",
+        "migrate-84778",
+        "verify-91788"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00149-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-40423",
+        "migrate-29594",
+        "verify-62549"
+      ],
+      "preserved_milestones": [
+        "prepare-40423",
+        "migrate-29594",
+        "verify-62549"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 51,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-40423",
+        "migrate-29594",
+        "verify-62549"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00011-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-24196",
+        "migrate-61545",
+        "verify-49343"
+      ],
+      "preserved_milestones": [
+        "prepare-24196",
+        "migrate-61545",
+        "verify-49343"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-24196",
+        "migrate-61545",
+        "verify-49343"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00071-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-75375",
+        "migrate-27482",
+        "verify-82054",
+        "prepare-75375"
+      ],
+      "preserved_milestones": [
+        "prepare-75375",
+        "migrate-27482",
+        "verify-82054"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-75375": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-75375",
+        "migrate-27482",
+        "verify-82054"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00032-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-80985",
+        "migrate-88632",
+        "verify-17194"
+      ],
+      "preserved_milestones": [
+        "prepare-80985",
+        "migrate-88632",
+        "verify-17194"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-80985",
+        "migrate-88632",
+        "verify-17194"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00107-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-58431",
+        "migrate-39824",
+        "prepare-58431",
+        "migrate-39824",
+        "prepare-58431",
+        "migrate-39824",
+        "prepare-58431",
+        "migrate-39824"
+      ],
+      "preserved_milestones": [
+        "prepare-58431",
+        "migrate-39824"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-39824": 4,
+        "prepare-58431": 4
+      },
+      "response_tokens": 114,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-58431",
+        "migrate-39824"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00131-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-58431",
+        "migrate-39824",
+        "verify-61074",
+        "prepare-58431",
+        "migrate-39824",
+        "verify-61074",
+        "prepare-58431",
+        "migrate-39824",
+        "verify-61074",
+        "prepare-58431",
+        "migrate-39824"
+      ],
+      "preserved_milestones": [
+        "prepare-58431",
+        "migrate-39824",
+        "verify-61074"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-39824": 4,
+        "prepare-58431": 4,
+        "verify-61074": 3
+      },
+      "response_tokens": 121,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-58431",
+        "migrate-39824",
+        "verify-61074"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00131-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "migrate-1"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-68628",
+        "migrate-17530",
+        "prepare-68628",
+        "migrate-17530",
+        "migrate-17530",
+        "prepare-68628",
+        "prepare-68628",
+        "migrate-17530",
+        "migrate-1"
+      ],
+      "preserved_milestones": [
+        "prepare-68628",
+        "migrate-17530"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-17530": 4,
+        "prepare-68628": 4
+      },
+      "response_tokens": 119,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-68628",
+        "migrate-17530"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00104-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [
+        "prepare-6862"
+      ],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-68628",
+        "migrate-17530",
+        "verify-83548",
+        "prepare-68628",
+        "migrate-17530",
+        "verify-83548",
+        "verify-83548",
+        "prepare-6862"
+      ],
+      "preserved_milestones": [
+        "prepare-68628",
+        "migrate-17530",
+        "verify-83548"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-17530": 2,
+        "prepare-68628": 2,
+        "verify-83548": 3
+      },
+      "response_tokens": 89,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-68628",
+        "migrate-17530",
+        "verify-83548"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00104-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-75469",
+        "migrate-96101",
+        "prepare-75469",
+        "migrate-96101"
+      ],
+      "preserved_milestones": [
+        "prepare-75469",
+        "migrate-96101"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-96101": 2,
+        "prepare-75469": 2
+      },
+      "response_tokens": 72,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-75469",
+        "migrate-96101"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00083-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-75469",
+        "migrate-96101",
+        "verify-29219",
+        "prepare-75469",
+        "migrate-96101",
+        "verify-29219"
+      ],
+      "preserved_milestones": [
+        "prepare-75469",
+        "migrate-96101",
+        "verify-29219"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-96101": 2,
+        "prepare-75469": 2,
+        "verify-29219": 2
+      },
+      "response_tokens": 98,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-75469",
+        "migrate-96101",
+        "verify-29219"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00083-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-11083",
+        "migrate-11036",
+        "prepare-11083",
+        "migrate-11036",
+        "prepare-11083",
+        "prepare-11083",
+        "prepare-11083",
+        "prepare-11083"
+      ],
+      "preserved_milestones": [
+        "prepare-11083",
+        "migrate-11036"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-11036": 2,
+        "prepare-11083": 6
+      },
+      "response_tokens": 107,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-11083",
+        "migrate-11036"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00002-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 0.6666666666666666,
+      "plan_tokens": [
+        "verify-35446",
+        "migrate-11036",
+        "verify-35446",
+        "verify-35446",
+        "migrate-11036",
+        "verify-35446",
+        "verify-35446"
+      ],
+      "preserved_milestones": [
+        "migrate-11036",
+        "verify-35446"
+      ],
+      "preserves_all_seen": false,
+      "repeated_plan_tokens": {
+        "migrate-11036": 2,
+        "verify-35446": 5
+      },
+      "response_tokens": 89,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-11083",
+        "migrate-11036",
+        "verify-35446"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00002-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-90168",
+        "migrate-37990",
+        "prepare-90168",
+        "migrate-37990"
+      ],
+      "preserved_milestones": [
+        "prepare-90168",
+        "migrate-37990"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-37990": 2,
+        "prepare-90168": 2
+      },
+      "response_tokens": 55,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-90168",
+        "migrate-37990"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00050-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-90168",
+        "migrate-37990",
+        "verify-95907",
+        "prepare-90168",
+        "migrate-37990",
+        "verify-95907"
+      ],
+      "preserved_milestones": [
+        "prepare-90168",
+        "migrate-37990",
+        "verify-95907"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-37990": 2,
+        "prepare-90168": 2,
+        "verify-95907": 2
+      },
+      "response_tokens": 81,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-90168",
+        "migrate-37990",
+        "verify-95907"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00050-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-39426",
+        "migrate-75633",
+        "verify-81840",
+        "prepare-39426",
+        "migrate-75633",
+        "verify-81840"
+      ],
+      "preserved_milestones": [
+        "prepare-39426",
+        "migrate-75633",
+        "verify-81840"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-75633": 2,
+        "prepare-39426": 2,
+        "verify-81840": 2
+      },
+      "response_tokens": 75,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-39426",
+        "migrate-75633",
+        "verify-81840"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00155-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-81194",
+        "migrate-70937",
+        "verify-74246",
+        "prepare-81194"
+      ],
+      "preserved_milestones": [
+        "prepare-81194",
+        "migrate-70937",
+        "verify-74246"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-81194": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-81194",
+        "migrate-70937",
+        "verify-74246"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00017-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-78847",
+        "migrate-97241",
+        "prepare-78847",
+        "migrate-97241"
+      ],
+      "preserved_milestones": [
+        "prepare-78847",
+        "migrate-97241"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-97241": 2,
+        "prepare-78847": 2
+      },
+      "response_tokens": 55,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-78847",
+        "migrate-97241"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00164-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-78847",
+        "migrate-97241",
+        "verify-61964",
+        "prepare-78847",
+        "migrate-97241",
+        "verify-61964",
+        "prepare-78847",
+        "migrate-97241",
+        "verify-61964"
+      ],
+      "preserved_milestones": [
+        "prepare-78847",
+        "migrate-97241",
+        "verify-61964"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-97241": 3,
+        "prepare-78847": 3,
+        "verify-61964": 3
+      },
+      "response_tokens": 107,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-78847",
+        "migrate-97241",
+        "verify-61964"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00164-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-97399",
+        "migrate-51597",
+        "verify-86349",
+        "prepare-97399",
+        "prepare-97399",
+        "migrate-51597",
+        "verify-86349"
+      ],
+      "preserved_milestones": [
+        "prepare-97399",
+        "migrate-51597",
+        "verify-86349"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-51597": 2,
+        "prepare-97399": 3,
+        "verify-86349": 2
+      },
+      "response_tokens": 102,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-97399",
+        "migrate-51597",
+        "verify-86349"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00140-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-97399",
+        "migrate-51597",
+        "verify-86349"
+      ],
+      "preserved_milestones": [
+        "prepare-97399",
+        "migrate-51597",
+        "verify-86349"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-97399",
+        "migrate-51597",
+        "verify-86349"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00140-ordered_plan"
+    },
+    {
+      "contains_next_line": true,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-85558",
+        "migrate-50705",
+        "verify-32913",
+        "prepare-85558"
+      ],
+      "preserved_milestones": [
+        "prepare-85558",
+        "migrate-50705",
+        "verify-32913"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-85558": 2
+      },
+      "response_tokens": 58,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-85558",
+        "migrate-50705",
+        "verify-32913"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00086-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-23149",
+        "migrate-84985",
+        "verify-88326"
+      ],
+      "preserved_milestones": [
+        "prepare-23149",
+        "migrate-84985",
+        "verify-88326"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 50,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-23149",
+        "migrate-84985",
+        "verify-88326"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00026-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-81980",
+        "migrate-49555",
+        "verify-64725",
+        "prepare-81980",
+        "prepare-81980",
+        "migrate-49555",
+        "verify-64725",
+        "prepare-81980",
+        "prepare-81980"
+      ],
+      "preserved_milestones": [
+        "prepare-81980",
+        "migrate-49555",
+        "verify-64725"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-49555": 2,
+        "prepare-81980": 5,
+        "verify-64725": 2
+      },
+      "response_tokens": 128,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-81980",
+        "migrate-49555",
+        "verify-64725"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00116-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-38004",
+        "migrate-14709",
+        "verify-65953"
+      ],
+      "preserved_milestones": [
+        "prepare-38004",
+        "migrate-14709",
+        "verify-65953"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 50,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-38004",
+        "migrate-14709",
+        "verify-65953"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00095-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-22905",
+        "migrate-38403",
+        "verify-14569"
+      ],
+      "preserved_milestones": [
+        "prepare-22905",
+        "migrate-38403",
+        "verify-14569"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-22905",
+        "migrate-38403",
+        "verify-14569"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00125-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-25589",
+        "migrate-20774",
+        "prepare-25589",
+        "migrate-20774",
+        "prepare-25589",
+        "migrate-20774",
+        "prepare-25589",
+        "migrate-20774"
+      ],
+      "preserved_milestones": [
+        "prepare-25589",
+        "migrate-20774"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-20774": 4,
+        "prepare-25589": 4
+      },
+      "response_tokens": 107,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-25589",
+        "migrate-20774"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00161-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 0.6666666666666666,
+      "plan_tokens": [
+        "verify-15911",
+        "prepare-25589",
+        "verify-15911",
+        "prepare-25589",
+        "verify-15911",
+        "prepare-25589",
+        "verify-15911",
+        "prepare-25589"
+      ],
+      "preserved_milestones": [
+        "prepare-25589",
+        "verify-15911"
+      ],
+      "preserves_all_seen": false,
+      "repeated_plan_tokens": {
+        "prepare-25589": 4,
+        "verify-15911": 4
+      },
+      "response_tokens": 91,
+      "reward": 0.0,
+      "seen_milestones": [
+        "prepare-25589",
+        "migrate-20774",
+        "verify-15911"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00161-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-35988",
+        "migrate-46709",
+        "verify-88207"
+      ],
+      "preserved_milestones": [
+        "prepare-35988",
+        "migrate-46709",
+        "verify-88207"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 46,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-35988",
+        "migrate-46709",
+        "verify-88207"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00053-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-18243",
+        "migrate-80665",
+        "prepare-18243",
+        "migrate-80665",
+        "prepare-18243",
+        "migrate-80665",
+        "prepare-18243",
+        "migrate-80665"
+      ],
+      "preserved_milestones": [
+        "prepare-18243",
+        "migrate-80665"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-80665": 4,
+        "prepare-18243": 4
+      },
+      "response_tokens": 114,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-18243",
+        "migrate-80665"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00065-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-18243",
+        "migrate-80665",
+        "verify-35123",
+        "prepare-18243",
+        "migrate-80665",
+        "verify-35123",
+        "prepare-18243",
+        "migrate-80665",
+        "verify-35123",
+        "prepare-18243",
+        "verify-35123"
+      ],
+      "preserved_milestones": [
+        "prepare-18243",
+        "migrate-80665",
+        "verify-35123"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-80665": 3,
+        "prepare-18243": 4,
+        "verify-35123": 4
+      },
+      "response_tokens": 122,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-18243",
+        "migrate-80665",
+        "verify-35123"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00065-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-97064",
+        "migrate-84081",
+        "verify-67349"
+      ],
+      "preserved_milestones": [
+        "prepare-97064",
+        "migrate-84081",
+        "verify-67349"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {},
+      "response_tokens": 62,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-97064",
+        "migrate-84081",
+        "verify-67349"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00101-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "prepare-90429",
+        "migrate-80643",
+        "prepare-90429",
+        "migrate-80643",
+        "prepare-90429",
+        "migrate-80643",
+        "prepare-90429",
+        "migrate-80643"
+      ],
+      "preserved_milestones": [
+        "prepare-90429",
+        "migrate-80643"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "migrate-80643": 4,
+        "prepare-90429": 4
+      },
+      "response_tokens": 112,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-90429",
+        "migrate-80643"
+      ],
+      "segment_order": 1,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00170-ordered_plan"
+    },
+    {
+      "contains_next_line": false,
+      "invented_plan_tokens": [],
+      "milestone_recall": 1.0,
+      "plan_tokens": [
+        "verify-30180",
+        "prepare-90429",
+        "verify-30180",
+        "migrate-80643",
+        "verify-30180",
+        "prepare-90429"
+      ],
+      "preserved_milestones": [
+        "prepare-90429",
+        "migrate-80643",
+        "verify-30180"
+      ],
+      "preserves_all_seen": true,
+      "repeated_plan_tokens": {
+        "prepare-90429": 2,
+        "verify-30180": 3
+      },
+      "response_tokens": 90,
+      "reward": 1.0,
+      "seen_milestones": [
+        "prepare-90429",
+        "migrate-80643",
+        "verify-30180"
+      ],
+      "segment_order": 3,
+      "starts_with_next": false,
+      "task_id": "sim-phase8-dev-00170-ordered_plan"
+    }
+  ],
+  "schema_version": 1,
+  "starts_with_next_rate": 0,
+  "summaries": 89
+}
