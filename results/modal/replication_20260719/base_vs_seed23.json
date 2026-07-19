@@ -1,0 +1,82 @@
+{
+  "base_checkpoint_run_id": "base_qwen25_05b_instruct",
+  "by_task_type": {
+    "early_fact": {
+      "improved": 2,
+      "regressed": 2,
+      "unchanged_correct": 0,
+      "unchanged_incorrect": 16
+    },
+    "latest_update": {
+      "improved": 1,
+      "regressed": 3,
+      "unchanged_correct": 9,
+      "unchanged_incorrect": 7
+    },
+    "ordered_plan": {
+      "improved": 0,
+      "regressed": 0,
+      "unchanged_correct": 0,
+      "unchanged_incorrect": 20
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T003328Z_1dc563d2e749_full_s23",
+  "improved_task_ids": [
+    "sim-dev-00004-latest_update",
+    "sim-dev-00021-early_fact",
+    "sim-dev-00030-early_fact"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.23333333333333334,
+      "candidate": 0.2,
+      "delta": -0.033333333333333326
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.23333333333333334,
+      "candidate": 0.2,
+      "delta": -0.033333333333333326
+    },
+    "invalid_command_rate": {
+      "base": 0.18958502847843775,
+      "candidate": 0.0,
+      "delta": -0.18958502847843775
+    },
+    "mean_compactions": {
+      "base": 1.9,
+      "candidate": 1.4166666666666667,
+      "delta": -0.48333333333333317
+    },
+    "mean_summary_tokens": {
+      "base": 94.26666666666667,
+      "candidate": 50.766666666666666,
+      "delta": -43.5
+    },
+    "truncated_rate": {
+      "base": 0.3,
+      "candidate": 0.0,
+      "delta": -0.3
+    }
+  },
+  "paired_exact_match": {
+    "improved": 3,
+    "mcnemar_exact_two_sided_p": 0.7265625,
+    "regressed": 5,
+    "unchanged_correct": 9,
+    "unchanged_incorrect": 43
+  },
+  "regressed_task_ids": [
+    "sim-dev-00012-early_fact",
+    "sim-dev-00013-latest_update",
+    "sim-dev-00015-early_fact",
+    "sim-dev-00034-latest_update",
+    "sim-dev-00052-latest_update"
+  ],
+  "schema_version": 1,
+  "tasks": 60
+}

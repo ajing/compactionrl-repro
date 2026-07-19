@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "date": "2026-07-19",
+  "evaluation_protocol": {
+    "split": "dev",
+    "tasks": 60,
+    "samples_per_task": 1,
+    "temperature": 0.0,
+    "top_p": 1.0
+  },
+  "runs": {
+    "base": {
+      "checkpoint_run_id": "base_qwen25_05b_instruct",
+      "evaluation_run_id": "20260718T225226Z_85f2bb994f04_base_dev_n60",
+      "exact_matches": 14,
+      "exact_match_rate": 0.23333333333333334,
+      "early_fact_exact_matches": 2,
+      "latest_update_exact_matches": 12,
+      "ordered_plan_exact_matches": 0,
+      "invalid_command_rate": 0.18958502847843775,
+      "truncated_rate": 0.3,
+      "mean_compactions": 1.9,
+      "mean_summary_tokens": 94.26666666666667
+    },
+    "seed17": {
+      "checkpoint_run_id": "20260718T230112Z_85f2bb994f04_full_s17",
+      "evaluation_run_id": "20260718T235442Z_85f2bb994f04_full_dev_n60",
+      "exact_matches": 20,
+      "exact_match_rate": 0.3333333333333333,
+      "early_fact_exact_matches": 8,
+      "latest_update_exact_matches": 12,
+      "ordered_plan_exact_matches": 0,
+      "invalid_command_rate": 0.2602040816326531,
+      "truncated_rate": 0.4666666666666667,
+      "mean_compactions": 2.183333333333333,
+      "mean_summary_tokens": 93.9
+    },
+    "seed23": {
+      "checkpoint_run_id": "20260719T003328Z_1dc563d2e749_full_s23",
+      "evaluation_run_id": "20260719T005622Z_310eee0f8ec2_full_dev_n60",
+      "exact_matches": 12,
+      "exact_match_rate": 0.2,
+      "early_fact_exact_matches": 2,
+      "latest_update_exact_matches": 10,
+      "ordered_plan_exact_matches": 0,
+      "invalid_command_rate": 0.0,
+      "truncated_rate": 0.0,
+      "mean_compactions": 1.4166666666666667,
+      "mean_summary_tokens": 50.766666666666666
+    }
+  },
+  "paired_exact_match": {
+    "base_vs_seed17": {
+      "improved": 8,
+      "regressed": 2,
+      "unchanged_correct": 12,
+      "unchanged_incorrect": 38,
+      "mcnemar_exact_two_sided_p": 0.109375
+    },
+    "base_vs_seed23": {
+      "improved": 3,
+      "regressed": 5,
+      "unchanged_correct": 9,
+      "unchanged_incorrect": 43,
+      "mcnemar_exact_two_sided_p": 0.7265625
+    },
+    "seed17_vs_seed23": {
+      "improved": 2,
+      "regressed": 10,
+      "unchanged_correct": 10,
+      "unchanged_incorrect": 38,
+      "mcnemar_exact_two_sided_p": 0.03857421875
+    }
+  },
+  "descriptive_two_seed_mean": {
+    "exact_matches_per_60": 16.0,
+    "exact_match_rate": 0.26666666666666666,
+    "delta_vs_base": 0.033333333333333326,
+    "warning": "Descriptive only: two training seeds are not enough for an inferential claim."
+  },
+  "conclusion": "The CompactRL implementation changes long-horizon policy behavior and trains end to end, but the seed-17 capability gain did not replicate on seed 23."
+}
