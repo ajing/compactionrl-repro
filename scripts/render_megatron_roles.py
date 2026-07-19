@@ -44,6 +44,8 @@ def role_config(
                     "save": critic_save,
                     "compactionrl_training_role": "critic",
                     "compactionrl_custom_critic_advantages": True,
+                    "use_kl_loss": False,
+                    "kl_loss_coef": 0.0,
                 },
             },
         ]

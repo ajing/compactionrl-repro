@@ -19,6 +19,8 @@ class MegatronRoleConfigTests(unittest.TestCase):
         self.assertEqual(by_role["actor"]["save"], "/runs/checkpoints")
         self.assertEqual(by_role["critic"]["save"], "/runs/checkpoints/critic")
         self.assertNotEqual(by_role["actor"]["save"], by_role["critic"]["save"])
+        self.assertFalse(by_role["critic"]["use_kl_loss"])
+        self.assertEqual(by_role["critic"]["kl_loss_coef"], 0.0)
 
     def test_shared_checkpoint_directory_is_rejected(self) -> None:
         with self.assertRaises(ValueError):

@@ -45,6 +45,8 @@
     "ppo_clip_high": 0.2,
     "value_clip": 0.2,
     "kl_coefficient": 0.0,
+    "kl_loss_coefficient": 0.0,
+    "kl_loss_type": "k3",
     "entropy_coefficient": 0.0,
     "gradient_clip": 1.0,
     "token_level_loss": true,
@@ -53,7 +55,7 @@
     "notes": [
       "Learning rates, alpha, critic warmup, PPO, and token loss follow reported settings where available.",
       "Gamma, clip values, KL, entropy, gradient clipping, and 1:1 update scheduling are explicit assumptions.",
-      "Keep KL at zero for the first causal test; add a small KL coefficient only if policy drift is observed."
+      "Keep both reward KL and actor-loss KL at zero for the first causal test; a positive actor-loss KL coefficient is an explicit stability ablation when policy drift is observed."
     ]
   },
   "training": {

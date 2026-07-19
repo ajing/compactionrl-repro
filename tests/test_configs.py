@@ -41,6 +41,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(hardware["tensor_parallel_size"], hardware["actor_gpus"])
         self.assertTrue(optimization["token_level_loss"])
         self.assertTrue(optimization["cross_trajectory_gae"])
+        self.assertEqual(optimization["kl_loss_coefficient"], 0.0)
+        self.assertEqual(optimization["kl_loss_type"], "k3")
 
     def test_experiment_matrix_has_primary_and_ablations(self) -> None:
         config = load("experiment_matrix.json")

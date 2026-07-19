@@ -140,6 +140,11 @@
       "passed": true
     },
     {
+      "contract": "\"--custom-megatron-before-train-step-hook-path\"",
+      "file": "slime/utils/arguments.py",
+      "passed": true
+    },
+    {
       "contract": "rollout_data=rollout_data",
       "file": "slime/utils/train_dump_utils.py",
       "passed": true
@@ -161,6 +166,11 @@
     },
     {
       "contract": "torch.save(grad_norm, ci_save_grad_norm_path)",
+      "file": "slime/backends/megatron_utils/model.py",
+      "passed": true
+    },
+    {
+      "contract": "custom_before_train_step_hook(args, rollout_id, step_id, model, optimizer, opt_param_scheduler)",
       "file": "slime/backends/megatron_utils/model.py",
       "passed": true
     }

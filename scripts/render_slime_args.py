@@ -44,8 +44,12 @@ def main() -> None:
         f"--eps-clip-high {optimization['ppo_clip_high']}",
         f"--value-clip {optimization['value_clip']}",
         f"--kl-coef {optimization['kl_coefficient']}",
+        f"--kl-loss-coef {optimization['kl_loss_coefficient']}",
+        f"--kl-loss-type {optimization['kl_loss_type']}",
         f"--entropy-coef {optimization['entropy_coefficient']}",
     ]
+    if optimization["kl_loss_coefficient"] > 0:
+        rendered.append("--use-kl-loss")
     separator = " \\" + "\n  "
     print(separator.join(rendered))
 

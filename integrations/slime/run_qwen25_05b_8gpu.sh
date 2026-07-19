@@ -26,6 +26,8 @@ ROLLOUT_MAX_CONTEXT_LEN="${ROLLOUT_MAX_CONTEXT_LEN:-1024}"
 MAX_TOKENS_PER_GPU="${MAX_TOKENS_PER_GPU:-4096}"
 ACTOR_LR="${ACTOR_LR:-2e-6}"
 CRITIC_LR="${CRITIC_LR:-3e-6}"
+KL_LOSS_COEF="${KL_LOSS_COEF:-0.0}"
+KL_LOSS_TYPE="${KL_LOSS_TYPE:-k3}"
 TOTAL_GPUS="${TOTAL_GPUS:-8}"
 ACTOR_GPUS="${ACTOR_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
@@ -41,6 +43,17 @@ if (( TENSOR_PARALLEL_SIZE != ACTOR_GPUS )); then
   echo "This integration requires actor/critic DP=1, so TP must equal actor GPUs" >&2
   exit 2
 fi
+case "${KL_LOSS_TYPE}" in
+  k1|k2|k3|low_var_kl) ;;
+  *)
+    echo "KL_LOSS_TYPE must be one of k1, k2, k3, low_var_kl" >&2
+    exit 2
+    ;;
+esac
+KL_LOSS_ENABLED="$("${PYTHON_BIN}" -c 'import math, sys; value=float(sys.argv[1]); assert math.isfinite(value) and value >= 0; print(int(value > 0))' "${KL_LOSS_COEF}")" || {
+  echo "KL_LOSS_COEF must be finite and non-negative" >&2
+  exit 2
+}
 
 PINNED_COMMIT="$(tr -d '[:space:]' < "${REPRO_ROOT}/integrations/slime/UPSTREAM_PIN")"
 ACTUAL_COMMIT="$(git -C "${SLIME_ROOT}" rev-parse HEAD)"
@@ -151,13 +164,17 @@ PPO_ARGS=(
   --calculate-per-token-loss
   --gamma 1.0
   --kl-coef 0.0
-  --kl-loss-coef 0.0
+  --kl-loss-coef "${KL_LOSS_COEF}"
+  --kl-loss-type "${KL_LOSS_TYPE}"
   --entropy-coef 0.0
   --eps-clip 0.2
   --eps-clip-high 0.2
   --value-clip 0.2
   --num-critic-only-steps "${NUM_CRITIC_ONLY_STEPS}"
 )
+if [[ "${KL_LOSS_ENABLED}" == "1" ]]; then
+  PPO_ARGS+=(--use-kl-loss)
+fi
 
 OPTIMIZER_ARGS=(
   --optimizer adam

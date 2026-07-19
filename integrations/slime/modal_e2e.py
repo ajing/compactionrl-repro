@@ -409,7 +409,10 @@ def run_one_batch(
     max_tokens_per_gpu: int = 4096,
     actor_lr: float = 2.0e-6,
     critic_lr: float = 3.0e-6,
+    kl_loss_coef: float = 0.0,
+    kl_loss_type: str = "k3",
 ) -> dict:
+    import math
     import json
     import os
     import subprocess
@@ -428,6 +431,10 @@ def run_one_batch(
         raise ValueError("actor_lr must be positive")
     if critic_lr <= 0:
         raise ValueError("critic_lr must be positive")
+    if not math.isfinite(kl_loss_coef) or kl_loss_coef < 0:
+        raise ValueError("kl_loss_coef must be finite and non-negative")
+    if kl_loss_type not in {"k1", "k2", "k3", "low_var_kl"}:
+        raise ValueError("kl_loss_type must be k1, k2, k3, or low_var_kl")
     if resume_run_dir:
         resume_run_dir = os.path.normpath(resume_run_dir)
         if not resume_run_dir.startswith("/results/runs/"):
@@ -471,6 +478,8 @@ def run_one_batch(
             "MAX_TOKENS_PER_GPU": str(max_tokens_per_gpu),
             "ACTOR_LR": str(actor_lr),
             "CRITIC_LR": str(critic_lr),
+            "KL_LOSS_COEF": str(kl_loss_coef),
+            "KL_LOSS_TYPE": kl_loss_type,
             "SAVE_DEBUG_ROLLOUTS": "1",
             "SAVE_INTERVAL": str(num_rollout),
             "TOTAL_GPUS": "4",
@@ -521,6 +530,8 @@ def run_one_batch(
         "max_tokens_per_gpu": max_tokens_per_gpu,
         "actor_lr": actor_lr,
         "critic_lr": critic_lr,
+        "kl_loss_coef": kl_loss_coef,
+        "kl_loss_type": kl_loss_type,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
@@ -534,6 +545,8 @@ def run_one_batch(
                 "MAX_TOKENS_PER_GPU",
                 "ACTOR_LR",
                 "CRITIC_LR",
+                "KL_LOSS_COEF",
+                "KL_LOSS_TYPE",
                 "SAVE_DEBUG_ROLLOUTS",
                 "SAVE_INTERVAL",
                 "TOTAL_GPUS",
@@ -562,6 +575,10 @@ def run_one_batch(
                 "arm": arm,
                 "seed": seed,
                 "num_rollout": num_rollout,
+                "actor_lr": actor_lr,
+                "critic_lr": critic_lr,
+                "kl_loss_coef": kl_loss_coef,
+                "kl_loss_type": kl_loss_type,
                 "started_at": started_at.isoformat(),
             },
             handle,
@@ -604,6 +621,8 @@ def run_one_batch(
         "max_tokens_per_gpu": max_tokens_per_gpu,
         "actor_lr": actor_lr,
         "critic_lr": critic_lr,
+        "kl_loss_coef": kl_loss_coef,
+        "kl_loss_type": kl_loss_type,
         "slime_commit": SLIME_COMMIT,
         "megatron_commit": MEGATRON_COMMIT,
         "base_image": SLIME_IMAGE,
@@ -870,6 +889,8 @@ def main(
     max_tokens_per_gpu: int = 4096,
     actor_lr: float = 2.0e-6,
     critic_lr: float = 3.0e-6,
+    kl_loss_coef: float = 0.0,
+    kl_loss_type: str = "k3",
     checkpoint_run_dir: str = "",
     split: str = "dev",
     num_tasks: int = 60,
@@ -932,6 +953,8 @@ def main(
             max_tokens_per_gpu=max_tokens_per_gpu,
             actor_lr=actor_lr,
             critic_lr=critic_lr,
+            kl_loss_coef=kl_loss_coef,
+            kl_loss_type=kl_loss_type,
         )
         print(run_result)
         print(summarize_curve.remote(run_result["run_dir"], arm=arm))

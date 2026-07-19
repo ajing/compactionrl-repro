@@ -195,6 +195,7 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --resume-run-dir /results/runs/<run-id> \
   --max-tokens-per-gpu 2048 \
   --actor-lr 2e-6 --critic-lr 1e-6 \
+  --kl-loss-coef 0.01 --kl-loss-type k3 \
   --confirm spend_modal_credits
 ```
 
@@ -206,6 +207,12 @@ The actor and critic learning rates default to `2e-6` and `3e-6` respectively.
 They are rendered into separate role configs and recorded in each run manifest;
 `--actor-lr` and `--critic-lr` make value-stability ablations explicit. The
 dynamic token budget changes only microbatch packing, not the global batch size.
+`--kl-loss-coef 0` is the reproduction default. A positive coefficient enables
+slime's actor-only reference KL loss against the frozen converted base
+checkpoint; it does not alter rewards, CompactRL advantages, returns, or critic
+targets. `k3` is the non-negative estimator used by the stabilization ablation.
+Because the GLM-5 report does not disclose this setting, any positive value is
+an engineering ablation rather than a report-faithful setting.
 The corresponding 30-minute and six-hour timeouts cap GPU use if either
 preflight hangs; successful runs stop and stop billing earlier.
 
