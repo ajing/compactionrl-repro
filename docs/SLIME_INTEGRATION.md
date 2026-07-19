@@ -153,8 +153,10 @@ to avoid writing one large file per update.
 
 ### Modal path
 
-The same preflight can run in the official slime image on Modal. CPU-only image
-inspection does not allocate a GPU:
+The same preflight can run in the official slime image on Modal. The runner
+pins the OCI digest as well as slime and Megatron commits; `latest` is not used
+as a reproducibility identity. CPU-only image inspection does not allocate a
+GPU:
 
 ```bash
 uvx --from modal modal run integrations/slime/modal_e2e.py --mode inspect
