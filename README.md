@@ -263,6 +263,24 @@ explicit repetition guardrail and requires the KL arm to reduce invention or
 repetition without losing more than five capability points in two fixed seed
 pairs before any new locked test can open.
 
+Phase 4 is now complete and the KL control fails that gate. In pair 1, no-KL
+and KL score `28/60` and `25/60`; in pair 2 they score `52/60` and `39/60`.
+KL consistently reduces invention, repetition, and summary length, but loses
+`5.0` and `21.7` exact-match points plus `6.7` and `23.4` milestone-recall
+points against its matched no-KL arm. All GAE/value/KL objective audits pass,
+so this is an actor-objective result rather than a changed critic target. The
+phase-4 locked test remains unopened. See the
+[phase-4 result](reports/modal_phase4_kl_stability_results_20260719.md).
+
+Across the four phase-4 arms, zero-reward trajectories still account for
+`26.0%`--`41.0%` of absolute actor advantage mass once a batch-level gate has
+admitted an update. Phase 5 therefore isolates an opt-in, actor-only control:
+compute the same GAE/returns for every trajectory and keep critic training
+unchanged, but zero policy advantages for zero raw-reward logical trajectories
+inside a reward-bearing batch. This engineering ablation is not part of the
+report-faithful default. The fixed data, two seed pairs, and open-test rule are
+in the [phase-5 preregistration](reports/modal_phase5_positive_advantages_protocol_20260719.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

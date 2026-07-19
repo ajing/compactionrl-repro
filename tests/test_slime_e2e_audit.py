@@ -119,6 +119,35 @@ def zero_reward_payloads():
     return rollout_dump, train_dump
 
 
+def positive_trajectory_actor_mask_payloads():
+    zero_rollout, zero_train = zero_reward_payloads()
+    positive_rollout, positive_train = fixture_payloads()
+    for sample in positive_rollout["samples"]:
+        sample["rollout_id"] = 8
+        sample["index"] += 1000
+    positive_data = positive_train["rollout_data"]
+    positive_data["rollout_ids"] = [8, 8, 8]
+    positive_data["sample_indices"] = [8000, 8001, 8002]
+
+    zero_data = zero_train["rollout_data"]
+    for position, advantages in enumerate(zero_data["advantages"]):
+        zero_data["advantages"][position] = [0.0] * len(advantages)
+    zero_data["raw_reward"] = [0.0, 0.0, 0.0]
+    positive_data["raw_reward"] = [1.0, 1.0, 1.0]
+
+    merged = {
+        field: copy.deepcopy(zero_data[field]) + copy.deepcopy(positive_data[field])
+        for field in zero_data
+    }
+    return (
+        {
+            "rollout_id": 0,
+            "samples": zero_rollout["samples"] + positive_rollout["samples"],
+        },
+        {"rollout_id": 0, "rank": 0, "rollout_data": merged},
+    )
+
+
 class SlimeE2EAuditTests(unittest.TestCase):
     def test_deterministic_request_seed_contract_passes_and_detects_tampering(
         self,
@@ -261,6 +290,42 @@ class SlimeE2EAuditTests(unittest.TestCase):
         )
         self.assertFalse(report["passed"])
         self.assertIn("cross_trajectory_gae_numerical_parity", report["failed_checks"])
+
+    def test_positive_trajectory_actor_mask_preserves_gae_and_returns(self) -> None:
+        rollout_dump, train_dump = positive_trajectory_actor_mask_payloads()
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            actor_positive_reward_advantages_only=True,
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertEqual(
+            report["summary"]["actor_advantage_masked_logical_rollouts"], 1
+        )
+        self.assertEqual(
+            report["summary"]["actor_advantage_enabled_logical_rollouts"], 1
+        )
+        self.assertIn(
+            "zero_reward_actor_advantages_masked_after_gae",
+            {check["name"] for check in report["checks"] if check["passed"]},
+        )
+
+    def test_positive_trajectory_actor_mask_detects_leaked_advantage(self) -> None:
+        rollout_dump, train_dump = positive_trajectory_actor_mask_payloads()
+        train_dump["rollout_data"]["advantages"][0][0] = 0.1
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            actor_positive_reward_advantages_only=True,
+        )
+        self.assertFalse(report["passed"])
+        self.assertIn(
+            "cross_trajectory_gae_numerical_parity", report["failed_checks"]
+        )
 
     def test_summary_loss_masked_arm_keeps_summary_value_target(self) -> None:
         rollout_dump, train_dump = fixture_payloads()

@@ -165,6 +165,44 @@ def _group_segment_kinds(indices, sample_indices=None) -> list[str]:
     return ["summary" if order % 2 else "execution" for order in orders]
 
 
+def _positive_reward_group_flags(
+    groups,
+    raw_rewards,
+    *,
+    threshold: float = 0.0,
+) -> list[bool]:
+    """Classify logical rollouts from their unnormalized task rewards.
+
+    slime repeats a task's scalar reward on every compact sibling.  Requiring
+    a consistent sign within each sibling group makes the actor-only
+    trajectory ablation fail closed if that transport contract changes.
+    """
+
+    if raw_rewards is None:
+        raise KeyError(
+            "CompactionRL positive-trajectory actor advantages require raw_reward"
+        )
+    if sum(len(indices) for indices in groups) != len(raw_rewards):
+        raise ValueError("slime raw_reward and grouped rollout samples are misaligned")
+
+    flags = []
+    for indices in groups:
+        signs = set()
+        for index in indices:
+            rewards = list(_iter_scalar_numbers(raw_rewards[index]))
+            if len(rewards) != 1:
+                raise ValueError(
+                    "CompactionRL logical trajectory masking expects one scalar raw reward per sample"
+                )
+            signs.add(rewards[0] > threshold)
+        if len(signs) != 1:
+            raise ValueError(
+                "CompactionRL compact siblings disagree on raw reward sign"
+            )
+        flags.append(signs.pop())
+    return flags
+
+
 def _tokenwise_correction_factors(counts, lambdas, gamma: float) -> list[float]:
     """Exact zero-critic boundary factors for per-segment lambdas."""
 
@@ -247,6 +285,13 @@ def compactionrl_advantages(args, rollout_data) -> None:
         getattr(args, "compactionrl_cross_correction_mode", "source_lambda")
     )
     training_role = str(getattr(args, "compactionrl_training_role", "actor"))
+    actor_positive_reward_advantages_only = bool(
+        getattr(
+            args,
+            "compactionrl_actor_positive_reward_advantages_only",
+            False,
+        )
+    )
     value_train_summaries = bool(
         getattr(args, "compactionrl_value_train_summaries", True)
     )
@@ -411,6 +456,24 @@ def compactionrl_advantages(args, rollout_data) -> None:
                 else:
                     output_advantages[index] = full_advantage
                     output_returns[index] = full_return
+
+    if training_role == "actor" and actor_positive_reward_advantages_only:
+        group_enabled = _positive_reward_group_flags(
+            groups,
+            rollout_data.get("raw_reward"),
+        )
+        sample_enabled = [0] * len(output_advantages)
+        for indices, enabled in zip(groups, group_enabled):
+            for index in indices:
+                sample_enabled[index] = int(enabled)
+                if not enabled:
+                    # Preserve the original policy masks and therefore slime's
+                    # loss denominator.  Only the policy-gradient signal is
+                    # removed; returns and critic-side advantages stay intact.
+                    output_advantages[index] = torch.zeros_like(
+                        output_advantages[index]
+                    )
+        rollout_data["compactionrl_actor_advantage_sample_enabled"] = sample_enabled
 
     rollout_data["advantages"] = output_advantages
     rollout_data["returns"] = output_returns

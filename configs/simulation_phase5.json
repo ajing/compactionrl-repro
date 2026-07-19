@@ -1,0 +1,33 @@
+{
+  "name": "synthetic-memory-phase5-v1",
+  "purpose": "Fresh paired-control data for a preregistered actor-only positive-trajectory advantage ablation without touching any earlier locked test split.",
+  "dataset": {
+    "seed": 20260723,
+    "namespace": "phase5",
+    "split_sizes": {
+      "train": 1440,
+      "dev": 180,
+      "test": 180
+    },
+    "event_count_min": 12,
+    "event_count_max": 18,
+    "distractor_words": 12,
+    "task_types": [
+      "early_fact",
+      "latest_update",
+      "ordered_plan"
+    ]
+  },
+  "compaction": {
+    "context_budget": 1024,
+    "trigger_threshold": 256,
+    "keep_recent_steps": 2,
+    "max_compactions": 3,
+    "provenance": {
+      "keep_recent_steps": "reported by CompactionRL",
+      "max_compactions": "matches the CompactionRL report",
+      "context_budget": "Qwen2.5-0.5B pilot scale assumption",
+      "trigger_threshold": "simulation scale assumption preserving the response-budget trigger pattern"
+    }
+  }
+}

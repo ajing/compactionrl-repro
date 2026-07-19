@@ -130,6 +130,29 @@ class DeterministicLauncherTests(unittest.TestCase):
             'data/synthetic_phase4/ordered_plan_train.jsonl', modal_runner
         )
 
+    def test_phase5_selects_fresh_positive_advantage_profile(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_positive_advantages.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase5_reward_gated"', modal_runner)
+        self.assertIn('"ordered_plan_phase5_positive_advantages"', modal_runner)
+        self.assertIn(
+            'data/synthetic_phase5/ordered_plan_train.jsonl', modal_runner
+        )
+        self.assertIn(
+            "compactionrl_actor_positive_reward_advantages_only: true", config
+        )
+        self.assertIn(
+            'command.append("--actor-positive-reward-advantages-only")',
+            modal_runner,
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

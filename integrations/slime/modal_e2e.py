@@ -679,11 +679,22 @@ def run_one_batch(
         "ordered_plan_phase2_reward_gated",
         "ordered_plan_phase3_reward_gated",
         "ordered_plan_phase4_reward_gated",
+        "ordered_plan_phase5_reward_gated",
+        "ordered_plan_phase5_positive_advantages",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
         "ordered_plan_phase3_reward_gated",
         "ordered_plan_phase4_reward_gated",
+        "ordered_plan_phase5_reward_gated",
+        "ordered_plan_phase5_positive_advantages",
+    }
+    phase5_profiles = {
+        "ordered_plan_phase5_reward_gated",
+        "ordered_plan_phase5_positive_advantages",
+    }
+    positive_advantage_profiles = {
+        "ordered_plan_phase5_positive_advantages",
     }
     if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
@@ -762,6 +773,8 @@ def run_one_batch(
         "ordered_plan_phase2_reward_gated": "planphase2gated",
         "ordered_plan_phase3_reward_gated": "planphase3gated",
         "ordered_plan_phase4_reward_gated": "planphase4gated",
+        "ordered_plan_phase5_reward_gated": "planphase5gated",
+        "ordered_plan_phase5_positive_advantages": "planphase5positive",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -797,23 +810,31 @@ def run_one_batch(
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": (
-                "/workspace/compactionrl-repro/data/synthetic_phase4/ordered_plan_train.jsonl"
-                if training_profile == "ordered_plan_phase4_reward_gated"
+                "/workspace/compactionrl-repro/data/synthetic_phase5/ordered_plan_train.jsonl"
+                if training_profile in phase5_profiles
                 else (
-                    "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
-                    if training_profile == "ordered_plan_phase3_reward_gated"
+                    "/workspace/compactionrl-repro/data/synthetic_phase4/ordered_plan_train.jsonl"
+                    if training_profile == "ordered_plan_phase4_reward_gated"
                     else (
-                        "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
-                        if training_profile in ordered_plan_profiles
-                        else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                        "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
+                        if training_profile == "ordered_plan_phase3_reward_gated"
+                        else (
+                            "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
+                            if training_profile in ordered_plan_profiles
+                            else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                        )
                     )
                 )
             ),
             "COMPACTIONRL_CONFIG_PATH": (
                 (
-                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
-                    if training_profile in reward_gated_profiles
-                    else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_positive_advantages.yaml"
+                    if training_profile in positive_advantage_profiles
+                    else (
+                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
+                        if training_profile in reward_gated_profiles
+                        else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+                    )
                 )
                 if training_profile in ordered_plan_profiles
                 else {
@@ -862,6 +883,9 @@ def run_one_batch(
         "training_profile": training_profile,
         "actor_requires_positive_reward": (
             training_profile in reward_gated_profiles
+        ),
+        "actor_positive_reward_advantages_only": (
+            training_profile in positive_advantage_profiles
         ),
         "rollout_batch_size": rollout_batch_size,
         "max_tokens_per_gpu": max_tokens_per_gpu,
@@ -928,6 +952,9 @@ def run_one_batch(
                 "actor_requires_positive_reward": (
                     training_profile in reward_gated_profiles
                 ),
+                "actor_positive_reward_advantages_only": (
+                    training_profile in positive_advantage_profiles
+                ),
                 "seed": seed,
                 "num_rollout": num_rollout,
                 "rollout_batch_size": rollout_batch_size,
@@ -980,6 +1007,9 @@ def run_one_batch(
         "training_profile": training_profile,
         "actor_requires_positive_reward": (
             training_profile in reward_gated_profiles
+        ),
+        "actor_positive_reward_advantages_only": (
+            training_profile in positive_advantage_profiles
         ),
         "rollout_batch_size": rollout_batch_size,
         "max_tokens_per_gpu": max_tokens_per_gpu,
@@ -1100,6 +1130,8 @@ def audit_one_batch(
             command.append("--expected-deterministic-sampling")
         if manifest.get("deterministic_training"):
             command.append("--expected-deterministic-training")
+        if manifest.get("actor_positive_reward_advantages_only"):
+            command.append("--actor-positive-reward-advantages-only")
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
@@ -1542,6 +1574,8 @@ def main(
                     "ordered_plan_phase2_reward_gated",
                     "ordered_plan_phase3_reward_gated",
                     "ordered_plan_phase4_reward_gated",
+                    "ordered_plan_phase5_reward_gated",
+                    "ordered_plan_phase5_positive_advantages",
                 }
                 and int(final_curve_row.get("positive_logical_rollouts", -1)) == 0
             )

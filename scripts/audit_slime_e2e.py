@@ -132,6 +132,7 @@ def audit_payloads(
     correction_mode: str = "source_lambda",
     deterministic_sampling: bool = False,
     expect_actor_skipped: bool = False,
+    actor_positive_reward_advantages_only: bool = False,
 ) -> dict[str, Any]:
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError("unknown value_target_mode")
@@ -340,6 +341,8 @@ def audit_payloads(
         "rollout_ids",
         "sample_indices",
     }
+    if actor_positive_reward_advantages_only:
+        required.add("raw_reward")
     missing = sorted(required - set(rollout_data))
     _check(checks, "train_dump_has_advantage_inputs_and_outputs", not missing, {"missing": missing})
 
@@ -347,6 +350,8 @@ def audit_payloads(
     max_advantage_error = 0.0
     max_return_error = 0.0
     audited_groups = 0
+    actor_masked_groups = 0
+    actor_enabled_groups = 0
     if not missing:
         rollout_ids = rollout_data["rollout_ids"]
         sample_indices = rollout_data["sample_indices"]
@@ -358,6 +363,8 @@ def audit_payloads(
             "loss_masks",
             "rewards",
         )
+        if actor_positive_reward_advantages_only:
+            fields += ("raw_reward",)
         field_lengths = {field: len(rollout_data[field]) for field in fields}
         expected_length = len(rollout_ids)
         if any(length != expected_length for length in field_lengths.values()) or len(sample_indices) != expected_length:
@@ -366,6 +373,27 @@ def audit_payloads(
             )
         else:
             for positions in _group_positions(rollout_ids, sample_indices):
+                actor_advantages_enabled = True
+                if actor_positive_reward_advantages_only:
+                    raw_reward_signs = set()
+                    for position in positions:
+                        raw_reward = _vector(rollout_data["raw_reward"][position])
+                        if len(raw_reward) != 1:
+                            parity_errors.append(
+                                f"sample {sample_indices[position]} does not have one scalar raw reward"
+                            )
+                            continue
+                        raw_reward_signs.add(raw_reward[0] > 0)
+                    if len(raw_reward_signs) != 1:
+                        parity_errors.append(
+                            f"rollout {rollout_ids[positions[0]]} has inconsistent raw reward signs"
+                        )
+                    else:
+                        actor_advantages_enabled = raw_reward_signs.pop()
+                        if actor_advantages_enabled:
+                            actor_enabled_groups += 1
+                        else:
+                            actor_masked_groups += 1
                 signals = []
                 prepared = []
                 for position in positions:
@@ -454,7 +482,14 @@ def audit_payloads(
                     expected_advantages = iter(estimate.advantages)
                     expected_returns = iter(estimate.returns)
                     for token, enabled in enumerate(value_mask):
-                        expected_advantage = next(expected_advantages) if enabled else 0.0
+                        unmasked_advantage = (
+                            next(expected_advantages) if enabled else 0.0
+                        )
+                        expected_advantage = (
+                            unmasked_advantage
+                            if actor_advantages_enabled
+                            else 0.0
+                        )
                         expected_return = next(expected_returns) if enabled else 0.0
                         advantage_error = abs(advantages[token] - expected_advantage)
                         return_error = abs(returns[token] - expected_return)
@@ -484,6 +519,16 @@ def audit_payloads(
             "errors": parity_errors[:20],
         },
     )
+    if actor_positive_reward_advantages_only:
+        _check(
+            checks,
+            "zero_reward_actor_advantages_masked_after_gae",
+            actor_masked_groups > 0 and actor_enabled_groups > 0 and not parity_errors,
+            {
+                "masked_logical_rollouts": actor_masked_groups,
+                "enabled_logical_rollouts": actor_enabled_groups,
+            },
+        )
 
     actor_grad_norms = [
         float(value) for name, value in grad_norms.items() if "actor" in name.lower()
@@ -530,6 +575,7 @@ def audit_payloads(
         "value_target_mode": value_target_mode,
         "correction_mode": correction_mode,
         "expect_actor_skipped": expect_actor_skipped,
+        "actor_positive_reward_advantages_only": actor_positive_reward_advantages_only,
         "passed": not failed,
         "failed_checks": failed,
         "checks": checks,
@@ -539,6 +585,8 @@ def audit_payloads(
             "logical_rollouts": len(rollout_groups),
             "compact_logical_rollouts": len(compact_groups),
             "audited_train_groups": audited_groups,
+            "actor_advantage_masked_logical_rollouts": actor_masked_groups,
+            "actor_advantage_enabled_logical_rollouts": actor_enabled_groups,
             "max_advantage_error": max_advantage_error,
             "max_return_error": max_return_error,
             "actor_grad_norms": actor_grad_norms,
@@ -588,6 +636,10 @@ def main() -> None:
     parser.add_argument("--expected-deterministic-training", action="store_true")
     parser.add_argument("--expect-actor-skipped", action="store_true")
     parser.add_argument(
+        "--actor-positive-reward-advantages-only",
+        action="store_true",
+    )
+    parser.add_argument(
         "--value-target-mode",
         choices=("reported_local", "stitched_bootstrap"),
         default="reported_local",
@@ -616,6 +668,9 @@ def main() -> None:
         correction_mode=args.correction_mode,
         deterministic_sampling=args.expected_deterministic_sampling,
         expect_actor_skipped=args.expect_actor_skipped,
+        actor_positive_reward_advantages_only=(
+            args.actor_positive_reward_advantages_only
+        ),
     )
     critic_metrics = []
     if args.train_log:

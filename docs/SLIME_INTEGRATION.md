@@ -216,6 +216,22 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --deterministic-rollout --deterministic-training \
   --confirm spend_modal_credits
 
+# Phase-5 actor-only positive-trajectory ablation. This still computes and
+# trains the report-faithful critic targets on every logical trajectory. Only
+# actor advantages from zero raw-reward trajectories are set to zero, and the
+# original actor loss masks/denominator are preserved.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full \
+  --training-profile ordered_plan_phase5_positive_advantages \
+  --rollout-batch-size 24 \
+  --warmstart-run-dir /results/runs/20260719T055604Z_b57793840f73_plan_grammar_sft_s23 \
+  --warmstart-iteration 9 \
+  --seed <phase5-training-seed> --rollout-seed <phase5-rollout-seed> \
+  --num-rollout 20 --critic-only-steps 12 \
+  --actor-lr 1e-6 --critic-lr 3e-6 --kl-loss-coef 0 \
+  --deterministic-rollout --deterministic-training \
+  --confirm spend_modal_credits
+
 # Sparse-reward phase-2 safety profile. The critic always trains; the actor
 # trains only on a batch containing at least one positive raw verifier reward.
 uvx --from modal modal run --detach integrations/slime/modal_e2e.py \

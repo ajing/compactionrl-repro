@@ -20,6 +20,7 @@ def payload() -> dict:
             torch.tensor([0.2, 0.0, 0.1]),
         ],
         "rewards": [1.0, 1.0, 1.0],
+        "raw_reward": [1.0, 1.0, 1.0],
         "loss_masks": [
             torch.tensor([1, 0, 1]),
             torch.tensor([0, 0]),
@@ -34,7 +35,12 @@ def payload() -> dict:
     }
 
 
-def args(role: str, mode: str = "reported_local") -> SimpleNamespace:
+def args(
+    role: str,
+    mode: str = "reported_local",
+    *,
+    positive_advantages_only: bool = False,
+) -> SimpleNamespace:
     return SimpleNamespace(
         gamma=1.0,
         lambd=0.5,
@@ -44,10 +50,24 @@ def args(role: str, mode: str = "reported_local") -> SimpleNamespace:
         compactionrl_training_role=role,
         compactionrl_value_train_summaries=True,
         compactionrl_value_target_mode=mode,
+        compactionrl_actor_positive_reward_advantages_only=(
+            positive_advantages_only
+        ),
         compactionrl_cross_correction_mode=(
             "tokenwise_lambda" if mode == "stitched_bootstrap" else "source_lambda"
         ),
     )
+
+
+def mixed_reward_payload() -> dict:
+    zero = payload()
+    positive = payload()
+    merged = {key: zero[key] + positive[key] for key in zero}
+    merged["rewards"] = [0.0] * 3 + [1.0] * 3
+    merged["raw_reward"] = [0.0] * 3 + [1.0] * 3
+    merged["rollout_ids"] = [7, 7, 7, 8, 8, 8]
+    merged["sample_indices"] = [7000, 7001, 7002, 8000, 8001, 8002]
+    return merged
 
 
 def main() -> None:
@@ -71,6 +91,29 @@ def main() -> None:
         compactionrl_advantages(args("actor", "stitched_bootstrap"), stitched)
         assert stitched["loss_masks"][1].tolist() == [0, 0]
         assert not torch.allclose(actor["returns"][0], stitched["returns"][0])
+
+        unmasked = mixed_reward_payload()
+        compactionrl_advantages(args("actor"), unmasked)
+        masked = mixed_reward_payload()
+        compactionrl_advantages(
+            args("actor", positive_advantages_only=True), masked
+        )
+        assert all(torch.count_nonzero(value) == 0 for value in masked["advantages"][:3])
+        assert any(torch.count_nonzero(value) > 0 for value in masked["advantages"][3:])
+        assert masked["compactionrl_actor_advantage_sample_enabled"] == [0, 0, 0, 1, 1, 1]
+        assert all(
+            torch.allclose(before, after)
+            for before, after in zip(unmasked["returns"], masked["returns"])
+        )
+
+        critic_mask_control = mixed_reward_payload()
+        compactionrl_advantages(
+            args("critic", positive_advantages_only=True), critic_mask_control
+        )
+        assert any(
+            torch.count_nonzero(value) > 0
+            for value in critic_mask_control["advantages"][:3]
+        )
     finally:
         mpu.get_context_parallel_world_size = original_cp
         mpu.get_data_parallel_world_size = original_dp

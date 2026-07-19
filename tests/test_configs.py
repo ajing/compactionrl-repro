@@ -64,6 +64,35 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(dataset["split_sizes"], {"train": 1440, "dev": 180, "test": 180})
         self.assertEqual(dataset["split_sizes"]["train"] // 3, 20 * 24)
 
+    def test_phase5_dataset_and_actor_ablation_are_frozen(self) -> None:
+        simulation = load("simulation_phase5.json")
+        protocol = load("phase5_positive_advantages.json")
+        manifest = json.loads(
+            (ROOT / "data" / "synthetic_phase5" / "manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(simulation["dataset"]["namespace"], "phase5")
+        self.assertEqual(
+            simulation["dataset"]["split_sizes"],
+            {"train": 1440, "dev": 180, "test": 180},
+        )
+        self.assertEqual(
+            protocol["dataset"]["ordered_plan_train_sha256"],
+            manifest["ordered_plan_train"]["sha256"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["locked_test_sha256"],
+            manifest["splits"]["test"]["sha256"],
+        )
+        arms = {arm["name"]: arm for arm in protocol["paired_arms"]}
+        self.assertFalse(arms["batch_gate"]["actor_positive_reward_advantages_only"])
+        self.assertTrue(
+            arms["positive_advantages"][
+                "actor_positive_reward_advantages_only"
+            ]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

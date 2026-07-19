@@ -7,6 +7,7 @@ from compactionrl.adapters.slime import (
     _length_adaptive_lambda,
     _ordered_group_indices,
     _group_segment_kinds,
+    _positive_reward_group_flags,
     _tokenwise_correction_factors,
     compactionrl_advantages,
     sync_override_scheduler_param_groups,
@@ -47,6 +48,21 @@ class SlimeAdapterTests(unittest.TestCase):
         self.assertAlmostEqual(corrections[0], 0.5 * 0.8 * 0.9)
         self.assertAlmostEqual(corrections[1], 0.8 * 0.9)
         self.assertEqual(corrections[2], 1.0)
+
+    def test_positive_reward_flags_are_logical_trajectory_aligned(self) -> None:
+        flags = _positive_reward_group_flags(
+            [[2, 0], [1]],
+            [0.0, 1.0, 0.0],
+        )
+        self.assertEqual(flags, [False, True])
+
+    def test_positive_reward_flags_reject_sibling_sign_disagreement(self) -> None:
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            _positive_reward_group_flags([[0, 1]], [0.0, 1.0])
+
+    def test_positive_reward_flags_require_raw_rewards(self) -> None:
+        with self.assertRaisesRegex(KeyError, "raw_reward"):
+            _positive_reward_group_flags([[0]], None)
 
     def test_resume_scheduler_hook_replaces_checkpoint_default_lr_once(self) -> None:
         class Optimizer:
