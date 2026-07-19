@@ -1,0 +1,19 @@
+{
+  "artifacts": 36,
+  "compacted_logical_rollouts": 1728,
+  "errors": [],
+  "logical_rollouts": 1728,
+  "maximum_shaped_reward": 1.0,
+  "minimum_shaped_reward": -1.0,
+  "negative_shaped_rewards": 1675,
+  "nontrivially_shaped_rewards": 1693,
+  "passed": true,
+  "positive_shaped_rewards": 51,
+  "reward_modes": [
+    "ordered_plan_dense_failure_fidelity"
+  ],
+  "schema_version": 1,
+  "summary_segments": 2701,
+  "task_successes": 53,
+  "zero_shaped_rewards": 2
+}

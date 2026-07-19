@@ -1,0 +1,113 @@
+{
+  "arms": {
+    "run": {
+      "actor_diagnostic_count": 23,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.008749648307760557,
+          "compactionrl_boundary_value_gap_max": 0.15380859375,
+          "compactionrl_boundary_value_gap_mean": 0.021707458421587944,
+          "compactionrl_value_explained_variance": 0.26389920711517334,
+          "compactionrl_value_mask_sums": 24.0,
+          "raw_reward": 0.030303030303030304,
+          "returns": 0.04025858143965403,
+          "rewards": 0.030303030303030304,
+          "update": 12,
+          "values": 0.03150893251101176
+        },
+        "last": {
+          "advantages": 0.02410724014043808,
+          "compactionrl_boundary_value_gap_max": 0.712646484375,
+          "compactionrl_boundary_value_gap_mean": 0.08169254660606384,
+          "compactionrl_value_explained_variance": 0.5616500377655029,
+          "compactionrl_value_mask_sums": 40.578947368421055,
+          "raw_reward": 0.6526315789473685,
+          "returns": 0.6463377475738525,
+          "rewards": 0.6526315789473685,
+          "update": 35,
+          "values": 0.6222304900487264
+        },
+        "means": {
+          "advantages": 0.05493417875318234,
+          "compactionrl_boundary_value_gap_max": 0.30359185260275134,
+          "compactionrl_boundary_value_gap_mean": 0.053952191510926124,
+          "compactionrl_value_explained_variance": 0.44616395494212274,
+          "compactionrl_value_mask_sums": 34.33808532647324,
+          "raw_reward": 0.295719717782691,
+          "returns": 0.283692525078853,
+          "rewards": 0.295719717782691,
+          "values": 0.2287583969587433
+        }
+      },
+      "actor_training": {
+        "first": {
+          "entropy_loss": 1.0684566818905197,
+          "grad_norm": 0.3823408997697994,
+          "loss": -0.0018303924136691624,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.0018303924136691624,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.02228127264414572,
+          "step": 12
+        },
+        "last": {
+          "entropy_loss": 0.34310969292112514,
+          "grad_norm": 1.314691666473395,
+          "loss": -0.002374899155434931,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.002374899155434931,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.014383812297024462,
+          "step": 35
+        },
+        "learning_rates": [
+          1e-06
+        ],
+        "max_grad_norm": 1.8372867252854233,
+        "max_kl_loss": null,
+        "max_rollout_logprob_abs_diff": 0.025269367082413896,
+        "mean_grad_norm": 0.9727221459411897,
+        "mean_kl_loss": null,
+        "mean_pg_clipfrac": 0.0,
+        "mean_rollout_logprob_abs_diff": 0.01893808407364797,
+        "objective_parity": null
+      },
+      "actor_update_count": 23,
+      "critic": {
+        "first": {
+          "grad_norm": 7.229430121495871,
+          "lr": 3e-06,
+          "step": 0,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.015810593530284012
+        },
+        "joint_last_10_mean_value_loss": 0.04461399114908552,
+        "joint_max_grad_norm": 48.0307620339559,
+        "joint_mean_grad_norm": 15.998248337834438,
+        "joint_mean_value_loss": 0.03481755664023205,
+        "last": {
+          "grad_norm": 5.1674822912111145,
+          "lr": 3e-06,
+          "step": 35,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.047415869647272214
+        },
+        "learning_rates": [
+          3e-06
+        ],
+        "max_grad_norm": 48.0307620339559,
+        "mean_grad_norm": 12.07885861225809,
+        "phase_split": "train_step",
+        "warmup_last_10_mean_value_loss": 0.009106738720361083,
+        "warmup_max_grad_norm": 7.229430121495871,
+        "warmup_mean_grad_norm": 4.240079161105399,
+        "warmup_mean_value_loss": 0.010995451181512086
+      },
+      "critic_update_count": 72,
+      "train_log": "/results/runs/20260719T221144Z_0eb02258b08f_full_planphase8gated_s163/train.log"
+    }
+  },
+  "schema_version": 1
+}
