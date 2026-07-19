@@ -189,7 +189,7 @@ checkpoint is a valid gated candidate, while a lower-LR corrected recipe
 behavior-clones legal `next` actions and terminal JSON to seek a wider stable
 window. Compaction summaries remain entirely outside SFT targets. See the
 [grammar-SFT diagnosis](reports/modal_plan_grammar_sft_20260719.md).
-The corrected run passes the full-context gate at both update 10 and update 30
+The corrected run passes the full-context gate at updates 10, 20, and 30
 (`20/20`, zero invalid commands). Its selected earliest checkpoint, update 10,
 scores `8/20` with compaction versus `20/20` without compaction on the exact
 same task IDs. This clean `12`-task paired regression (`p=0.000488`) establishes

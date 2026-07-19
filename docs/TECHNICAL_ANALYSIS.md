@@ -430,8 +430,8 @@ compact memory summary. Any passing checkpoint is a shared prerequisite, not a
 CompactRL treatment: the frozen compacted baseline and subsequent CompactRL
 actor/critic start from the identical selected iteration.
 
-The corrected protocol-BC run is stable across its saved interval: update 10
-and update 30 both score 20/20 under the audited no-compaction gate with zero
+The corrected protocol-BC run is stable across its saved interval: updates 10,
+20, and 30 all score 20/20 under the audited no-compaction gate with zero
 invalid commands. Following the earliest-passing rule, update 10 is selected.
 On the exact same 20 held-out task IDs, enabling compaction reduces accuracy to
 8/20. All tasks compact, mean compactions are 1.55, and invalid/truncated rates

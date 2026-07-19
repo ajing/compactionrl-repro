@@ -76,11 +76,12 @@ phase-2 training start from the same selected checkpoint.
 - step-0 loss / gradient norm: `0.0403223` / `18.2226`
 - step-29 loss / gradient norm: `1.21568e-05` / `0.00340278`
 
-The corrected checkpoint is stable at both ends of the saved interval:
+The corrected checkpoint is stable at every saved iteration:
 
 | checkpoint | full-context exact | invalid-command rate | compactions | truncation |
 | --- | ---: | ---: | ---: | ---: |
 | update 10 (`iter_0000009`) | 20/20 | 0.00 | 0 | 0 |
+| update 20 (`iter_0000019`) | 20/20 | 0.00 | 0 | 0 |
 | update 30 (`iter_0000029`) | 20/20 | 0.00 | 0 | 0 |
 
 The earliest passing checkpoint, update 10, is selected. Its gate used Modal app
@@ -91,7 +92,7 @@ checkpoint snapshot; it is infrastructure noise, not a capability result.
 
 Lightweight run metrics and gate evidence are under
 `results/modal/plan_grammar_sft_20260719/protocol_bc_run/`,
-`protocol_bc_iter9/`, and `protocol_bc_iter29/`.
+`protocol_bc_iter9/`, `protocol_bc_iter19/`, and `protocol_bc_iter29/`.
 
 ## Paired compacted baseline
 
