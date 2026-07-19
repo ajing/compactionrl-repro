@@ -28,6 +28,46 @@ from __future__ import annotations
 SEGMENT_INDEX_STRIDE = 1000
 
 
+def sync_override_scheduler_param_groups(
+    args,
+    rollout_id,
+    step_id,
+    model,
+    optimizer,
+    opt_param_scheduler,
+) -> None:
+    """Make a resumed optimizer honor role-specific scheduler overrides.
+
+    Megatron optimizer checkpoints include each parameter group's ``max_lr``.
+    After a resume, ``OptimizerParamScheduler.get_lr`` prefers that restored
+    group value over the scheduler's overridden ``max_lr``.  This one-time
+    pre-train hook synchronizes default-schedule groups to the current role
+    arguments while preserving optimizer moments and any explicitly custom LR
+    groups.
+    """
+
+    del rollout_id, step_id, model
+    if not bool(getattr(args, "override_opt_param_scheduler", False)):
+        return
+    marker = "_compactionrl_override_scheduler_groups_synced"
+    if bool(getattr(optimizer, marker, False)):
+        return
+
+    max_lr = float(args.lr)
+    min_lr = getattr(args, "min_lr", None)
+    for param_group in optimizer.param_groups:
+        if not bool(param_group.get("default_config", True)):
+            continue
+        param_group["max_lr"] = max_lr
+        if min_lr is not None:
+            param_group["min_lr"] = float(min_lr)
+
+    # Recompute the live ``lr``/``weight_decay`` fields without advancing the
+    # restored sample counter.
+    opt_param_scheduler.step(increment=0)
+    setattr(optimizer, marker, True)
+
+
 def _length_adaptive_lambda(length: int, alpha: float) -> float:
     if length <= 0:
         raise ValueError("every CompactionRL segment needs an optimized token")

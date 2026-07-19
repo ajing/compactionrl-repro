@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
 import unittest
 
 from compactionrl.adapters.slime import (
@@ -8,6 +9,7 @@ from compactionrl.adapters.slime import (
     _group_segment_kinds,
     _tokenwise_correction_factors,
     compactionrl_advantages,
+    sync_override_scheduler_param_groups,
 )
 
 
@@ -45,6 +47,60 @@ class SlimeAdapterTests(unittest.TestCase):
         self.assertAlmostEqual(corrections[0], 0.5 * 0.8 * 0.9)
         self.assertAlmostEqual(corrections[1], 0.8 * 0.9)
         self.assertEqual(corrections[2], 1.0)
+
+    def test_resume_scheduler_hook_replaces_checkpoint_default_lr_once(self) -> None:
+        class Optimizer:
+            def __init__(self):
+                self.param_groups = [
+                    {
+                        "default_config": True,
+                        "max_lr": 3e-6,
+                        "min_lr": 0.0,
+                        "lr": 3e-6,
+                    },
+                    {
+                        "default_config": False,
+                        "max_lr": 9e-6,
+                        "min_lr": 0.0,
+                        "lr": 9e-6,
+                    },
+                ]
+
+        class Scheduler:
+            def __init__(self, optimizer):
+                self.optimizer = optimizer
+                self.increments = []
+
+            def step(self, increment):
+                self.increments.append(increment)
+                for group in self.optimizer.param_groups:
+                    group["lr"] = group["max_lr"]
+
+        optimizer = Optimizer()
+        scheduler = Scheduler(optimizer)
+        args = SimpleNamespace(
+            override_opt_param_scheduler=True,
+            lr=1e-6,
+            min_lr=0.0,
+        )
+        hook_args = (args, 52, 0, [], optimizer, scheduler)
+
+        sync_override_scheduler_param_groups(*hook_args)
+        sync_override_scheduler_param_groups(*hook_args)
+
+        self.assertEqual(optimizer.param_groups[0]["max_lr"], 1e-6)
+        self.assertEqual(optimizer.param_groups[0]["lr"], 1e-6)
+        self.assertEqual(optimizer.param_groups[1]["max_lr"], 9e-6)
+        self.assertEqual(scheduler.increments, [0])
+
+    def test_scheduler_hook_is_noop_without_override(self) -> None:
+        optimizer = SimpleNamespace(param_groups=[{"max_lr": 3e-6}])
+        scheduler = SimpleNamespace(step=lambda increment: self.fail("unexpected step"))
+        args = SimpleNamespace(override_opt_param_scheduler=False, lr=1e-6)
+
+        sync_override_scheduler_param_groups(args, 0, 0, [], optimizer, scheduler)
+
+        self.assertEqual(optimizer.param_groups[0]["max_lr"], 3e-6)
 
 
 if __name__ == "__main__":

@@ -196,6 +196,15 @@ MISC_ARGS=(
   --attention-softmax-in-fp32
   --attention-backend flash
 )
+if [[ -n "${LOAD_DIR}" ]]; then
+  # Megatron restores per-param-group max_lr from the optimizer checkpoint.
+  # Synchronize default groups with the role-specific override before the first
+  # resumed update, while retaining the loaded Adam moments and sample count.
+  MISC_ARGS+=(
+    --custom-megatron-before-train-step-hook-path
+    compactionrl.adapters.slime.sync_override_scheduler_param_groups
+  )
+fi
 
 MASTER_ADDR_VALUE="${MASTER_ADDR:-127.0.0.1}"
 export MASTER_ADDR="${MASTER_ADDR_VALUE}"

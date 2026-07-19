@@ -44,6 +44,7 @@ SOURCE_CONTRACTS = {
         '"--save-debug-train-data"',
         "if args.custom_config_path:",
         'args.use_critic = args.advantage_estimator == "ppo"',
+        '"--custom-megatron-before-train-step-hook-path"',
     ),
     "slime/utils/train_dump_utils.py": (
         'rollout_data=rollout_data',
@@ -55,6 +56,7 @@ SOURCE_CONTRACTS = {
     "slime/backends/megatron_utils/model.py": (
         'args.ci_save_grad_norm.format(',
         'torch.save(grad_norm, ci_save_grad_norm_path)',
+        "custom_before_train_step_hook(args, rollout_id, step_id, model, optimizer, opt_param_scheduler)",
     ),
 }
 
