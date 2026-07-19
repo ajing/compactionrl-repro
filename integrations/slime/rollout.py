@@ -18,6 +18,12 @@ import json
 import zlib
 from typing import Any, Callable, Iterable, Sequence
 
+from compactionrl.rewards import (
+    aggregate_summary_fidelity,
+    observed_ordered_plan_milestones,
+    plan_summary_fidelity,
+    shape_terminal_reward,
+)
 from compactionrl.simulation import SyntheticMemoryEnv
 
 
@@ -416,11 +422,25 @@ async def generate(args, sample, sampling_params, evaluation=False):
     train_summaries = bool(getattr(args, "compactionrl_train_summaries", True))
     plan_schema_hint = bool(getattr(args, "compactionrl_plan_schema_hint", False))
     plan_example_hint = bool(getattr(args, "compactionrl_plan_example_hint", False))
+    summary_reward_mode = str(
+        getattr(args, "compactionrl_summary_reward_mode", "none")
+    )
+    summary_reward_aggregation = str(
+        getattr(args, "compactionrl_summary_reward_aggregation", "minimum")
+    )
 
     if not 0 < trigger_threshold < context_budget:
         raise ValueError("CompactionRL trigger threshold must be inside the context budget")
     if action_cap >= trigger_threshold:
         raise ValueError("action cap must be smaller than trigger threshold to avoid overflow")
+    if summary_reward_mode not in {"none", "ordered_plan_fidelity"}:
+        raise ValueError(
+            "CompactionRL summary reward mode must be none or ordered_plan_fidelity"
+        )
+    if summary_reward_aggregation not in {"minimum", "mean"}:
+        raise ValueError(
+            "CompactionRL summary reward aggregation must be minimum or mean"
+        )
 
     rollout_id = logical_rollout_id(sample)
     task_id = str((sample.metadata or {}).get("task_id", "missing-task-id"))
@@ -439,6 +459,7 @@ async def generate(args, sample, sampling_params, evaluation=False):
     action_count = 0
     invalid_command_count = 0
     termination_reason = "max_turns"
+    summary_fidelity_records: list[dict[str, Any]] = []
     current = _new_segment(
         sample,
         prompt_ids=original_prompt_ids,
@@ -591,6 +612,28 @@ async def generate(args, sample, sampling_params, evaluation=False):
             summary_meta,
         )
         summary_segment.status = type(sample).Status.COMPLETED
+        if summary_reward_mode == "ordered_plan_fidelity":
+            metadata = dict(sample.metadata or {})
+            if metadata.get("task_type") != "ordered_plan":
+                raise ValueError(
+                    "ordered_plan_fidelity reward requires an ordered_plan task"
+                )
+            answer = dict(metadata.get("answer") or {})
+            if "plan" not in answer:
+                raise ValueError("ordered_plan_fidelity reward requires answer.plan")
+            observed_milestones = observed_ordered_plan_milestones(
+                str(answer["plan"]),
+                metadata.get("relevant_event_indices") or (),
+                int(environment.cursor),
+            )
+            fidelity = plan_summary_fidelity(summary_text, observed_milestones)
+            fidelity_record = {
+                "compaction_index": compactions_used,
+                "records_observed": int(environment.cursor),
+                **fidelity.as_dict(),
+            }
+            summary_fidelity_records.append(fidelity_record)
+            summary_segment.metadata["compactionrl_summary_fidelity"] = fidelity_record
         if not train_summaries:
             # Keep the sampled sibling so it remains part of critic training
             # and cross-trajectory distance. Only its actor gradient is masked.
@@ -627,10 +670,32 @@ async def generate(args, sample, sampling_params, evaluation=False):
             current.status = type(sample).Status.COMPLETED
         segments.append(current)
 
+    task_reward = final_reward
+    summary_fidelity_multiplier = (
+        aggregate_summary_fidelity(
+            (record["f1"] for record in summary_fidelity_records),
+            aggregation=summary_reward_aggregation,
+        )
+        if summary_reward_mode == "ordered_plan_fidelity"
+        else 1.0
+    )
+    final_reward = shape_terminal_reward(task_reward, summary_fidelity_multiplier)
+
     for segment in segments:
         segment.reward = final_reward
         segment.metadata["compactionrl_compactions_used"] = compactions_used
         segment.metadata["compactionrl_terminal_reward"] = final_reward
+        segment.metadata["compactionrl_task_reward"] = task_reward
+        segment.metadata["compactionrl_summary_reward_mode"] = summary_reward_mode
+        segment.metadata["compactionrl_summary_reward_aggregation"] = (
+            summary_reward_aggregation
+        )
+        segment.metadata["compactionrl_summary_fidelity_multiplier"] = (
+            summary_fidelity_multiplier
+        )
+        segment.metadata["compactionrl_summary_fidelity_records"] = (
+            summary_fidelity_records
+        )
         segment.metadata["compactionrl_train_summaries"] = train_summaries
         segment.metadata["compactionrl_action_count"] = action_count
         segment.metadata["compactionrl_invalid_command_count"] = invalid_command_count

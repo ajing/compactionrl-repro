@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import unittest
+
+from compactionrl.rewards import (
+    aggregate_summary_fidelity,
+    observed_ordered_plan_milestones,
+    plan_summary_fidelity,
+    shape_terminal_reward,
+)
+
+
+class RewardTests(unittest.TestCase):
+    def test_observed_milestones_exclude_future_records(self) -> None:
+        self.assertEqual(
+            observed_ordered_plan_milestones(
+                "prepare-11111>migrate-22222>verify-33333",
+                [1, 5, 10],
+                6,
+            ),
+            ("prepare-11111", "migrate-22222"),
+        )
+
+    def test_fidelity_rewards_exact_observed_plan(self) -> None:
+        result = plan_summary_fidelity(
+            "Ordered plan: prepare-11111 then migrate-22222.",
+            ("prepare-11111", "migrate-22222"),
+        )
+        self.assertEqual(result.precision, 1.0)
+        self.assertEqual(result.recall, 1.0)
+        self.assertEqual(result.f1, 1.0)
+        self.assertEqual(result.invented_tokens, ())
+        self.assertEqual(result.repeated_tokens, ())
+
+    def test_fidelity_penalizes_invention_repetition_and_omission(self) -> None:
+        result = plan_summary_fidelity(
+            "prepare-11111 prepare-11111 verify-99999",
+            ("prepare-11111", "migrate-22222"),
+        )
+        self.assertAlmostEqual(result.precision, 1 / 3)
+        self.assertAlmostEqual(result.recall, 1 / 2)
+        self.assertAlmostEqual(result.f1, 0.4)
+        self.assertEqual(result.invented_tokens, ("verify-99999",))
+        self.assertEqual(result.repeated_tokens, ("prepare-11111",))
+
+    def test_future_milestone_counts_as_invention(self) -> None:
+        result = plan_summary_fidelity(
+            "prepare-11111 migrate-22222",
+            ("prepare-11111",),
+        )
+        self.assertEqual(result.invented_tokens, ("migrate-22222",))
+        self.assertAlmostEqual(result.f1, 2 / 3)
+
+    def test_minimum_aggregation_and_shared_reward(self) -> None:
+        self.assertEqual(
+            aggregate_summary_fidelity([1.0, 0.75], aggregation="minimum"),
+            0.75,
+        )
+        self.assertEqual(aggregate_summary_fidelity([]), 1.0)
+        self.assertEqual(shape_terminal_reward(1.0, 0.75), 0.75)
+        self.assertEqual(shape_terminal_reward(0.0, 1.0), 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
