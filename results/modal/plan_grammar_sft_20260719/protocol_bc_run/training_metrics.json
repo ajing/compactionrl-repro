@@ -1,0 +1,264 @@
+{
+  "first": {
+    "global_batch_size": 8,
+    "grad_norm": 18.222644945736043,
+    "loss": 0.04032230220084528,
+    "lr_pg0": 2e-06,
+    "lr_pg1": 2e-06,
+    "step": 0
+  },
+  "last": {
+    "global_batch_size": 8,
+    "grad_norm": 0.0034027779843925294,
+    "loss": 1.2156793613709983e-05,
+    "lr_pg0": 2e-06,
+    "lr_pg1": 2e-06,
+    "step": 29
+  },
+  "max_grad_norm": 18.222644945736043,
+  "min_loss": 1.2156793613709983e-05,
+  "records": [
+    {
+      "global_batch_size": 8,
+      "grad_norm": 18.222644945736043,
+      "loss": 0.04032230220084528,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 0
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 10.816433758767836,
+      "loss": 0.022831440757487515,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 1
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 3.518422823342635,
+      "loss": 0.006789916192144608,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 2
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 2.240680254437146,
+      "loss": 0.0044671108639379115,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 3
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.21701322534247786,
+      "loss": 0.00047632099579501624,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 4
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.13012848472051722,
+      "loss": 0.00026683102740850356,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 5
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.0801021900303104,
+      "loss": 0.0001957427977295052,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 6
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.056509707275382653,
+      "loss": 0.00014144707836842972,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 7
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.03502146227555463,
+      "loss": 9.851327477381432e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 8
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.006684252871697307,
+      "loss": 3.200252867056145e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 9
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.010246579711823817,
+      "loss": 3.059307572903571e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 10
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.01502941004903839,
+      "loss": 3.3863243899217816e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 11
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.015068970664438141,
+      "loss": 3.479046429379728e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 12
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.013406567254090354,
+      "loss": 3.358245590683732e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 13
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.012209469432521457,
+      "loss": 3.277375896932235e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 14
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.010755166360023789,
+      "loss": 3.083074792615465e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 15
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.012902394005802885,
+      "loss": 3.2200992009195895e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 16
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.010593908818330593,
+      "loss": 2.9551847523431686e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 17
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.008353182327266317,
+      "loss": 2.575018751601988e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 18
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.010076513620748219,
+      "loss": 2.5938485000579636e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 19
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.007549501534534094,
+      "loss": 2.2135685640768926e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 20
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.010860285675762082,
+      "loss": 2.1065419423393907e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 21
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.007728892270014652,
+      "loss": 2.0607162300938894e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 22
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.005542953996969689,
+      "loss": 1.7841776897167337e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 23
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.005134218856323754,
+      "loss": 1.686947813843332e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 24
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.005409445173652971,
+      "loss": 1.6235785752341345e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 25
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.004237810615671369,
+      "loss": 1.4449768471267987e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 26
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.004132209295804914,
+      "loss": 1.3873210158857885e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 27
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.0041237446466096455,
+      "loss": 1.327988131636592e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 28
+    },
+    {
+      "global_batch_size": 8,
+      "grad_norm": 0.0034027779843925294,
+      "loss": 1.2156793613709983e-05,
+      "lr_pg0": 2e-06,
+      "lr_pg1": 2e-06,
+      "step": 29
+    }
+  ],
+  "schema_version": 1,
+  "updates": 30
+}
