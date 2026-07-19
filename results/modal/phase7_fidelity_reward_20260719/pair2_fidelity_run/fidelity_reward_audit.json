@@ -1,0 +1,12 @@
+{
+  "artifacts": 36,
+  "compacted_logical_rollouts": 1728,
+  "errors": [],
+  "logical_rollouts": 1728,
+  "nontrivially_shaped_rewards": 257,
+  "passed": true,
+  "positive_shaped_rewards": 371,
+  "schema_version": 1,
+  "summary_segments": 2714,
+  "task_successes": 375
+}
