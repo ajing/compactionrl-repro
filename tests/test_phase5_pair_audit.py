@@ -205,6 +205,23 @@ class Phase5PairAuditTests(unittest.TestCase):
             "pair:both:matched_logical_task_streams", report["failed_checks"]
         )
 
+    def test_required_preregistered_training_hash_rejects_matched_wrong_data(self) -> None:
+        items = list(fixtures())
+        items[0] = copy.deepcopy(items[0])
+        items[0]["dataset"] = {
+            "ordered_plan_train_sha256": "expected",
+            "require_run_manifest_sha256": True,
+        }
+        for index in (3, 10):
+            items[index] = copy.deepcopy(items[index])
+            items[index]["prompt_data_sha256"] = "same-but-wrong"
+        report = audit_pair(*items)
+        self.assertFalse(report["passed"])
+        self.assertIn(
+            "pair:both:training_data_matches_preregistration",
+            report["failed_checks"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

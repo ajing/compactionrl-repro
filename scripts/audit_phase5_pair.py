@@ -112,6 +112,27 @@ def audit_pair(
         if batch_manifest.get(field) != positive_manifest.get(field)
     }
     check("pair", "both", "matched_run_manifests", not mismatches, mismatches, {})
+    if protocol.get("dataset", {}).get("require_run_manifest_sha256"):
+        expected_data_sha256 = protocol["dataset"][
+            "ordered_plan_train_sha256"
+        ]
+        observed_data_sha256 = {
+            "batch_gate": batch_manifest.get("prompt_data_sha256"),
+            "positive_advantages": positive_manifest.get(
+                "prompt_data_sha256"
+            ),
+        }
+        check(
+            "pair",
+            "both",
+            "training_data_matches_preregistration",
+            all(
+                value == expected_data_sha256
+                for value in observed_data_sha256.values()
+            ),
+            observed_data_sha256,
+            {"exact": expected_data_sha256},
+        )
 
     matching_seed_pairs = [
         pair

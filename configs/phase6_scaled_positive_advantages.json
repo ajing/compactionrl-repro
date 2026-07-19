@@ -25,7 +25,8 @@
     "locked_test_ordered_plan_rows": 60,
     "dev_sha256": "56dab78d84c3203e59592a0784676b02afa7242d4a4a76e6bc34d3abcd676b5e",
     "locked_test_sha256": "4d34c7481068c7b6eab1fe595a9b456e421d5e9304bcd30b767a37b5a555704f",
-    "ordered_plan_train_sha256": "84fe72a19291028a84b10670fcd9f51d4ef1e42e8180cc325f91e67b5e7af9e6"
+    "ordered_plan_train_sha256": "84fe72a19291028a84b10670fcd9f51d4ef1e42e8180cc325f91e67b5e7af9e6",
+    "require_run_manifest_sha256": true
   },
   "shared_training": {
     "warmstart_run": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23",
