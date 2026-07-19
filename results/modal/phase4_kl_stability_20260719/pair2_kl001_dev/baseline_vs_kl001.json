@@ -1,0 +1,76 @@
+{
+  "base_checkpoint_run_id": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23_iter0000009",
+  "by_task_type": {
+    "ordered_plan": {
+      "improved": 12,
+      "regressed": 2,
+      "unchanged_correct": 27,
+      "unchanged_incorrect": 19
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T124030Z_2bed662e3443_full_planphase4gated_s83_iter0000019",
+  "improved_task_ids": [
+    "sim-phase4-dev-00002-ordered_plan",
+    "sim-phase4-dev-00005-ordered_plan",
+    "sim-phase4-dev-00014-ordered_plan",
+    "sim-phase4-dev-00023-ordered_plan",
+    "sim-phase4-dev-00038-ordered_plan",
+    "sim-phase4-dev-00095-ordered_plan",
+    "sim-phase4-dev-00110-ordered_plan",
+    "sim-phase4-dev-00116-ordered_plan",
+    "sim-phase4-dev-00125-ordered_plan",
+    "sim-phase4-dev-00128-ordered_plan",
+    "sim-phase4-dev-00134-ordered_plan",
+    "sim-phase4-dev-00167-ordered_plan"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.48333333333333334,
+      "candidate": 0.65,
+      "delta": 0.16666666666666669
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.48333333333333334,
+      "candidate": 0.65,
+      "delta": 0.16666666666666669
+    },
+    "invalid_command_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "mean_compactions": {
+      "base": 1.6,
+      "candidate": 1.6,
+      "delta": 0.0
+    },
+    "mean_summary_tokens": {
+      "base": 82.4,
+      "candidate": 61.63333333333333,
+      "delta": -20.766666666666673
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    }
+  },
+  "paired_exact_match": {
+    "improved": 12,
+    "mcnemar_exact_two_sided_p": 0.012939453125,
+    "regressed": 2,
+    "unchanged_correct": 27,
+    "unchanged_incorrect": 19
+  },
+  "regressed_task_ids": [
+    "sim-phase4-dev-00122-ordered_plan",
+    "sim-phase4-dev-00158-ordered_plan"
+  ],
+  "schema_version": 1,
+  "tasks": 60
+}
