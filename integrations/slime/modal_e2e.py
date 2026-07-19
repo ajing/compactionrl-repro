@@ -1334,6 +1334,39 @@ def compare_rollout_streams(
     return payload
 
 
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def summarize_actor_advantages(run_dir: str) -> dict:
+    """Partition actor advantage mass by positive versus zero raw reward."""
+    import json
+    import os
+    import subprocess
+
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("actor-advantage run_dir must be under /results/runs")
+    output_path = f"{run_dir}/actor_advantage_by_reward.json"
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/analyze_actor_advantages.py",
+            "--train-glob",
+            f"{run_dir}/checkpoints/train_*_rank_*.pt",
+            "--output",
+            output_path,
+        ],
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+        },
+    )
+    results.commit()
+    if completed.returncode != 0 or not os.path.exists(output_path):
+        raise RuntimeError("actor advantage analysis failed")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "inspect",
@@ -1414,6 +1447,9 @@ def main(
                 require_trajectory_match=True,
             )
         )
+        return
+    if mode == "actor-advantage":
+        print(summarize_actor_advantages.remote(run_dir))
         return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(

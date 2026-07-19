@@ -194,6 +194,7 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("--expected-kl-loss-coefficient", modal_runner)
         self.assertIn("checkpoint_tag = hashlib.sha256", modal_runner)
         self.assertIn("_ckpt{checkpoint_tag}_", modal_runner)
+        self.assertIn('if mode == "actor-advantage"', modal_runner)
 
 
 if __name__ == "__main__":
