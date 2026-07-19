@@ -182,11 +182,12 @@ tokens. A fixed fake-value demonstration is the final prompt-only gate; failure
 there routes to a small grammar SFT rather than a compacted RL comparison.
 That [fixed-example gate](reports/modal_plan_example_gate_20260719.md) reaches
 only 1/20 under full context. The repository now includes a pinned-slime,
-one-GPU grammar SFT warm-start. The first terminal-only recipe failed its
-full-context gate at both update 10 and update 30 because masking every `next`
-caused protocol forgetting. The corrected recipe behavior-clones legal `next`
-actions and the terminal plan JSON at a lower LR; compaction summaries remain
-entirely outside the SFT targets. See the
+one-GPU grammar SFT warm-start. The first terminal-only recipe is sharply
+non-monotonic: update 10 scores 0/20, update 20 scores 20/20, and update 30
+returns to 0/20 as the action protocol collapses. The passing update-20
+checkpoint is a valid gated candidate, while a lower-LR corrected recipe
+behavior-clones legal `next` actions and terminal JSON to seek a wider stable
+window. Compaction summaries remain entirely outside SFT targets. See the
 [grammar-SFT diagnosis](reports/modal_plan_grammar_sft_20260719.md).
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks

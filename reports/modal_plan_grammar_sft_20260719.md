@@ -2,12 +2,13 @@
 
 ## Outcome
 
-The first terminal-only grammar warm-start is rejected. Its training loss
-converged, but its audited full-context capability gate scored 0/20 at both
-update 10 and update 30. Because these evaluations used 4096-token context,
-zero compactions, and zero truncations, this is not a summary-state-transfer
-failure. It is protocol forgetting caused by optimizing terminal JSON tokens
-while masking every legal intermediate `next` action.
+The first terminal-only grammar warm-start contains a perfect but narrow
+capability window. Its audited full-context gate scores 0/20 at update 10,
+20/20 at update 20, and 0/20 at update 30. Update 20 is selected as a valid
+candidate for the frozen compacted baseline. The later regression despite a
+small training loss is protocol forgetting: continued terminal-only updates
+eventually replace legal intermediate `next` actions with malformed JSON-like
+tokens.
 
 ## Rejected run
 
@@ -31,16 +32,19 @@ memory failure; it did not fix the behavioral recipe.
 | checkpoint | exact | invalid-command rate | compactions | truncation |
 | --- | ---: | ---: | ---: | ---: |
 | update 10 (`iter_0000009`) | 0/20 | 0.95 | 0 | 0 |
+| update 20 (`iter_0000019`) | 20/20 | 0.0554 | 0 | 0 |
 | update 30 (`iter_0000029`) | 0/20 | 1.00 | 0 | 0 |
 
 The update-30 rollout repeatedly generated `next"`; the environment correctly
-rejected it. The failure already exists at update 10, so selecting an earlier
-saved checkpoint is not a sufficient repair.
+rejected it. Update 20, by contrast, completes every task correctly. This
+non-monotonic path means checkpoint selection must use the held-out capability
+gate rather than final SFT loss or the latest tracker.
 
-Both structural audits pass: the expected 20 task IDs are present, full-context
+All three structural audits pass: the expected 20 task IDs are present, full-context
 mode is recorded, summary generation is absent, and the context budget does
 not truncate. Lightweight evidence is under
-`results/modal/plan_grammar_sft_20260719/terminal_only_iter9/` and
+`results/modal/plan_grammar_sft_20260719/terminal_only_iter9/`,
+`results/modal/plan_grammar_sft_20260719/terminal_only_iter19/`, and
 `results/modal/plan_grammar_sft_20260719/terminal_only_iter29/`.
 
 ## Corrected recipe
@@ -56,10 +60,10 @@ JSON answer:
 - batch size: 8;
 - deterministic training seed: 23.
 
-This is protocol behavior cloning, not summary imitation. It preserves the
-causal experiment: after the corrected checkpoint passes the no-compaction
-gate, both the frozen compacted baseline and CompactRL phase-2 training start
-from that same checkpoint.
+This is protocol behavior cloning, not summary imitation. It seeks a stable
+alternative to the narrow terminal-only update-20 checkpoint. The causal
+experiment remains unchanged: both the frozen compacted baseline and CompactRL
+phase-2 training start from the same selected checkpoint.
 
 ## RL integration
 
@@ -77,6 +81,8 @@ first scale-up tests the intended cross-segment value/advantage path.
 
 ## Next gate
 
-Train the corrected SFT recipe, evaluate each saved iteration under the same
-20-task full-context gate, and select the earliest passing checkpoint. Only
-then measure its frozen compacted baseline and start phase-2 CompactRL.
+Measure terminal-only update 20 as a frozen compacted baseline. In parallel,
+train the corrected SFT recipe and gate each saved iteration under the same
+20-task full-context control. Prefer the corrected checkpoint only if it gives
+an equally strong and more stable passing window; then start phase-2 CompactRL
+from exactly the checkpoint used for its paired frozen baseline.

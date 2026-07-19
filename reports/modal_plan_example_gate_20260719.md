@@ -45,11 +45,12 @@ protocol artifact.
 
 The next gate is a small train-only grammar SFT using the 80 ordered-plan rows
 from `data/synthetic/train.jsonl` and their complete interactive transcripts.
-The initial terminal-only masking recipe failed because it forgot the legal
-`next` protocol within ten updates. The corrected recipe therefore supervises
-both legal action turns and final correct JSON while retaining the important
-constraint: no compaction summary is a supervised target. The diagnosis and
-corrected settings are recorded in
+The initial terminal-only masking recipe has a narrow passing window: 0/20 at
+update 10, 20/20 at update 20, and 0/20 at update 30. Update 20 is a valid
+gated candidate, but its late collapse motivates a corrected recipe that
+supervises both legal action turns and final correct JSON. The important
+constraint remains: no compaction summary is a supervised target. The full
+diagnosis and corrected settings are recorded in
 `reports/modal_plan_grammar_sft_20260719.md`.
 
 This creates the required experimental separation:
