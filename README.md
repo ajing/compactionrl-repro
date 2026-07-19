@@ -202,6 +202,13 @@ that missing scalar head. A same-task, byte-identical trajectory replay reduces
 values, returns, advantages, both critic updates, and the actor gradient to
 exactly zero; the automated safety audit passes 19/19 checks. See the
 [phase-2 warm-start report](reports/modal_phase2_warmstart_smoke_20260719.md).
+The first 12-rollout [phase-2 pilot](reports/modal_phase2_pilot_20260719.md)
+then passes the full slime E2E audit and receives seven real sparse rewards,
+but held-out compacted accuracy moves from `8/20` to `7/20`. Paired traces show
+three gains and four regressions; regressed summaries repeat the first
+milestone and grow by 28.5 tokens on average. Because the nominal four-step
+critic warm-up contained no reward, the next controlled setting uses 12
+critic-only batches and halves actor LR before making any improvement claim.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision

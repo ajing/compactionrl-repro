@@ -450,6 +450,19 @@ returns, advantages, boundary discontinuity, two critic losses/gradients, and
 actor policy gradient all become exactly zero. A dedicated 19-check safety
 audit records this neutral-value invariant before phase-2 scale-up.
 
+The first 12-rollout phase-2 pilot confirms live learning signals without a net
+held-out gain. It collects seven positive tasks, completes eight actor and 24
+critic updates, and passes independent GAE parity within `6.47e-7`. The final
+actor scores 7/20 versus the frozen compacted baseline's 8/20: three tasks
+improve and four regress. The mean summary length grows from 80.65 to 109.15
+tokens, and regression traces replace previously complete milestone memories
+with repetitions of the first milestone. Critically, all four nominal critic
+warm-up batches had zero reward, leaving the value function neutral until the
+first policy update. The next controlled setting therefore makes the warm-up
+reward-effective (12 deterministic batches containing seven positives) and
+reduces the actor learning rate rather than treating update count alone as a
+sufficient value warm-up.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).

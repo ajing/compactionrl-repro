@@ -1,0 +1,378 @@
+{
+  "artifact_inventory": {
+    "checkpoint_trackers": [
+      {
+        "path": "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/checkpoints/critic/latest_checkpointed_iteration.txt",
+        "sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+        "size_bytes": 2
+      },
+      {
+        "path": "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/checkpoints/latest_checkpointed_iteration.txt",
+        "sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+        "size_bytes": 2
+      }
+    ],
+    "checkpoint_tree": {
+      "file_count": 54,
+      "total_bytes": 13845711401
+    },
+    "grad_norms": [
+      {
+        "path": "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/checkpoints/grad_norm_actor_11_0.pt",
+        "sha256": "fe9eb106e37d2610fc7df44c86b406be2ffe5a06072b23a7a632d38799950c71",
+        "size_bytes": 1339
+      },
+      {
+        "path": "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/checkpoints/grad_norm_critic_11_0.pt",
+        "sha256": "b2080939c674032ed553be16e1aac14236ec3e035384913781d456c0dab03ee0",
+        "size_bytes": 1345
+      }
+    ],
+    "rollout_dump": {
+      "path": "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/checkpoints/rollout_11.pt",
+      "sha256": "62671d03807cb817d009153dea78a1252feb3c383e8a95050828e81277c6652b",
+      "size_bytes": 384383
+    },
+    "train_dump": {
+      "path": "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/checkpoints/train_11_rank_0.pt",
+      "sha256": "71ee571aaa7d619fa398e65d79b85637723f1a23416008e49cd779328bd0b740",
+      "size_bytes": 675275
+    },
+    "train_log": {
+      "path": "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/train.log",
+      "sha256": "cbd95e3879f09661c9903951e0453530b81ec54afaefe676887a3cf71a459c9d",
+      "size_bytes": 909644
+    }
+  },
+  "checks": [
+    {
+      "detail": {
+        "count": 34
+      },
+      "name": "completed_rollout_samples_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_groups": 8,
+        "total_groups": 8
+      },
+      "name": "live_compaction_observed",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "compact_sibling_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "complete_compaction_paths": 8
+      },
+      "name": "execution_summary_execution_path_observed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "summary_segments": 13
+      },
+      "name": "summary_sampled_tokens_trainable",
+      "passed": true
+    },
+    {
+      "detail": {
+        "execution_segments": 21
+      },
+      "name": "execution_observations_masked",
+      "passed": true
+    },
+    {
+      "detail": {
+        "errors": [],
+        "request_seed_records": 148,
+        "unique_derived_seeds": 148
+      },
+      "name": "deterministic_request_sampling_seed_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "missing": []
+      },
+      "name": "train_dump_has_advantage_inputs_and_outputs",
+      "passed": true
+    },
+    {
+      "detail": {
+        "audited_groups": 8,
+        "errors": [],
+        "max_advantage_error": 6.469507683459774e-07,
+        "max_return_error": 6.469507683459774e-07,
+        "tolerance": 5e-05
+      },
+      "name": "cross_trajectory_gae_numerical_parity",
+      "passed": true
+    },
+    {
+      "detail": [
+        1.9943785941086496
+      ],
+      "name": "actor_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": [
+        15.94072328771649
+      ],
+      "name": "critic_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": {
+        "file_count": 54,
+        "tracker_files": [
+          "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/checkpoints/critic/latest_checkpointed_iteration.txt",
+          "/results/runs/20260719T064438Z_68e71895c8db_full_planphase2_s23/checkpoints/latest_checkpointed_iteration.txt"
+        ]
+      },
+      "name": "post_update_checkpoint_written",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected": 24,
+        "observed": 24,
+        "updates": [
+          {
+            "grad_norm": 0.0,
+            "value_loss": 0.0
+          },
+          {
+            "grad_norm": 0.0,
+            "value_loss": 0.0
+          },
+          {
+            "grad_norm": 0.0,
+            "value_loss": 0.0
+          },
+          {
+            "grad_norm": 0.0,
+            "value_loss": 0.0
+          },
+          {
+            "grad_norm": 0.0,
+            "value_loss": 0.0
+          },
+          {
+            "grad_norm": 0.0,
+            "value_loss": 0.0
+          },
+          {
+            "grad_norm": 0.0,
+            "value_loss": 0.0
+          },
+          {
+            "grad_norm": 0.0,
+            "value_loss": 0.0
+          },
+          {
+            "grad_norm": 11.470248007583304,
+            "value_loss": 0.024940317130061684
+          },
+          {
+            "grad_norm": 11.138779582319424,
+            "value_loss": 0.024784667500049994
+          },
+          {
+            "grad_norm": 10.310149323707607,
+            "value_loss": 0.0251062077247292
+          },
+          {
+            "grad_norm": 9.93173799270118,
+            "value_loss": 0.024886094231790803
+          },
+          {
+            "grad_norm": 1.980517264529981,
+            "value_loss": 7.579382204307464e-05
+          },
+          {
+            "grad_norm": 2.2340805820080702,
+            "value_loss": 9.900603683070242e-05
+          },
+          {
+            "grad_norm": 5.8041476053809,
+            "value_loss": 0.016635973591449832
+          },
+          {
+            "grad_norm": 5.652743269398192,
+            "value_loss": 0.016556571140762203
+          },
+          {
+            "grad_norm": 2.2739028716535707,
+            "value_loss": 0.00011256139654123028
+          },
+          {
+            "grad_norm": 2.2337095963763067,
+            "value_loss": 0.00011828348633115878
+          },
+          {
+            "grad_norm": 13.07227598446661,
+            "value_loss": 0.03363248248432958
+          },
+          {
+            "grad_norm": 12.89566307797715,
+            "value_loss": 0.03349184731180354
+          },
+          {
+            "grad_norm": 3.398018085424872,
+            "value_loss": 0.0002108655203567228
+          },
+          {
+            "grad_norm": 3.4343745501503204,
+            "value_loss": 0.00022274185605873257
+          },
+          {
+            "grad_norm": 16.13275291302555,
+            "value_loss": 0.03859995286052832
+          },
+          {
+            "grad_norm": 15.94072328771649,
+            "value_loss": 0.03843286491966379
+          }
+        ]
+      },
+      "name": "configured_critic_updates_completed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected_minimum_role_initializations": 2,
+        "observed": 2
+      },
+      "name": "actor_and_critic_deterministic_training_mode_observed",
+      "passed": true
+    }
+  ],
+  "correction_mode": "source_lambda",
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_grad_norms": [
+      1.9943785941086496
+    ],
+    "audited_train_groups": 8,
+    "checkpoint_file_count": 54,
+    "compact_logical_rollouts": 8,
+    "completed_samples": 34,
+    "critic_grad_norms": [
+      15.94072328771649
+    ],
+    "critic_update_metrics": [
+      {
+        "grad_norm": 0.0,
+        "value_loss": 0.0
+      },
+      {
+        "grad_norm": 0.0,
+        "value_loss": 0.0
+      },
+      {
+        "grad_norm": 0.0,
+        "value_loss": 0.0
+      },
+      {
+        "grad_norm": 0.0,
+        "value_loss": 0.0
+      },
+      {
+        "grad_norm": 0.0,
+        "value_loss": 0.0
+      },
+      {
+        "grad_norm": 0.0,
+        "value_loss": 0.0
+      },
+      {
+        "grad_norm": 0.0,
+        "value_loss": 0.0
+      },
+      {
+        "grad_norm": 0.0,
+        "value_loss": 0.0
+      },
+      {
+        "grad_norm": 11.470248007583304,
+        "value_loss": 0.024940317130061684
+      },
+      {
+        "grad_norm": 11.138779582319424,
+        "value_loss": 0.024784667500049994
+      },
+      {
+        "grad_norm": 10.310149323707607,
+        "value_loss": 0.0251062077247292
+      },
+      {
+        "grad_norm": 9.93173799270118,
+        "value_loss": 0.024886094231790803
+      },
+      {
+        "grad_norm": 1.980517264529981,
+        "value_loss": 7.579382204307464e-05
+      },
+      {
+        "grad_norm": 2.2340805820080702,
+        "value_loss": 9.900603683070242e-05
+      },
+      {
+        "grad_norm": 5.8041476053809,
+        "value_loss": 0.016635973591449832
+      },
+      {
+        "grad_norm": 5.652743269398192,
+        "value_loss": 0.016556571140762203
+      },
+      {
+        "grad_norm": 2.2739028716535707,
+        "value_loss": 0.00011256139654123028
+      },
+      {
+        "grad_norm": 2.2337095963763067,
+        "value_loss": 0.00011828348633115878
+      },
+      {
+        "grad_norm": 13.07227598446661,
+        "value_loss": 0.03363248248432958
+      },
+      {
+        "grad_norm": 12.89566307797715,
+        "value_loss": 0.03349184731180354
+      },
+      {
+        "grad_norm": 3.398018085424872,
+        "value_loss": 0.0002108655203567228
+      },
+      {
+        "grad_norm": 3.4343745501503204,
+        "value_loss": 0.00022274185605873257
+      },
+      {
+        "grad_norm": 16.13275291302555,
+        "value_loss": 0.03859995286052832
+      },
+      {
+        "grad_norm": 15.94072328771649,
+        "value_loss": 0.03843286491966379
+      }
+    ],
+    "logical_rollouts": 8,
+    "max_advantage_error": 6.469507683459774e-07,
+    "max_return_error": 6.469507683459774e-07,
+    "mean_task_reward": 0.17647058823529413,
+    "positive_reward_samples": 6,
+    "reward_sample_count": 34,
+    "trainable_samples": 34
+  },
+  "value_target_mode": "reported_local"
+}

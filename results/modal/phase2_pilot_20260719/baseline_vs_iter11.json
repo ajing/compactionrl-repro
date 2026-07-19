@@ -1,0 +1,69 @@
+{
+  "base_checkpoint_run_id": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23_iter0000009",
+  "by_task_type": {
+    "ordered_plan": {
+      "improved": 3,
+      "regressed": 4,
+      "unchanged_correct": 4,
+      "unchanged_incorrect": 9
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T064438Z_68e71895c8db_full_planphase2_s23_iter0000011",
+  "improved_task_ids": [
+    "sim-dev-00020-ordered_plan",
+    "sim-dev-00041-ordered_plan",
+    "sim-dev-00044-ordered_plan"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.4,
+      "candidate": 0.35,
+      "delta": -0.050000000000000044
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.4,
+      "candidate": 0.35,
+      "delta": -0.050000000000000044
+    },
+    "invalid_command_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "mean_compactions": {
+      "base": 1.55,
+      "candidate": 1.55,
+      "delta": 0.0
+    },
+    "mean_summary_tokens": {
+      "base": 80.65,
+      "candidate": 109.15,
+      "delta": 28.5
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    }
+  },
+  "paired_exact_match": {
+    "improved": 3,
+    "mcnemar_exact_two_sided_p": 1.0,
+    "regressed": 4,
+    "unchanged_correct": 4,
+    "unchanged_incorrect": 9
+  },
+  "regressed_task_ids": [
+    "sim-dev-00017-ordered_plan",
+    "sim-dev-00023-ordered_plan",
+    "sim-dev-00032-ordered_plan",
+    "sim-dev-00035-ordered_plan"
+  ],
+  "schema_version": 1,
+  "tasks": 20
+}
