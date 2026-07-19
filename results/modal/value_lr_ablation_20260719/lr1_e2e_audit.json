@@ -1,0 +1,297 @@
+{
+  "artifact_inventory": {
+    "checkpoint_trackers": [
+      {
+        "path": "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/checkpoints/critic/latest_checkpointed_iteration.txt",
+        "sha256": "3e1e967e9b793e908f8eae83c74dba9bcccce6a5535b4b462bd9994537bfe15c",
+        "size_bytes": 2
+      },
+      {
+        "path": "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/checkpoints/latest_checkpointed_iteration.txt",
+        "sha256": "3e1e967e9b793e908f8eae83c74dba9bcccce6a5535b4b462bd9994537bfe15c",
+        "size_bytes": 2
+      }
+    ],
+    "checkpoint_tree": {
+      "file_count": 46,
+      "total_bytes": 13843531434
+    },
+    "grad_norms": [
+      {
+        "path": "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/checkpoints/grad_norm_actor_59_0.pt",
+        "sha256": "f98bef374f3d9914cdffc14e1bd4513bf895dd1385b0271145cfee6a7a89f66b",
+        "size_bytes": 1339
+      },
+      {
+        "path": "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/checkpoints/grad_norm_critic_59_0.pt",
+        "sha256": "dc1dd103ff898c808ba944818555c8dae7bdfea4ceafe7ff9b325ae807145b58",
+        "size_bytes": 1345
+      }
+    ],
+    "rollout_dump": {
+      "path": "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/checkpoints/rollout_59.pt",
+      "sha256": "c62338d058399c6dec6b2cb25220b99f22a499dc404910bbd908fcc1721ec9a8",
+      "size_bytes": 337407
+    },
+    "train_dump": {
+      "path": "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/checkpoints/train_59_rank_0.pt",
+      "sha256": "d9812a75b91ef1786ce309e6b8c780c869986f134f277ca31177723a747ad2f0",
+      "size_bytes": 593671
+    },
+    "train_log": {
+      "path": "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/train.log",
+      "sha256": "2145b41d215accf245aa74dc0b38d265cd5e5a34df91107b8b0f0b00083a74de",
+      "size_bytes": 765013
+    }
+  },
+  "checks": [
+    {
+      "detail": {
+        "count": 30
+      },
+      "name": "completed_rollout_samples_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_groups": 8,
+        "total_groups": 8
+      },
+      "name": "live_compaction_observed",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "compact_sibling_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "complete_compaction_paths": 8
+      },
+      "name": "execution_summary_execution_path_observed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "summary_segments": 11
+      },
+      "name": "summary_sampled_tokens_trainable",
+      "passed": true
+    },
+    {
+      "detail": {
+        "execution_segments": 19
+      },
+      "name": "execution_observations_masked",
+      "passed": true
+    },
+    {
+      "detail": {
+        "missing": []
+      },
+      "name": "train_dump_has_advantage_inputs_and_outputs",
+      "passed": true
+    },
+    {
+      "detail": {
+        "audited_groups": 8,
+        "errors": [],
+        "max_advantage_error": 4.768869764394668e-07,
+        "max_return_error": 4.824749118836902e-07,
+        "tolerance": 5e-05
+      },
+      "name": "cross_trajectory_gae_numerical_parity",
+      "passed": true
+    },
+    {
+      "detail": [
+        2.5734520379624555
+      ],
+      "name": "actor_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": [
+        78.66026323194419
+      ],
+      "name": "critic_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": {
+        "file_count": 46,
+        "tracker_files": [
+          "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/checkpoints/critic/latest_checkpointed_iteration.txt",
+          "/results/runs/20260719T012015Z_2a186b80d11b_full_s23/checkpoints/latest_checkpointed_iteration.txt"
+        ]
+      },
+      "name": "post_update_checkpoint_written",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected": 16,
+        "observed": 16,
+        "updates": [
+          {
+            "grad_norm": 24.90686386672921,
+            "value_loss": 0.05119907855987549
+          },
+          {
+            "grad_norm": 22.685957086395568,
+            "value_loss": 0.049361748695373533
+          },
+          {
+            "grad_norm": 38.38942305810775,
+            "value_loss": 0.04251621283044822
+          },
+          {
+            "grad_norm": 13.88731758554112,
+            "value_loss": 0.03030379695595855
+          },
+          {
+            "grad_norm": 81.45564120657943,
+            "value_loss": 0.04911674492224809
+          },
+          {
+            "grad_norm": 80.67014240101476,
+            "value_loss": 0.04552711843874985
+          },
+          {
+            "grad_norm": 62.30284137155183,
+            "value_loss": 0.07982059169459987
+          },
+          {
+            "grad_norm": 26.854826412772738,
+            "value_loss": 0.06626180700353675
+          },
+          {
+            "grad_norm": 37.126453306991905,
+            "value_loss": 0.02551618580594718
+          },
+          {
+            "grad_norm": 55.5373453499141,
+            "value_loss": 0.036302252929299665
+          },
+          {
+            "grad_norm": 47.766299676295056,
+            "value_loss": 0.0449950648772917
+          },
+          {
+            "grad_norm": 42.41944485442746,
+            "value_loss": 0.041996021936966874
+          },
+          {
+            "grad_norm": 61.3370733917557,
+            "value_loss": 0.06528697647414841
+          },
+          {
+            "grad_norm": 34.211261309554565,
+            "value_loss": 0.05181683026827299
+          },
+          {
+            "grad_norm": 58.6968696760366,
+            "value_loss": 0.030573069947744756
+          },
+          {
+            "grad_norm": 78.66026323194419,
+            "value_loss": 0.04373591681355309
+          }
+        ]
+      },
+      "name": "configured_critic_updates_completed",
+      "passed": true
+    }
+  ],
+  "correction_mode": "source_lambda",
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_grad_norms": [
+      2.5734520379624555
+    ],
+    "audited_train_groups": 8,
+    "checkpoint_file_count": 46,
+    "compact_logical_rollouts": 8,
+    "completed_samples": 30,
+    "critic_grad_norms": [
+      78.66026323194419
+    ],
+    "critic_update_metrics": [
+      {
+        "grad_norm": 24.90686386672921,
+        "value_loss": 0.05119907855987549
+      },
+      {
+        "grad_norm": 22.685957086395568,
+        "value_loss": 0.049361748695373533
+      },
+      {
+        "grad_norm": 38.38942305810775,
+        "value_loss": 0.04251621283044822
+      },
+      {
+        "grad_norm": 13.88731758554112,
+        "value_loss": 0.03030379695595855
+      },
+      {
+        "grad_norm": 81.45564120657943,
+        "value_loss": 0.04911674492224809
+      },
+      {
+        "grad_norm": 80.67014240101476,
+        "value_loss": 0.04552711843874985
+      },
+      {
+        "grad_norm": 62.30284137155183,
+        "value_loss": 0.07982059169459987
+      },
+      {
+        "grad_norm": 26.854826412772738,
+        "value_loss": 0.06626180700353675
+      },
+      {
+        "grad_norm": 37.126453306991905,
+        "value_loss": 0.02551618580594718
+      },
+      {
+        "grad_norm": 55.5373453499141,
+        "value_loss": 0.036302252929299665
+      },
+      {
+        "grad_norm": 47.766299676295056,
+        "value_loss": 0.0449950648772917
+      },
+      {
+        "grad_norm": 42.41944485442746,
+        "value_loss": 0.041996021936966874
+      },
+      {
+        "grad_norm": 61.3370733917557,
+        "value_loss": 0.06528697647414841
+      },
+      {
+        "grad_norm": 34.211261309554565,
+        "value_loss": 0.05181683026827299
+      },
+      {
+        "grad_norm": 58.6968696760366,
+        "value_loss": 0.030573069947744756
+      },
+      {
+        "grad_norm": 78.66026323194419,
+        "value_loss": 0.04373591681355309
+      }
+    ],
+    "logical_rollouts": 8,
+    "max_advantage_error": 4.768869764394668e-07,
+    "max_return_error": 4.824749118836902e-07,
+    "mean_task_reward": 0.1,
+    "positive_reward_samples": 3,
+    "reward_sample_count": 30,
+    "trainable_samples": 30
+  },
+  "value_target_mode": "reported_local"
+}

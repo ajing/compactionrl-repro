@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-07-19",
+  "question": "Does reducing only the resumed critic learning rate from 3e-6 to 1e-6 stabilize CompactRL value learning and improve deterministic held-out behavior?",
+  "shared_source_checkpoint": {
+    "run_id": "20260718T222227Z_85f2bb994f04_full_s23",
+    "iteration": 51,
+    "actor_and_critic_present": true
+  },
+  "controlled_settings": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "seed": 23,
+    "actor_lr": 0.000002,
+    "rollouts": "52-59",
+    "logical_tasks": 64,
+    "global_batch_size": 8,
+    "max_tokens_per_gpu": 2048,
+    "hardware": "4 x NVIDIA A10G: actor 1, critic 1, rollout 2",
+    "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+    "megatron_commit": "1dcf0dafa884ad52ffb243625717a3471643e087",
+    "modal_image": "slimerl/slime@sha256:a7317182c71d35712ee4edc86a5d1c313dc969efdf0026d339673299c186ea75"
+  },
+  "runs": {
+    "critic_lr_3e_6": "20260719T003328Z_1dc563d2e749_full_s23",
+    "critic_lr_1e_6": "20260719T012015Z_2a186b80d11b_full_s23"
+  },
+  "resume_lr_verification": {
+    "critic_lr_3e_6_observed_steps": 16,
+    "critic_lr_1e_6_observed_steps": 16,
+    "actor_lr_2e_6_observed_steps_per_arm": 8,
+    "scheduler_param_group_override_required": true
+  },
+  "optimization_metrics": {
+    "critic_mean_preclip_grad_norm": {
+      "critic_lr_3e_6": 80.18644575672009,
+      "critic_lr_1e_6": 47.931751486600746,
+      "relative_delta": -0.4022462146280653
+    },
+    "critic_max_preclip_grad_norm": {
+      "critic_lr_3e_6": 188.08200297676012,
+      "critic_lr_1e_6": 81.45564120657943,
+      "relative_delta": -0.5669142187057403
+    },
+    "critic_mean_value_loss": {
+      "critic_lr_3e_6": 0.09501361620513554,
+      "critic_lr_1e_6": 0.04714558863462594,
+      "relative_delta": -0.50380176528764
+    },
+    "mean_value_explained_variance": {
+      "critic_lr_3e_6": 0.2652483209967613,
+      "critic_lr_1e_6": 0.34811728447675705,
+      "absolute_delta": 0.08286896347999576
+    },
+    "mean_compaction_boundary_value_gap": {
+      "critic_lr_3e_6": 0.15491390600800514,
+      "critic_lr_1e_6": 0.18145836424082518,
+      "relative_delta": 0.17134974462168912
+    },
+    "actor_mean_preclip_grad_norm": {
+      "critic_lr_3e_6": 3.840101752446428,
+      "critic_lr_1e_6": 2.4837829597329026,
+      "relative_delta": -0.35319865986609605
+    },
+    "actor_max_preclip_grad_norm": {
+      "critic_lr_3e_6": 9.534247255422898,
+      "critic_lr_1e_6": 3.9584539027004833,
+      "relative_delta": -0.5848173645330007
+    }
+  },
+  "rollout_control": {
+    "all_64_task_ids_match_in_order": true,
+    "matching_outcome_vectors": "2/8 updates",
+    "limitation": "Temperature-1 sampling is not bitwise trajectory-controlled; the experiment controls task order, source checkpoint, and configured hyperparameters."
+  },
+  "deterministic_dev60": {
+    "critic_lr_3e_6": {
+      "exact_match": "12/60",
+      "invalid_command_rate": 0.0,
+      "truncated_rate": 0.0
+    },
+    "critic_lr_1e_6": {
+      "eval_id": "20260719T013530Z_c59c3d5f1391_full_dev_n60",
+      "exact_match": "13/60",
+      "early_fact": "2/20",
+      "latest_update": "11/20",
+      "ordered_plan": "0/20",
+      "invalid_command_rate": 0.3635765943458251,
+      "truncated_rate": 0.65
+    },
+    "paired_lr3_vs_lr1": {
+      "improved": 3,
+      "regressed": 2,
+      "mcnemar_exact_two_sided_p": 1.0
+    }
+  },
+  "decision": {
+    "optimization_stability_improved": true,
+    "held_out_capability_improvement_established": false,
+    "promote_critic_lr_1e_6_to_default": false,
+    "reason": "The lower critic LR materially stabilized optimization, but its one-task dev gain is paired noise and coincided with severe invalid-command and truncation regressions."
+  }
+}

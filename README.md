@@ -111,6 +111,11 @@ records a complete 60-rollout continuation and a second deterministic dev-60
 comparison. Seed 17 scored 20/60 while seed 23 scored 12/60 versus the same
 14/60 base, so the positive seed-17 capability result did not replicate. The
 implementation is operational, but stable LLM improvement remains an open gate.
+The controlled [critic learning-rate ablation](reports/modal_value_lr_ablation_20260719.md)
+shows that reducing the resumed critic LR from `3e-6` to `1e-6` halves mean
+value loss and materially reduces actor/critic gradient excursions. Its dev-60
+score changes only from 12/60 to 13/60 (`p=1.0`) while invalid commands and
+truncation regress, so the stability gain is not presented as capability gain.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
