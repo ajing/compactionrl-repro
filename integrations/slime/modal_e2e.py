@@ -422,6 +422,7 @@ def run_one_batch(
     kl_loss_coef: float = 0.0,
     kl_loss_type: str = "k3",
     deterministic_rollout: bool = False,
+    deterministic_training: bool = False,
     rollout_seed: int = 42,
 ) -> dict:
     import math
@@ -496,6 +497,7 @@ def run_one_batch(
             "KL_LOSS_TYPE": kl_loss_type,
             "ROLLOUT_SEED": str(rollout_seed),
             "DETERMINISTIC_ROLLOUT": "1" if deterministic_rollout else "0",
+            "DETERMINISTIC_TRAINING": "1" if deterministic_training else "0",
             "SAVE_DEBUG_ROLLOUTS": "1",
             "SAVE_INTERVAL": str(num_rollout),
             "TOTAL_GPUS": "4",
@@ -550,6 +552,7 @@ def run_one_batch(
         "kl_loss_type": kl_loss_type,
         "rollout_seed": rollout_seed,
         "deterministic_rollout": deterministic_rollout,
+        "deterministic_training": deterministic_training,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
@@ -567,6 +570,7 @@ def run_one_batch(
                 "KL_LOSS_TYPE",
                 "ROLLOUT_SEED",
                 "DETERMINISTIC_ROLLOUT",
+                "DETERMINISTIC_TRAINING",
                 "SAVE_DEBUG_ROLLOUTS",
                 "SAVE_INTERVAL",
                 "TOTAL_GPUS",
@@ -601,6 +605,7 @@ def run_one_batch(
                 "kl_loss_type": kl_loss_type,
                 "rollout_seed": rollout_seed,
                 "deterministic_rollout": deterministic_rollout,
+                "deterministic_training": deterministic_training,
                 "started_at": started_at.isoformat(),
             },
             handle,
@@ -647,6 +652,7 @@ def run_one_batch(
         "kl_loss_type": kl_loss_type,
         "rollout_seed": rollout_seed,
         "deterministic_rollout": deterministic_rollout,
+        "deterministic_training": deterministic_training,
         "slime_commit": SLIME_COMMIT,
         "megatron_commit": MEGATRON_COMMIT,
         "base_image": SLIME_IMAGE,
@@ -720,6 +726,8 @@ def audit_one_batch(run_dir: str = "", rollout_id: int = 0, arm: str = "full") -
         )
     if manifest.get("deterministic_rollout"):
         command.append("--expected-deterministic-sampling")
+    if manifest.get("deterministic_training"):
+        command.append("--expected-deterministic-training")
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
@@ -930,6 +938,7 @@ def main(
     kl_loss_coef: float = 0.0,
     kl_loss_type: str = "k3",
     deterministic_rollout: bool = False,
+    deterministic_training: bool = False,
     rollout_seed: int = 42,
     checkpoint_run_dir: str = "",
     split: str = "dev",
@@ -986,6 +995,7 @@ def main(
             num_rollout=1,
             critic_only_steps=0,
             deterministic_rollout=deterministic_rollout,
+            deterministic_training=deterministic_training,
             rollout_seed=rollout_seed,
         )
         print(run_result)
@@ -1007,6 +1017,7 @@ def main(
             kl_loss_coef=kl_loss_coef,
             kl_loss_type=kl_loss_type,
             deterministic_rollout=deterministic_rollout,
+            deterministic_training=deterministic_training,
             rollout_seed=rollout_seed,
         )
         print(run_result)

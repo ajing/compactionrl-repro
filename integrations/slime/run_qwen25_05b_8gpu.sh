@@ -23,6 +23,7 @@ CRITIC_LOAD_DIR="${CRITIC_LOAD_DIR:-}"
 SEED="${SEED:-1234}"
 ROLLOUT_SEED="${ROLLOUT_SEED:-42}"
 DETERMINISTIC_ROLLOUT="${DETERMINISTIC_ROLLOUT:-0}"
+DETERMINISTIC_TRAINING="${DETERMINISTIC_TRAINING:-0}"
 PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/train.jsonl}"
 ROLLOUT_MAX_CONTEXT_LEN="${ROLLOUT_MAX_CONTEXT_LEN:-1024}"
 MAX_TOKENS_PER_GPU="${MAX_TOKENS_PER_GPU:-4096}"
@@ -47,6 +48,10 @@ if (( TENSOR_PARALLEL_SIZE != ACTOR_GPUS )); then
 fi
 if [[ "${DETERMINISTIC_ROLLOUT}" != "0" && "${DETERMINISTIC_ROLLOUT}" != "1" ]]; then
   echo "DETERMINISTIC_ROLLOUT must be 0 or 1" >&2
+  exit 2
+fi
+if [[ "${DETERMINISTIC_TRAINING}" != "0" && "${DETERMINISTIC_TRAINING}" != "1" ]]; then
+  echo "DETERMINISTIC_TRAINING must be 0 or 1" >&2
   exit 2
 fi
 if (( ROLLOUT_SEED < 0 )); then
@@ -227,6 +232,12 @@ MISC_ARGS=(
   --attention-softmax-in-fp32
   --attention-backend flash
 )
+if [[ "${DETERMINISTIC_TRAINING}" == "1" ]]; then
+  # Match the reproducibility recipe shipped by the pinned slime commit.
+  # SGLang request determinism is separate and remains controlled by
+  # DETERMINISTIC_ROLLOUT.
+  MISC_ARGS+=(--deterministic-mode)
+fi
 if [[ -n "${LOAD_DIR}" ]]; then
   # Megatron restores per-param-group max_lr from the optimizer checkpoint.
   # Synchronize default groups with the role-specific override before the first
@@ -244,7 +255,8 @@ export PYTHONUNBUFFERED=1
 
 RUNTIME_ENV_JSON="$(
   REPRO_ROOT="${REPRO_ROOT}" SLIME_ROOT="${SLIME_ROOT}" MEGATRON_ROOT="${MEGATRON_ROOT}" \
-  "${PYTHON_BIN}" -c 'import json, os; root = os.environ["REPRO_ROOT"]; print(json.dumps({"env_vars": {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], root, root + "/src"]), "CUDA_DEVICE_MAX_CONNECTIONS": "1", "NCCL_NVLS_ENABLE": os.environ.get("NCCL_NVLS_ENABLE", "0")}}))'
+  DETERMINISTIC_TRAINING="${DETERMINISTIC_TRAINING}" \
+  "${PYTHON_BIN}" -c 'import json, os; root = os.environ["REPRO_ROOT"]; env = {"PYTHONPATH": ":".join([os.environ["MEGATRON_ROOT"], os.environ["SLIME_ROOT"], root, root + "/src"]), "CUDA_DEVICE_MAX_CONNECTIONS": "1", "NCCL_NVLS_ENABLE": os.environ.get("NCCL_NVLS_ENABLE", "0")}; env.update({"NCCL_ALGO": "Ring", "NVTE_ALLOW_NONDETERMINISTIC_ALGO": "0", "CUBLAS_WORKSPACE_CONFIG": ":4096:8"}) if os.environ["DETERMINISTIC_TRAINING"] == "1" else None; print(json.dumps({"env_vars": env}))'
 )"
 
 "${RAY_BIN}" job submit --address="http://${MASTER_ADDR_VALUE}:8265" \

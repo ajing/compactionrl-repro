@@ -111,6 +111,12 @@ def critic_update_metrics(log_text: str) -> list[dict[str, float]]:
     ]
 
 
+def deterministic_training_marker_count(log_text: str) -> int:
+    """Count independent Megatron role initializations in deterministic mode."""
+
+    return log_text.count("> running in deterministic mode")
+
+
 def audit_payloads(
     rollout_dump: Mapping[str, Any],
     train_dump: Mapping[str, Any],
@@ -567,6 +573,7 @@ def main() -> None:
     parser.add_argument("--tolerance", type=float, default=5e-5)
     parser.add_argument("--summary-mode", choices=("full", "masked"), default="full")
     parser.add_argument("--expected-deterministic-sampling", action="store_true")
+    parser.add_argument("--expected-deterministic-training", action="store_true")
     parser.add_argument(
         "--value-target-mode",
         choices=("reported_local", "stitched_bootstrap"),
@@ -598,9 +605,10 @@ def main() -> None:
     )
     critic_metrics = []
     if args.train_log:
-        critic_metrics = critic_update_metrics(
-            Path(args.train_log).read_text(encoding="utf-8", errors="replace")
+        train_log_text = Path(args.train_log).read_text(
+            encoding="utf-8", errors="replace"
         )
+        critic_metrics = critic_update_metrics(train_log_text)
         _check(
             report["checks"],
             "configured_critic_updates_completed",
@@ -616,6 +624,18 @@ def main() -> None:
         ]
         report["passed"] = not report["failed_checks"]
         report["summary"]["critic_update_metrics"] = critic_metrics
+        if args.expected_deterministic_training:
+            marker_count = deterministic_training_marker_count(train_log_text)
+            _check(
+                report["checks"],
+                "actor_and_critic_deterministic_training_mode_observed",
+                marker_count >= 2,
+                {"expected_minimum_role_initializations": 2, "observed": marker_count},
+            )
+            report["failed_checks"] = [
+                check["name"] for check in report["checks"] if not check["passed"]
+            ]
+            report["passed"] = not report["failed_checks"]
     tracker_paths = [path for path in checkpoint_paths if path.name == "latest_checkpointed_iteration.txt"]
     report["artifact_inventory"] = {
         "rollout_dump": _file_record(args.rollout_dump),

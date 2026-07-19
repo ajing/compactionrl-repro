@@ -60,6 +60,11 @@ SOURCE_CONTRACTS = {
         'torch.save(grad_norm, ci_save_grad_norm_path)',
         "custom_before_train_step_hook(args, rollout_id, step_id, model, optimizer, opt_param_scheduler)",
     ),
+    "slime/backends/megatron_utils/initialize.py": (
+        "if args.deterministic_mode:",
+        "torch.backends.cudnn.deterministic = True",
+        "torch.use_deterministic_algorithms(True, warn_only=False)",
+    ),
 }
 
 

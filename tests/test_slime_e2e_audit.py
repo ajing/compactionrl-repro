@@ -9,7 +9,11 @@ from compactionrl.advantages import (
     stitched_trajectory_gae,
     terminal_reward_vector,
 )
-from scripts.audit_slime_e2e import audit_payloads, critic_update_metrics
+from scripts.audit_slime_e2e import (
+    audit_payloads,
+    critic_update_metrics,
+    deterministic_training_marker_count,
+)
 from integrations.slime.rollout import deterministic_sampling_seed
 
 
@@ -154,6 +158,15 @@ class SlimeE2EAuditTests(unittest.TestCase):
                 {"value_loss": 5.7, "grad_norm": 1098.9},
             ],
         )
+
+    def test_deterministic_training_marker_count_covers_both_roles(self) -> None:
+        log = "\n".join(
+            [
+                "actor rank 0 > running in deterministic mode",
+                "critic rank 0 > running in deterministic mode",
+            ]
+        )
+        self.assertEqual(deterministic_training_marker_count(log), 2)
 
     def test_complete_live_artifact_contract_passes(self) -> None:
         rollout_dump, train_dump = fixture_payloads()

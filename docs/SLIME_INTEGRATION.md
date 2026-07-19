@@ -224,6 +224,13 @@ generation kind, and generation position before every SGLang request. Use the
 same `--rollout-seed` for paired arms. The E2E audit recomputes every recorded
 request seed; this controls sampling random numbers but does not claim that
 GPU optimizer updates are bitwise deterministic.
+For controlled reruns, the separate Modal `--deterministic-training` flag adds
+slime's pinned reproducibility recipe: Megatron `--deterministic-mode`, NCCL
+Ring reduction, deterministic Transformer Engine algorithms, and the required
+cuBLAS workspace configuration. It is opt-in because deterministic kernels can
+reduce throughput or reject an operation that lacks a deterministic
+implementation. Pair it with `--deterministic-rollout`; neither flag silently
+changes the report-reproduction default.
 The corresponding 30-minute and six-hour timeouts cap GPU use if either
 preflight hangs; successful runs stop and stop billing earlier.
 
