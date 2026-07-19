@@ -16,9 +16,11 @@ def _update(path: str | Path) -> int:
     return int(Path(path).stem.split("_")[-1])
 
 
-def logical_task_ids(path: str | Path) -> list[str]:
+def logical_task_rows(path: str | Path) -> list[dict[str, object]]:
     artifact = load_artifact(path)
-    grouped: dict[int, set[str]] = defaultdict(set)
+    grouped: dict[int, dict[str, list[object] | set[str]]] = defaultdict(
+        lambda: {"task_ids": set(), "rewards": []}
+    )
     for sample in artifact.get("samples", []):
         if sample.get("status") not in {"completed", "truncated"}:
             continue
@@ -26,20 +28,33 @@ def logical_task_ids(path: str | Path) -> list[str]:
         task_id = metadata.get("task_id")
         if task_id is None:
             raise ValueError(f"sample in {path} is missing metadata.task_id")
-        grouped[int(sample["rollout_id"])].add(str(task_id))
+        group = grouped[int(sample["rollout_id"])]
+        group["task_ids"].add(str(task_id))
+        group["rewards"].append(float(sample.get("reward") or 0.0))
     rows = []
-    for rollout_id, task_ids in sorted(grouped.items()):
+    for rollout_id, group in sorted(grouped.items()):
+        task_ids = group["task_ids"]
         if len(task_ids) != 1:
             raise ValueError(
                 f"logical rollout {rollout_id} in {path} has task IDs {sorted(task_ids)}"
             )
-        rows.append(next(iter(task_ids)))
+        rows.append(
+            {
+                "rollout_id": rollout_id,
+                "task_id": next(iter(task_ids)),
+                "reward": max(group["rewards"], default=0.0),
+            }
+        )
     return rows
 
 
+def logical_task_ids(path: str | Path) -> list[str]:
+    return [str(row["task_id"]) for row in logical_task_rows(path)]
+
+
 def compare_streams(base_paths: list[str], candidate_paths: list[str]) -> dict:
-    base = {_update(path): logical_task_ids(path) for path in base_paths}
-    candidate = {_update(path): logical_task_ids(path) for path in candidate_paths}
+    base = {_update(path): logical_task_rows(path) for path in base_paths}
+    candidate = {_update(path): logical_task_rows(path) for path in candidate_paths}
     if set(base) != set(candidate):
         raise ValueError(
             "rollout update sets differ: "
@@ -47,12 +62,27 @@ def compare_streams(base_paths: list[str], candidate_paths: list[str]) -> dict:
         )
     updates = []
     for update in sorted(base):
+        base_task_ids = [str(row["task_id"]) for row in base[update]]
+        candidate_task_ids = [str(row["task_id"]) for row in candidate[update]]
+        base_rewards = [float(row["reward"]) for row in base[update]]
+        candidate_rewards = [float(row["reward"]) for row in candidate[update]]
         updates.append(
             {
                 "update": update,
-                "task_ids_match": base[update] == candidate[update],
-                "base_task_ids": base[update],
-                "candidate_task_ids": candidate[update],
+                "task_ids_match": base_task_ids == candidate_task_ids,
+                "outcomes_match": base_rewards == candidate_rewards,
+                "base_task_ids": base_task_ids,
+                "candidate_task_ids": candidate_task_ids,
+                "base_positive_task_ids": [
+                    task_id
+                    for task_id, reward in zip(base_task_ids, base_rewards)
+                    if reward > 0
+                ],
+                "candidate_positive_task_ids": [
+                    task_id
+                    for task_id, reward in zip(candidate_task_ids, candidate_rewards)
+                    if reward > 0
+                ],
             }
         )
     return {
@@ -60,6 +90,7 @@ def compare_streams(base_paths: list[str], candidate_paths: list[str]) -> dict:
         "updates": len(updates),
         "logical_tasks": sum(len(row["base_task_ids"]) for row in updates),
         "all_task_streams_match": all(row["task_ids_match"] for row in updates),
+        "matching_outcome_updates": sum(row["outcomes_match"] for row in updates),
         "by_update": updates,
     }
 
