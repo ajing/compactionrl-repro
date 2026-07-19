@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "run_id": "20260719T022130Z_18bbd3764544_full_s23",
+  "train_log_sha256": "49265b71a2258ee568d0f36887de0833c9a1640a398a300829a5bbc23617cbed",
+  "train_log_size_bytes": 784730,
+  "actor_update_lines": 8,
+  "critic_update_lines": 16,
+  "kl_loss_metric_lines": 8,
+  "objective_parity": {
+    "checked_updates": 8,
+    "expected_kl_loss_coefficient": 0.05,
+    "expected_entropy_loss_coefficient": 0.0,
+    "max_abs_residual": 1.054760193075488e-08,
+    "mean_abs_residual": 3.8509303601844125e-09,
+    "tolerance": 1e-06,
+    "passed": true
+  }
+}

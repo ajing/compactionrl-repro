@@ -46,7 +46,14 @@ def _max(records: list[dict[str, float]], key: str) -> float | None:
     return max((record[key] for record in records if key in record), default=None)
 
 
-def summarize_log(path: str | Path, *, critic_only_steps: int = 50) -> dict[str, Any]:
+def summarize_log(
+    path: str | Path,
+    *,
+    critic_only_steps: int = 50,
+    expected_kl_loss_coefficient: float | None = None,
+    expected_entropy_loss_coefficient: float = 0.0,
+    objective_tolerance: float = 1e-6,
+) -> dict[str, Any]:
     text = Path(path).read_text(encoding="utf-8", errors="replace")
     critic_updates: list[dict[str, float]] = []
     actor_updates: list[dict[str, float]] = []
@@ -129,6 +136,20 @@ def summarize_log(path: str | Path, *, critic_only_steps: int = 50) -> dict[str,
         joint_critic_updates = critic_updates[critic_only_steps * 2 :]
         phase_split = "positional_two_updates_per_rollout"
     diagnostic_keys = tuple(key.removeprefix("rollout/") for key in VALUE_KEYS)
+    objective_residuals: list[float] = []
+    if expected_kl_loss_coefficient is not None:
+        for record in actor_updates:
+            required = ("loss", "pg_loss", "kl_loss")
+            if not all(key in record for key in required):
+                continue
+            if expected_entropy_loss_coefficient and "entropy_loss" not in record:
+                continue
+            expected_loss = (
+                record["pg_loss"]
+                - expected_entropy_loss_coefficient * record.get("entropy_loss", 0.0)
+                + expected_kl_loss_coefficient * record["kl_loss"]
+            )
+            objective_residuals.append(record["loss"] - expected_loss)
     learning_rates = sorted({record["lr"] for record in critic_updates if "lr" in record})
     return {
         "train_log": str(path),
@@ -179,6 +200,29 @@ def summarize_log(path: str | Path, *, critic_only_steps: int = 50) -> dict[str,
             "mean_pg_clipfrac": _mean(actor_updates, "pg_clipfrac"),
             "mean_kl_loss": _mean(actor_updates, "kl_loss"),
             "max_kl_loss": _max(actor_updates, "kl_loss"),
+            "objective_parity": (
+                {
+                    "checked_updates": len(objective_residuals),
+                    "expected_kl_loss_coefficient": expected_kl_loss_coefficient,
+                    "expected_entropy_loss_coefficient": (
+                        expected_entropy_loss_coefficient
+                    ),
+                    "max_abs_residual": max(
+                        (abs(value) for value in objective_residuals), default=None
+                    ),
+                    "mean_abs_residual": (
+                        fmean(abs(value) for value in objective_residuals)
+                        if objective_residuals
+                        else None
+                    ),
+                    "tolerance": objective_tolerance,
+                    "passed": bool(objective_residuals)
+                    and max(abs(value) for value in objective_residuals)
+                    <= objective_tolerance,
+                }
+                if expected_kl_loss_coefficient is not None
+                else None
+            ),
         },
         "actor_diagnostic_count": len(actor_records),
         "actor_diagnostics": {
@@ -199,6 +243,11 @@ def main() -> None:
         help="Repeat for each experiment arm.",
     )
     parser.add_argument("--critic-only-steps", type=int, default=50)
+    parser.add_argument("--expected-kl-loss-coefficient", type=float)
+    parser.add_argument(
+        "--expected-entropy-loss-coefficient", type=float, default=0.0
+    )
+    parser.add_argument("--objective-tolerance", type=float, default=1e-6)
     parser.add_argument("--output")
     args = parser.parse_args()
 
@@ -208,7 +257,11 @@ def main() -> None:
         if not separator or not arm or not path:
             parser.error(f"invalid --train-log value: {item!r}")
         result["arms"][arm] = summarize_log(
-            path, critic_only_steps=args.critic_only_steps
+            path,
+            critic_only_steps=args.critic_only_steps,
+            expected_kl_loss_coefficient=args.expected_kl_loss_coefficient,
+            expected_entropy_loss_coefficient=args.expected_entropy_loss_coefficient,
+            objective_tolerance=args.objective_tolerance,
         )
     serialized = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:

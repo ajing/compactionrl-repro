@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "date": "2026-07-19",
+  "question": "Does increasing actor-only k3 reference KL from 0.01 to 0.05 recover protocol stability and long-horizon memory from the same CompactRL checkpoint?",
+  "shared_source_checkpoint": {
+    "run_id": "20260718T222227Z_85f2bb994f04_full_s23",
+    "iteration": 51
+  },
+  "candidate_run": {
+    "run_id": "20260719T022130Z_18bbd3764544_full_s23",
+    "source_commit": "18bbd3764544dff5e73f2bb54e9e1acebde8729c",
+    "source_dirty": false,
+    "actor_lr": 2e-06,
+    "critic_lr": 1e-06,
+    "kl_loss_coef": 0.05,
+    "kl_loss_type": "k3",
+    "reference_checkpoint": "Qwen/Qwen2.5-0.5B-Instruct converted torch_dist",
+    "elapsed_seconds": 997.465316151,
+    "e2e_audit_passed": true
+  },
+  "runtime_verification": {
+    "actor_updates": 8,
+    "critic_updates": 16,
+    "kl_loss_metrics": 8,
+    "mean_kl_loss": 0.00476588062615544,
+    "max_kl_loss": 0.009520496120889678,
+    "mean_weighted_kl_contribution": 0.00023829403130777202,
+    "objective_parity_max_abs_residual": 1.054760193075488e-08,
+    "max_gae_error": 1.0064516495211784e-06,
+    "iteration_59_actor_and_critic_checkpoints_present": true
+  },
+  "task_stream_control": {
+    "all_64_task_ids_match_kl_0_01_in_order": true,
+    "matching_outcome_vectors": "0/8 updates",
+    "limitation": "Temperature-1 training rollouts are task-stream controlled but do not use common random numbers, so stochastic trajectory differences remain a material confounder."
+  },
+  "optimization_dose_response": {
+    "kl_0": {
+      "mean_actor_grad_norm": 2.4837829597329026,
+      "mean_rollout_logprob_abs_diff": 0.018845460188439245,
+      "mean_critic_grad_norm": 47.931751486600746,
+      "mean_value_loss": 0.04714558863462594,
+      "mean_value_explained_variance": 0.34811728447675705,
+      "mean_boundary_value_gap": 0.18145836424082518
+    },
+    "kl_0_01": {
+      "mean_actor_grad_norm": 2.296055126604036,
+      "mean_kl_loss": 0.007844828573527748,
+      "mean_weighted_kl_contribution": 7.844828573527749e-05,
+      "mean_rollout_logprob_abs_diff": 0.016837482850784367,
+      "mean_critic_grad_norm": 69.8149029424303,
+      "mean_value_loss": 0.06112502677513488,
+      "mean_value_explained_variance": 0.38884929567575455,
+      "mean_boundary_value_gap": 0.1700228787958622
+    },
+    "kl_0_05": {
+      "mean_actor_grad_norm": 2.484860107804208,
+      "mean_kl_loss": 0.00476588062615544,
+      "mean_weighted_kl_contribution": 0.00023829403130777202,
+      "mean_rollout_logprob_abs_diff": 0.01933806769979573,
+      "mean_critic_grad_norm": 41.51081320286883,
+      "mean_value_loss": 0.04817514929184122,
+      "mean_value_explained_variance": 0.3754616156220436,
+      "mean_boundary_value_gap": 0.1798611944541335
+    }
+  },
+  "deterministic_dev60": {
+    "eval_id": "20260719T023934Z_18bbd3764544_full_dev_n60",
+    "candidate": {
+      "exact_match": "21/60",
+      "early_fact": "12/20",
+      "latest_update": "9/20",
+      "ordered_plan": "0/20",
+      "invalid_command_rate": 0.18166804293971925,
+      "truncated_rate": 0.2833333333333333
+    },
+    "versus_kl_0": {
+      "exact_match_delta": "8/60",
+      "improved": 10,
+      "regressed": 2,
+      "mcnemar_exact_two_sided_p": 0.03857421875,
+      "invalid_command_rate_delta": -0.18190855140610587,
+      "truncated_rate_delta": -0.3666666666666667
+    },
+    "versus_kl_0_01": {
+      "exact_match_delta": "7/60",
+      "improved": 13,
+      "regressed": 6,
+      "mcnemar_exact_two_sided_p": 0.1670684814453125,
+      "invalid_command_rate_delta": -0.03860634730418319,
+      "truncated_rate_delta": -0.13333333333333336
+    },
+    "versus_base": {
+      "exact_match_delta": "7/60",
+      "improved": 11,
+      "regressed": 4,
+      "mcnemar_exact_two_sided_p": 0.11846923828125
+    },
+    "versus_seed_17": {
+      "exact_match_delta": "1/60",
+      "improved": 7,
+      "regressed": 6,
+      "mcnemar_exact_two_sided_p": 1.0
+    }
+  },
+  "decision": {
+    "positive_long_horizon_signal": true,
+    "held_out_capability_improvement_replicated": false,
+    "promote_kl_loss_coef_0_05_to_report_reproduction_default": false,
+    "promote_kl_loss_coef_0_05_to_leading_engineering_candidate": true,
+    "next_step": "Add deterministic per-sample common-random-number sampling to the slime rollout path, then replicate KL 0 versus 0.05 from a shared checkpoint and a second seed."
+  }
+}

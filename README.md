@@ -121,6 +121,12 @@ verifies slime's actor-only k3 KL path on the same continuation. KL `0.01`
 partially recovers invalid-command and truncation rates and ties the base model
 at 14/60, but early-fact memory falls to 1/20. It remains an engineering
 stability control, not a report-reported setting or a capability result.
+The [KL dose-response follow-up](reports/modal_kl_dose_response_20260719.md)
+records a positive KL `0.05` candidate: 21/60 overall and 12/20 early-fact
+versus 13/60 and 2/20 for the matched no-KL continuation (+10/-2,
+`p=0.0386`). It is the first positive long-horizon memory signal in the scaled
+LLM experiment, but it remains provisional until common-random-number and
+second-seed replication because stochastic training trajectories differ.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -205,6 +211,7 @@ docs/SIMULATION.md                    data design and first experiment settings
 reports/modal_scale_pilot_20260718.md bounded live comparison and claim boundary
 reports/modal_scale_value_comparison_20260718.md corrected three-arm scale report
 reports/modal_checkpoint_evaluation_20260718.md checkpoint diagnosis and dev eval
+reports/modal_kl_dose_response_20260719.md KL 0/0.01/0.05 candidate result
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```

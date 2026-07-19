@@ -30,7 +30,7 @@ class ValueDiagnosticsTests(unittest.TestCase):
             "'rollout/compactionrl_value_explained_variance': 0.4}"
         )
         lines.append(
-            "model.py:909 - step 2: {'train/loss': -0.1, "
+            "model.py:909 - step 2: {'train/loss': -0.0985, "
             "'train/pg_loss': -0.1, 'train/pg_clipfrac': 0.0, "
             "'train/kl_loss': 0.03, "
             "'train/train_rollout_logprob_abs_diff': 0.02, "
@@ -39,7 +39,11 @@ class ValueDiagnosticsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "train.log"
             path.write_text("\n".join(lines), encoding="utf-8")
-            result = MODULE.summarize_log(path, critic_only_steps=2)
+            result = MODULE.summarize_log(
+                path,
+                critic_only_steps=2,
+                expected_kl_loss_coefficient=0.05,
+            )
 
         self.assertEqual(result["critic_update_count"], 6)
         self.assertEqual(result["actor_diagnostic_count"], 1)
@@ -54,6 +58,14 @@ class ValueDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["actor_training"]["learning_rates"], [2e-6])
         self.assertEqual(result["actor_training"]["mean_kl_loss"], 0.03)
         self.assertEqual(result["actor_training"]["max_kl_loss"], 0.03)
+        self.assertEqual(
+            result["actor_training"]["objective_parity"]["checked_updates"], 1
+        )
+        self.assertTrue(result["actor_training"]["objective_parity"]["passed"])
+        self.assertAlmostEqual(
+            result["actor_training"]["objective_parity"]["max_abs_residual"],
+            0.0,
+        )
         self.assertEqual(
             result["actor_diagnostics"]["means"][
                 "compactionrl_value_explained_variance"
