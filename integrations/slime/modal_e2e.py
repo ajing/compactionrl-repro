@@ -44,11 +44,16 @@ def local_source_identity() -> dict[str, object]:
     ).splitlines()
     digest = hashlib.sha256()
     roots = ("src", "integrations", "scripts", "configs", "tests")
+    excluded_parts = {"__pycache__", ".pytest_cache"}
     files = sorted(
         path
         for root in roots
         for path in (REPRO_ROOT / root).rglob("*")
-        if path.is_file() and "__pycache__" not in path.parts
+        if path.is_file()
+        and not any(part in excluded_parts for part in path.parts)
+        and not any(
+            part.endswith((".egg-info", ".dist-info")) for part in path.parts
+        )
     )
     for path in files:
         relative = path.relative_to(REPRO_ROOT).as_posix().encode("utf-8")

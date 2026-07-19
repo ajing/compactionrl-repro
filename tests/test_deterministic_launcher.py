@@ -8,6 +8,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DeterministicLauncherTests(unittest.TestCase):
+    def test_source_identity_excludes_generated_install_metadata(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            'excluded_parts = {"__pycache__", ".pytest_cache"}', modal_runner
+        )
+        self.assertIn('part.endswith((".egg-info", ".dist-info"))', modal_runner)
+
     def test_training_determinism_matches_pinned_slime_recipe(self) -> None:
         launcher = (
             ROOT / "integrations" / "slime" / "run_qwen25_05b_8gpu.sh"
