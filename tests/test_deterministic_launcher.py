@@ -198,6 +198,8 @@ class DeterministicLauncherTests(unittest.TestCase):
             'raise RuntimeError("evaluation summary-quality analysis failed")',
             modal_runner,
         )
+        self.assertIn('stdout=quality_log', modal_runner)
+        self.assertIn('"micro_milestone_recall": quality[', modal_runner)
 
     def test_warmstarted_critic_head_is_zero_initialized(self) -> None:
         patch = (

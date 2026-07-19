@@ -1235,6 +1235,7 @@ def trace_evaluation(eval_dir: str) -> dict:
         raise ValueError(f"eval_dir must be under /results/evaluations: {eval_dir!r}")
     output_path = f"{eval_dir}/eval_trace.json"
     quality_path = f"{eval_dir}/summary_quality.json"
+    quality_log_path = f"{eval_dir}/summary_quality.log"
     environment = {
         **os.environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
@@ -1254,23 +1255,37 @@ def trace_evaluation(eval_dir: str) -> dict:
     if completed.returncode != 0 or not os.path.exists(output_path):
         results.commit()
         raise RuntimeError("evaluation trace export failed")
-    quality_completed = subprocess.run(
-        [
-            NATIVE_PYTHON,
-            "/workspace/compactionrl-repro/scripts/analyze_summary_quality.py",
-            "--trace",
-            output_path,
-            "--output",
-            quality_path,
-        ],
-        text=True,
-        env=environment,
-    )
+    with open(quality_log_path, "w", encoding="utf-8") as quality_log:
+        quality_completed = subprocess.run(
+            [
+                NATIVE_PYTHON,
+                "/workspace/compactionrl-repro/scripts/analyze_summary_quality.py",
+                "--trace",
+                output_path,
+                "--output",
+                quality_path,
+            ],
+            text=True,
+            stdout=quality_log,
+            stderr=subprocess.STDOUT,
+            env=environment,
+        )
     results.commit()
     if quality_completed.returncode != 0 or not os.path.exists(quality_path):
         raise RuntimeError("evaluation summary-quality analysis failed")
-    with open(output_path, "r", encoding="utf-8") as handle:
-        return json.load(handle)
+    with open(quality_path, "r", encoding="utf-8") as handle:
+        quality = json.load(handle)
+    return {
+        "passed": True,
+        "eval_dir": eval_dir,
+        "eval_trace": output_path,
+        "summary_quality": quality_path,
+        "logical_rollouts": quality["logical_rollouts"],
+        "summaries": quality["summaries"],
+        "micro_milestone_recall": quality["micro_milestone_recall"],
+        "invented_plan_token_rate": quality["invented_plan_token_rate"],
+        "repeated_plan_token_rate": quality["repeated_plan_token_rate"],
+    }
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
