@@ -83,6 +83,42 @@ def fixture_payloads():
     return rollout_dump, train_dump
 
 
+def zero_reward_payloads():
+    rollout_dump, train_dump = fixture_payloads()
+    rollout_data = train_dump["rollout_data"]
+    rollout_data["rewards"] = [0.0, 0.0, 0.0]
+    signals = []
+    for kind, mask, values in zip(
+        ("execution", "summary", "execution"),
+        rollout_data["loss_masks"],
+        rollout_data["values"],
+    ):
+        optimized_values = tuple(
+            value for value, enabled in zip(values, mask) if enabled
+        )
+        signals.append(
+            SegmentSignals(
+                terminal_reward_vector(len(optimized_values), 0.0),
+                optimized_values,
+                kind,
+            )
+        )
+    estimates = cross_trajectory_gae(signals, gamma=1.0, alpha=1.5)
+    for position, (mask, estimate) in enumerate(
+        zip(rollout_data["loss_masks"], estimates)
+    ):
+        advantage_iter = iter(estimate.advantages)
+        return_iter = iter(estimate.returns)
+        rollout_data["advantages"][position] = [
+            next(advantage_iter) if enabled else 0.0 for enabled in mask
+        ]
+        rollout_data["returns"][position] = [
+            next(return_iter) if enabled else 0.0 for enabled in mask
+        ]
+        rollout_dump["samples"][position]["reward"] = 0.0
+    return rollout_dump, train_dump
+
+
 class SlimeE2EAuditTests(unittest.TestCase):
     def test_deterministic_request_seed_contract_passes_and_detects_tampering(
         self,
@@ -181,6 +217,37 @@ class SlimeE2EAuditTests(unittest.TestCase):
         self.assertLess(report["summary"]["max_advantage_error"], 1e-12)
         self.assertEqual(report["summary"]["positive_reward_samples"], 3)
         self.assertEqual(report["summary"]["reward_sample_count"], 3)
+
+    def test_expected_actor_skip_requires_zero_positive_reward_and_no_grad(self) -> None:
+        rollout_dump, train_dump = zero_reward_payloads()
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"grad_norm_critic_0_0.pt": 0.4},
+            checkpoint_files=[
+                "checkpoints/latest_checkpointed_iteration.txt",
+                "checkpoints/critic/latest_checkpointed_iteration.txt",
+            ],
+            expect_actor_skipped=True,
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertIn(
+            "actor_optimizer_skipped_zero_positive_reward_batch",
+            {check["name"] for check in report["checks"] if check["passed"]},
+        )
+
+        leaked_actor_update = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.2, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            expect_actor_skipped=True,
+        )
+        self.assertFalse(leaked_actor_update["passed"])
+        self.assertIn(
+            "actor_optimizer_skipped_zero_positive_reward_batch",
+            leaked_actor_update["failed_checks"],
+        )
 
     def test_advantage_mismatch_fails_numerical_gate(self) -> None:
         rollout_dump, train_dump = fixture_payloads()

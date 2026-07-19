@@ -131,6 +131,7 @@ def audit_payloads(
     value_target_mode: str = "reported_local",
     correction_mode: str = "source_lambda",
     deterministic_sampling: bool = False,
+    expect_actor_skipped: bool = False,
 ) -> dict[str, Any]:
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError("unknown value_target_mode")
@@ -490,12 +491,25 @@ def audit_payloads(
     critic_grad_norms = [
         float(value) for name, value in grad_norms.items() if "critic" in name.lower()
     ]
-    _check(
-        checks,
-        "actor_optimizer_received_nonzero_finite_gradient",
-        _finite_nonzero(actor_grad_norms),
-        actor_grad_norms,
-    )
+    reward_values = [
+        _vector(value)[0] for value in rollout_data.get("rewards", []) if _vector(value)
+    ]
+    if expect_actor_skipped:
+        _check(
+            checks,
+            "actor_optimizer_skipped_zero_positive_reward_batch",
+            bool(reward_values)
+            and not any(value > 0 for value in reward_values)
+            and not actor_grad_norms,
+            {"actor_grad_norms": actor_grad_norms, "rewards": reward_values},
+        )
+    else:
+        _check(
+            checks,
+            "actor_optimizer_received_nonzero_finite_gradient",
+            _finite_nonzero(actor_grad_norms),
+            actor_grad_norms,
+        )
     _check(
         checks,
         "critic_optimizer_received_nonzero_finite_gradient",
@@ -511,13 +525,11 @@ def audit_payloads(
     )
 
     failed = [check["name"] for check in checks if not check["passed"]]
-    reward_values = [
-        _vector(value)[0] for value in rollout_data.get("rewards", []) if _vector(value)
-    ]
     return {
         "schema_version": 1,
         "value_target_mode": value_target_mode,
         "correction_mode": correction_mode,
+        "expect_actor_skipped": expect_actor_skipped,
         "passed": not failed,
         "failed_checks": failed,
         "checks": checks,
@@ -574,6 +586,7 @@ def main() -> None:
     parser.add_argument("--summary-mode", choices=("full", "masked"), default="full")
     parser.add_argument("--expected-deterministic-sampling", action="store_true")
     parser.add_argument("--expected-deterministic-training", action="store_true")
+    parser.add_argument("--expect-actor-skipped", action="store_true")
     parser.add_argument(
         "--value-target-mode",
         choices=("reported_local", "stitched_bootstrap"),
@@ -602,6 +615,7 @@ def main() -> None:
         value_target_mode=args.value_target_mode,
         correction_mode=args.correction_mode,
         deterministic_sampling=args.expected_deterministic_sampling,
+        expect_actor_skipped=args.expect_actor_skipped,
     )
     critic_metrics = []
     if args.train_log:
@@ -637,6 +651,21 @@ def main() -> None:
             ]
             report["passed"] = not report["failed_checks"]
     tracker_paths = [path for path in checkpoint_paths if path.name == "latest_checkpointed_iteration.txt"]
+    if args.expect_actor_skipped:
+        tracker_values = {
+            str(path): path.read_text(encoding="utf-8").strip()
+            for path in tracker_paths
+        }
+        _check(
+            report["checks"],
+            "actor_and_critic_checkpoint_trackers_aligned_after_skip",
+            len(tracker_values) >= 2 and len(set(tracker_values.values())) == 1,
+            tracker_values,
+        )
+        report["failed_checks"] = [
+            check["name"] for check in report["checks"] if not check["passed"]
+        ]
+        report["passed"] = not report["failed_checks"]
     report["artifact_inventory"] = {
         "rollout_dump": _file_record(args.rollout_dump),
         "train_dump": _file_record(args.train_dump),

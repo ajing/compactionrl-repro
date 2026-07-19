@@ -969,7 +969,12 @@ def run_one_batch(
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
-def audit_one_batch(run_dir: str = "", rollout_id: int = 0, arm: str = "full") -> dict:
+def audit_one_batch(
+    run_dir: str = "",
+    rollout_id: int = 0,
+    arm: str = "full",
+    expect_actor_skipped: bool = False,
+) -> dict:
     import json
     import os
     import subprocess
@@ -1026,6 +1031,12 @@ def audit_one_batch(run_dir: str = "", rollout_id: int = 0, arm: str = "full") -
         command.append("--expected-deterministic-sampling")
     if manifest.get("deterministic_training"):
         command.append("--expected-deterministic-training")
+    if expect_actor_skipped:
+        if not manifest.get("actor_requires_positive_reward"):
+            raise ValueError(
+                "expect_actor_skipped requires an actor reward-gated run manifest"
+            )
+        command.append("--expect-actor-skipped")
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
@@ -1286,12 +1297,19 @@ def main(
     sft_num_epoch: int = 3,
     sft_batch_size: int = 8,
     sft_learning_rate: float = 2.0e-6,
+    expect_actor_skipped: bool = False,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
         return
     if mode == "audit":
-        print(audit_one_batch.remote(run_dir=run_dir, arm=arm))
+        print(
+            audit_one_batch.remote(
+                run_dir=run_dir,
+                arm=arm,
+                expect_actor_skipped=expect_actor_skipped,
+            )
+        )
         return
     if mode == "trace":
         print(trace_one_batch.remote(run_dir=run_dir))
