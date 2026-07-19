@@ -298,6 +298,18 @@ subset. This is a live compacted reward-path result, not proof of learned
 summary retention or held-out improvement; see
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
 
+The deterministic sampling path has since been validated with two independent
+one-update 4×A10 runs: all eight saved token trajectories and all 183 derived
+request seeds match exactly. A full common-random-number continuation then
+compared no KL with actor k3 reference KL `0.05` from the same iteration-51
+checkpoint. The KL arm scored 19/60 on deterministic dev-60 versus 26/60 for
+no KL, so the prior KL advantage did not replicate. The no-KL checkpoint's
+26/60 versus frozen-base 14/60 is a positive single-run candidate awaiting an
+identical rerun. See
+[`reports/modal_deterministic_sampling_20260719.md`](../reports/modal_deterministic_sampling_20260719.md)
+and
+[`reports/modal_controlled_kl_replication_20260719.md`](../reports/modal_controlled_kl_replication_20260719.md).
+
 After the value fix, run
 `20260718T162835Z_98769ceffc76_summary_loss_masked_s17` completed a bounded
 masked-summary update in 353.1 seconds. Eleven sampled summary segments had

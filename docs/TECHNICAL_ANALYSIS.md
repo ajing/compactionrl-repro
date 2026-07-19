@@ -356,6 +356,32 @@ LLM retention of an early fact through summary. This proves a live compacted
 sparse-reward training path rather than capability improvement or the paper's
 GLM-scale benchmark gains.
 
+Subsequent work repaired two experiment-level confounders. Actor and critic now
+save to role-isolated checkpoint directories, and summary-loss masking affects
+only the actor while the critic still learns a value target for the sampled
+summary state. A resumed 60-rollout run also uses the report's 50-step critic
+warm-up and two critic updates per actor update. These changes make saved-model
+evaluation and the value ablation meaningful; they do not by themselves prove
+capability improvement.
+
+The strongest current LLM experiment uses deterministic SGLang request seeds
+to compare two continuations from the same iteration-51 actor and critic. All
+64 task IDs match, and all eight update-52 token trajectories match exactly
+before the objectives diverge. Actor reference KL `0.05` fails this controlled
+replication: its dev-60 score is 19/60 versus 26/60 for no KL (`+3/-10` from
+the KL arm, exact McNemar `p=0.0923`). The earlier 21/60 KL result therefore
+remains a documented observation that did not pass its planned replication
+gate.
+
+The no-KL checkpoint itself scores 26/60 versus 14/60 for the frozen base,
+including 10/20 versus 2/20 early-fact tasks. The paired result is `+15/-3`
+with `p=0.00754`. This is the project's strongest held-out LLM signal, but it
+is still one deterministic training realization and both trained checkpoints
+remain 0/20 on ordered-plan. An independent identical rerun and then a second
+model seed are required before treating it as a replicated capability result.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
+The current controlled evidence is in
+[`reports/modal_controlled_kl_replication_20260719.md`](../reports/modal_controlled_kl_replication_20260719.md).
