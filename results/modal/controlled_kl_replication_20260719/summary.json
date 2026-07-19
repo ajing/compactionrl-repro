@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "date": "2026-07-19",
+  "question": "Does the provisional KL=0.05 long-horizon gain survive common-random-number training from the same CompactRL checkpoint?",
+  "shared_source_checkpoint": {
+    "run_id": "20260718T222227Z_85f2bb994f04_full_s23",
+    "iteration": 51,
+    "model_seed": 23
+  },
+  "controlled_training": {
+    "rollout_seed": 42,
+    "deterministic_rollout": true,
+    "updates": 8,
+    "logical_tasks_per_arm": 64,
+    "actor_lr": 0.000002,
+    "critic_lr": 0.000001,
+    "critic_updates_per_actor_update": 2,
+    "kl_type": "k3",
+    "kl_0": {
+      "run_id": "20260719T031007Z_912aa1a178fe_full_s23",
+      "source_commit": "912aa1a178fe04532858bf51eb3010d0baf00606",
+      "source_dirty": false,
+      "source_tree_sha256": "14205bc60f12d4999a4c68b0f10f256aa148657e9c62ff84c2f46f2e4b12fcc0",
+      "elapsed_seconds": 659.766002831,
+      "e2e_audit_passed": true,
+      "exact_matches": 19,
+      "early_fact_exact_matches": 1,
+      "latest_update_exact_matches": 18
+    },
+    "kl_0_05": {
+      "run_id": "20260719T031027Z_912aa1a178fe_full_s23",
+      "source_commit": "912aa1a178fe04532858bf51eb3010d0baf00606",
+      "source_dirty": true,
+      "source_tree_sha256": "14205bc60f12d4999a4c68b0f10f256aa148657e9c62ff84c2f46f2e4b12fcc0",
+      "elapsed_seconds": 683.46013379,
+      "e2e_audit_passed": true,
+      "exact_matches": 18,
+      "early_fact_exact_matches": 3,
+      "latest_update_exact_matches": 15
+    }
+  },
+  "common_random_number_verification": {
+    "all_64_task_ids_match_in_order": true,
+    "update_52_all_8_token_trajectories_match": true,
+    "update_52_outcomes_match": true,
+    "matching_trajectory_updates": 1,
+    "matching_outcome_updates": 4,
+    "expected_divergence": "After update 52 the objectives produce different parameters, so later token trajectories need not match even with identical request seeds.",
+    "remaining_nondeterminism": "Megatron GPU value forwards and optimizer updates are not bitwise deterministic; initial value and gradient metrics differ slightly despite identical input token trajectories."
+  },
+  "objective_and_value_diagnostics": {
+    "kl_0_05_mean_k3_kl": 0.006052832482786678,
+    "kl_0_05_mean_weighted_kl_contribution": 0.0003026416241393339,
+    "kl_0_05_objective_parity_max_abs_residual": 1.3466761455971366e-08,
+    "kl_0": {
+      "mean_actor_grad_norm": 2.4812588977501306,
+      "mean_rollout_logprob_abs_diff": 0.019312892709070602,
+      "mean_critic_grad_norm": 69.41068568128686,
+      "mean_value_loss": 0.07749861725231462,
+      "mean_value_explained_variance": 0.44229496270418167,
+      "mean_boundary_value_gap": 0.22351929731667042
+    },
+    "kl_0_05": {
+      "mean_actor_grad_norm": 2.697397158235234,
+      "mean_rollout_logprob_abs_diff": 0.020230952969660123,
+      "mean_critic_grad_norm": 63.72121826120439,
+      "mean_value_loss": 0.064721635452848,
+      "mean_value_explained_variance": 0.45448218286037445,
+      "mean_boundary_value_gap": 0.1989548932760954
+    },
+    "relative_kl_0_05_vs_kl_0": {
+      "mean_actor_grad_norm": 0.08710830646535328,
+      "mean_rollout_logprob_abs_diff": 0.04753613425079184,
+      "mean_critic_grad_norm": -0.08196817772708376,
+      "mean_value_loss": -0.16486722282886945,
+      "mean_value_explained_variance_absolute": 0.01218722015619278,
+      "mean_boundary_value_gap": -0.10989835927129576
+    }
+  },
+  "deterministic_dev60": {
+    "heldout_sha256": "6c588bdd0a025d8a9795623aa0cafdfbf325e6a39994b9d2bf1804b3f386d4ba",
+    "kl_0": {
+      "eval_id": "20260719T033135Z_06f01aa358f6_full_dev_n60",
+      "exact_match": "26/60",
+      "early_fact": "10/20",
+      "latest_update": "16/20",
+      "ordered_plan": "0/20",
+      "invalid_command_rate": 0.23071104387291982,
+      "truncated_rate": 0.43333333333333335
+    },
+    "kl_0_05": {
+      "eval_id": "20260719T032501Z_06f01aa358f6_full_dev_n60",
+      "exact_match": "19/60",
+      "early_fact": "9/20",
+      "latest_update": "10/20",
+      "ordered_plan": "0/20",
+      "invalid_command_rate": 0.2526475037821483,
+      "truncated_rate": 0.43333333333333335
+    },
+    "kl_0_vs_kl_0_05": {
+      "candidate_exact_match_delta": "-7/60",
+      "candidate_improved": 3,
+      "candidate_regressed": 10,
+      "mcnemar_exact_two_sided_p": 0.09228515625
+    },
+    "frozen_base_vs_kl_0": {
+      "exact_match_delta": "+12/60",
+      "improved": 15,
+      "regressed": 3,
+      "mcnemar_exact_two_sided_p": 0.007537841796875
+    },
+    "frozen_base_vs_kl_0_05": {
+      "exact_match_delta": "+5/60",
+      "improved": 10,
+      "regressed": 5,
+      "mcnemar_exact_two_sided_p": 0.3017578125
+    },
+    "prior_kl_0_05_vs_controlled_kl_0_05": {
+      "exact_match_delta": "-2/60",
+      "improved": 4,
+      "regressed": 6,
+      "mcnemar_exact_two_sided_p": 0.75390625
+    }
+  },
+  "operational_note": {
+    "aborted_eval_id": "20260719T032527Z_06f01aa358f6_full_dev_n60",
+    "aborted_modal_app": "ap-zEI90MlGdP1nIV764z9o8C",
+    "handling": "The first KL=0 detached evaluation stopped after writing only its manifest. It was excluded and rerun to a complete status and evaluation artifact."
+  },
+  "decision": {
+    "kl_0_05_advantage_replicated": false,
+    "promote_kl_0_05": false,
+    "keep_kl_0_as_reproduction_default": true,
+    "deterministic_kl_0_is_positive_single_run_candidate": true,
+    "held_out_capability_improvement_replicated": false,
+    "next_step": "Independently rerun the deterministic KL=0 arm from the same iteration-51 checkpoint, then repeat the paired experiment from a second model seed."
+  }
+}

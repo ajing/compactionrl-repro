@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "training_logs": {
+    "kl_0": {
+      "remote_path": "/results/runs/20260719T031007Z_912aa1a178fe_full_s23/train.log",
+      "sha256": "d7f306edc077afd75d737a9afbacf750568757cc0ccb5f4d9c3d2e2e64c115eb",
+      "line_count": 5843
+    },
+    "kl_0_05": {
+      "remote_path": "/results/runs/20260719T031027Z_912aa1a178fe_full_s23/train.log",
+      "sha256": "0144c516f2d82eb7622456e6e68e07c45722578511398f5b0a945f07776e939f",
+      "line_count": 6046
+    }
+  },
+  "verification": {
+    "kl_0_e2e_audit_passed": true,
+    "kl_0_05_e2e_audit_passed": true,
+    "kl_0_05_actor_objective_parity_passed": true,
+    "kl_0_05_actor_objective_max_abs_residual": 1.3466761455971366e-08,
+    "local_test_command": "bash scripts/run_checks.sh",
+    "local_tests_passed": 74
+  }
+}
