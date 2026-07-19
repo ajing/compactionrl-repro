@@ -1203,7 +1203,7 @@ def trace_one_batch(run_dir: str = "") -> dict:
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
 def trace_evaluation(eval_dir: str) -> dict:
-    """Export readable task/segment responses from a saved evaluation dump."""
+    """Export readable responses and summary-quality metrics for an evaluation."""
     import json
     import os
     import subprocess
@@ -1212,6 +1212,11 @@ def trace_evaluation(eval_dir: str) -> dict:
     if not eval_dir.startswith("/results/evaluations/"):
         raise ValueError(f"eval_dir must be under /results/evaluations: {eval_dir!r}")
     output_path = f"{eval_dir}/eval_trace.json"
+    quality_path = f"{eval_dir}/summary_quality.json"
+    environment = {
+        **os.environ,
+        "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+    }
     completed = subprocess.run(
         [
             NATIVE_PYTHON,
@@ -1222,14 +1227,26 @@ def trace_evaluation(eval_dir: str) -> dict:
             output_path,
         ],
         text=True,
-        env={
-            **os.environ,
-            "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
-        },
+        env=environment,
+    )
+    if completed.returncode != 0 or not os.path.exists(output_path):
+        results.commit()
+        raise RuntimeError("evaluation trace export failed")
+    quality_completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/analyze_summary_quality.py",
+            "--trace",
+            output_path,
+            "--output",
+            quality_path,
+        ],
+        text=True,
+        env=environment,
     )
     results.commit()
-    if completed.returncode != 0 or not os.path.exists(output_path):
-        raise RuntimeError("evaluation trace export failed")
+    if quality_completed.returncode != 0 or not os.path.exists(quality_path):
+        raise RuntimeError("evaluation summary-quality analysis failed")
     with open(output_path, "r", encoding="utf-8") as handle:
         return json.load(handle)
 

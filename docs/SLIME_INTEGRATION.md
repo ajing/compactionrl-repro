@@ -444,6 +444,18 @@ uvx --from modal modal run integrations/slime/modal_e2e.py \
 
 The evaluator records both the dataset name and full source-file SHA256. Do
 not substitute `--split test` until the preregistered two-seed dev gate passes.
+Export the readable trace and its summary-quality report into that immutable
+evaluation directory with:
+
+```bash
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode eval-trace \
+  --eval-dir /results/evaluations/<evaluation> \
+  --confirm spend_modal_credits
+```
+
+This writes both `eval_trace.json` and `summary_quality.json`; the command fails
+if either artifact cannot be produced.
 
 ## 6. Upstream changes still worth making
 

@@ -170,6 +170,22 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn('data/{dataset_name}/{split}.jsonl', modal_runner)
         self.assertIn('"source_data_sha256"', modal_runner)
 
+    def test_eval_trace_persists_summary_quality_next_to_trace(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            'quality_path = f"{eval_dir}/summary_quality.json"', modal_runner
+        )
+        self.assertIn(
+            '"/workspace/compactionrl-repro/scripts/analyze_summary_quality.py"',
+            modal_runner,
+        )
+        self.assertIn(
+            'raise RuntimeError("evaluation summary-quality analysis failed")',
+            modal_runner,
+        )
+
     def test_warmstarted_critic_head_is_zero_initialized(self) -> None:
         patch = (
             ROOT
