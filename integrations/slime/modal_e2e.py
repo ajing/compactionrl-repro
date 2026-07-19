@@ -110,6 +110,11 @@ def inspect_image() -> dict:
             "-c",
             "import sys; sys.path[:0]=['/workspace/compactionrl-repro','/workspace/compactionrl-repro/src']; from integrations.slime.rollout import generate; from compactionrl.adapters.slime import compactionrl_advantages; from scripts.audit_slime_e2e import audit_payloads; print('ok')",
         ],
+        "critic_patch_compatible": [
+            "bash",
+            "-lc",
+            "patch=/workspace/compactionrl-repro/integrations/slime/patches/compactionrl_critic.patch; git -C /root/slime apply --check \"$patch\" || git -C /root/slime apply --reverse --check \"$patch\"",
+        ],
         "value_adapter_smoke": [
             "bash",
             "-lc",
