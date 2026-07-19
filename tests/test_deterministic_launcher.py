@@ -162,6 +162,19 @@ class DeterministicLauncherTests(unittest.TestCase):
             modal_runner,
         )
 
+    def test_phase6_selects_scaled_fresh_positive_advantage_profiles(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase6_reward_gated"', modal_runner)
+        self.assertIn('"ordered_plan_phase6_positive_advantages"', modal_runner)
+        self.assertIn(
+            'data/synthetic_phase6/ordered_plan_train.jsonl', modal_runner
+        )
+        self.assertIn(
+            '"prompt_data_sha256": prompt_data_sha256.hexdigest()', modal_runner
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

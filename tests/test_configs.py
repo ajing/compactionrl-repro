@@ -93,6 +93,33 @@ class ConfigTests(unittest.TestCase):
             ]
         )
 
+    def test_phase6_dataset_exactly_fills_scaled_schedule(self) -> None:
+        simulation = load("simulation_phase6.json")
+        protocol = load("phase6_scaled_positive_advantages.json")
+        manifest = json.loads(
+            (ROOT / "data" / "synthetic_phase6" / "manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        training = protocol["shared_training"]
+        self.assertEqual(simulation["dataset"]["namespace"], "phase6")
+        self.assertEqual(
+            protocol["dataset"]["train_rows"],
+            training["total_updates"] * training["rollout_batch_size"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["ordered_plan_train_sha256"],
+            manifest["ordered_plan_train"]["sha256"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["locked_test_sha256"],
+            manifest["splits"]["test"]["sha256"],
+        )
+        self.assertEqual(
+            protocol["training_gate_per_arm"]["critic_optimizer_updates"],
+            training["total_updates"] * training["critic_updates_per_batch"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

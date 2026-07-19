@@ -237,6 +237,20 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --deterministic-rollout --deterministic-training \
   --confirm spend_modal_credits
 
+# Phase 6 scales the same paired control on a fresh namespace. Use
+# ordered_plan_phase6_reward_gated for its matched batch-gate arm.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full \
+  --training-profile ordered_plan_phase6_positive_advantages \
+  --rollout-batch-size 48 \
+  --warmstart-run-dir /results/runs/20260719T055604Z_b57793840f73_plan_grammar_sft_s23 \
+  --warmstart-iteration 9 \
+  --seed <phase6-training-seed> --rollout-seed <phase6-rollout-seed> \
+  --num-rollout 36 --critic-only-steps 12 \
+  --actor-lr 1e-6 --critic-lr 3e-6 --kl-loss-coef 0 \
+  --deterministic-rollout --deterministic-training \
+  --confirm spend_modal_credits
+
 # Sparse-reward phase-2 safety profile. The critic always trains; the actor
 # trains only on a batch containing at least one positive raw verifier reward.
 uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
@@ -261,6 +275,10 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --kl-loss-coef 0 --deterministic-rollout --deterministic-training \
   --confirm spend_modal_credits
 ```
+
+The phase-6 opportunity calculation, seed pairs, and locked-test rule are
+frozen in
+[`configs/phase6_scaled_positive_advantages.json`](../configs/phase6_scaled_positive_advantages.json).
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result

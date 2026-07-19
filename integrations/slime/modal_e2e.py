@@ -675,8 +675,9 @@ def run_one_batch(
     rollout_seed: int = 42,
     rollout_batch_size: int = 8,
 ) -> dict:
-    import math
+    import hashlib
     import json
+    import math
     import os
     import subprocess
     import time
@@ -691,6 +692,8 @@ def run_one_batch(
         "ordered_plan_phase4_reward_gated",
         "ordered_plan_phase5_reward_gated",
         "ordered_plan_phase5_positive_advantages",
+        "ordered_plan_phase6_reward_gated",
+        "ordered_plan_phase6_positive_advantages",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
@@ -698,13 +701,20 @@ def run_one_batch(
         "ordered_plan_phase4_reward_gated",
         "ordered_plan_phase5_reward_gated",
         "ordered_plan_phase5_positive_advantages",
+        "ordered_plan_phase6_reward_gated",
+        "ordered_plan_phase6_positive_advantages",
     }
     phase5_profiles = {
         "ordered_plan_phase5_reward_gated",
         "ordered_plan_phase5_positive_advantages",
     }
+    phase6_profiles = {
+        "ordered_plan_phase6_reward_gated",
+        "ordered_plan_phase6_positive_advantages",
+    }
     positive_advantage_profiles = {
         "ordered_plan_phase5_positive_advantages",
+        "ordered_plan_phase6_positive_advantages",
     }
     if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
@@ -785,6 +795,8 @@ def run_one_batch(
         "ordered_plan_phase4_reward_gated": "planphase4gated",
         "ordered_plan_phase5_reward_gated": "planphase5gated",
         "ordered_plan_phase5_positive_advantages": "planphase5positive",
+        "ordered_plan_phase6_reward_gated": "planphase6gated",
+        "ordered_plan_phase6_positive_advantages": "planphase6positive",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -820,18 +832,22 @@ def run_one_batch(
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": (
-                "/workspace/compactionrl-repro/data/synthetic_phase5/ordered_plan_train.jsonl"
-                if training_profile in phase5_profiles
+                "/workspace/compactionrl-repro/data/synthetic_phase6/ordered_plan_train.jsonl"
+                if training_profile in phase6_profiles
                 else (
-                    "/workspace/compactionrl-repro/data/synthetic_phase4/ordered_plan_train.jsonl"
-                    if training_profile == "ordered_plan_phase4_reward_gated"
+                    "/workspace/compactionrl-repro/data/synthetic_phase5/ordered_plan_train.jsonl"
+                    if training_profile in phase5_profiles
                     else (
-                        "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
-                        if training_profile == "ordered_plan_phase3_reward_gated"
+                        "/workspace/compactionrl-repro/data/synthetic_phase4/ordered_plan_train.jsonl"
+                        if training_profile == "ordered_plan_phase4_reward_gated"
                         else (
-                            "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
-                            if training_profile in ordered_plan_profiles
-                            else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                            "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
+                            if training_profile == "ordered_plan_phase3_reward_gated"
+                            else (
+                                "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
+                                if training_profile in ordered_plan_profiles
+                                else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                            )
                         )
                     )
                 )
@@ -862,6 +878,11 @@ def run_one_batch(
     elif warmstart_run_dir:
         environment["WARMSTART_DIR"] = f"{warmstart_run_dir}/checkpoints"
         environment["WARMSTART_ITERATION"] = str(selected_warmstart_iteration)
+    prompt_data_path = environment["PROMPT_DATA_PATH"]
+    prompt_data_sha256 = hashlib.sha256()
+    with open(prompt_data_path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            prompt_data_sha256.update(chunk)
     gpu_inventory = subprocess.run(
         [
             "nvidia-smi",
@@ -891,6 +912,7 @@ def run_one_batch(
         "warmstart_run_dir": warmstart_run_dir or None,
         "warmstart_iteration": selected_warmstart_iteration,
         "training_profile": training_profile,
+        "prompt_data_sha256": prompt_data_sha256.hexdigest(),
         "actor_requires_positive_reward": (
             training_profile in reward_gated_profiles
         ),
@@ -1603,6 +1625,8 @@ def main(
                     "ordered_plan_phase4_reward_gated",
                     "ordered_plan_phase5_reward_gated",
                     "ordered_plan_phase5_positive_advantages",
+                    "ordered_plan_phase6_reward_gated",
+                    "ordered_plan_phase6_positive_advantages",
                 }
                 and int(final_curve_row.get("positive_logical_rollouts", -1)) == 0
             )

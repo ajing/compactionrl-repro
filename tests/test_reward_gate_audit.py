@@ -94,10 +94,12 @@ class RewardGateAuditTests(unittest.TestCase):
         )
         self.assertIn("actor_gradient_artifact_absent", report["failed_checks"])
 
-    def test_phase5_reward_gated_profiles_pass_manifest_check(self) -> None:
+    def test_positive_advantage_reward_gated_profiles_pass_manifest_check(self) -> None:
         for profile in (
             "ordered_plan_phase5_reward_gated",
             "ordered_plan_phase5_positive_advantages",
+            "ordered_plan_phase6_reward_gated",
+            "ordered_plan_phase6_positive_advantages",
         ):
             with self.subTest(profile=profile):
                 manifest, curve, diagnostics, rollout, log = fixtures()

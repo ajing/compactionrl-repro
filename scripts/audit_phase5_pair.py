@@ -101,6 +101,7 @@ def audit_pair(
         "warmstart_iteration",
         "source_commit",
         "source_tree_sha256",
+        "prompt_data_sha256",
     )
     mismatches = {
         field: {

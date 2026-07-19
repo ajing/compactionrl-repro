@@ -292,6 +292,14 @@ the phase-5 locked test remains unopened. The audits, value-function behavior,
 and interpretation are in the
 [phase-5 result](reports/modal_phase5_positive_advantages_results_20260719.md).
 
+Phase 6 is preregistered on a fresh namespace to replicate the pair-1 effect
+without the pair-2 opportunity failure. It fixes `36` updates (`12`
+critic-only plus `24` actor-phase), batch size `48`, exactly `1728` unique
+ordered-plan train tasks, two new seed pairs, and a minimum of six
+reward-bearing actor batches per arm. The scale is chosen using only already
+open phase-5 train outcomes; neither fresh dev nor locked test participates.
+See the [phase-6 protocol](reports/modal_phase6_scaled_positive_advantages_protocol_20260719.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.
