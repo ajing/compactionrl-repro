@@ -310,6 +310,17 @@ invention/repetition guardrails. All critic, GAE, return, mask, and optimizer
 audits pass. The phase-6 locked test remains unopened; see the
 [phase-6 result](reports/modal_phase6_scaled_positive_advantages_results_20260719.md).
 
+Phase 7 addresses the exposed objective misspecification without changing the
+critic architecture. Its candidate keeps one shared scalar return but sets it
+to `terminal exact match x minimum observed-summary plan-token F1`. Missing
+milestones lower recall; invented, future, or repeated milestone tokens lower
+precision. The scalar critic, local and cross-trajectory GAE, masks, failed
+trajectory critic training, and optimizer schedule remain intact. It uses a
+fresh 1728-task train namespace and two fixed seed pairs; a remote auditor must
+reconstruct every shaped reward before any dev claim or locked-test opening.
+See the
+[phase-7 preregistration](reports/modal_phase7_fidelity_reward_protocol_20260719.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

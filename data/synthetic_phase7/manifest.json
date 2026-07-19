@@ -1,0 +1,126 @@
+{
+  "config": {
+    "compaction": {
+      "context_budget": 1024,
+      "keep_recent_steps": 2,
+      "max_compactions": 3,
+      "provenance": {
+        "context_budget": "Qwen2.5-0.5B experiment scale assumption",
+        "keep_recent_steps": "reported by CompactionRL",
+        "max_compactions": "matches the CompactionRL report",
+        "trigger_threshold": "simulation scale assumption preserving the response-budget trigger pattern"
+      },
+      "trigger_threshold": 256
+    },
+    "dataset": {
+      "distractor_words": 12,
+      "event_count_max": 18,
+      "event_count_min": 12,
+      "namespace": "phase7",
+      "seed": 20260801,
+      "split_sizes": {
+        "dev": 180,
+        "test": 180,
+        "train": 5184
+      },
+      "task_types": [
+        "early_fact",
+        "latest_update",
+        "ordered_plan"
+      ]
+    },
+    "name": "synthetic-memory-phase7-v1",
+    "purpose": "Fresh paired-control data for a preregistered scalar summary-fidelity reward experiment after phase 6 exposed terminal-task reward hacking."
+  },
+  "curriculum": {
+    "description": "Phase-1 12-14-record tasks with one exact state value and at least one compaction; ordered_plan and longer horizons are introduced only after nonzero reward.",
+    "file": "curriculum_train.jsonl",
+    "sha256": "fa6ef70d9a975c4ff2b45f87837fa262df2fae12e7f528daacec11a75746213f",
+    "statistics": {
+      "average_events": 13.006587615283268,
+      "average_observation_words": 24.05009116693679,
+      "max_events": 14,
+      "min_events": 12,
+      "required_state_outside_recent_tail_fraction": 1.0,
+      "rows": 1518,
+      "task_type_counts": {
+        "early_fact": 769,
+        "latest_update": 749,
+        "ordered_plan": 0
+      }
+    }
+  },
+  "format_version": 1,
+  "generator": "scripts/generate_sim_data.py",
+  "ordered_plan_train": {
+    "description": "Train-only ordered-plan rows for grammar-warm-started CompactRL.",
+    "file": "ordered_plan_train.jsonl",
+    "sha256": "f61bfc678c35e262a426684dc65490fa8d334c34fae232cfe7fd23518d6e5b18",
+    "statistics": {
+      "average_events": 14.972800925925926,
+      "average_observation_words": 22.59382367719244,
+      "max_events": 18,
+      "min_events": 12,
+      "required_state_outside_recent_tail_fraction": 1.0,
+      "rows": 1728,
+      "task_type_counts": {
+        "early_fact": 0,
+        "latest_update": 0,
+        "ordered_plan": 1728
+      }
+    }
+  },
+  "splits": {
+    "dev": {
+      "file": "dev.jsonl",
+      "sha256": "98201bc5640d97846612d0087d46b28432bffb6f09372660cd8aca672aced5f8",
+      "statistics": {
+        "average_events": 14.855555555555556,
+        "average_observation_words": 23.711293941660433,
+        "max_events": 18,
+        "min_events": 12,
+        "required_state_outside_recent_tail_fraction": 1.0,
+        "rows": 180,
+        "task_type_counts": {
+          "early_fact": 60,
+          "latest_update": 60,
+          "ordered_plan": 60
+        }
+      }
+    },
+    "test": {
+      "file": "test.jsonl",
+      "sha256": "ac9c3a42c39633e74ab9b5ffd415a6259ef6a5255c450988dfb40356fb79203f",
+      "statistics": {
+        "average_events": 15.0,
+        "average_observation_words": 23.733333333333334,
+        "max_events": 18,
+        "min_events": 12,
+        "required_state_outside_recent_tail_fraction": 1.0,
+        "rows": 180,
+        "task_type_counts": {
+          "early_fact": 60,
+          "latest_update": 60,
+          "ordered_plan": 60
+        }
+      }
+    },
+    "train": {
+      "file": "train.jsonl",
+      "sha256": "da65b727ac72f47ef6599b5494a79f21c41201886dc781343bd7fc52a05c03f8",
+      "statistics": {
+        "average_events": 14.962962962962964,
+        "average_observation_words": 23.72772277227723,
+        "max_events": 18,
+        "min_events": 12,
+        "required_state_outside_recent_tail_fraction": 1.0,
+        "rows": 5184,
+        "task_type_counts": {
+          "early_fact": 1728,
+          "latest_update": 1728,
+          "ordered_plan": 1728
+        }
+      }
+    }
+  }
+}

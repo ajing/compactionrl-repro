@@ -175,6 +175,28 @@ class DeterministicLauncherTests(unittest.TestCase):
             '"prompt_data_sha256": prompt_data_sha256.hexdigest()', modal_runner
         )
 
+    def test_phase7_selects_fresh_scalar_fidelity_reward_profile(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_fidelity_reward.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase7_reward_gated"', modal_runner)
+        self.assertIn('"ordered_plan_phase7_fidelity_reward"', modal_runner)
+        self.assertIn(
+            'data/synthetic_phase7/ordered_plan_train.jsonl', modal_runner
+        )
+        self.assertIn(
+            'compactionrl_summary_reward_mode: ordered_plan_fidelity', config
+        )
+        self.assertIn(
+            'compactionrl_summary_reward_aggregation: minimum', config
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

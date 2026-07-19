@@ -122,6 +122,38 @@ class ConfigTests(unittest.TestCase):
             training["total_updates"] * training["critic_updates_per_batch"],
         )
 
+    def test_phase7_fidelity_reward_and_fresh_data_are_frozen(self) -> None:
+        simulation = load("simulation_phase7.json")
+        protocol = load("phase7_fidelity_reward.json")
+        manifest = json.loads(
+            (ROOT / "data" / "synthetic_phase7" / "manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        training = protocol["shared_training"]
+        self.assertEqual(simulation["dataset"]["namespace"], "phase7")
+        self.assertEqual(
+            protocol["dataset"]["train_rows"],
+            training["total_updates"] * training["rollout_batch_size"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["ordered_plan_train_sha256"],
+            manifest["ordered_plan_train"]["sha256"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["locked_test_sha256"],
+            manifest["splits"]["test"]["sha256"],
+        )
+        arms = {arm["name"]: arm for arm in protocol["paired_arms"]}
+        self.assertEqual(arms["batch_gate"]["summary_reward_mode"], "none")
+        self.assertEqual(
+            arms["fidelity_reward"]["summary_reward_mode"],
+            "ordered_plan_fidelity",
+        )
+        self.assertEqual(
+            arms["fidelity_reward"]["summary_reward_aggregation"], "minimum"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

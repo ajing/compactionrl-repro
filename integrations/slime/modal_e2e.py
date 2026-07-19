@@ -694,6 +694,8 @@ def run_one_batch(
         "ordered_plan_phase5_positive_advantages",
         "ordered_plan_phase6_reward_gated",
         "ordered_plan_phase6_positive_advantages",
+        "ordered_plan_phase7_reward_gated",
+        "ordered_plan_phase7_fidelity_reward",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
@@ -703,6 +705,8 @@ def run_one_batch(
         "ordered_plan_phase5_positive_advantages",
         "ordered_plan_phase6_reward_gated",
         "ordered_plan_phase6_positive_advantages",
+        "ordered_plan_phase7_reward_gated",
+        "ordered_plan_phase7_fidelity_reward",
     }
     phase5_profiles = {
         "ordered_plan_phase5_reward_gated",
@@ -712,6 +716,11 @@ def run_one_batch(
         "ordered_plan_phase6_reward_gated",
         "ordered_plan_phase6_positive_advantages",
     }
+    phase7_profiles = {
+        "ordered_plan_phase7_reward_gated",
+        "ordered_plan_phase7_fidelity_reward",
+    }
+    fidelity_reward_profiles = {"ordered_plan_phase7_fidelity_reward"}
     positive_advantage_profiles = {
         "ordered_plan_phase5_positive_advantages",
         "ordered_plan_phase6_positive_advantages",
@@ -797,6 +806,8 @@ def run_one_batch(
         "ordered_plan_phase5_positive_advantages": "planphase5positive",
         "ordered_plan_phase6_reward_gated": "planphase6gated",
         "ordered_plan_phase6_positive_advantages": "planphase6positive",
+        "ordered_plan_phase7_reward_gated": "planphase7gated",
+        "ordered_plan_phase7_fidelity_reward": "planphase7fidelity",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -832,21 +843,25 @@ def run_one_batch(
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": (
-                "/workspace/compactionrl-repro/data/synthetic_phase6/ordered_plan_train.jsonl"
-                if training_profile in phase6_profiles
+                "/workspace/compactionrl-repro/data/synthetic_phase7/ordered_plan_train.jsonl"
+                if training_profile in phase7_profiles
                 else (
-                    "/workspace/compactionrl-repro/data/synthetic_phase5/ordered_plan_train.jsonl"
-                    if training_profile in phase5_profiles
+                    "/workspace/compactionrl-repro/data/synthetic_phase6/ordered_plan_train.jsonl"
+                    if training_profile in phase6_profiles
                     else (
-                        "/workspace/compactionrl-repro/data/synthetic_phase4/ordered_plan_train.jsonl"
-                        if training_profile == "ordered_plan_phase4_reward_gated"
+                        "/workspace/compactionrl-repro/data/synthetic_phase5/ordered_plan_train.jsonl"
+                        if training_profile in phase5_profiles
                         else (
-                            "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
-                            if training_profile == "ordered_plan_phase3_reward_gated"
+                            "/workspace/compactionrl-repro/data/synthetic_phase4/ordered_plan_train.jsonl"
+                            if training_profile == "ordered_plan_phase4_reward_gated"
                             else (
-                                "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
-                                if training_profile in ordered_plan_profiles
-                                else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                                "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
+                                if training_profile == "ordered_plan_phase3_reward_gated"
+                                else (
+                                    "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
+                                    if training_profile in ordered_plan_profiles
+                                    else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                                )
                             )
                         )
                     )
@@ -854,12 +869,16 @@ def run_one_batch(
             ),
             "COMPACTIONRL_CONFIG_PATH": (
                 (
-                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_positive_advantages.yaml"
-                    if training_profile in positive_advantage_profiles
+                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_fidelity_reward.yaml"
+                    if training_profile in fidelity_reward_profiles
                     else (
-                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
-                        if training_profile in reward_gated_profiles
-                        else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_positive_advantages.yaml"
+                        if training_profile in positive_advantage_profiles
+                        else (
+                            "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
+                            if training_profile in reward_gated_profiles
+                            else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+                        )
                     )
                 )
                 if training_profile in ordered_plan_profiles
@@ -918,6 +937,14 @@ def run_one_batch(
         ),
         "actor_positive_reward_advantages_only": (
             training_profile in positive_advantage_profiles
+        ),
+        "summary_reward_mode": (
+            "ordered_plan_fidelity"
+            if training_profile in fidelity_reward_profiles
+            else "none"
+        ),
+        "summary_reward_aggregation": (
+            "minimum" if training_profile in fidelity_reward_profiles else None
         ),
         "rollout_batch_size": rollout_batch_size,
         "max_tokens_per_gpu": max_tokens_per_gpu,
@@ -987,6 +1014,11 @@ def run_one_batch(
                 "actor_positive_reward_advantages_only": (
                     training_profile in positive_advantage_profiles
                 ),
+                "summary_reward_mode": (
+                    "ordered_plan_fidelity"
+                    if training_profile in fidelity_reward_profiles
+                    else "none"
+                ),
                 "seed": seed,
                 "num_rollout": num_rollout,
                 "rollout_batch_size": rollout_batch_size,
@@ -1042,6 +1074,14 @@ def run_one_batch(
         ),
         "actor_positive_reward_advantages_only": (
             training_profile in positive_advantage_profiles
+        ),
+        "summary_reward_mode": (
+            "ordered_plan_fidelity"
+            if training_profile in fidelity_reward_profiles
+            else "none"
+        ),
+        "summary_reward_aggregation": (
+            "minimum" if training_profile in fidelity_reward_profiles else None
         ),
         "rollout_batch_size": rollout_batch_size,
         "max_tokens_per_gpu": max_tokens_per_gpu,
@@ -1467,6 +1507,42 @@ def summarize_actor_advantages(run_dir: str) -> dict:
         return json.load(handle)
 
 
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def audit_fidelity_rewards(run_dir: str) -> dict:
+    """Reconstruct every shaped scalar reward from saved sampled summaries."""
+    import json
+    import os
+    import subprocess
+
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("fidelity-reward run_dir must be under /results/runs")
+    output_path = f"{run_dir}/fidelity_reward_audit.json"
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/audit_fidelity_rewards.py",
+            "--rollout-glob",
+            f"{run_dir}/checkpoints/rollout_*.pt",
+            "--output",
+            output_path,
+        ],
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+        },
+    )
+    results.commit()
+    if not os.path.exists(output_path):
+        raise RuntimeError("fidelity reward audit produced no report")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    if completed.returncode != 0 or not payload.get("passed"):
+        raise RuntimeError("fidelity reward audit failed")
+    return payload
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "inspect",
@@ -1551,6 +1627,9 @@ def main(
     if mode == "actor-advantage":
         print(summarize_actor_advantages.remote(run_dir))
         return
+    if mode == "reward-audit":
+        print(audit_fidelity_rewards.remote(run_dir))
+        return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
             f"GPU mode requires --confirm {GPU_CONFIRMATION}; requested mode={mode!r}"
@@ -1623,6 +1702,8 @@ def main(
                 critic_only_steps=critic_only_steps,
             )
         )
+        if training_profile == "ordered_plan_phase7_fidelity_reward":
+            print(audit_fidelity_rewards.remote(run_result["run_dir"]))
         if mode == "experiment":
             final_curve_row = next(
                 (
@@ -1646,6 +1727,8 @@ def main(
                     "ordered_plan_phase5_positive_advantages",
                     "ordered_plan_phase6_reward_gated",
                     "ordered_plan_phase6_positive_advantages",
+                    "ordered_plan_phase7_reward_gated",
+                    "ordered_plan_phase7_fidelity_reward",
                 }
                 and int(final_curve_row.get("positive_logical_rollouts", -1)) == 0
             )

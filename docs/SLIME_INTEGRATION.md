@@ -252,6 +252,26 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --deterministic-rollout --deterministic-training \
   --confirm spend_modal_credits
 
+# Phase 7 keeps the same scalar critic and schedule while changing the shared
+# terminal reward to task_exact * minimum(summary plan-token F1). Use
+# ordered_plan_phase7_reward_gated for the matched terminal-task control.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full \
+  --training-profile ordered_plan_phase7_fidelity_reward \
+  --rollout-batch-size 48 \
+  --warmstart-run-dir /results/runs/20260719T055604Z_b57793840f73_plan_grammar_sft_s23 \
+  --warmstart-iteration 9 \
+  --seed <phase7-training-seed> --rollout-seed <phase7-rollout-seed> \
+  --num-rollout 36 --critic-only-steps 12 \
+  --max-tokens-per-gpu 2048 \
+  --actor-lr 1e-6 --critic-lr 3e-6 --kl-loss-coef 0 \
+  --deterministic-rollout --deterministic-training \
+  --confirm spend_modal_credits
+
+# Reconstruct every shaped scalar reward from saved sampled summaries.
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode reward-audit --run-dir /results/runs/<phase7-fidelity-run>
+
 # Sparse-reward phase-2 safety profile. The critic always trains; the actor
 # trains only on a batch containing at least one positive raw verifier reward.
 uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
@@ -286,6 +306,11 @@ points over fresh SFT dev, but positive-only advantages lose to the matched
 batch-gate control in both pairs and all arms fail summary degeneration
 guardrails. The locked test remains closed. See
 [`reports/modal_phase6_scaled_positive_advantages_results_20260719.md`](../reports/modal_phase6_scaled_positive_advantages_results_20260719.md).
+The phase-7 reward definition, fresh-data hashes, seed pairs, and test-open
+rule are frozen in
+[`configs/phase7_fidelity_reward.json`](../configs/phase7_fidelity_reward.json)
+and explained in
+[`reports/modal_phase7_fidelity_reward_protocol_20260719.md`](../reports/modal_phase7_fidelity_reward_protocol_20260719.md).
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result
