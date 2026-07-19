@@ -382,6 +382,15 @@ early/latest composition and value diagnostics vary materially. Both repeats
 remain 0/20 on ordered-plan, and a second model seed is still required before
 treating this as a general capability result.
 
+The residual divergence is now addressed at the framework level. The pinned
+slime checkout's separate `--deterministic-mode` recipe, deterministic
+Transformer Engine algorithms, NCCL Ring reduction, and cuBLAS workspace
+configuration are exposed through an opt-in launcher flag. Two independent
+2-update 4×A10 jobs match all 16 token trajectories, both actor updates, four
+critic updates, and all value diagnostics exactly. This establishes a clean
+optimizer-control path through two updates; it does not add capability evidence
+and still requires an eight-update scale test.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).

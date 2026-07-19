@@ -1,0 +1,218 @@
+{
+  "artifact_inventory": {
+    "checkpoint_trackers": [
+      {
+        "path": "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/checkpoints/critic/latest_checkpointed_iteration.txt",
+        "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "size_bytes": 1
+      },
+      {
+        "path": "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/checkpoints/latest_checkpointed_iteration.txt",
+        "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "size_bytes": 1
+      }
+    ],
+    "checkpoint_tree": {
+      "file_count": 22,
+      "total_bytes": 13837826120
+    },
+    "grad_norms": [
+      {
+        "path": "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/checkpoints/grad_norm_actor_1_0.pt",
+        "sha256": "73d2ffddb4218563fd1649cd695ec126bbef9f7c5d8ba9a5f98031cec32850a8",
+        "size_bytes": 1333
+      },
+      {
+        "path": "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/checkpoints/grad_norm_critic_1_0.pt",
+        "sha256": "2889461300d45dd0ddf34ef480a62ce7f40f092ff0896f4323655a9f826d9aef",
+        "size_bytes": 1339
+      }
+    ],
+    "rollout_dump": {
+      "path": "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/checkpoints/rollout_1.pt",
+      "sha256": "cfe802482c082d29d575fe56100999b124940c0d1fa30727c1383dc7ccc1c5a8",
+      "size_bytes": 335033
+    },
+    "train_dump": {
+      "path": "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/checkpoints/train_1_rank_0.pt",
+      "sha256": "e251970d2936c0bc32afab2683a43a9be910e790cda5eee8c6b948d5890d9948",
+      "size_bytes": 579933
+    },
+    "train_log": {
+      "path": "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/train.log",
+      "sha256": "f5bbb9e945c28285012d43de02a86b50e21fa17600206fd50900db0eed1d6ebd",
+      "size_bytes": 322637
+    }
+  },
+  "checks": [
+    {
+      "detail": {
+        "count": 30
+      },
+      "name": "completed_rollout_samples_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_groups": 8,
+        "total_groups": 8
+      },
+      "name": "live_compaction_observed",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "compact_sibling_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "complete_compaction_paths": 8
+      },
+      "name": "execution_summary_execution_path_observed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "summary_segments": 11
+      },
+      "name": "summary_sampled_tokens_trainable",
+      "passed": true
+    },
+    {
+      "detail": {
+        "execution_segments": 19
+      },
+      "name": "execution_observations_masked",
+      "passed": true
+    },
+    {
+      "detail": {
+        "errors": [],
+        "request_seed_records": 135,
+        "unique_derived_seeds": 135
+      },
+      "name": "deterministic_request_sampling_seed_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "missing": []
+      },
+      "name": "train_dump_has_advantage_inputs_and_outputs",
+      "passed": true
+    },
+    {
+      "detail": {
+        "audited_groups": 8,
+        "errors": [],
+        "max_advantage_error": 3.7880816219360014e-06,
+        "max_return_error": 3.766677411309871e-06,
+        "tolerance": 5e-05
+      },
+      "name": "cross_trajectory_gae_numerical_parity",
+      "passed": true
+    },
+    {
+      "detail": [
+        40.33862707113834
+      ],
+      "name": "actor_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": [
+        797.7804757575858
+      ],
+      "name": "critic_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": {
+        "file_count": 22,
+        "tracker_files": [
+          "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/checkpoints/critic/latest_checkpointed_iteration.txt",
+          "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/checkpoints/latest_checkpointed_iteration.txt"
+        ]
+      },
+      "name": "post_update_checkpoint_written",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected": 4,
+        "observed": 4,
+        "updates": [
+          {
+            "grad_norm": 1060.767116288962,
+            "value_loss": 8.53413487800437
+          },
+          {
+            "grad_norm": 1017.524477592554,
+            "value_loss": 8.362695170247633
+          },
+          {
+            "grad_norm": 808.359449749924,
+            "value_loss": 9.780050064981097
+          },
+          {
+            "grad_norm": 797.7804757575858,
+            "value_loss": 9.630144029123345
+          }
+        ]
+      },
+      "name": "configured_critic_updates_completed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected_minimum_role_initializations": 2,
+        "observed": 2
+      },
+      "name": "actor_and_critic_deterministic_training_mode_observed",
+      "passed": true
+    }
+  ],
+  "correction_mode": "source_lambda",
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_grad_norms": [
+      40.33862707113834
+    ],
+    "audited_train_groups": 8,
+    "checkpoint_file_count": 22,
+    "compact_logical_rollouts": 8,
+    "completed_samples": 30,
+    "critic_grad_norms": [
+      797.7804757575858
+    ],
+    "critic_update_metrics": [
+      {
+        "grad_norm": 1060.767116288962,
+        "value_loss": 8.53413487800437
+      },
+      {
+        "grad_norm": 1017.524477592554,
+        "value_loss": 8.362695170247633
+      },
+      {
+        "grad_norm": 808.359449749924,
+        "value_loss": 9.780050064981097
+      },
+      {
+        "grad_norm": 797.7804757575858,
+        "value_loss": 9.630144029123345
+      }
+    ],
+    "logical_rollouts": 8,
+    "max_advantage_error": 3.7880816219360014e-06,
+    "max_return_error": 3.766677411309871e-06,
+    "mean_task_reward": 0.0,
+    "positive_reward_samples": 0,
+    "reward_sample_count": 30,
+    "trainable_samples": 30
+  },
+  "value_target_mode": "reported_local"
+}

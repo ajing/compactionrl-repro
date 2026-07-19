@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "training_logs": {
+    "run_a": {
+      "remote_path": "/results/runs/20260719T040240Z_6861aa80bd7e_full_s23/train.log",
+      "sha256": "f5bbb9e945c28285012d43de02a86b50e21fa17600206fd50900db0eed1d6ebd",
+      "line_count": 2817,
+      "deterministic_role_markers": 2
+    },
+    "run_b": {
+      "remote_path": "/results/runs/20260719T040346Z_6861aa80bd7e_full_s23/train.log",
+      "sha256": "755e64faa8f12c5158147c716e82253b2c65d2c549c264f3248db792b209f592",
+      "line_count": 2818,
+      "deterministic_role_markers": 2
+    }
+  },
+  "note": "Raw logs differ because timestamps, PIDs, task IDs, and elapsed times differ. Parsed actor, critic, value, reward, and audit metrics are exact."
+}

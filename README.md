@@ -148,6 +148,12 @@ base 14/60. The original and repeat each beat base in paired tests
 (`p=0.00754` and `p=0.0192`), so the aggregate gain is robust to one independent
 same-seed GPU rerun. Their early/latest composition and value diagnostics still
 vary materially, and cross-model-seed replication remains open.
+The follow-up [deterministic training validation](reports/modal_deterministic_training_validation_20260719.md)
+adds the pinned slime Megatron reproducibility recipe and runs two independent
+2-update 4×A10 jobs. Both updates' 16 token trajectories, actor gradients, four
+critic updates, and value diagnostics match exactly. This validates controlled
+optimizer experiments through two updates; it is infrastructure evidence, not
+a model-quality result.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -236,6 +242,7 @@ reports/modal_kl_dose_response_20260719.md KL 0/0.01/0.05 candidate result
 reports/modal_deterministic_sampling_20260719.md exact SGLang trajectory gate
 reports/modal_controlled_kl_replication_20260719.md common-random-number KL result
 reports/modal_deterministic_no_kl_replication_20260719.md same-seed robustness result
+reports/modal_deterministic_training_validation_20260719.md exact optimizer repeat gate
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```

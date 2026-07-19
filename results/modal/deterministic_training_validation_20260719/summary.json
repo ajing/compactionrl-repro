@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "date": "2026-07-19",
+  "question": "Does the pinned slime deterministic-training recipe eliminate second-update divergence in duplicate CompactRL runs?",
+  "implementation": {
+    "source_commit": "6861aa80bd7e74a67d7aec7fcf98d25844001a09",
+    "source_tree_sha256": "cc7d1c3ac67c14462b2469aa04e37499d0d321049ae151781b19511a43da966d",
+    "slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+    "megatron_commit": "1dcf0dafa884ad52ffb243625717a3471643e087",
+    "flags": [
+      "--sglang-enable-deterministic-inference",
+      "--deterministic-mode"
+    ],
+    "worker_environment": {
+      "CUDA_DEVICE_MAX_CONNECTIONS": "1",
+      "NCCL_ALGO": "Ring",
+      "NCCL_NVLS_ENABLE": "0",
+      "NVTE_ALLOW_NONDETERMINISTIC_ALGO": "0",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+    }
+  },
+  "experiment": {
+    "model_seed": 23,
+    "rollout_seed": 42,
+    "updates": 2,
+    "logical_tasks": 16,
+    "actor_lr": 0.000002,
+    "critic_lr": 0.000001,
+    "runs": {
+      "a": {
+        "run_id": "20260719T040240Z_6861aa80bd7e_full_s23",
+        "elapsed_seconds": 433.61123718700003,
+        "source_dirty": false,
+        "e2e_audit_passed": true
+      },
+      "b": {
+        "run_id": "20260719T040346Z_6861aa80bd7e_full_s23",
+        "elapsed_seconds": 437.437383603,
+        "source_dirty": false,
+        "e2e_audit_passed": true
+      }
+    }
+  },
+  "exact_replication": {
+    "all_16_task_ids_match_in_order": true,
+    "all_16_saved_token_trajectories_match": true,
+    "both_update_outcome_vectors_match": true,
+    "training_curves_match": true,
+    "actor_training_metrics_match": true,
+    "all_four_critic_update_metrics_match": true,
+    "value_diagnostics_match": true,
+    "audit_numerics_match": true,
+    "only_semantic_value_file_difference": "train_log path",
+    "run_a_actor_grad_norms": [
+      30.042720640390787,
+      40.33862707113834
+    ],
+    "critic_value_losses": [
+      8.53413487800437,
+      8.362695170247633,
+      9.780050064981097,
+      9.630144029123345
+    ],
+    "critic_grad_norms": [
+      1060.767116288962,
+      1017.524477592554,
+      808.359449749924,
+      797.7804757575858
+    ],
+    "max_gae_error": 0.0000037880816219360014
+  },
+  "decision": {
+    "deterministic_training_mode_live_validated": true,
+    "two_update_optimizer_reproducibility_established": true,
+    "eight_update_reproducibility_established": false,
+    "capability_evidence": false,
+    "default_enabled": false,
+    "next_step": "Use both deterministic flags for the eight-update seed-17 KL=0 versus KL=0.05 replication."
+  }
+}

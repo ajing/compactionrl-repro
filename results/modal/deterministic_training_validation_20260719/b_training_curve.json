@@ -1,0 +1,47 @@
+{
+  "arm": "full",
+  "curve": [
+    {
+      "compact_logical_rollouts": 8,
+      "exact_match_rate": 0.25,
+      "logical_by_task_type": {
+        "early_fact": 4,
+        "latest_update": 4
+      },
+      "logical_rollouts": 8,
+      "positive_by_task_type": {
+        "early_fact": 0,
+        "latest_update": 2
+      },
+      "positive_compact_logical_rollouts": 2,
+      "positive_logical_rollouts": 2,
+      "summary_training_segments": 13,
+      "update": 0
+    },
+    {
+      "compact_logical_rollouts": 8,
+      "exact_match_rate": 0.0,
+      "logical_by_task_type": {
+        "early_fact": 5,
+        "latest_update": 3
+      },
+      "logical_rollouts": 8,
+      "positive_by_task_type": {
+        "early_fact": 0,
+        "latest_update": 0
+      },
+      "positive_compact_logical_rollouts": 0,
+      "positive_logical_rollouts": 0,
+      "summary_training_segments": 11,
+      "update": 1
+    }
+  ],
+  "mean_exact_match": 0.125,
+  "schema_version": 1,
+  "total_positive_by_task_type": {
+    "early_fact": 0,
+    "latest_update": 2
+  },
+  "total_positive_logical_rollouts": 2,
+  "updates": 2
+}
