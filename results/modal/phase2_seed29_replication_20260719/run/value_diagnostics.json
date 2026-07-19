@@ -1,0 +1,113 @@
+{
+  "arms": {
+    "run": {
+      "actor_diagnostic_count": 8,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.0598665215075016,
+          "compactionrl_boundary_value_gap_max": 0.013275146484375,
+          "compactionrl_boundary_value_gap_mean": 0.0040225982666015625,
+          "compactionrl_value_explained_variance": 0.07789397239685059,
+          "compactionrl_value_mask_sums": 27.90625,
+          "raw_reward": 0.09375,
+          "returns": 0.0674501359462738,
+          "rewards": 0.09375,
+          "update": 12,
+          "values": 0.007583607453852892
+        },
+        "last": {
+          "advantages": 0.18969297409057617,
+          "compactionrl_boundary_value_gap_max": 0.011993408203125,
+          "compactionrl_boundary_value_gap_mean": 0.006314754486083984,
+          "compactionrl_value_explained_variance": 0.10928535461425781,
+          "compactionrl_value_mask_sums": 37.71875,
+          "raw_reward": 0.28125,
+          "returns": 0.20248572528362274,
+          "rewards": 0.28125,
+          "update": 19,
+          "values": 0.012792746536433697
+        },
+        "means": {
+          "advantages": 0.04582806887628976,
+          "compactionrl_boundary_value_gap_max": 0.017633944749832153,
+          "compactionrl_boundary_value_gap_mean": 0.004951221635565162,
+          "compactionrl_value_explained_variance": -0.3277418687939644,
+          "compactionrl_value_mask_sums": 28.389197948916408,
+          "raw_reward": 0.06962316176470588,
+          "returns": 0.051361489851842634,
+          "rewards": 0.06962316176470588,
+          "values": 0.005533418705454096
+        }
+      },
+      "actor_training": {
+        "first": {
+          "entropy_loss": 0.9463431261154466,
+          "grad_norm": 0.9400122043649279,
+          "loss": -0.045238798169246044,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.045238798169246044,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.016771623028352573,
+          "step": 12
+        },
+        "last": {
+          "entropy_loss": 0.9356467966808202,
+          "grad_norm": 2.9824130814478256,
+          "loss": -0.12174530155716005,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.12174530155716005,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.019827453183456207,
+          "step": 19
+        },
+        "learning_rates": [
+          1e-06
+        ],
+        "max_grad_norm": 2.9824130814478256,
+        "max_kl_loss": null,
+        "max_rollout_logprob_abs_diff": 0.031975684601623075,
+        "mean_grad_norm": 0.9568112924357447,
+        "mean_kl_loss": null,
+        "mean_pg_clipfrac": 0.0,
+        "mean_rollout_logprob_abs_diff": 0.021946625016392288,
+        "objective_parity": null
+      },
+      "actor_update_count": 8,
+      "critic": {
+        "first": {
+          "grad_norm": 0.0,
+          "lr": 3e-06,
+          "step": 0,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.0
+        },
+        "joint_last_10_mean_value_loss": 0.019448625005641977,
+        "joint_max_grad_norm": 36.994300197061605,
+        "joint_mean_grad_norm": 10.794380062332559,
+        "joint_mean_value_loss": 0.022001610788646073,
+        "last": {
+          "grad_norm": 36.34921598782685,
+          "lr": 3e-06,
+          "step": 19,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.0741956152991016
+        },
+        "learning_rates": [
+          3e-06
+        ],
+        "max_grad_norm": 36.994300197061605,
+        "mean_grad_norm": 7.912066294898871,
+        "phase_split": "train_step",
+        "warmup_last_10_mean_value_loss": 0.013899712114814226,
+        "warmup_max_grad_norm": 14.475563241281623,
+        "warmup_mean_grad_norm": 5.990523783276412,
+        "warmup_mean_value_loss": 0.01379693776509068
+      },
+      "critic_update_count": 40,
+      "train_log": "/results/runs/20260719T074952Z_6b0ef0db9bb3_full_planphase2_s29/train.log"
+    }
+  },
+  "schema_version": 1
+}
