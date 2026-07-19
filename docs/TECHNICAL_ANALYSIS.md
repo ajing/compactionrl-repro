@@ -430,6 +430,14 @@ compact memory summary. Any passing checkpoint is a shared prerequisite, not a
 CompactRL treatment: the frozen compacted baseline and subsequent CompactRL
 actor/critic start from the identical selected iteration.
 
+The corrected protocol-BC run is stable across its saved interval: update 10
+and update 30 both score 20/20 under the audited no-compaction gate with zero
+invalid commands. Following the earliest-passing rule, update 10 is selected.
+On the exact same 20 held-out task IDs, enabling compaction reduces accuracy to
+8/20. All tasks compact, mean compactions are 1.55, and invalid/truncated rates
+remain zero. The 12 paired regressions (`p=0.000488`) isolate summary-state
+transfer without collapsing the training distribution to all-zero reward.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).

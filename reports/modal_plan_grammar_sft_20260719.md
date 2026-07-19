@@ -65,6 +65,60 @@ alternative to the narrow terminal-only update-20 checkpoint. The causal
 experiment remains unchanged: both the frozen compacted baseline and CompactRL
 phase-2 training start from the same selected checkpoint.
 
+## Corrected run and gate
+
+- run: `20260719T055604Z_b57793840f73_plan_grammar_sft_s23`
+- source commit: `b57793840f73...`
+- Modal app: `ap-rnuiCd7ruepK0np3A1WRPZ`
+- hardware: one A100-SXM4-40GB
+- elapsed: 409.68 seconds
+- completed updates: 30/30
+- step-0 loss / gradient norm: `0.0403223` / `18.2226`
+- step-29 loss / gradient norm: `1.21568e-05` / `0.00340278`
+
+The corrected checkpoint is stable at both ends of the saved interval:
+
+| checkpoint | full-context exact | invalid-command rate | compactions | truncation |
+| --- | ---: | ---: | ---: | ---: |
+| update 10 (`iter_0000009`) | 20/20 | 0.00 | 0 | 0 |
+| update 30 (`iter_0000029`) | 20/20 | 0.00 | 0 | 0 |
+
+The earliest passing checkpoint, update 10, is selected. Its gate used Modal app
+`ap-9juHRjgkM1QnWaphjJIqew`; the post-commit update-30 rerun used
+`ap-gRRs0LLenZibSEewm3Wvfv`. A first update-30 attempt started before the SFT
+producer's final volume commit and correctly failed to recognize a partial
+checkpoint snapshot; it is infrastructure noise, not a capability result.
+
+Lightweight run metrics and gate evidence are under
+`results/modal/plan_grammar_sft_20260719/protocol_bc_run/`,
+`protocol_bc_iter9/`, and `protocol_bc_iter29/`.
+
+## Paired compacted baseline
+
+The selected corrected update-10 checkpoint was evaluated again on the same 20
+dev task IDs with the 1024-token, maximum-four-compaction profile (Modal app
+`ap-bWUSRaU8rVSfE20JHFbVr3`):
+
+- full context: 20/20;
+- compacted: 8/20;
+- paired outcomes: 12 regressions, 8 unchanged-correct;
+- exact McNemar two-sided `p=0.00048828125`;
+- compacted tasks: 20/20;
+- mean compactions: 1.55;
+- mean summary tokens: 80.65;
+- invalid-command rate: 0;
+- truncated-task rate: 0.
+
+This is the desired phase-2 starting point. The model can solve the extraction
+grammar perfectly and already obtains 40% sparse reward under compaction, while
+12 tasks fail specifically when summary-state transfer is required. Trace
+examples show both sides: successful summaries preserve exact milestone tokens;
+failed summaries retain record counts, distractors, or incomplete milestone
+sets. No summary was used as an SFT target.
+
+The paired evaluation, readable trace, and comparison are under
+`results/modal/plan_grammar_sft_20260719/protocol_bc_iter9_compacted/`.
+
 ## RL integration
 
 The pinned-slime launcher now supports an explicit SFT warm-start distinct from
@@ -81,8 +135,10 @@ first scale-up tests the intended cross-segment value/advantage path.
 
 ## Next gate
 
-Measure terminal-only update 20 as a frozen compacted baseline. In parallel,
-train the corrected SFT recipe and gate each saved iteration under the same
-20-task full-context control. Prefer the corrected checkpoint only if it gives
-an equally strong and more stable passing window; then start phase-2 CompactRL
-from exactly the checkpoint used for its paired frozen baseline.
+Run a one-update phase-2 CompactRL warm-start smoke from corrected
+`iter_0000009`. The smoke must verify that actor and critic both load the same
+SFT trunk, only the critic scalar head is reinitialized, rollout numbering and
+optimizers reset, summary/execution siblings share reward, actor and critic
+gradients are nonzero, and the saved value diagnostics remain finite. If it
+passes, scale to a multi-update ordered-plan experiment and evaluate the trained
+checkpoint against the fixed 8/20 compacted baseline.

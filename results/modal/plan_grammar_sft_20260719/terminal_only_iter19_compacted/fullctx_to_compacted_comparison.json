@@ -1,0 +1,81 @@
+{
+  "base_checkpoint_run_id": "20260719T052954Z_69704dfc97a2_plan_grammar_sft_s23_iter0000019",
+  "by_task_type": {
+    "ordered_plan": {
+      "improved": 0,
+      "regressed": 20,
+      "unchanged_correct": 0,
+      "unchanged_incorrect": 0
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T052954Z_69704dfc97a2_plan_grammar_sft_s23_iter0000019",
+  "improved_task_ids": [],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": null,
+      "candidate": 0.0,
+      "delta": null
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 1.0,
+      "candidate": 0.0,
+      "delta": -1.0
+    },
+    "invalid_command_rate": {
+      "base": 0.055401662049861494,
+      "candidate": 0.10160427807486631,
+      "delta": 0.04620261602500482
+    },
+    "mean_compactions": {
+      "base": 0.0,
+      "candidate": 1.75,
+      "delta": 1.75
+    },
+    "mean_summary_tokens": {
+      "base": 0.0,
+      "candidate": 26.85,
+      "delta": 26.85
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.05,
+      "delta": 0.05
+    }
+  },
+  "paired_exact_match": {
+    "improved": 0,
+    "mcnemar_exact_two_sided_p": 1.9073486328125e-06,
+    "regressed": 20,
+    "unchanged_correct": 0,
+    "unchanged_incorrect": 0
+  },
+  "regressed_task_ids": [
+    "sim-dev-00002-ordered_plan",
+    "sim-dev-00005-ordered_plan",
+    "sim-dev-00008-ordered_plan",
+    "sim-dev-00011-ordered_plan",
+    "sim-dev-00014-ordered_plan",
+    "sim-dev-00017-ordered_plan",
+    "sim-dev-00020-ordered_plan",
+    "sim-dev-00023-ordered_plan",
+    "sim-dev-00026-ordered_plan",
+    "sim-dev-00029-ordered_plan",
+    "sim-dev-00032-ordered_plan",
+    "sim-dev-00035-ordered_plan",
+    "sim-dev-00038-ordered_plan",
+    "sim-dev-00041-ordered_plan",
+    "sim-dev-00044-ordered_plan",
+    "sim-dev-00047-ordered_plan",
+    "sim-dev-00050-ordered_plan",
+    "sim-dev-00053-ordered_plan",
+    "sim-dev-00056-ordered_plan",
+    "sim-dev-00059-ordered_plan"
+  ],
+  "schema_version": 1,
+  "tasks": 20
+}

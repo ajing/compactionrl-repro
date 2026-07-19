@@ -189,6 +189,12 @@ checkpoint is a valid gated candidate, while a lower-LR corrected recipe
 behavior-clones legal `next` actions and terminal JSON to seek a wider stable
 window. Compaction summaries remain entirely outside SFT targets. See the
 [grammar-SFT diagnosis](reports/modal_plan_grammar_sft_20260719.md).
+The corrected run passes the full-context gate at both update 10 and update 30
+(`20/20`, zero invalid commands). Its selected earliest checkpoint, update 10,
+scores `8/20` with compaction versus `20/20` without compaction on the exact
+same task IDs. This clean `12`-task paired regression (`p=0.000488`) establishes
+the phase-2 summary-state-transfer target while retaining nonzero exploration
+reward for CompactRL.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
