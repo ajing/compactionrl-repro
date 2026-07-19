@@ -758,6 +758,9 @@ def main(
     run_dir: str = "",
     resume_run_dir: str = "",
     max_tokens_per_gpu: int = 4096,
+    checkpoint_run_dir: str = "",
+    split: str = "dev",
+    num_tasks: int = 60,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -812,6 +815,19 @@ def main(
                 run_result["run_dir"],
                 rollout_id=num_rollout - 1,
                 arm=arm,
+            )
+        )
+    elif mode == "evaluate":
+        identity = local_source_identity()
+        print(
+            evaluate_checkpoint.remote(
+                str(identity["commit"]),
+                str(identity["source_tree_sha256"]),
+                bool(identity["dirty"]),
+                checkpoint_run_dir=checkpoint_run_dir,
+                arm=arm,
+                split=split,
+                num_tasks=num_tasks,
             )
         )
     else:
