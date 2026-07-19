@@ -87,7 +87,11 @@ if [[ -n "${LOAD_DIR}" || -n "${CRITIC_LOAD_DIR}" ]]; then
     echo "resume iteration ${ACTOR_ITERATION} leaves no rollout before NUM_ROLLOUT=${NUM_ROLLOUT}" >&2
     exit 2
   fi
-  CKPT_ARGS+=(--load "${LOAD_DIR}")
+  # The resumed horizon can be longer than the run that produced the
+  # checkpoint. Keep the loaded optimizer step, but let the current CLI define
+  # the new scheduler horizon; otherwise Megatron rejects (for example) a
+  # 52-rollout checkpoint resumed with --num-rollout 60.
+  CKPT_ARGS+=(--load "${LOAD_DIR}" --override-opt-param-scheduler)
 fi
 
 ROLLOUT_ARGS=(
