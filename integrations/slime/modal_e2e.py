@@ -1246,21 +1246,29 @@ def summarize_value(run_dir: str = "", critic_only_steps: int = 50) -> dict:
     if critic_only_steps < 0:
         raise ValueError("critic_only_steps cannot be negative")
     output_path = f"{run_dir}/value_diagnostics.json"
+    with open(f"{run_dir}/run_manifest.json", "r", encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    kl_loss_coefficient = float(manifest.get("kl_loss_coef", 0.0))
     environment = {
         **os.environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
     }
+    command = [
+        NATIVE_PYTHON,
+        "/workspace/compactionrl-repro/scripts/summarize_value_diagnostics.py",
+        "--train-log",
+        f"run={run_dir}/train.log",
+        "--critic-only-steps",
+        str(critic_only_steps),
+        "--output",
+        output_path,
+    ]
+    if kl_loss_coefficient > 0:
+        command.extend(
+            ["--expected-kl-loss-coefficient", str(kl_loss_coefficient)]
+        )
     completed = subprocess.run(
-        [
-            NATIVE_PYTHON,
-            "/workspace/compactionrl-repro/scripts/summarize_value_diagnostics.py",
-            "--train-log",
-            f"run={run_dir}/train.log",
-            "--critic-only-steps",
-            str(critic_only_steps),
-            "--output",
-            output_path,
-        ],
+        command,
         text=True,
         env=environment,
     )

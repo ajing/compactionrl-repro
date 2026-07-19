@@ -67,6 +67,14 @@ def fixtures():
         ]
     }
     diagnostics = {"arms": {"run": {"actor_update_count": 2, "critic_update_count": 8}}}
+    kl_diagnostics = copy.deepcopy(diagnostics)
+    kl_diagnostics["arms"]["run"]["actor_training"] = {
+        "objective_parity": {
+            "passed": True,
+            "checked_updates": 2,
+            "expected_kl_loss_coefficient": 0.01,
+        }
+    }
     audit = {
         "passed": True,
         "checks": [{"name": "cross_trajectory_gae_numerical_parity", "passed": True}],
@@ -106,7 +114,7 @@ def fixtures():
         no_summary,
         kl_manifest,
         curve,
-        diagnostics,
+        kl_diagnostics,
         audit,
         kl_eval,
         kl_summary,
@@ -153,6 +161,19 @@ class Phase4PairAuditTests(unittest.TestCase):
         report = audit_pair(*items)
         self.assertFalse(report["passed"])
         self.assertIn("pair:both:preregistered_seed_pair", report["failed_checks"])
+
+    def test_kl_objective_mismatch_fails(self) -> None:
+        items = list(fixtures())
+        items[11] = copy.deepcopy(items[11])
+        items[11]["arms"]["run"]["actor_training"]["objective_parity"][
+            "passed"
+        ] = False
+        report = audit_pair(*items)
+        self.assertFalse(report["passed"])
+        self.assertIn(
+            "training:kl_001:actor_loss_matches_pg_plus_configured_kl",
+            report["failed_checks"],
+        )
 
 
 if __name__ == "__main__":

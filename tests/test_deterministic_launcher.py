@@ -191,6 +191,7 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn(
             "expect_actor_skipped=final_actor_was_reward_gated", modal_runner
         )
+        self.assertIn("--expected-kl-loss-coefficient", modal_runner)
 
 
 if __name__ == "__main__":

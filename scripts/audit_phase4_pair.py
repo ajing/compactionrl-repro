@@ -160,6 +160,27 @@ def audit_pair(
             protocol, kl_curve, kl_diagnostics, kl_audit
         ),
     }
+    kl_objective = (
+        kl_diagnostics.get("arms", {})
+        .get("run", {})
+        .get("actor_training", {})
+        .get("objective_parity")
+    ) or {}
+    check(
+        "training",
+        "kl_001",
+        "actor_loss_matches_pg_plus_configured_kl",
+        kl_objective.get("passed") is True
+        and int(kl_objective.get("checked_updates", -1))
+        == int(observations["kl_001"]["actor_optimizer_updates"])
+        and float(kl_objective.get("expected_kl_loss_coefficient", -1)) == 0.01,
+        kl_objective,
+        {
+            "passed": True,
+            "checked_updates": observations["kl_001"]["actor_optimizer_updates"],
+            "expected_kl_loss_coefficient": 0.01,
+        },
+    )
     for arm, observed in observations.items():
         for key, comparator, required in (
             (
