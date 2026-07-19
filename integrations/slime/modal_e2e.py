@@ -998,45 +998,69 @@ def audit_one_batch(
     )
     audit_path = f"{run_dir}/e2e_audit_{rollout_id}.json"
     audit_log_path = f"{run_dir}/e2e_audit_{rollout_id}.log"
-    command = [
-        NATIVE_PYTHON,
-        "/workspace/compactionrl-repro/scripts/audit_slime_e2e.py",
-        "--rollout-dump",
-        f"{checkpoint_dir}/rollout_{rollout_id}.pt",
-        "--train-dump",
-        f"{checkpoint_dir}/train_{rollout_id}_rank_0.pt",
-        "--grad-norm-glob",
-        f"{checkpoint_dir}/grad_norm_*_{rollout_id}_*.pt",
-        "--checkpoint-dir",
-        checkpoint_dir,
-        "--output",
-        audit_path,
-        "--train-log",
-        f"{run_dir}/train.log",
-        "--expected-critic-updates",
-        str(expected_critic_updates),
-        "--summary-mode",
-        "masked" if arm == "summary_loss_masked" else "full",
-    ]
-    if arm == "stitched_bootstrap":
-        command.extend(
-            [
-                "--value-target-mode",
-                "stitched_bootstrap",
-                "--correction-mode",
-                "tokenwise_lambda",
-            ]
-        )
-    if manifest.get("deterministic_rollout"):
-        command.append("--expected-deterministic-sampling")
-    if manifest.get("deterministic_training"):
-        command.append("--expected-deterministic-training")
     if expect_actor_skipped:
         if not manifest.get("actor_requires_positive_reward"):
             raise ValueError(
                 "expect_actor_skipped requires an actor reward-gated run manifest"
             )
-        command.append("--expect-actor-skipped")
+        command = [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/audit_reward_gated_skip.py",
+            "--run-manifest",
+            f"{run_dir}/run_manifest.json",
+            "--training-curve",
+            f"{run_dir}/training_curve.json",
+            "--value-diagnostics",
+            f"{run_dir}/value_diagnostics.json",
+            "--rollout-dump",
+            f"{checkpoint_dir}/rollout_{rollout_id}.pt",
+            "--grad-norm-glob",
+            f"{checkpoint_dir}/grad_norm_*_{rollout_id}_*.pt",
+            "--checkpoint-dir",
+            checkpoint_dir,
+            "--train-log",
+            f"{run_dir}/train.log",
+            "--rollout-id",
+            str(rollout_id),
+            "--expected-critic-updates",
+            str(expected_critic_updates),
+            "--output",
+            audit_path,
+        ]
+    else:
+        command = [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/audit_slime_e2e.py",
+            "--rollout-dump",
+            f"{checkpoint_dir}/rollout_{rollout_id}.pt",
+            "--train-dump",
+            f"{checkpoint_dir}/train_{rollout_id}_rank_0.pt",
+            "--grad-norm-glob",
+            f"{checkpoint_dir}/grad_norm_*_{rollout_id}_*.pt",
+            "--checkpoint-dir",
+            checkpoint_dir,
+            "--output",
+            audit_path,
+            "--train-log",
+            f"{run_dir}/train.log",
+            "--expected-critic-updates",
+            str(expected_critic_updates),
+            "--summary-mode",
+            "masked" if arm == "summary_loss_masked" else "full",
+        ]
+        if arm == "stitched_bootstrap":
+            command.extend(
+                [
+                    "--value-target-mode",
+                    "stitched_bootstrap",
+                    "--correction-mode",
+                    "tokenwise_lambda",
+                ]
+            )
+        if manifest.get("deterministic_rollout"):
+            command.append("--expected-deterministic-sampling")
+        if manifest.get("deterministic_training"):
+            command.append("--expected-deterministic-training")
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
