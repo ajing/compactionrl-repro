@@ -16,8 +16,10 @@ class ValueDiagnosticsTests(unittest.TestCase):
         lines = []
         for step in range(6):
             lines.append(
-                "critic-step: {'train/critic-value_loss': "
-                f"{6 - step}.0, 'train/critic-grad_norm': {step + 1}.0}}"
+                f"critic-step {step // 2}: {{'train/critic-value_loss': "
+                f"{6 - step}.0, 'train/critic-grad_norm': {step + 1}.0, "
+                "'train/critic-lr-pg_0': 3e-06, "
+                f"'train/step': {step // 2}}}"
             )
         lines.append(
             "data.py:193 - rollout 2: "
@@ -37,6 +39,9 @@ class ValueDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["actor_diagnostics"]["first"]["update"], 2)
         self.assertEqual(result["critic"]["warmup_mean_value_loss"], 4.5)
         self.assertEqual(result["critic"]["joint_mean_value_loss"], 1.5)
+        self.assertEqual(result["critic"]["phase_split"], "train_step")
+        self.assertEqual(result["critic"]["learning_rates"], [3e-6])
+        self.assertEqual(result["critic"]["joint_max_grad_norm"], 6.0)
         self.assertEqual(
             result["actor_diagnostics"]["means"][
                 "compactionrl_value_explained_variance"

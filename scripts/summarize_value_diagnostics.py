@@ -13,10 +13,7 @@ from statistics import fmean
 from typing import Any
 
 
-CRITIC_PATTERN = re.compile(
-    r"train/critic-value_loss': ([0-9.eE+-]+).*?"
-    r"train/critic-grad_norm': ([0-9.eE+-]+)"
-)
+CRITIC_LINE_PATTERN = re.compile(r"critic-step(?:\s+([0-9]+))?:\s*(\{.*\})")
 ROLLOUT_PATTERN = re.compile(r"rollout ([0-9]+): (\{.*\})")
 VALUE_KEYS = (
     "rollout/rewards",
@@ -46,12 +43,33 @@ def _mean(records: list[dict[str, float]], key: str) -> float | None:
 
 def summarize_log(path: str | Path, *, critic_only_steps: int = 50) -> dict[str, Any]:
     text = Path(path).read_text(encoding="utf-8", errors="replace")
-    critic_updates = [
-        {"value_loss": float(loss), "grad_norm": float(grad)}
-        for loss, grad in CRITIC_PATTERN.findall(text)
-    ]
+    critic_updates: list[dict[str, float]] = []
     actor_records: list[dict[str, float]] = []
     for line in text.splitlines():
+        critic_match = CRITIC_LINE_PATTERN.search(line)
+        if critic_match:
+            try:
+                critic_metrics = ast.literal_eval(critic_match.group(2))
+            except (SyntaxError, ValueError):
+                critic_metrics = {}
+            critic_record = {
+                name: value
+                for name, key in (
+                    ("value_loss", "train/critic-value_loss"),
+                    ("value_clipfrac", "train/critic-value_clipfrac"),
+                    ("grad_norm", "train/critic-grad_norm"),
+                    ("lr", "train/critic-lr-pg_0"),
+                )
+                if (value := _finite_float(critic_metrics.get(key))) is not None
+            }
+            step = _finite_float(critic_metrics.get("train/step"))
+            if step is None and critic_match.group(1) is not None:
+                step = float(critic_match.group(1))
+            if step is not None:
+                critic_record["step"] = int(step)
+            if "value_loss" in critic_record and "grad_norm" in critic_record:
+                critic_updates.append(critic_record)
+
         match = ROLLOUT_PATTERN.search(line)
         if not match:
             continue
@@ -67,17 +85,44 @@ def summarize_log(path: str | Path, *, critic_only_steps: int = 50) -> dict[str,
         if "compactionrl_value_explained_variance" in record:
             actor_records.append(record)
 
-    warmup_critic_updates = critic_updates[: critic_only_steps * 2]
-    joint_critic_updates = critic_updates[critic_only_steps * 2 :]
+    if critic_updates and all("step" in record for record in critic_updates):
+        warmup_critic_updates = [
+            record for record in critic_updates if record["step"] < critic_only_steps
+        ]
+        joint_critic_updates = [
+            record for record in critic_updates if record["step"] >= critic_only_steps
+        ]
+        phase_split = "train_step"
+    else:
+        warmup_critic_updates = critic_updates[: critic_only_steps * 2]
+        joint_critic_updates = critic_updates[critic_only_steps * 2 :]
+        phase_split = "positional_two_updates_per_rollout"
     diagnostic_keys = tuple(key.removeprefix("rollout/") for key in VALUE_KEYS)
+    learning_rates = sorted({record["lr"] for record in critic_updates if "lr" in record})
     return {
         "train_log": str(path),
         "critic_update_count": len(critic_updates),
         "critic": {
             "first": critic_updates[0] if critic_updates else None,
             "last": critic_updates[-1] if critic_updates else None,
+            "phase_split": phase_split,
+            "learning_rates": learning_rates,
+            "mean_grad_norm": _mean(critic_updates, "grad_norm"),
+            "max_grad_norm": max(
+                (record["grad_norm"] for record in critic_updates), default=None
+            ),
             "warmup_mean_value_loss": _mean(warmup_critic_updates, "value_loss"),
+            "warmup_mean_grad_norm": _mean(warmup_critic_updates, "grad_norm"),
+            "warmup_max_grad_norm": max(
+                (record["grad_norm"] for record in warmup_critic_updates),
+                default=None,
+            ),
             "joint_mean_value_loss": _mean(joint_critic_updates, "value_loss"),
+            "joint_mean_grad_norm": _mean(joint_critic_updates, "grad_norm"),
+            "joint_max_grad_norm": max(
+                (record["grad_norm"] for record in joint_critic_updates),
+                default=None,
+            ),
             "warmup_last_10_mean_value_loss": _mean(
                 warmup_critic_updates[-10:], "value_loss"
             ),
