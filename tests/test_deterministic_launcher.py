@@ -124,6 +124,32 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("output_layer.weight.data.zero_()", patch)
         self.assertIn('"compactionrl_zero_init_critic_head": True', role_renderer)
 
+    def test_phase2_sparse_reward_gate_is_explicit_and_patched(self) -> None:
+        patch = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "patches"
+            / "compactionrl_critic.patch"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_reward_gated.yaml"
+        ).read_text(encoding="utf-8")
+        original_config = (
+            ROOT / "integrations" / "slime" / "compactionrl_plan_example.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("compactionrl_actor_requires_positive_reward: true", config)
+        self.assertNotIn("compactionrl_actor_requires_positive_reward", original_config)
+        self.assertIn("actor_batch_has_positive_raw_reward", patch)
+        self.assertIn("if actor_phase_enabled:", patch)
+        self.assertIn(
+            'getattr(args, "compactionrl_actor_requires_positive_reward", False)',
+            patch,
+        )
+
     def test_run_only_mode_and_trace_target_explicit_run(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

@@ -28,6 +28,57 @@ from __future__ import annotations
 SEGMENT_INDEX_STRIDE = 1000
 
 
+def _iter_scalar_numbers(value):
+    """Yield Python floats from slime's CPU-side scalar reward containers."""
+
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _iter_scalar_numbers(item)
+        return
+    if hasattr(value, "numel"):
+        if int(value.numel()) != 1:
+            raise ValueError("CompactionRL reward gate expects scalar rewards")
+        value = value.item()
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"CompactionRL reward gate received non-scalar reward {value!r}")
+    yield float(value)
+
+
+def actor_batch_has_positive_raw_reward(
+    rollout_data_ref,
+    *,
+    object_getter=None,
+    threshold: float = 0.0,
+) -> bool:
+    """Return whether a slime rollout batch contains positive task reward.
+
+    This is an opt-in sparse-binary-reward guard used by the pinned slime
+    patch.  The driver receives one ``Box`` per data-parallel rank; each box's
+    payload carries the unsplit ``raw_reward`` vector.  Reading raw rather than
+    normalized rewards keeps the decision independent of framework-side reward
+    centering.  ``object_getter`` is injectable so the contract is testable
+    without importing Ray.
+    """
+
+    if object_getter is None:
+        import ray
+
+        object_getter = ray.get
+    saw_reward = False
+    for rank_ref in rollout_data_ref:
+        inner = getattr(rank_ref, "inner", rank_ref)
+        payload = object_getter(inner)
+        if "raw_reward" not in payload:
+            raise KeyError("CompactionRL actor reward gate requires raw_reward")
+        for reward in _iter_scalar_numbers(payload["raw_reward"]):
+            saw_reward = True
+            if reward > threshold:
+                return True
+    if not saw_reward:
+        raise ValueError("CompactionRL actor reward gate received an empty reward batch")
+    return False
+
+
 def sync_override_scheduler_param_groups(
     args,
     rollout_id,

@@ -2,10 +2,21 @@ diff --git a/train.py b/train.py
 index 420d8bb..68e9982 100644
 --- a/train.py
 +++ b/train.py
-@@ -59,12 +59,22 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
+@@ -59,12 +59,33 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
              actor_model.create()
  
          actor_trains = (not args.use_critic) or rollout_id >= args.num_critic_only_steps
++        actor_phase_enabled = actor_trains
++        if actor_trains and getattr(args, "compactionrl_actor_requires_positive_reward", False):
++            # With one sample per sparse binary-reward task, an all-failure
++            # batch contains no positive policy target.  An imperfect critic
++            # can otherwise create a non-zero actor advantage and drift the
++            # summary policy before the first success arrives.  Keep training
++            # the critic on those failures, but make the actor update opt-in on
++            # batches that contain raw positive task reward.
++            from compactionrl.adapters.slime import actor_batch_has_positive_raw_reward
++
++            actor_trains = actor_batch_has_positive_raw_reward(rollout_data_ref)
          if args.use_critic:
 -            value_refs = critic_model.async_train(rollout_id, rollout_data_ref)
 +            critic_updates = int(getattr(args, "compactionrl_critic_updates_per_actor_update", 1))
@@ -26,6 +37,15 @@ index 420d8bb..68e9982 100644
          else:
              ray.get(actor_model.async_train(rollout_id, rollout_data_ref))
  
+@@ -72,7 +93,7 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
+             rollout_id, args.save_interval, num_rollout_per_epoch, args.num_rollout
+         ):
+             force_sync = release_train or rollout_id == args.num_rollout - 1
+-            if actor_trains:
++            if actor_phase_enabled:
+                 actor_model.save_model(rollout_id, force_sync=force_sync)
+             if args.use_critic:
+                 critic_model.save_model(rollout_id, force_sync=force_sync)
 diff --git a/slime/utils/arguments.py b/slime/utils/arguments.py
 index 26705fe..e2000e2 100644
 --- a/slime/utils/arguments.py

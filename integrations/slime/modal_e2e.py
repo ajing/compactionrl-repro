@@ -657,10 +657,14 @@ def run_one_batch(
 
     if arm not in {"full", "summary_loss_masked", "stitched_bootstrap"}:
         raise ValueError(f"unknown experiment arm: {arm!r}")
-    if training_profile not in {"phase1", "ordered_plan_phase2"}:
+    ordered_plan_profiles = {
+        "ordered_plan_phase2",
+        "ordered_plan_phase2_reward_gated",
+    }
+    if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
-    if training_profile == "ordered_plan_phase2" and arm != "full":
-        raise ValueError("ordered_plan_phase2 currently supports only the full CompactRL arm")
+    if training_profile in ordered_plan_profiles and arm != "full":
+        raise ValueError("ordered-plan phase2 profiles support only the full CompactRL arm")
     if num_rollout <= 0 or num_rollout > 100:
         raise ValueError("num_rollout must be in [1, 100]")
     if critic_only_steps < 0 or critic_only_steps >= num_rollout:
@@ -726,7 +730,11 @@ def run_one_batch(
     effective_num_rollout = num_rollout - start_rollout_id
     started_at = datetime.now(timezone.utc)
     safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
-    profile_tag = "planphase2" if training_profile == "ordered_plan_phase2" else "phase1"
+    profile_tag = {
+        "phase1": "phase1",
+        "ordered_plan_phase2": "planphase2",
+        "ordered_plan_phase2_reward_gated": "planphase2gated",
+    }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
     log_path = f"{run_dir}/train.log"
@@ -762,12 +770,16 @@ def run_one_batch(
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": (
                 "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
-                if training_profile == "ordered_plan_phase2"
+                if training_profile in ordered_plan_profiles
                 else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
             ),
             "COMPACTIONRL_CONFIG_PATH": (
-                "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
-                if training_profile == "ordered_plan_phase2"
+                (
+                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
+                    if training_profile == "ordered_plan_phase2_reward_gated"
+                    else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+                )
+                if training_profile in ordered_plan_profiles
                 else {
                     "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
                     "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
@@ -812,6 +824,9 @@ def run_one_batch(
         "warmstart_run_dir": warmstart_run_dir or None,
         "warmstart_iteration": selected_warmstart_iteration,
         "training_profile": training_profile,
+        "actor_requires_positive_reward": (
+            training_profile == "ordered_plan_phase2_reward_gated"
+        ),
         "max_tokens_per_gpu": max_tokens_per_gpu,
         "actor_lr": actor_lr,
         "critic_lr": critic_lr,
@@ -873,6 +888,9 @@ def run_one_batch(
                 "source_commit": source_commit,
                 "arm": arm,
                 "training_profile": training_profile,
+                "actor_requires_positive_reward": (
+                    training_profile == "ordered_plan_phase2_reward_gated"
+                ),
                 "seed": seed,
                 "num_rollout": num_rollout,
                 "actor_lr": actor_lr,
@@ -921,6 +939,10 @@ def run_one_batch(
         "start_rollout_id": start_rollout_id,
         "effective_num_rollout": effective_num_rollout,
         "resume_run_dir": resume_run_dir or None,
+        "training_profile": training_profile,
+        "actor_requires_positive_reward": (
+            training_profile == "ordered_plan_phase2_reward_gated"
+        ),
         "max_tokens_per_gpu": max_tokens_per_gpu,
         "actor_lr": actor_lr,
         "critic_lr": critic_lr,
