@@ -39,6 +39,21 @@ class MegatronRoleConfigTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.role_config("/new/actor", "/new/critic", "/old/actor", None)
 
+    def test_role_learning_rates_are_configurable(self) -> None:
+        config = MODULE.role_config(
+            "/new/actor",
+            "/new/critic",
+            actor_lr=7.5e-7,
+            critic_lr=1.0e-6,
+        )
+        by_role = {entry["role"]: entry["overrides"] for entry in config["megatron"]}
+        self.assertEqual(by_role["actor"]["lr"], 7.5e-7)
+        self.assertEqual(by_role["critic"]["lr"], 1.0e-6)
+
+    def test_nonpositive_role_learning_rate_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            MODULE.role_config("/new/actor", "/new/critic", critic_lr=0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

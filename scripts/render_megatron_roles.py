@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 
@@ -13,18 +14,24 @@ def role_config(
     critic_save: str,
     actor_load: str | None = None,
     critic_load: str | None = None,
+    actor_lr: float = 2.0e-6,
+    critic_lr: float = 3.0e-6,
 ) -> dict:
     if Path(actor_save) == Path(critic_save):
         raise ValueError("actor and critic save directories must differ")
     if (actor_load is None) != (critic_load is None):
         raise ValueError("actor and critic load directories must be provided together")
+    if not math.isfinite(actor_lr) or actor_lr <= 0:
+        raise ValueError("actor_lr must be finite and positive")
+    if not math.isfinite(critic_lr) or critic_lr <= 0:
+        raise ValueError("critic_lr must be finite and positive")
     payload = {
         "megatron": [
             {
                 "name": "default",
                 "role": "actor",
                 "overrides": {
-                    "lr": 2.0e-6,
+                    "lr": actor_lr,
                     "save": actor_save,
                     "compactionrl_training_role": "actor",
                 },
@@ -33,7 +40,7 @@ def role_config(
                 "name": "default",
                 "role": "critic",
                 "overrides": {
-                    "lr": 3.0e-6,
+                    "lr": critic_lr,
                     "save": critic_save,
                     "compactionrl_training_role": "critic",
                     "compactionrl_custom_critic_advantages": True,
@@ -53,9 +60,18 @@ def main() -> None:
     parser.add_argument("--critic-save", required=True)
     parser.add_argument("--actor-load")
     parser.add_argument("--critic-load")
+    parser.add_argument("--actor-lr", type=float, default=2.0e-6)
+    parser.add_argument("--critic-lr", type=float, default=3.0e-6)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
-    payload = role_config(args.actor_save, args.critic_save, args.actor_load, args.critic_load)
+    payload = role_config(
+        args.actor_save,
+        args.critic_save,
+        args.actor_load,
+        args.critic_load,
+        actor_lr=args.actor_lr,
+        critic_lr=args.critic_lr,
+    )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")

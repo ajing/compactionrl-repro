@@ -24,6 +24,8 @@ SEED="${SEED:-1234}"
 PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/train.jsonl}"
 ROLLOUT_MAX_CONTEXT_LEN="${ROLLOUT_MAX_CONTEXT_LEN:-1024}"
 MAX_TOKENS_PER_GPU="${MAX_TOKENS_PER_GPU:-4096}"
+ACTOR_LR="${ACTOR_LR:-2e-6}"
+CRITIC_LR="${CRITIC_LR:-3e-6}"
 TOTAL_GPUS="${TOTAL_GPUS:-8}"
 ACTOR_GPUS="${ACTOR_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
@@ -129,6 +131,8 @@ mkdir -p "${SAVE_DIR}" "${CRITIC_SAVE_DIR}"
 "${PYTHON_BIN}" "${REPRO_ROOT}/scripts/render_megatron_roles.py" \
   --actor-save "${SAVE_DIR}" \
   --critic-save "${CRITIC_SAVE_DIR}" \
+  --actor-lr "${ACTOR_LR}" \
+  --critic-lr "${CRITIC_LR}" \
   --output "${ROLE_CONFIG_PATH}"
 if [[ -n "${LOAD_DIR}" ]]; then
   "${PYTHON_BIN}" "${REPRO_ROOT}/scripts/render_megatron_roles.py" \
@@ -136,6 +140,8 @@ if [[ -n "${LOAD_DIR}" ]]; then
     --critic-save "${CRITIC_SAVE_DIR}" \
     --actor-load "${LOAD_DIR}" \
     --critic-load "${CRITIC_LOAD_DIR}" \
+    --actor-lr "${ACTOR_LR}" \
+    --critic-lr "${CRITIC_LR}" \
     --output "${ROLE_CONFIG_PATH}"
 fi
 
@@ -155,7 +161,7 @@ PPO_ARGS=(
 
 OPTIMIZER_ARGS=(
   --optimizer adam
-  --lr 2e-6
+  --lr "${ACTOR_LR}"
   --lr-decay-style constant
   --weight-decay 0.0
   --adam-beta1 0.9

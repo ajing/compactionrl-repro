@@ -398,6 +398,8 @@ def run_one_batch(
     critic_only_steps: int = 0,
     resume_run_dir: str = "",
     max_tokens_per_gpu: int = 4096,
+    actor_lr: float = 2.0e-6,
+    critic_lr: float = 3.0e-6,
 ) -> dict:
     import json
     import os
@@ -413,6 +415,10 @@ def run_one_batch(
         raise ValueError("critic_only_steps must be non-negative and smaller than num_rollout")
     if max_tokens_per_gpu <= 0:
         raise ValueError("max_tokens_per_gpu must be positive")
+    if actor_lr <= 0:
+        raise ValueError("actor_lr must be positive")
+    if critic_lr <= 0:
+        raise ValueError("critic_lr must be positive")
     if resume_run_dir:
         resume_run_dir = os.path.normpath(resume_run_dir)
         if not resume_run_dir.startswith("/results/runs/"):
@@ -454,6 +460,8 @@ def run_one_batch(
             "ROLLOUT_BATCH_SIZE": "8",
             "GLOBAL_BATCH_SIZE": "8",
             "MAX_TOKENS_PER_GPU": str(max_tokens_per_gpu),
+            "ACTOR_LR": str(actor_lr),
+            "CRITIC_LR": str(critic_lr),
             "SAVE_DEBUG_ROLLOUTS": "1",
             "SAVE_INTERVAL": str(num_rollout),
             "TOTAL_GPUS": "4",
@@ -500,6 +508,8 @@ def run_one_batch(
         "effective_num_rollout": effective_num_rollout,
         "resume_run_dir": resume_run_dir or None,
         "max_tokens_per_gpu": max_tokens_per_gpu,
+        "actor_lr": actor_lr,
+        "critic_lr": critic_lr,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
@@ -511,6 +521,8 @@ def run_one_batch(
                 "ROLLOUT_BATCH_SIZE",
                 "GLOBAL_BATCH_SIZE",
                 "MAX_TOKENS_PER_GPU",
+                "ACTOR_LR",
+                "CRITIC_LR",
                 "SAVE_DEBUG_ROLLOUTS",
                 "SAVE_INTERVAL",
                 "TOTAL_GPUS",
@@ -579,6 +591,8 @@ def run_one_batch(
         "effective_num_rollout": effective_num_rollout,
         "resume_run_dir": resume_run_dir or None,
         "max_tokens_per_gpu": max_tokens_per_gpu,
+        "actor_lr": actor_lr,
+        "critic_lr": critic_lr,
         "slime_commit": SLIME_COMMIT,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "elapsed_seconds": time.monotonic() - started_clock,
@@ -758,6 +772,8 @@ def main(
     run_dir: str = "",
     resume_run_dir: str = "",
     max_tokens_per_gpu: int = 4096,
+    actor_lr: float = 2.0e-6,
+    critic_lr: float = 3.0e-6,
     checkpoint_run_dir: str = "",
     split: str = "dev",
     num_tasks: int = 60,
@@ -807,6 +823,8 @@ def main(
             critic_only_steps=critic_only_steps,
             resume_run_dir=resume_run_dir,
             max_tokens_per_gpu=max_tokens_per_gpu,
+            actor_lr=actor_lr,
+            critic_lr=critic_lr,
         )
         print(run_result)
         print(summarize_curve.remote(run_result["run_dir"], arm=arm))
