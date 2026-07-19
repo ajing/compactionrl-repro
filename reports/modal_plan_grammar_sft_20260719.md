@@ -134,12 +134,17 @@ The `ordered_plan_phase2` profile uses only
 configuration. It is currently restricted to the full CompactRL arm so the
 first scale-up tests the intended cross-segment value/advantage path.
 
-## Next gate
+## Phase-2 smoke result
 
-Run a one-update phase-2 CompactRL warm-start smoke from corrected
-`iter_0000009`. The smoke must verify that actor and critic both load the same
-SFT trunk, only the critic scalar head is reinitialized, rollout numbering and
-optimizers reset, summary/execution siblings share reward, actor and critic
-gradients are nonzero, and the saved value diagnostics remain finite. If it
-passes, scale to a multi-update ordered-plan experiment and evaluate the trained
-checkpoint against the fixed 8/20 compacted baseline.
+The one-update smoke verified the warm-start and cross-segment data path, but
+correctly blocked scale-up. Its eight-task batch had zero task reward while
+slime's default random initialization for the missing scalar critic head
+produced mean value `0.9747`, critic gradients up to `785.3`, and actor gradient
+`47.8`. That actor update was driven entirely by a random value prior.
+
+Commit `6ac64c6` now zero-initializes only the missing warm-start critic head.
+The same deterministic zero-reward batch is the next safety gate: all initial
+values, returns, advantages, critic loss/gradients, and actor policy gradient
+must be zero before a 12-rollout pilot begins. Full diagnosis and lightweight
+artifacts are in `reports/modal_phase2_warmstart_smoke_20260719.md` and
+`results/modal/phase2_warmstart_smoke_20260719/pre_zero_init/`.
