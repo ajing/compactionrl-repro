@@ -310,9 +310,10 @@ one-update 4×A10 runs: all eight saved token trajectories and all 183 derived
 request seeds match exactly. A full common-random-number continuation then
 compared no KL with actor k3 reference KL `0.05` from the same iteration-51
 checkpoint. The KL arm scored 19/60 on deterministic dev-60 versus 26/60 for
-no KL, so the prior KL advantage did not replicate. The no-KL checkpoint's
-26/60 versus frozen-base 14/60 is a positive single-run candidate awaiting an
-identical rerun. See
+no KL, so the prior KL advantage did not replicate. An independent no-KL rerun
+scores 25/60; both runs beat frozen-base 14/60 in paired tests. This is a
+same-seed replicated candidate whose task-type composition still varies and
+whose cross-seed gate remains open. See
 [`reports/modal_deterministic_sampling_20260719.md`](../reports/modal_deterministic_sampling_20260719.md)
 and
 [`reports/modal_controlled_kl_replication_20260719.md`](../reports/modal_controlled_kl_replication_20260719.md).

@@ -1,0 +1,91 @@
+{
+  "base_checkpoint_run_id": "20260719T031007Z_912aa1a178fe_full_s23",
+  "by_task_type": {
+    "early_fact": {
+      "improved": 8,
+      "regressed": 2,
+      "unchanged_correct": 8,
+      "unchanged_incorrect": 2
+    },
+    "latest_update": {
+      "improved": 0,
+      "regressed": 7,
+      "unchanged_correct": 9,
+      "unchanged_incorrect": 4
+    },
+    "ordered_plan": {
+      "improved": 0,
+      "regressed": 0,
+      "unchanged_correct": 0,
+      "unchanged_incorrect": 20
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T034144Z_1e51f49b96df_full_s23",
+  "improved_task_ids": [
+    "sim-dev-00006-early_fact",
+    "sim-dev-00009-early_fact",
+    "sim-dev-00012-early_fact",
+    "sim-dev-00042-early_fact",
+    "sim-dev-00048-early_fact",
+    "sim-dev-00051-early_fact",
+    "sim-dev-00054-early_fact",
+    "sim-dev-00057-early_fact"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.43333333333333335,
+      "candidate": 0.4166666666666667,
+      "delta": -0.016666666666666663
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.43333333333333335,
+      "candidate": 0.4166666666666667,
+      "delta": -0.016666666666666663
+    },
+    "invalid_command_rate": {
+      "base": 0.23071104387291982,
+      "candidate": 0.13640167364016736,
+      "delta": -0.09430937023275246
+    },
+    "mean_compactions": {
+      "base": 2.1333333333333333,
+      "candidate": 1.9166666666666667,
+      "delta": -0.21666666666666656
+    },
+    "mean_summary_tokens": {
+      "base": 132.45,
+      "candidate": 137.96666666666667,
+      "delta": 5.51666666666668
+    },
+    "truncated_rate": {
+      "base": 0.43333333333333335,
+      "candidate": 0.25,
+      "delta": -0.18333333333333335
+    }
+  },
+  "paired_exact_match": {
+    "improved": 8,
+    "mcnemar_exact_two_sided_p": 1.0,
+    "regressed": 9,
+    "unchanged_correct": 17,
+    "unchanged_incorrect": 26
+  },
+  "regressed_task_ids": [
+    "sim-dev-00000-early_fact",
+    "sim-dev-00001-latest_update",
+    "sim-dev-00004-latest_update",
+    "sim-dev-00018-early_fact",
+    "sim-dev-00019-latest_update",
+    "sim-dev-00028-latest_update",
+    "sim-dev-00037-latest_update",
+    "sim-dev-00052-latest_update",
+    "sim-dev-00055-latest_update"
+  ],
+  "schema_version": 1,
+  "tasks": 60
+}

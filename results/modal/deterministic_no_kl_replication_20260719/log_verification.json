@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "training_log": {
+    "remote_path": "/results/runs/20260719T034144Z_1e51f49b96df_full_s23/train.log",
+    "sha256": "992df829c1a6c24d69c467b3376bead3d8c58ff17d737ed090510e114b82d106",
+    "line_count": 5633
+  },
+  "verification": {
+    "repeat_e2e_audit_passed": true,
+    "critic_updates": 16,
+    "max_gae_error": 4.638493722453063e-07,
+    "iteration_59_actor_and_critic_checkpoints_present": true
+  }
+}

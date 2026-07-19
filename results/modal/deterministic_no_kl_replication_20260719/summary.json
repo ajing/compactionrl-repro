@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "date": "2026-07-19",
+  "question": "Does the 26/60 deterministic no-KL result survive an independent same-seed rerun with identical request seeds?",
+  "shared_contract": {
+    "source_checkpoint": "/results/runs/20260718T222227Z_85f2bb994f04_full_s23",
+    "source_iteration": 51,
+    "model_seed": 23,
+    "rollout_seed": 42,
+    "deterministic_rollout": true,
+    "actor_lr": 0.000002,
+    "critic_lr": 0.000001,
+    "kl_loss_coef": 0.0,
+    "updates": 8,
+    "logical_training_tasks": 64
+  },
+  "runs": {
+    "original": {
+      "run_id": "20260719T031007Z_912aa1a178fe_full_s23",
+      "elapsed_seconds": 659.766002831,
+      "source_tree_sha256": "14205bc60f12d4999a4c68b0f10f256aa148657e9c62ff84c2f46f2e4b12fcc0",
+      "e2e_audit_passed": true,
+      "training_exact_matches": 19,
+      "training_early_fact_exact_matches": 1,
+      "training_latest_update_exact_matches": 18
+    },
+    "repeat": {
+      "run_id": "20260719T034144Z_1e51f49b96df_full_s23",
+      "source_commit": "1e51f49b96df3bce6d07e45275fde0c237a48ee8",
+      "source_dirty": false,
+      "source_tree_sha256": "14205bc60f12d4999a4c68b0f10f256aa148657e9c62ff84c2f46f2e4b12fcc0",
+      "elapsed_seconds": 645.898976132,
+      "e2e_audit_passed": true,
+      "training_exact_matches": 19,
+      "training_early_fact_exact_matches": 5,
+      "training_latest_update_exact_matches": 14
+    }
+  },
+  "trajectory_replication": {
+    "all_64_task_ids_match_in_order": true,
+    "update_52_all_8_token_trajectories_match": true,
+    "matching_trajectory_updates": 1,
+    "matching_outcome_updates": 2,
+    "interpretation": "The identical objective still diverges after its first update because GPU value and optimizer computation was not run in slime deterministic mode."
+  },
+  "optimization_diagnostics": {
+    "original": {
+      "mean_actor_grad_norm": 2.4812588977501306,
+      "mean_critic_grad_norm": 69.41068568128686,
+      "mean_value_loss": 0.07749861725231462,
+      "mean_value_explained_variance": 0.44229496270418167,
+      "mean_boundary_value_gap": 0.22351929731667042
+    },
+    "repeat": {
+      "mean_actor_grad_norm": 3.296290084303986,
+      "mean_critic_grad_norm": 92.32965137038346,
+      "mean_value_loss": 0.09525750904391539,
+      "mean_value_explained_variance": 0.33870914578437805,
+      "mean_boundary_value_gap": 0.19427091162651777
+    },
+    "repeat_relative_delta": {
+      "mean_actor_grad_norm": 0.3284748670494968,
+      "mean_critic_grad_norm": 0.33019362169009026,
+      "mean_value_loss": 0.22915107935129475,
+      "mean_value_explained_variance_absolute": -0.10358581691980362,
+      "mean_boundary_value_gap": -0.13085396223626755
+    }
+  },
+  "deterministic_dev60": {
+    "heldout_sha256": "6c588bdd0a025d8a9795623aa0cafdfbf325e6a39994b9d2bf1804b3f386d4ba",
+    "frozen_base": {
+      "exact_match": "14/60",
+      "early_fact": "2/20",
+      "latest_update": "12/20",
+      "ordered_plan": "0/20"
+    },
+    "original": {
+      "exact_match": "26/60",
+      "early_fact": "10/20",
+      "latest_update": "16/20",
+      "ordered_plan": "0/20",
+      "invalid_command_rate": 0.23071104387291982,
+      "truncated_rate": 0.43333333333333335
+    },
+    "repeat": {
+      "eval_id": "20260719T035423Z_791f980e1b78_full_dev_n60",
+      "exact_match": "25/60",
+      "early_fact": "16/20",
+      "latest_update": "9/20",
+      "ordered_plan": "0/20",
+      "invalid_command_rate": 0.13640167364016736,
+      "truncated_rate": 0.25
+    },
+    "original_vs_repeat": {
+      "repeat_exact_match_delta": "-1/60",
+      "repeat_improved": 8,
+      "repeat_regressed": 9,
+      "mcnemar_exact_two_sided_p": 1.0
+    },
+    "frozen_base_vs_repeat": {
+      "exact_match_delta": "+11/60",
+      "improved": 15,
+      "regressed": 4,
+      "mcnemar_exact_two_sided_p": 0.0192108154296875
+    },
+    "frozen_base_vs_original": {
+      "exact_match_delta": "+12/60",
+      "improved": 15,
+      "regressed": 3,
+      "mcnemar_exact_two_sided_p": 0.007537841796875
+    }
+  },
+  "decision": {
+    "aggregate_gain_replicated_under_same_seed_gpu_noise": true,
+    "early_fact_gain_replicated": true,
+    "task_type_composition_stable": false,
+    "value_diagnostics_stable": false,
+    "replicated_across_model_seeds": false,
+    "capability_claim_ready": false,
+    "next_step": "Validate slime deterministic training mode with duplicate runs, then repeat the controlled continuation from a second model seed."
+  }
+}

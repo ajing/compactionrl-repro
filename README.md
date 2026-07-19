@@ -142,6 +142,12 @@ arm, `p=0.0923`). The no-KL checkpoint itself scores 26/60 versus 14/60 for the
 frozen base (`+15/-3`, `p=0.00754`), including 10/20 versus 2/20 early-fact
 tasks. This is a positive single-run candidate, not yet a replicated capability
 claim; an identical independent rerun is the next gate.
+That [identical no-KL rerun](reports/modal_deterministic_no_kl_replication_20260719.md)
+scores 25/60, including 16/20 early-fact, versus the original 26/60 and frozen
+base 14/60. The original and repeat each beat base in paired tests
+(`p=0.00754` and `p=0.0192`), so the aggregate gain is robust to one independent
+same-seed GPU rerun. Their early/latest composition and value diagnostics still
+vary materially, and cross-model-seed replication remains open.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -229,6 +235,7 @@ reports/modal_checkpoint_evaluation_20260718.md checkpoint diagnosis and dev eva
 reports/modal_kl_dose_response_20260719.md KL 0/0.01/0.05 candidate result
 reports/modal_deterministic_sampling_20260719.md exact SGLang trajectory gate
 reports/modal_controlled_kl_replication_20260719.md common-random-number KL result
+reports/modal_deterministic_no_kl_replication_20260719.md same-seed robustness result
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```

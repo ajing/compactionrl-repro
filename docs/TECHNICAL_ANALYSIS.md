@@ -375,10 +375,12 @@ gate.
 
 The no-KL checkpoint itself scores 26/60 versus 14/60 for the frozen base,
 including 10/20 versus 2/20 early-fact tasks. The paired result is `+15/-3`
-with `p=0.00754`. This is the project's strongest held-out LLM signal, but it
-is still one deterministic training realization and both trained checkpoints
-remain 0/20 on ordered-plan. An independent identical rerun and then a second
-model seed are required before treating it as a replicated capability result.
+with `p=0.00754`. An independent same-seed rerun scores 25/60 versus base
+14/60 (`+15/-4`, `p=0.0192`) and raises early-fact accuracy to 16/20. The
+aggregate gain is therefore robust to one independent GPU rerun, although its
+early/latest composition and value diagnostics vary materially. Both repeats
+remain 0/20 on ordered-plan, and a second model seed is still required before
+treating this as a general capability result.
 
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
