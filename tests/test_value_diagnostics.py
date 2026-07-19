@@ -29,6 +29,12 @@ class ValueDiagnosticsTests(unittest.TestCase):
             "'rollout/compactionrl_boundary_value_gap_max': 0.1, "
             "'rollout/compactionrl_value_explained_variance': 0.4}"
         )
+        lines.append(
+            "model.py:909 - step 2: {'train/loss': -0.1, "
+            "'train/pg_loss': -0.1, 'train/pg_clipfrac': 0.0, "
+            "'train/train_rollout_logprob_abs_diff': 0.02, "
+            "'train/grad_norm': 2.5, 'train/lr-pg_0': 2e-06}"
+        )
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "train.log"
             path.write_text("\n".join(lines), encoding="utf-8")
@@ -42,6 +48,9 @@ class ValueDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["critic"]["phase_split"], "train_step")
         self.assertEqual(result["critic"]["learning_rates"], [3e-6])
         self.assertEqual(result["critic"]["joint_max_grad_norm"], 6.0)
+        self.assertEqual(result["actor_update_count"], 1)
+        self.assertEqual(result["actor_training"]["max_grad_norm"], 2.5)
+        self.assertEqual(result["actor_training"]["learning_rates"], [2e-6])
         self.assertEqual(
             result["actor_diagnostics"]["means"][
                 "compactionrl_value_explained_variance"

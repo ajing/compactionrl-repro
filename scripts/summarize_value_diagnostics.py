@@ -14,6 +14,7 @@ from typing import Any
 
 
 CRITIC_LINE_PATTERN = re.compile(r"critic-step(?:\s+([0-9]+))?:\s*(\{.*\})")
+ACTOR_LINE_PATTERN = re.compile(r"(?:model\.py:\d+\s+-\s+)?step\s+([0-9]+):\s*(\{.*\})")
 ROLLOUT_PATTERN = re.compile(r"rollout ([0-9]+): (\{.*\})")
 VALUE_KEYS = (
     "rollout/rewards",
@@ -41,9 +42,14 @@ def _mean(records: list[dict[str, float]], key: str) -> float | None:
     return fmean(values) if values else None
 
 
+def _max(records: list[dict[str, float]], key: str) -> float | None:
+    return max((record[key] for record in records if key in record), default=None)
+
+
 def summarize_log(path: str | Path, *, critic_only_steps: int = 50) -> dict[str, Any]:
     text = Path(path).read_text(encoding="utf-8", errors="replace")
     critic_updates: list[dict[str, float]] = []
+    actor_updates: list[dict[str, float]] = []
     actor_records: list[dict[str, float]] = []
     for line in text.splitlines():
         critic_match = CRITIC_LINE_PATTERN.search(line)
@@ -69,6 +75,30 @@ def summarize_log(path: str | Path, *, critic_only_steps: int = 50) -> dict[str,
                 critic_record["step"] = int(step)
             if "value_loss" in critic_record and "grad_norm" in critic_record:
                 critic_updates.append(critic_record)
+
+        actor_match = ACTOR_LINE_PATTERN.search(line)
+        if actor_match and "critic-step" not in line:
+            try:
+                actor_metrics = ast.literal_eval(actor_match.group(2))
+            except (SyntaxError, ValueError):
+                actor_metrics = {}
+            actor_record = {
+                name: value
+                for name, key in (
+                    ("loss", "train/loss"),
+                    ("pg_loss", "train/pg_loss"),
+                    ("entropy_loss", "train/entropy_loss"),
+                    ("pg_clipfrac", "train/pg_clipfrac"),
+                    ("ppo_kl", "train/ppo_kl"),
+                    ("rollout_logprob_abs_diff", "train/train_rollout_logprob_abs_diff"),
+                    ("grad_norm", "train/grad_norm"),
+                    ("lr", "train/lr-pg_0"),
+                )
+                if (value := _finite_float(actor_metrics.get(key))) is not None
+            }
+            actor_record["step"] = int(actor_match.group(1))
+            if "loss" in actor_record and "grad_norm" in actor_record:
+                actor_updates.append(actor_record)
 
         match = ROLLOUT_PATTERN.search(line)
         if not match:
@@ -129,6 +159,23 @@ def summarize_log(path: str | Path, *, critic_only_steps: int = 50) -> dict[str,
             "joint_last_10_mean_value_loss": _mean(
                 joint_critic_updates[-10:], "value_loss"
             ),
+        },
+        "actor_update_count": len(actor_updates),
+        "actor_training": {
+            "first": actor_updates[0] if actor_updates else None,
+            "last": actor_updates[-1] if actor_updates else None,
+            "learning_rates": sorted(
+                {record["lr"] for record in actor_updates if "lr" in record}
+            ),
+            "mean_grad_norm": _mean(actor_updates, "grad_norm"),
+            "max_grad_norm": _max(actor_updates, "grad_norm"),
+            "mean_rollout_logprob_abs_diff": _mean(
+                actor_updates, "rollout_logprob_abs_diff"
+            ),
+            "max_rollout_logprob_abs_diff": _max(
+                actor_updates, "rollout_logprob_abs_diff"
+            ),
+            "mean_pg_clipfrac": _mean(actor_updates, "pg_clipfrac"),
         },
         "actor_diagnostic_count": len(actor_records),
         "actor_diagnostics": {
