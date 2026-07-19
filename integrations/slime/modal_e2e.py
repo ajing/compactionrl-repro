@@ -13,6 +13,11 @@ from pathlib import Path
 APP_NAME = "compactionrl-slime-e2e"
 GPU_CONFIRMATION = "spend_modal_credits"
 SLIME_COMMIT = "fb42ae456fac8166afb604f13b30d22bb3c75053"
+MEGATRON_COMMIT = "1dcf0dafa884ad52ffb243625717a3471643e087"
+SLIME_IMAGE = (
+    "slimerl/slime@sha256:"
+    "a7317182c71d35712ee4edc86a5d1c313dc969efdf0026d339673299c186ea75"
+)
 NATIVE_PYTHON = "/usr/bin/python3"
 NATIVE_RAY = "/usr/local/bin/ray"
 _entry_path = Path(__file__).resolve()
@@ -65,8 +70,9 @@ results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
 image = (
     # Modal's legacy builder otherwise selects the image's Python 3.12 and
     # injects aiohttp 3.8.3, which cannot compile against CPython 3.12.
-    modal.Image.from_registry("slimerl/slime:latest", add_python="3.11")
+    modal.Image.from_registry(SLIME_IMAGE, add_python="3.11")
     .run_commands(
+        f'test "$(git -C /root/Megatron-LM rev-parse HEAD)" = "{MEGATRON_COMMIT}"',
         f"git -C /root/slime fetch --depth 1 origin {SLIME_COMMIT}",
         f"git -C /root/slime checkout --detach {SLIME_COMMIT}",
         f"{NATIVE_PYTHON} -m pip install -e /root/slime --no-deps",
@@ -92,6 +98,7 @@ def inspect_image() -> dict:
         ],
         "slime_commit": ["git", "-C", "/root/slime", "rev-parse", "HEAD"],
         "megatron_path": ["bash", "-lc", "test -d /root/Megatron-LM && echo /root/Megatron-LM"],
+        "megatron_commit": ["git", "-C", "/root/Megatron-LM", "rev-parse", "HEAD"],
         "sglang": [NATIVE_PYTHON, "-c", "import sglang; print(sglang.__version__)"],
         "ray": [NATIVE_PYTHON, "-c", "import ray; print(ray.__version__)"],
         "ray_cli": [NATIVE_RAY, "--help"],
@@ -310,6 +317,8 @@ def evaluate_checkpoint(
         "source_tree_sha256": source_tree_sha256,
         "source_dirty": source_dirty,
         "slime_commit": SLIME_COMMIT,
+        "megatron_commit": MEGATRON_COMMIT,
+        "base_image": SLIME_IMAGE,
         "heldout_sha256": heldout_sha256,
         "task_ids": [row["metadata"]["task_id"] for row in rows],
         "started_at": started_at.isoformat(),
@@ -500,6 +509,8 @@ def run_one_batch(
         "source_tree_sha256": source_tree_sha256,
         "source_dirty": source_dirty,
         "slime_commit": SLIME_COMMIT,
+        "megatron_commit": MEGATRON_COMMIT,
+        "base_image": SLIME_IMAGE,
         "model": "Qwen/Qwen2.5-0.5B-Instruct",
         "arm": arm,
         "seed": seed,
@@ -594,6 +605,8 @@ def run_one_batch(
         "actor_lr": actor_lr,
         "critic_lr": critic_lr,
         "slime_commit": SLIME_COMMIT,
+        "megatron_commit": MEGATRON_COMMIT,
+        "base_image": SLIME_IMAGE,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "elapsed_seconds": time.monotonic() - started_clock,
         "completed_at": datetime.now(timezone.utc).isoformat(),
