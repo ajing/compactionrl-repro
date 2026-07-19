@@ -301,6 +301,15 @@ reward-bearing actor batches per arm. The scale is chosen using only already
 open phase-5 train outcomes; neither fresh dev nor locked test participates.
 See the [phase-6 protocol](reports/modal_phase6_scaled_positive_advantages_protocol_20260719.md).
 
+Phase 6 is now complete. Scaling removes the actor-opportunity failure and all
+four arms learn the long-horizon task: final dev exact match is `55/60` and
+`50/60` in pair 1, and `52/60` and `48/60` in pair 2, against the fresh SFT
+baseline's `19/60`. But the positive-only actor mask loses to the batch-gate
+control in both pairs, and every RL arm violates the preregistered summary
+invention/repetition guardrails. All critic, GAE, return, mask, and optimizer
+audits pass. The phase-6 locked test remains unopened; see the
+[phase-6 result](reports/modal_phase6_scaled_positive_advantages_results_20260719.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

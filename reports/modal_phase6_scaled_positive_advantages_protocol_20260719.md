@@ -2,6 +2,10 @@
 
 Date: 2026-07-19
 
+Status: completed; the preregistered gate failed and the locked test remained
+closed. See
+`reports/modal_phase6_scaled_positive_advantages_results_20260719.md`.
+
 ## Question
 
 Can the favorable phase-5 pair-1 effect of actor-only positive-trajectory

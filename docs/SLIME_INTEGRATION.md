@@ -280,6 +280,12 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
 The phase-6 opportunity calculation, seed pairs, and locked-test rule are
 frozen in
 [`configs/phase6_scaled_positive_advantages.json`](../configs/phase6_scaled_positive_advantages.json).
+The completed experiment exercises 23--24 actor updates and all 72 critic
+updates in every arm. All four actors improve exact match by at least 48.3
+points over fresh SFT dev, but positive-only advantages lose to the matched
+batch-gate control in both pairs and all arms fail summary degeneration
+guardrails. The locked test remains closed. See
+[`reports/modal_phase6_scaled_positive_advantages_results_20260719.md`](../reports/modal_phase6_scaled_positive_advantages_results_20260719.md).
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result
