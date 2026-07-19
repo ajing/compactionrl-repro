@@ -1,0 +1,397 @@
+{
+  "candidate_dev_metrics_vs_sft": {
+    "exact_match_rate_delta": 0.4666666666666667,
+    "invented_plan_token_rate_delta": 0.14667149933550805,
+    "repeated_plan_token_rate_delta": 0.8426966292134832,
+    "summary_micro_recall_delta": 0.4833949579831933
+  },
+  "checks": [
+    {
+      "arm": "both",
+      "name": "matched_run_manifests",
+      "observed": {},
+      "passed": true,
+      "required": {},
+      "section": "pair"
+    },
+    {
+      "arm": "both",
+      "name": "training_data_matches_preregistration",
+      "observed": {
+        "batch_gate": "f61bfc678c35e262a426684dc65490fa8d334c34fae232cfe7fd23518d6e5b18",
+        "fidelity_reward": "f61bfc678c35e262a426684dc65490fa8d334c34fae232cfe7fd23518d6e5b18"
+      },
+      "passed": true,
+      "required": {
+        "exact": "f61bfc678c35e262a426684dc65490fa8d334c34fae232cfe7fd23518d6e5b18"
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "both",
+      "name": "packing_matches_preregistration",
+      "observed": {
+        "batch_gate": 2048,
+        "fidelity_reward": 2048
+      },
+      "passed": true,
+      "required": {
+        "exact": 2048
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "both",
+      "name": "preregistered_seed_pair",
+      "observed": {
+        "matching_orders": [
+          2
+        ],
+        "rollout_seed": 151,
+        "training_seed": 149
+      },
+      "passed": true,
+      "required": {
+        "exactly_one_match_in_protocol": true
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "both",
+      "name": "matched_logical_task_streams",
+      "observed": {
+        "all_task_streams_match": true,
+        "logical_tasks": 1728,
+        "updates": 36
+      },
+      "passed": true,
+      "required": {
+        "all_task_streams_match": true,
+        "logical_tasks": 1728,
+        "updates": 36
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "configured_reward_control",
+      "observed": {
+        "actor_requires_positive_reward": true,
+        "summary_reward_aggregation": null,
+        "summary_reward_mode": "none",
+        "training_profile": "ordered_plan_phase7_reward_gated"
+      },
+      "passed": true,
+      "required": {
+        "actor_requires_positive_reward": true,
+        "summary_reward_aggregation": null,
+        "summary_reward_mode": "none",
+        "training_profile": "ordered_plan_phase7_reward_gated"
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "configured_reward_control",
+      "observed": {
+        "actor_requires_positive_reward": true,
+        "summary_reward_aggregation": "minimum",
+        "summary_reward_mode": "ordered_plan_fidelity",
+        "training_profile": "ordered_plan_phase7_fidelity_reward"
+      },
+      "passed": true,
+      "required": {
+        "actor_requires_positive_reward": true,
+        "summary_reward_aggregation": "minimum",
+        "summary_reward_mode": "ordered_plan_fidelity",
+        "training_profile": "ordered_plan_phase7_fidelity_reward"
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "actor_phase_batches",
+      "observed": 24,
+      "passed": true,
+      "required": {
+        "exact": 24
+      },
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "reward_bearing_actor_batches",
+      "observed": 24,
+      "passed": true,
+      "required": {
+        "minimum": 6
+      },
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "actor_optimizer_updates",
+      "observed": 24,
+      "passed": true,
+      "required": {
+        "minimum": 6
+      },
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "critic_optimizer_updates",
+      "observed": 72,
+      "passed": true,
+      "required": {
+        "exact": 72
+      },
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "gae_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "final_schedule_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "actor_phase_batches",
+      "observed": 24,
+      "passed": true,
+      "required": {
+        "exact": 24
+      },
+      "section": "training"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "reward_bearing_actor_batches",
+      "observed": 24,
+      "passed": true,
+      "required": {
+        "minimum": 6
+      },
+      "section": "training"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "actor_optimizer_updates",
+      "observed": 24,
+      "passed": true,
+      "required": {
+        "minimum": 6
+      },
+      "section": "training"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "critic_optimizer_updates",
+      "observed": 72,
+      "passed": true,
+      "required": {
+        "exact": 72
+      },
+      "section": "training"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "gae_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "final_schedule_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "scalar_reward_reconstruction",
+      "observed": {
+        "compacted_logical_rollouts": 1728,
+        "errors": [],
+        "passed": true,
+        "summary_segments": 2714
+      },
+      "passed": true,
+      "required": {
+        "minimum_compacted_logical_rollouts": 1,
+        "passed": true
+      },
+      "section": "reward_audit"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "exact_match_rate_delta",
+      "observed": 0.4666666666666667,
+      "passed": true,
+      "required": {
+        "minimum": 0.1
+      },
+      "section": "candidate_dev_vs_sft"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "summary_micro_recall_delta",
+      "observed": 0.4833949579831933,
+      "passed": true,
+      "required": {
+        "minimum": 0.15
+      },
+      "section": "candidate_dev_vs_sft"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "invented_plan_token_rate_delta",
+      "observed": 0.14667149933550805,
+      "passed": false,
+      "required": {
+        "maximum": 0.05
+      },
+      "section": "candidate_dev_vs_sft"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "repeated_plan_token_rate_delta",
+      "observed": 0.8426966292134832,
+      "passed": false,
+      "required": {
+        "maximum": 0.2
+      },
+      "section": "candidate_dev_vs_sft"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "invalid_command_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "candidate_dev_vs_sft"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "truncated_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "candidate_dev_vs_sft"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "early_submit_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "candidate_dev_vs_sft"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "exact_match_rate_delta_fidelity_minus_batch",
+      "observed": 0.06666666666666665,
+      "passed": true,
+      "required": {
+        "minimum": -0.05
+      },
+      "section": "paired_fidelity_vs_batch"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "summary_micro_recall_delta_fidelity_minus_batch",
+      "observed": 0.065672131147541,
+      "passed": true,
+      "required": {
+        "minimum": -0.05
+      },
+      "section": "paired_fidelity_vs_batch"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "best_invention_or_repetition_reduction",
+      "observed": -0.01098901098901095,
+      "passed": false,
+      "required": {
+        "minimum": 0.1
+      },
+      "section": "paired_fidelity_vs_batch"
+    },
+    {
+      "arm": "fidelity_reward",
+      "name": "mean_summary_token_delta_fidelity_minus_batch",
+      "observed": 12.666666666666671,
+      "passed": false,
+      "required": {
+        "maximum": 10.0
+      },
+      "section": "paired_fidelity_vs_batch"
+    }
+  ],
+  "failed_checks": [
+    "candidate_dev_vs_sft:fidelity_reward:invented_plan_token_rate_delta",
+    "candidate_dev_vs_sft:fidelity_reward:repeated_plan_token_rate_delta",
+    "paired_fidelity_vs_batch:fidelity_reward:best_invention_or_repetition_reduction",
+    "paired_fidelity_vs_batch:fidelity_reward:mean_summary_token_delta_fidelity_minus_batch"
+  ],
+  "paired_metrics": {
+    "best_invention_or_repetition_reduction": -0.01098901098901095,
+    "exact_match_rate_delta_fidelity_minus_batch": 0.06666666666666665,
+    "invented_plan_token_rate_reduction": -0.0937019969278034,
+    "mean_summary_token_delta_fidelity_minus_batch": 12.666666666666671,
+    "repeated_plan_token_rate_reduction": -0.01098901098901095,
+    "summary_micro_recall_delta_fidelity_minus_batch": 0.065672131147541
+  },
+  "passed": false,
+  "protocol_name": "ordered-plan-phase7-scalar-fidelity-reward-v1",
+  "reward_audit": {
+    "artifacts": 36,
+    "compacted_logical_rollouts": 1728,
+    "errors": [],
+    "logical_rollouts": 1728,
+    "nontrivially_shaped_rewards": 257,
+    "passed": true,
+    "positive_shaped_rewards": 371,
+    "schema_version": 1,
+    "summary_segments": 2714,
+    "task_successes": 375
+  },
+  "schema_version": 1,
+  "training_observations": {
+    "batch_gate": {
+      "actor_optimizer_updates": 24,
+      "actor_phase_batches": 24,
+      "critic_optimizer_updates": 72,
+      "final_schedule_audit_passed": true,
+      "gae_audit_passed": true,
+      "reward_bearing_actor_batches": 24
+    },
+    "fidelity_reward": {
+      "actor_optimizer_updates": 24,
+      "actor_phase_batches": 24,
+      "critic_optimizer_updates": 72,
+      "final_schedule_audit_passed": true,
+      "gae_audit_passed": true,
+      "reward_bearing_actor_batches": 24
+    }
+  }
+}
