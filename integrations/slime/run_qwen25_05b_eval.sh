@@ -16,6 +16,7 @@ ROLLOUT_GPUS="${ROLLOUT_GPUS:-1}"
 SEED="${SEED:-17}"
 ROLLOUT_SEED="${ROLLOUT_SEED:-42}"
 DETERMINISTIC_ROLLOUT="${DETERMINISTIC_ROLLOUT:-0}"
+EVAL_MAX_CONTEXT_LEN="${EVAL_MAX_CONTEXT_LEN:-1024}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 RAY_BIN="${RAY_BIN:-ray}"
 
@@ -29,6 +30,10 @@ if [[ "${DETERMINISTIC_ROLLOUT}" != "0" && "${DETERMINISTIC_ROLLOUT}" != "1" ]];
 fi
 if (( ROLLOUT_SEED < 0 )); then
   echo "ROLLOUT_SEED must be non-negative" >&2
+  exit 2
+fi
+if (( EVAL_MAX_CONTEXT_LEN < 1024 )); then
+  echo "EVAL_MAX_CONTEXT_LEN must be at least 1024" >&2
   exit 2
 fi
 
@@ -79,8 +84,8 @@ RUNTIME_ENV_JSON="$(
   --num-rollout 0 \
   --rollout-batch-size 8 \
   --n-samples-per-prompt 1 \
-  --rollout-max-context-len 1024 \
-  --rollout-max-response-len 1024 \
+  --rollout-max-context-len "${EVAL_MAX_CONTEXT_LEN}" \
+  --rollout-max-response-len "${EVAL_MAX_CONTEXT_LEN}" \
   --rollout-temperature 1.0 \
   --rollout-top-p 1.0 \
   --global-batch-size 8 \
@@ -93,8 +98,8 @@ RUNTIME_ENV_JSON="$(
   --n-samples-per-eval-prompt 1 \
   --eval-temperature 0.0 \
   --eval-top-p 1.0 \
-  --eval-max-prompt-len 1024 \
-  --eval-max-response-len 1024 \
+  --eval-max-prompt-len "${EVAL_MAX_CONTEXT_LEN}" \
+  --eval-max-response-len "${EVAL_MAX_CONTEXT_LEN}" \
   --save-debug-rollout-data "${EVAL_DIR}/rollout_{rollout_id}.pt" \
   --advantage-estimator ppo \
   --calculate-per-token-loss \
@@ -121,7 +126,7 @@ RUNTIME_ENV_JSON="$(
   --expert-tensor-parallel-size 1 \
   --sequence-parallel \
   --use-dynamic-batch-size \
-  --max-tokens-per-gpu 4096 \
+  --max-tokens-per-gpu "${EVAL_MAX_CONTEXT_LEN}" \
   --sglang-mem-fraction-static 0.65 \
   "${SGLANG_DETERMINISM_ARGS[@]}" \
   --megatron-config-path "${REPRO_ROOT}/integrations/slime/megatron_roles.yaml" \

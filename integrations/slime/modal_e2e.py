@@ -234,6 +234,7 @@ def evaluate_checkpoint(
     num_tasks: int = 60,
     deterministic_rollout: bool = False,
     rollout_seed: int = 42,
+    full_context: bool = False,
 ) -> dict:
     """Run deterministic held-out evaluation from a Megatron actor checkpoint."""
     import hashlib
@@ -264,8 +265,10 @@ def evaluate_checkpoint(
 
     started_at = datetime.now(timezone.utc)
     safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
+    evaluation_profile = "fullctx4096" if full_context else "compacted1024x4"
     eval_id = (
-        f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{split}_n{num_tasks}"
+        f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_"
+        f"{evaluation_profile}_{split}_n{num_tasks}"
     )
     eval_dir = f"/results/evaluations/{eval_id}"
     os.makedirs(eval_dir, exist_ok=True)
@@ -280,12 +283,20 @@ def evaluate_checkpoint(
     eval_data_path.write_text(eval_data, encoding="utf-8")
     heldout_sha256 = hashlib.sha256(eval_data.encode("utf-8")).hexdigest()
 
-    config_path = {
-        "base": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
-        "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
-        "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
-        "stitched_bootstrap": "/workspace/compactionrl-repro/integrations/slime/compactionrl_stitched_bootstrap.yaml",
-    }[arm]
+    if full_context:
+        config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_full_context.yaml"
+        )
+        eval_max_context_len = 4096
+    else:
+        config_path = {
+            "base": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
+            "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
+            "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
+            "stitched_bootstrap": "/workspace/compactionrl-repro/integrations/slime/compactionrl_stitched_bootstrap.yaml",
+        }[arm]
+        eval_max_context_len = 1024
     environment = os.environ.copy()
     environment.update(
         {
@@ -302,6 +313,7 @@ def evaluate_checkpoint(
             "SEED": "17",
             "ROLLOUT_SEED": str(rollout_seed),
             "DETERMINISTIC_ROLLOUT": "1" if deterministic_rollout else "0",
+            "EVAL_MAX_CONTEXT_LEN": str(eval_max_context_len),
             "PYTHON_BIN": NATIVE_PYTHON,
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
@@ -319,6 +331,10 @@ def evaluate_checkpoint(
         "seed": 17,
         "rollout_seed": rollout_seed,
         "deterministic_rollout": deterministic_rollout,
+        "full_context": full_context,
+        "evaluation_profile": evaluation_profile,
+        "eval_max_context_len": eval_max_context_len,
+        "compaction_config_path": config_path,
         "checkpoint_run_id": checkpoint_run_id,
         "load_checkpoint": load_checkpoint,
         "source_commit": source_commit,
@@ -392,6 +408,9 @@ def evaluate_checkpoint(
         "num_tasks": num_tasks,
         "rollout_seed": rollout_seed,
         "deterministic_rollout": deterministic_rollout,
+        "full_context": full_context,
+        "evaluation_profile": evaluation_profile,
+        "eval_max_context_len": eval_max_context_len,
         "checkpoint_run_id": checkpoint_run_id,
         "elapsed_seconds": time.monotonic() - started_clock,
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -943,6 +962,7 @@ def main(
     checkpoint_run_dir: str = "",
     split: str = "dev",
     num_tasks: int = 60,
+    full_context: bool = False,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -1048,6 +1068,7 @@ def main(
                 num_tasks=num_tasks,
                 deterministic_rollout=deterministic_rollout,
                 rollout_seed=rollout_seed,
+                full_context=full_context,
             )
         )
     else:

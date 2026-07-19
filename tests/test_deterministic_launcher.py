@@ -21,6 +21,33 @@ class DeterministicLauncherTests(unittest.TestCase):
         ):
             self.assertIn(contract, launcher)
 
+    def test_full_context_eval_is_explicit_and_disables_compaction(self) -> None:
+        eval_launcher = (
+            ROOT / "integrations" / "slime" / "run_qwen25_05b_eval.sh"
+        ).read_text(encoding="utf-8")
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT / "integrations" / "slime" / "compactionrl_full_context.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            'EVAL_MAX_CONTEXT_LEN="${EVAL_MAX_CONTEXT_LEN:-1024}"',
+            eval_launcher,
+        )
+        self.assertIn(
+            '--rollout-max-context-len "${EVAL_MAX_CONTEXT_LEN}"',
+            eval_launcher,
+        )
+        self.assertIn(
+            'evaluation_profile = "fullctx4096" if full_context', modal_runner
+        )
+        self.assertIn(
+            '"EVAL_MAX_CONTEXT_LEN": str(eval_max_context_len)', modal_runner
+        )
+        self.assertIn("compactionrl_context_budget: 4096", config)
+        self.assertIn("compactionrl_max_compactions: 0", config)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -409,3 +409,18 @@ context:
 
 Also evaluate the base and trained checkpoints with compaction disabled. This
 exposes the protocol-specific train/test mismatch rather than hiding it.
+
+The implemented 4096-token base-model learnability control is:
+
+```bash
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode evaluate --arm base --split dev --num-tasks 60 \
+  --full-context --deterministic-rollout --rollout-seed 42 \
+  --confirm spend_modal_credits
+```
+
+`--full-context` selects `compactionrl_full_context.yaml`, expands the
+SGLang/evaluation limit to 4096 tokens, and records
+`evaluation_profile=fullctx4096`. It is not a CompactionRL arm:
+`compactionrl_max_compactions=0` must produce zero summary segments and zero
+compacted tasks.
