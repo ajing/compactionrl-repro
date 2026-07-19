@@ -105,10 +105,15 @@ these diagnostics should accompany accuracy in every follow-up.
 
 Do not scale this exact setting. Run a controlled 20-rollout pilot from the
 same SFT checkpoint with 12 critic-only batches and eight actor batches. The
-first 12 task batches are deterministic and already known to contain seven
-positive tasks, so this is a reward-effective value warm-up rather than a
-nominal step count. Keep critic LR `3e-6`, lower actor LR to `1e-6`, keep KL
-zero, and repeat the same dev20 evaluation. A capability claim still requires
-net held-out improvement and replication across seeds.
+follow-up must measure whether those 12 frozen-actor batches contain reward
+rather than infer it from this run: this pilot changed its actor after update 3,
+so its later on-policy reward sequence cannot predict a frozen-actor replay.
+Keep critic LR `3e-6`, lower actor LR to `1e-6`, keep KL zero, and repeat the
+same dev20 evaluation. A capability claim still requires net held-out
+improvement and replication across seeds.
+
+The completed follow-up observes three warm-up positives and reaches 16/20 on
+the same dev20 profile. See the
+[reward-effective warm-up report](modal_phase2_reward_effective_warmup_20260719.md).
 
 Lightweight evidence is under `results/modal/phase2_pilot_20260719/`.

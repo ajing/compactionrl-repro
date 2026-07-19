@@ -458,10 +458,24 @@ improve and four regress. The mean summary length grows from 80.65 to 109.15
 tokens, and regression traces replace previously complete milestone memories
 with repetitions of the first milestone. Critically, all four nominal critic
 warm-up batches had zero reward, leaving the value function neutral until the
-first policy update. The next controlled setting therefore makes the warm-up
-reward-effective (12 deterministic batches containing seven positives) and
-reduces the actor learning rate rather than treating update count alone as a
-sufficient value warm-up.
+first policy update. The next controlled setting therefore uses 12
+frozen-actor critic batches and reduces the actor learning rate rather than
+treating update count alone as a sufficient value warm-up. The earlier estimate
+of seven warm-up positives was not transferable: this pilot's actor changed
+after update 3, so later rewards were on-policy for a different actor.
+
+The 20-rollout follow-up observes three actual positives during the 12-batch
+critic-only phase, then seven positives during eight joint batches. Its final
+actor scores 16/20 against the frozen compacted baseline's 8/20 on the same
+ordered-plan dev20 set. Paired outcomes are nine improvements and one
+regression (exact McNemar `p=0.0215`). Summary milestone recall rises from
+56.10% to 93.90%, all-seen preservation from 45.16% to 87.10%, and invented
+plan tokens fall to zero. The value path stays bounded: value clip fraction is
+always zero, actor gradient peaks at `3.44`, critic gradient at `24.07`, and
+independent GAE parity is within `3.49e-8`. Because dev20 informed the recipe,
+the result is a positive single-seed demonstration rather than a confirmatory
+capability estimate; independent-seed replication and a fresh locked test set
+remain required.
 
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer

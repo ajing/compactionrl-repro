@@ -209,6 +209,14 @@ three gains and four regressions; regressed summaries repeat the first
 milestone and grow by 28.5 tokens on average. Because the nominal four-step
 critic warm-up contained no reward, the next controlled setting uses 12
 critic-only batches and halves actor LR before making any improvement claim.
+That 20-rollout
+[reward-effective warm-up](reports/modal_phase2_reward_effective_warmup_20260719.md)
+is the first positive long-horizon result: the critic sees three positive tasks
+before the actor is enabled, the final actor scores `16/20` versus the frozen
+baseline's `8/20`, and paired outcomes are nine improvements to one regression
+(`p=0.0215`). Summary milestone recall rises from 56.10% to 93.90% with zero
+invented plan tokens. This remains a tuned single-seed dev result; the next
+gate is an independent-seed replication followed by a fresh locked test split.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
