@@ -416,6 +416,14 @@ copy `FIRST`, and six select audit-record text. The next bounded calibration is
 a single fake-value demonstration of milestone extraction. If it fails, use a
 small grammar SFT and keep summary generation out of the supervised targets.
 
+The fixed fake-value demonstration produces only 1/20 exact matches under the
+audited full-context control. Prompt calibration therefore stops. The grammar
+warm-start uses 80 train-only ordered-plan transcripts and applies SFT loss to
+exactly one assistant turn per transcript: the terminal JSON. Every `next` turn
+is masked and no compact memory summary is supervised. This checkpoint is a
+shared prerequisite, not a CompactRL treatment: the frozen compacted baseline
+and the subsequent CompactRL actor/critic must start from the same warm-start.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).

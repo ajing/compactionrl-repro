@@ -70,6 +70,10 @@ Generate or validate the simulation data:
 ```bash
 PYTHONPATH=src python3 scripts/generate_sim_data.py
 PYTHONPATH=src python3 scripts/summarize_sim_data.py
+PYTHONPATH=src:. python3 scripts/build_plan_grammar_sft.py \
+  --source data/synthetic/train.jsonl \
+  --sft-output data/synthetic/plan_grammar_sft.jsonl \
+  --rl-output data/synthetic/ordered_plan_train.jsonl
 ```
 
 Validate against a pinned slime checkout:
@@ -176,6 +180,11 @@ keeps ordered-plan at 0/20. It eliminates invalid commands, but the model emits
 placeholder ordinals or distractor records instead of the three milestone
 tokens. A fixed fake-value demonstration is the final prompt-only gate; failure
 there routes to a small grammar SFT rather than a compacted RL comparison.
+That [fixed-example gate](reports/modal_plan_example_gate_20260719.md) reaches
+only 1/20 under full context. The repository now includes a pinned-slime,
+one-GPU grammar SFT warm-start: its 80 train-only transcripts mask every
+intermediate `next` and supervise only the terminal plan JSON. Compaction
+summaries remain entirely outside the SFT targets.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -268,6 +277,7 @@ reports/modal_deterministic_training_validation_20260719.md exact optimizer repe
 reports/modal_deterministic_seed17_kl_replication_20260719.md eight-update second-seed gate
 reports/modal_full_context_learnability_20260719.md no-compaction grammar gate
 reports/modal_plan_schema_hint_20260719.md non-leaking plan-schema calibration
+reports/modal_plan_example_gate_20260719.md fixed-example gate and SFT decision
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```

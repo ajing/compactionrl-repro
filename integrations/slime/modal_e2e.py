@@ -187,6 +187,135 @@ find {torch_dist_path} -maxdepth 3 -type f -printf '%P %s\n' | sort | head -n 10
     return payload
 
 
+@app.function(image=image, gpu="A10", timeout=60 * 60, volumes={"/models": models, "/results": results})
+def run_plan_grammar_sft(
+    source_commit: str = "unknown",
+    source_tree_sha256: str = "unknown",
+    source_dirty: bool = True,
+    seed: int = 23,
+    num_epoch: int = 3,
+    batch_size: int = 8,
+    learning_rate: float = 1.0e-5,
+    deterministic_training: bool = True,
+) -> dict:
+    """Train only terminal ordered-plan JSON tokens; summaries remain unsupervised."""
+    import json
+    import math
+    import os
+    import subprocess
+    import time
+    from datetime import datetime, timezone
+
+    if seed < 0:
+        raise ValueError("seed must be non-negative")
+    if not 1 <= num_epoch <= 20:
+        raise ValueError("num_epoch must be in [1, 20]")
+    if batch_size <= 0 or 80 % batch_size != 0:
+        raise ValueError("batch_size must be a positive divisor of 80")
+    if not math.isfinite(learning_rate) or learning_rate <= 0:
+        raise ValueError("learning_rate must be finite and positive")
+
+    started_at = datetime.now(timezone.utc)
+    safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
+    run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_plan_grammar_sft_s{seed}"
+    run_dir = f"/results/runs/{run_id}"
+    checkpoint_dir = f"{run_dir}/checkpoints"
+    log_path = f"{run_dir}/train.log"
+    os.makedirs(run_dir, exist_ok=True)
+    environment = os.environ.copy()
+    environment.update(
+        {
+            "SLIME_ROOT": "/root/slime",
+            "MEGATRON_ROOT": "/root/Megatron-LM",
+            "HF_CHECKPOINT": "/models/Qwen2.5-0.5B-Instruct",
+            "TORCH_DIST_CHECKPOINT": "/models/Qwen2.5-0.5B-Instruct_torch_dist",
+            "SAVE_DIR": checkpoint_dir,
+            "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/plan_grammar_sft.jsonl",
+            "NUM_EPOCH": str(num_epoch),
+            "BATCH_SIZE": str(batch_size),
+            "MAX_TOKENS_PER_GPU": "8192",
+            "SFT_LR": str(learning_rate),
+            "SAVE_INTERVAL": str(80 // batch_size),
+            "SEED": str(seed),
+            "DETERMINISTIC_TRAINING": "1" if deterministic_training else "0",
+            "PYTHON_BIN": NATIVE_PYTHON,
+            "RAY_BIN": NATIVE_RAY,
+            "NCCL_NVLS_ENABLE": "0",
+        }
+    )
+    gpu_inventory = subprocess.run(
+        [
+            "nvidia-smi",
+            "--query-gpu=index,name,uuid,memory.total,driver_version",
+            "--format=csv,noheader",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    manifest = {
+        "schema_version": 1,
+        "run_id": run_id,
+        "run_dir": run_dir,
+        "source_commit": source_commit,
+        "source_tree_sha256": source_tree_sha256,
+        "source_dirty": source_dirty,
+        "slime_commit": SLIME_COMMIT,
+        "megatron_commit": MEGATRON_COMMIT,
+        "base_image": SLIME_IMAGE,
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "training_type": "terminal_plan_grammar_sft",
+        "supervision": "terminal_plan_json_only",
+        "summary_supervision": False,
+        "train_split_only": True,
+        "training_rows": 80,
+        "num_epoch": num_epoch,
+        "expected_updates": num_epoch * (80 // batch_size),
+        "batch_size": batch_size,
+        "learning_rate": learning_rate,
+        "seed": seed,
+        "deterministic_training": deterministic_training,
+        "checkpoint_dir": checkpoint_dir,
+        "modal_task_id": os.environ.get("MODAL_TASK_ID"),
+        "started_at": started_at.isoformat(),
+        "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
+    }
+    with open(f"{run_dir}/run_manifest.json", "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    results.commit()
+
+    started_clock = time.monotonic()
+    try:
+        with open(log_path, "w", encoding="utf-8") as log:
+            completed = subprocess.run(
+                ["bash", "/workspace/compactionrl-repro/integrations/slime/run_qwen25_05b_sft.sh"],
+                text=True,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                env=environment,
+            )
+    finally:
+        subprocess.run([NATIVE_RAY, "stop", "--force"], check=False)
+        results.commit()
+
+    payload = {
+        **manifest,
+        "passed": completed.returncode == 0,
+        "returncode": completed.returncode,
+        "log_path": log_path,
+        "elapsed_seconds": time.monotonic() - started_clock,
+        "completed_at": datetime.now(timezone.utc).isoformat(),
+    }
+    with open(f"{run_dir}/status.json", "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    results.commit()
+    print(json.dumps(payload, indent=2, sort_keys=True))
+    if completed.returncode != 0:
+        raise RuntimeError(f"grammar SFT failed; inspect {log_path}")
+    return payload
+
+
 @app.function(image=image, gpu="A10", timeout=20 * 60, volumes={"/models": models, "/results": results})
 def probe_policy(num_tasks: int = 4) -> dict:
     """Cheaply test command compliance and base reward before a 4-GPU run."""
@@ -1041,6 +1170,9 @@ def main(
     plan_schema_hint: bool = False,
     plan_example_hint: bool = False,
     task_type: str = "",
+    sft_num_epoch: int = 3,
+    sft_batch_size: int = 8,
+    sft_learning_rate: float = 1.0e-5,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -1083,6 +1215,20 @@ def main(
         )
     if mode == "prepare":
         print(prepare_model.remote())
+    elif mode == "grammar-sft":
+        identity = local_source_identity()
+        print(
+            run_plan_grammar_sft.remote(
+                str(identity["commit"]),
+                str(identity["source_tree_sha256"]),
+                bool(identity["dirty"]),
+                seed=seed,
+                num_epoch=sft_num_epoch,
+                batch_size=sft_batch_size,
+                learning_rate=sft_learning_rate,
+                deterministic_training=deterministic_training,
+            )
+        )
     elif mode == "probe":
         print(probe_policy.remote())
     elif mode == "one-batch":
