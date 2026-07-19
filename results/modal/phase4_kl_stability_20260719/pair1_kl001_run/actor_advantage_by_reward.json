@@ -1,0 +1,174 @@
+{
+  "aggregate": {
+    "classes": {
+      "positive_reward": {
+        "advantage_abs_sum": 314.1177491408889,
+        "advantage_sum": 314.1177491408889,
+        "logical_rollouts": 7,
+        "mean_abs_advantage": 0.4646712265397765,
+        "mean_advantage": 0.4646712265397765,
+        "negative_advantage_tokens": 0,
+        "policy_tokens": 676,
+        "positive_advantage_fraction": 1.0,
+        "positive_advantage_tokens": 676,
+        "zero_advantage_tokens": 0
+      },
+      "zero_reward": {
+        "advantage_abs_sum": 217.8933811874818,
+        "advantage_sum": -197.03845710902525,
+        "logical_rollouts": 89,
+        "mean_abs_advantage": 0.020967415433745362,
+        "mean_advantage": -0.01896059056091467,
+        "negative_advantage_tokens": 8776,
+        "policy_tokens": 10392,
+        "positive_advantage_fraction": 0.15550423402617397,
+        "positive_advantage_tokens": 1616,
+        "zero_advantage_tokens": 0
+      }
+    },
+    "logical_rollouts": 96,
+    "policy_tokens": 11068,
+    "zero_reward_absolute_advantage_share": 0.40956545599523925
+  },
+  "artifacts": 4,
+  "by_artifact": [
+    {
+      "classes": {
+        "positive_reward": {
+          "advantage_abs_sum": 87.35118547698949,
+          "advantage_sum": 87.35118547698949,
+          "logical_rollouts": 2,
+          "mean_abs_advantage": 0.46463396530313555,
+          "mean_advantage": 0.46463396530313555,
+          "negative_advantage_tokens": 0,
+          "policy_tokens": 188,
+          "positive_advantage_fraction": 1.0,
+          "positive_advantage_tokens": 188,
+          "zero_advantage_tokens": 0
+        },
+        "zero_reward": {
+          "advantage_abs_sum": 60.77082655605183,
+          "advantage_sum": -54.20852798671032,
+          "logical_rollouts": 22,
+          "mean_abs_advantage": 0.022993123933428616,
+          "mean_advantage": -0.02051022625301185,
+          "negative_advantage_tokens": 2206,
+          "policy_tokens": 2643,
+          "positive_advantage_fraction": 0.16534241392357168,
+          "positive_advantage_tokens": 437,
+          "zero_advantage_tokens": 0
+        }
+      },
+      "logical_rollouts": 24,
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/train_12_rank_0.pt",
+      "policy_tokens": 2831,
+      "rank": 0,
+      "update": 12,
+      "zero_reward_absolute_advantage_share": 0.41027545954814465
+    },
+    {
+      "classes": {
+        "positive_reward": {
+          "advantage_abs_sum": 118.15264843567275,
+          "advantage_sum": 118.15264843567275,
+          "logical_rollouts": 3,
+          "mean_abs_advantage": 0.44754791074118466,
+          "mean_advantage": 0.44754791074118466,
+          "negative_advantage_tokens": 0,
+          "policy_tokens": 264,
+          "positive_advantage_fraction": 1.0,
+          "positive_advantage_tokens": 264,
+          "zero_advantage_tokens": 0
+        },
+        "zero_reward": {
+          "advantage_abs_sum": 52.43619338999061,
+          "advantage_sum": -47.9501883015031,
+          "logical_rollouts": 21,
+          "mean_abs_advantage": 0.020474890039043583,
+          "mean_advantage": -0.018723228544124598,
+          "negative_advantage_tokens": 2200,
+          "policy_tokens": 2561,
+          "positive_advantage_fraction": 0.14096056228035925,
+          "positive_advantage_tokens": 361,
+          "zero_advantage_tokens": 0
+        }
+      },
+      "logical_rollouts": 24,
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/train_14_rank_0.pt",
+      "policy_tokens": 2825,
+      "rank": 0,
+      "update": 14,
+      "zero_reward_absolute_advantage_share": 0.30738348903018414
+    },
+    {
+      "classes": {
+        "positive_reward": {
+          "advantage_abs_sum": 52.2773695231881,
+          "advantage_sum": 52.2773695231881,
+          "logical_rollouts": 1,
+          "mean_abs_advantage": 0.47524881384716455,
+          "mean_advantage": 0.47524881384716455,
+          "negative_advantage_tokens": 0,
+          "policy_tokens": 110,
+          "positive_advantage_fraction": 1.0,
+          "positive_advantage_tokens": 110,
+          "zero_advantage_tokens": 0
+        },
+        "zero_reward": {
+          "advantage_abs_sum": 58.70060224383425,
+          "advantage_sum": -54.25414718512892,
+          "logical_rollouts": 23,
+          "mean_abs_advantage": 0.02465375986721304,
+          "mean_advantage": -0.022786286092032305,
+          "negative_advantage_tokens": 2042,
+          "policy_tokens": 2381,
+          "positive_advantage_fraction": 0.14237715245695087,
+          "positive_advantage_tokens": 339,
+          "zero_advantage_tokens": 0
+        }
+      },
+      "logical_rollouts": 24,
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/train_15_rank_0.pt",
+      "policy_tokens": 2491,
+      "rank": 0,
+      "update": 15,
+      "zero_reward_absolute_advantage_share": 0.5289392237863678
+    },
+    {
+      "classes": {
+        "positive_reward": {
+          "advantage_abs_sum": 56.33654570503859,
+          "advantage_sum": 56.33654570503859,
+          "logical_rollouts": 1,
+          "mean_abs_advantage": 0.4941802254827946,
+          "mean_advantage": 0.4941802254827946,
+          "negative_advantage_tokens": 0,
+          "policy_tokens": 114,
+          "positive_advantage_fraction": 1.0,
+          "positive_advantage_tokens": 114,
+          "zero_advantage_tokens": 0
+        },
+        "zero_reward": {
+          "advantage_abs_sum": 45.985758997605096,
+          "advantage_sum": -40.625593635682925,
+          "logical_rollouts": 23,
+          "mean_abs_advantage": 0.016382529033703276,
+          "mean_advantage": -0.014472958188700721,
+          "negative_advantage_tokens": 2328,
+          "policy_tokens": 2807,
+          "positive_advantage_fraction": 0.1706448165301033,
+          "positive_advantage_tokens": 479,
+          "zero_advantage_tokens": 0
+        }
+      },
+      "logical_rollouts": 24,
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/train_17_rank_0.pt",
+      "policy_tokens": 2921,
+      "rank": 0,
+      "update": 17,
+      "zero_reward_absolute_advantage_share": 0.4494206725624796
+    }
+  ],
+  "interpretation_boundary": "Absolute advantage mass is a scalar proxy for policy-loss signal, not an exact decomposition of parameter-gradient norm.",
+  "schema_version": 1
+}
