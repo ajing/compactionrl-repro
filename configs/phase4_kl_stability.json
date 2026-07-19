@@ -1,0 +1,91 @@
+{
+  "name": "ordered-plan-phase4-kl-stability-v1",
+  "status": "preregistered_before_modal_phase4",
+  "objective": "Test whether a small actor-only reference KL reduces summary-policy drift while preserving CompactRL long-horizon capability; rewards, GAE, returns, and critic targets are unchanged.",
+  "dataset": {
+    "config": "configs/simulation_phase4.json",
+    "directory": "data/synthetic_phase4",
+    "train_file": "data/synthetic_phase4/ordered_plan_train.jsonl",
+    "train_rows": 480,
+    "dev_ordered_plan_rows": 60,
+    "locked_test_ordered_plan_rows": 60,
+    "dev_sha256": "9acb81e645d5ae751b5e57840dd9e5821ff3664d62cd7125021039028d6d99d6",
+    "locked_test_sha256": "5898d0a1a13c91e202c41fc54d89d3719ec9c1f66db9ff9b3d566e82d1cb208d",
+    "ordered_plan_train_sha256": "57266074e53e45521065c7d75fa177fe047daa55f48d8fe500dc0fbbda2c1a74"
+  },
+  "shared_training": {
+    "profile": "ordered_plan_phase4_reward_gated",
+    "warmstart_run": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23",
+    "warmstart_iteration": 9,
+    "total_updates": 20,
+    "critic_only_updates": 12,
+    "actor_phase_batches": 8,
+    "rollout_batch_size": 24,
+    "global_batch_size": 24,
+    "actor_lr": 0.000001,
+    "critic_lr": 0.000003,
+    "critic_updates_per_batch": 2,
+    "raw_reward_actor_gate": true,
+    "deterministic_rollout": true,
+    "deterministic_training": true,
+    "max_tokens_per_gpu": 4096,
+    "hardware_per_arm": "4x NVIDIA A10"
+  },
+  "paired_arms": [
+    {
+      "name": "no_kl",
+      "kl_loss_coefficient": 0.0,
+      "kl_loss_type": "k3"
+    },
+    {
+      "name": "kl_001",
+      "kl_loss_coefficient": 0.01,
+      "kl_loss_type": "k3",
+      "reference": "frozen converted Qwen2.5-0.5B-Instruct base"
+    }
+  ],
+  "seed_pairs": [
+    {
+      "order": 1,
+      "training_seed": 73,
+      "rollout_seed": 79
+    },
+    {
+      "order": 2,
+      "training_seed": 83,
+      "rollout_seed": 89,
+      "condition": "run after pair 1 completes without an infrastructure failure"
+    }
+  ],
+  "training_gate_per_arm": {
+    "minimum_reward_bearing_actor_batches": 4,
+    "minimum_actor_optimizer_updates": 4,
+    "critic_optimizer_updates": 40,
+    "require_remote_actor_batch_gae_audit": true,
+    "require_remote_final_batch_schedule_audit": true
+  },
+  "dev_gate_per_arm_vs_sft": {
+    "tasks": 60,
+    "task_type": "ordered_plan",
+    "minimum_exact_match_rate_delta": 0.1,
+    "minimum_summary_micro_recall_delta": 0.15,
+    "maximum_invented_plan_token_rate_increase": 0.05,
+    "maximum_repeated_plan_token_rate_increase": 0.2,
+    "maximum_invalid_command_rate": 0.0,
+    "maximum_truncated_rate": 0.0,
+    "maximum_early_submit_rate": 0.0
+  },
+  "paired_kl_gate_vs_no_kl": {
+    "maximum_exact_match_rate_regression": 0.05,
+    "maximum_summary_micro_recall_regression": 0.05,
+    "maximum_invented_plan_token_rate_regression": 0.0,
+    "maximum_mean_summary_token_increase": 10.0,
+    "minimum_improvement_in_invention_or_repetition_rate": 0.05
+  },
+  "locked_test_policy": {
+    "open_after": "KL 0.01 passes every training, SFT-relative dev, and paired KL gate in both preselected seed pairs",
+    "selection_after_open": "none",
+    "evaluate": "SFT baseline and the two preselected KL 0.01 iteration-19 actors on all 60 fresh ordered-plan test tasks exactly once"
+  },
+  "claim_boundary": "Actor reference KL is a slime-compatible engineering stability control, not a disclosed GLM-5 CompactRL setting."
+}

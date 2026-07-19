@@ -255,6 +255,14 @@ first-two-seed rule, locked test remains unopened. The exact evidence and
 interpretation are in the
 [phase-3 result](reports/modal_phase3_reward_bearing_results_20260719.md).
 
+The next stability experiment is preregistered on another fresh namespace.
+[Phase 4](reports/modal_phase4_kl_stability_protocol_20260719.md) compares
+matched no-KL and actor reference-KL `0.01` arms while leaving rewards, GAE,
+returns, critic targets, and the raw-reward actor gate unchanged. It adds an
+explicit repetition guardrail and requires the KL arm to reduce invention or
+repetition without losing more than five capability points in two fixed seed
+pairs before any new locked test can open.
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

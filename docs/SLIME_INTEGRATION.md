@@ -202,6 +202,20 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --deterministic-rollout --deterministic-training --rollout-seed 42 \
   --confirm spend_modal_credits
 
+# Phase-4 paired stability arm. Run the matched no-KL arm with the same
+# seed/rollout-seed and --kl-loss-coef 0.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full \
+  --training-profile ordered_plan_phase4_reward_gated \
+  --rollout-batch-size 24 \
+  --warmstart-run-dir /results/runs/20260719T055604Z_b57793840f73_plan_grammar_sft_s23 \
+  --warmstart-iteration 9 \
+  --seed 73 --rollout-seed 79 --num-rollout 20 \
+  --critic-only-steps 12 --actor-lr 1e-6 --critic-lr 3e-6 \
+  --kl-loss-coef 0.01 --kl-loss-type k3 \
+  --deterministic-rollout --deterministic-training \
+  --confirm spend_modal_credits
+
 # Sparse-reward phase-2 safety profile. The critic always trains; the actor
 # trains only on a batch containing at least one positive raw verifier reward.
 uvx --from modal modal run --detach integrations/slime/modal_e2e.py \

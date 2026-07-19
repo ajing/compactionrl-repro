@@ -676,10 +676,12 @@ def run_one_batch(
         "ordered_plan_phase2",
         "ordered_plan_phase2_reward_gated",
         "ordered_plan_phase3_reward_gated",
+        "ordered_plan_phase4_reward_gated",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
         "ordered_plan_phase3_reward_gated",
+        "ordered_plan_phase4_reward_gated",
     }
     if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
@@ -757,6 +759,7 @@ def run_one_batch(
         "ordered_plan_phase2": "planphase2",
         "ordered_plan_phase2_reward_gated": "planphase2gated",
         "ordered_plan_phase3_reward_gated": "planphase3gated",
+        "ordered_plan_phase4_reward_gated": "planphase4gated",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -792,12 +795,16 @@ def run_one_batch(
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": (
-                "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
-                if training_profile == "ordered_plan_phase3_reward_gated"
+                "/workspace/compactionrl-repro/data/synthetic_phase4/ordered_plan_train.jsonl"
+                if training_profile == "ordered_plan_phase4_reward_gated"
                 else (
-                    "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
-                    if training_profile in ordered_plan_profiles
-                    else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                    "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
+                    if training_profile == "ordered_plan_phase3_reward_gated"
+                    else (
+                        "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
+                        if training_profile in ordered_plan_profiles
+                        else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
+                    )
                 )
             ),
             "COMPACTIONRL_CONFIG_PATH": (
@@ -1488,6 +1495,7 @@ def main(
                 in {
                     "ordered_plan_phase2_reward_gated",
                     "ordered_plan_phase3_reward_gated",
+                    "ordered_plan_phase4_reward_gated",
                 }
                 and int(final_curve_row.get("positive_logical_rollouts", -1)) == 0
             )

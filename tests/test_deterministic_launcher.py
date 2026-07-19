@@ -121,6 +121,15 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn('"ROLLOUT_BATCH_SIZE": str(rollout_batch_size)', modal_runner)
         self.assertIn('"GLOBAL_BATCH_SIZE": str(rollout_batch_size)', modal_runner)
 
+    def test_phase4_selects_fresh_reward_gated_data(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase4_reward_gated"', modal_runner)
+        self.assertIn(
+            'data/synthetic_phase4/ordered_plan_train.jsonl', modal_runner
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"
