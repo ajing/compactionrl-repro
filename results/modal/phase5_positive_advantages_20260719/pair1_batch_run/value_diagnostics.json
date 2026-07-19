@@ -106,7 +106,7 @@
         "warmup_mean_value_loss": 0.01367033559850492
       },
       "critic_update_count": 40,
-      "train_log": "/results/runs/20260719T133032Z_da4441ae4ce2_full_planphase5gated_s97/train.log"
+      "train_log": "/results/runs/20260719T141039Z_d6c16ac33c10_full_planphase5gated_s97/train.log"
     }
   },
   "schema_version": 1
