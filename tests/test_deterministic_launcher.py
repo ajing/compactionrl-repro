@@ -58,6 +58,11 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("MAX_TOKENS_PER_GPU:-2048", launcher)
         self.assertIn("--recompute-granularity full", launcher)
         self.assertIn("PYTORCH_CUDA_ALLOC_CONF", launcher)
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('gpu="A100"', modal_runner)
+        self.assertIn('"MAX_TOKENS_PER_GPU": "8192"', modal_runner)
 
 
 if __name__ == "__main__":

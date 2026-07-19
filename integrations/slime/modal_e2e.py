@@ -187,7 +187,7 @@ find {torch_dist_path} -maxdepth 3 -type f -printf '%P %s\n' | sort | head -n 10
     return payload
 
 
-@app.function(image=image, gpu="A10", timeout=60 * 60, volumes={"/models": models, "/results": results})
+@app.function(image=image, gpu="A100", timeout=60 * 60, volumes={"/models": models, "/results": results})
 def run_plan_grammar_sft(
     source_commit: str = "unknown",
     source_tree_sha256: str = "unknown",
@@ -233,7 +233,7 @@ def run_plan_grammar_sft(
             "PROMPT_DATA_PATH": "/workspace/compactionrl-repro/data/synthetic/plan_grammar_sft.jsonl",
             "NUM_EPOCH": str(num_epoch),
             "BATCH_SIZE": str(batch_size),
-            "MAX_TOKENS_PER_GPU": "2048",
+            "MAX_TOKENS_PER_GPU": "8192",
             "SFT_LR": str(learning_rate),
             "SAVE_INTERVAL": str(80 // batch_size),
             "SEED": str(seed),
@@ -271,6 +271,7 @@ def run_plan_grammar_sft(
         "num_epoch": num_epoch,
         "expected_updates": num_epoch * (80 // batch_size),
         "batch_size": batch_size,
+        "max_tokens_per_gpu": 8192,
         "learning_rate": learning_rate,
         "seed": seed,
         "deterministic_training": deterministic_training,
