@@ -1,0 +1,467 @@
+{
+  "checks": [
+    {
+      "arm": "both",
+      "name": "matched_run_manifests",
+      "observed": {},
+      "passed": true,
+      "required": {},
+      "section": "pair"
+    },
+    {
+      "arm": "both",
+      "name": "preregistered_seed_pair",
+      "observed": {
+        "matching_orders": [
+          2
+        ],
+        "rollout_seed": 107,
+        "training_seed": 103
+      },
+      "passed": true,
+      "required": {
+        "exactly_one_match_in_protocol": true
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "both",
+      "name": "matched_logical_task_streams",
+      "observed": {
+        "all_task_streams_match": true,
+        "logical_tasks": 480,
+        "updates": 20
+      },
+      "passed": true,
+      "required": {
+        "all_task_streams_match": true,
+        "logical_tasks": 480,
+        "updates": 20
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "configured_actor_control",
+      "observed": {
+        "actor_positive_reward_advantages_only": false,
+        "actor_requires_positive_reward": true,
+        "kl_loss_coef": 0.0,
+        "training_profile": "ordered_plan_phase5_reward_gated"
+      },
+      "passed": true,
+      "required": {
+        "actor_positive_reward_advantages_only": false,
+        "actor_requires_positive_reward": true,
+        "kl_loss_coef": 0.0,
+        "training_profile": "ordered_plan_phase5_reward_gated"
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "configured_actor_control",
+      "observed": {
+        "actor_positive_reward_advantages_only": true,
+        "actor_requires_positive_reward": true,
+        "kl_loss_coef": 0.0,
+        "training_profile": "ordered_plan_phase5_positive_advantages"
+      },
+      "passed": true,
+      "required": {
+        "actor_positive_reward_advantages_only": true,
+        "actor_requires_positive_reward": true,
+        "kl_loss_coef": 0.0,
+        "training_profile": "ordered_plan_phase5_positive_advantages"
+      },
+      "section": "pair"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "actor_phase_batches",
+      "observed": 8,
+      "passed": true,
+      "required": {
+        "exact": 8
+      },
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "reward_bearing_actor_batches",
+      "observed": 0,
+      "passed": false,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "actor_optimizer_updates",
+      "observed": 0,
+      "passed": false,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "critic_optimizer_updates",
+      "observed": 40,
+      "passed": true,
+      "required": {
+        "exact": 40
+      },
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "gae_audit_passed",
+      "observed": false,
+      "passed": false,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "final_schedule_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "actor_phase_batches",
+      "observed": 8,
+      "passed": true,
+      "required": {
+        "exact": 8
+      },
+      "section": "training"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "reward_bearing_actor_batches",
+      "observed": 0,
+      "passed": false,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "actor_optimizer_updates",
+      "observed": 0,
+      "passed": false,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "critic_optimizer_updates",
+      "observed": 40,
+      "passed": true,
+      "required": {
+        "exact": 40
+      },
+      "section": "training"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "gae_audit_passed",
+      "observed": false,
+      "passed": false,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "final_schedule_audit_passed",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "zero_reward_actor_advantages_masked",
+      "observed": false,
+      "passed": false,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "baseline_does_not_apply_trajectory_mask",
+      "observed": false,
+      "passed": true,
+      "required": false,
+      "section": "training"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "exact_match_rate_delta",
+      "observed": 0.0,
+      "passed": false,
+      "required": {
+        "minimum": 0.1
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "summary_micro_recall_delta",
+      "observed": 0.0,
+      "passed": false,
+      "required": {
+        "minimum": 0.15
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "invented_plan_token_rate_delta",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.05
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "repeated_plan_token_rate_delta",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.2
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "invalid_command_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "truncated_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "batch_gate",
+      "name": "early_submit_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "exact_match_rate_delta",
+      "observed": 0.0,
+      "passed": false,
+      "required": {
+        "minimum": 0.1
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "summary_micro_recall_delta",
+      "observed": 0.0,
+      "passed": false,
+      "required": {
+        "minimum": 0.15
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "invented_plan_token_rate_delta",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.05
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "repeated_plan_token_rate_delta",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.2
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "invalid_command_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "truncated_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "early_submit_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev_vs_sft"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "exact_match_rate_delta_positive_minus_batch",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "minimum": -0.05
+      },
+      "section": "paired_positive_vs_batch"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "summary_micro_recall_delta_positive_minus_batch",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "minimum": -0.05
+      },
+      "section": "paired_positive_vs_batch"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "invented_plan_token_rate_delta_positive_minus_batch",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "paired_positive_vs_batch"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "repeated_plan_token_rate_delta_positive_minus_batch",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "paired_positive_vs_batch"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "mean_summary_token_delta_positive_minus_batch",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 10.0
+      },
+      "section": "paired_positive_vs_batch"
+    },
+    {
+      "arm": "positive_advantages",
+      "name": "best_exact_or_recall_improvement",
+      "observed": 0.0,
+      "passed": false,
+      "required": {
+        "minimum": 0.05
+      },
+      "section": "paired_positive_vs_batch"
+    }
+  ],
+  "dev_metrics_vs_sft": {
+    "batch_gate": {
+      "exact_match_rate_delta": 0.0,
+      "invented_plan_token_rate_delta": 0.0,
+      "repeated_plan_token_rate_delta": 0.0,
+      "summary_micro_recall_delta": 0.0
+    },
+    "positive_advantages": {
+      "exact_match_rate_delta": 0.0,
+      "invented_plan_token_rate_delta": 0.0,
+      "repeated_plan_token_rate_delta": 0.0,
+      "summary_micro_recall_delta": 0.0
+    }
+  },
+  "failed_checks": [
+    "training:batch_gate:reward_bearing_actor_batches",
+    "training:batch_gate:actor_optimizer_updates",
+    "training:batch_gate:gae_audit_passed",
+    "training:positive_advantages:reward_bearing_actor_batches",
+    "training:positive_advantages:actor_optimizer_updates",
+    "training:positive_advantages:gae_audit_passed",
+    "training:positive_advantages:zero_reward_actor_advantages_masked",
+    "dev_vs_sft:batch_gate:exact_match_rate_delta",
+    "dev_vs_sft:batch_gate:summary_micro_recall_delta",
+    "dev_vs_sft:positive_advantages:exact_match_rate_delta",
+    "dev_vs_sft:positive_advantages:summary_micro_recall_delta",
+    "paired_positive_vs_batch:positive_advantages:best_exact_or_recall_improvement"
+  ],
+  "paired_metrics": {
+    "best_exact_or_recall_improvement": 0.0,
+    "exact_match_rate_delta_positive_minus_batch": 0.0,
+    "invented_plan_token_rate_delta_positive_minus_batch": 0.0,
+    "mean_summary_token_delta_positive_minus_batch": 0.0,
+    "repeated_plan_token_rate_delta_positive_minus_batch": 0.0,
+    "summary_micro_recall_delta_positive_minus_batch": 0.0
+  },
+  "passed": false,
+  "protocol_name": "ordered-plan-phase5-positive-advantages-v1",
+  "schema_version": 1,
+  "training_observations": {
+    "batch_gate": {
+      "actor_optimizer_updates": 0,
+      "actor_phase_batches": 8,
+      "critic_optimizer_updates": 40,
+      "final_schedule_audit_passed": true,
+      "gae_audit_passed": false,
+      "reward_bearing_actor_batches": 0,
+      "zero_reward_actor_advantages_masked": false
+    },
+    "positive_advantages": {
+      "actor_optimizer_updates": 0,
+      "actor_phase_batches": 8,
+      "critic_optimizer_updates": 40,
+      "final_schedule_audit_passed": true,
+      "gae_audit_passed": false,
+      "reward_bearing_actor_batches": 0,
+      "zero_reward_actor_advantages_masked": false
+    }
+  }
+}
