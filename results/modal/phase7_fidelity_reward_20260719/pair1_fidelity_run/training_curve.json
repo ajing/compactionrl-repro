@@ -1,0 +1,774 @@
+{
+  "arm": "full",
+  "curve": [
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.020833333333333332,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.013888888888888888,
+      "mean_summary_fidelity_multiplier": 0.03472222222222222,
+      "positive_by_task_type": {
+        "ordered_plan": 1
+      },
+      "positive_compact_logical_rollouts": 1,
+      "positive_logical_rollouts": 1,
+      "summary_training_segments": 69,
+      "task_successes": 1,
+      "task_successes_by_task_type": {
+        "ordered_plan": 1
+      },
+      "update": 0
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.020833333333333332,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.0,
+      "mean_summary_fidelity_multiplier": 0.03333333333333333,
+      "positive_by_task_type": {
+        "ordered_plan": 0
+      },
+      "positive_compact_logical_rollouts": 0,
+      "positive_logical_rollouts": 0,
+      "summary_training_segments": 70,
+      "task_successes": 1,
+      "task_successes_by_task_type": {
+        "ordered_plan": 1
+      },
+      "update": 1
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.0,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.0,
+      "mean_summary_fidelity_multiplier": 0.020833333333333332,
+      "positive_by_task_type": {
+        "ordered_plan": 0
+      },
+      "positive_compact_logical_rollouts": 0,
+      "positive_logical_rollouts": 0,
+      "summary_training_segments": 78,
+      "task_successes": 0,
+      "task_successes_by_task_type": {
+        "ordered_plan": 0
+      },
+      "update": 2
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.041666666666666664,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.03869047619047619,
+      "mean_summary_fidelity_multiplier": 0.09499007936507936,
+      "positive_by_task_type": {
+        "ordered_plan": 2
+      },
+      "positive_compact_logical_rollouts": 2,
+      "positive_logical_rollouts": 2,
+      "summary_training_segments": 71,
+      "task_successes": 2,
+      "task_successes_by_task_type": {
+        "ordered_plan": 2
+      },
+      "update": 3
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.08333333333333333,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.078125,
+      "mean_summary_fidelity_multiplier": 0.17650986676721972,
+      "positive_by_task_type": {
+        "ordered_plan": 4
+      },
+      "positive_compact_logical_rollouts": 4,
+      "positive_logical_rollouts": 4,
+      "summary_training_segments": 70,
+      "task_successes": 4,
+      "task_successes_by_task_type": {
+        "ordered_plan": 4
+      },
+      "update": 4
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.020833333333333332,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.020833333333333332,
+      "mean_summary_fidelity_multiplier": 0.05934343434343434,
+      "positive_by_task_type": {
+        "ordered_plan": 1
+      },
+      "positive_compact_logical_rollouts": 1,
+      "positive_logical_rollouts": 1,
+      "summary_training_segments": 78,
+      "task_successes": 1,
+      "task_successes_by_task_type": {
+        "ordered_plan": 1
+      },
+      "update": 5
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.0625,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.0625,
+      "mean_summary_fidelity_multiplier": 0.11666666666666665,
+      "positive_by_task_type": {
+        "ordered_plan": 3
+      },
+      "positive_compact_logical_rollouts": 3,
+      "positive_logical_rollouts": 3,
+      "summary_training_segments": 78,
+      "task_successes": 3,
+      "task_successes_by_task_type": {
+        "ordered_plan": 3
+      },
+      "update": 6
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.041666666666666664,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.041666666666666664,
+      "mean_summary_fidelity_multiplier": 0.08194444444444444,
+      "positive_by_task_type": {
+        "ordered_plan": 2
+      },
+      "positive_compact_logical_rollouts": 2,
+      "positive_logical_rollouts": 2,
+      "summary_training_segments": 72,
+      "task_successes": 2,
+      "task_successes_by_task_type": {
+        "ordered_plan": 2
+      },
+      "update": 7
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.08333333333333333,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.053125,
+      "mean_summary_fidelity_multiplier": 0.11192129629629628,
+      "positive_by_task_type": {
+        "ordered_plan": 3
+      },
+      "positive_compact_logical_rollouts": 3,
+      "positive_logical_rollouts": 3,
+      "summary_training_segments": 75,
+      "task_successes": 4,
+      "task_successes_by_task_type": {
+        "ordered_plan": 4
+      },
+      "update": 8
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.125,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.09285714285714285,
+      "mean_summary_fidelity_multiplier": 0.16299603174603175,
+      "positive_by_task_type": {
+        "ordered_plan": 5
+      },
+      "positive_compact_logical_rollouts": 5,
+      "positive_logical_rollouts": 5,
+      "summary_training_segments": 71,
+      "task_successes": 6,
+      "task_successes_by_task_type": {
+        "ordered_plan": 6
+      },
+      "update": 9
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.020833333333333332,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.016666666666666666,
+      "mean_summary_fidelity_multiplier": 0.07152777777777777,
+      "positive_by_task_type": {
+        "ordered_plan": 1
+      },
+      "positive_compact_logical_rollouts": 1,
+      "positive_logical_rollouts": 1,
+      "summary_training_segments": 75,
+      "task_successes": 1,
+      "task_successes_by_task_type": {
+        "ordered_plan": 1
+      },
+      "update": 10
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.08333333333333333,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.06924603174603174,
+      "mean_summary_fidelity_multiplier": 0.14910714285714285,
+      "positive_by_task_type": {
+        "ordered_plan": 4
+      },
+      "positive_compact_logical_rollouts": 4,
+      "positive_logical_rollouts": 4,
+      "summary_training_segments": 70,
+      "task_successes": 4,
+      "task_successes_by_task_type": {
+        "ordered_plan": 4
+      },
+      "update": 11
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.020833333333333332,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.020833333333333332,
+      "mean_summary_fidelity_multiplier": 0.08482142857142856,
+      "positive_by_task_type": {
+        "ordered_plan": 1
+      },
+      "positive_compact_logical_rollouts": 1,
+      "positive_logical_rollouts": 1,
+      "summary_training_segments": 81,
+      "task_successes": 1,
+      "task_successes_by_task_type": {
+        "ordered_plan": 1
+      },
+      "update": 12
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.0625,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.051190476190476196,
+      "mean_summary_fidelity_multiplier": 0.06994047619047619,
+      "positive_by_task_type": {
+        "ordered_plan": 3
+      },
+      "positive_compact_logical_rollouts": 3,
+      "positive_logical_rollouts": 3,
+      "summary_training_segments": 74,
+      "task_successes": 3,
+      "task_successes_by_task_type": {
+        "ordered_plan": 3
+      },
+      "update": 13
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.041666666666666664,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.036458333333333336,
+      "mean_summary_fidelity_multiplier": 0.12295800264550265,
+      "positive_by_task_type": {
+        "ordered_plan": 2
+      },
+      "positive_compact_logical_rollouts": 2,
+      "positive_logical_rollouts": 2,
+      "summary_training_segments": 77,
+      "task_successes": 2,
+      "task_successes_by_task_type": {
+        "ordered_plan": 2
+      },
+      "update": 14
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.0,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.0,
+      "mean_summary_fidelity_multiplier": 0.0625,
+      "positive_by_task_type": {
+        "ordered_plan": 0
+      },
+      "positive_compact_logical_rollouts": 0,
+      "positive_logical_rollouts": 0,
+      "summary_training_segments": 81,
+      "task_successes": 0,
+      "task_successes_by_task_type": {
+        "ordered_plan": 0
+      },
+      "update": 15
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.10416666666666667,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.09027777777777778,
+      "mean_summary_fidelity_multiplier": 0.11388888888888889,
+      "positive_by_task_type": {
+        "ordered_plan": 5
+      },
+      "positive_compact_logical_rollouts": 5,
+      "positive_logical_rollouts": 5,
+      "summary_training_segments": 74,
+      "task_successes": 5,
+      "task_successes_by_task_type": {
+        "ordered_plan": 5
+      },
+      "update": 16
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.0625,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.0625,
+      "mean_summary_fidelity_multiplier": 0.14136904761904762,
+      "positive_by_task_type": {
+        "ordered_plan": 3
+      },
+      "positive_compact_logical_rollouts": 3,
+      "positive_logical_rollouts": 3,
+      "summary_training_segments": 80,
+      "task_successes": 3,
+      "task_successes_by_task_type": {
+        "ordered_plan": 3
+      },
+      "update": 17
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.0,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.0,
+      "mean_summary_fidelity_multiplier": 0.07246347402597403,
+      "positive_by_task_type": {
+        "ordered_plan": 0
+      },
+      "positive_compact_logical_rollouts": 0,
+      "positive_logical_rollouts": 0,
+      "summary_training_segments": 77,
+      "task_successes": 0,
+      "task_successes_by_task_type": {
+        "ordered_plan": 0
+      },
+      "update": 18
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.125,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.12083333333333333,
+      "mean_summary_fidelity_multiplier": 0.2151372354497355,
+      "positive_by_task_type": {
+        "ordered_plan": 6
+      },
+      "positive_compact_logical_rollouts": 6,
+      "positive_logical_rollouts": 6,
+      "summary_training_segments": 78,
+      "task_successes": 6,
+      "task_successes_by_task_type": {
+        "ordered_plan": 6
+      },
+      "update": 19
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.041666666666666664,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.010416666666666666,
+      "mean_summary_fidelity_multiplier": 0.11775793650793649,
+      "positive_by_task_type": {
+        "ordered_plan": 1
+      },
+      "positive_compact_logical_rollouts": 1,
+      "positive_logical_rollouts": 1,
+      "summary_training_segments": 75,
+      "task_successes": 2,
+      "task_successes_by_task_type": {
+        "ordered_plan": 2
+      },
+      "update": 20
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.08333333333333333,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.05654761904761905,
+      "mean_summary_fidelity_multiplier": 0.12078373015873016,
+      "positive_by_task_type": {
+        "ordered_plan": 3
+      },
+      "positive_compact_logical_rollouts": 3,
+      "positive_logical_rollouts": 3,
+      "summary_training_segments": 77,
+      "task_successes": 4,
+      "task_successes_by_task_type": {
+        "ordered_plan": 4
+      },
+      "update": 21
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.16666666666666666,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.14761904761904762,
+      "mean_summary_fidelity_multiplier": 0.2774801587301588,
+      "positive_by_task_type": {
+        "ordered_plan": 8
+      },
+      "positive_compact_logical_rollouts": 8,
+      "positive_logical_rollouts": 8,
+      "summary_training_segments": 72,
+      "task_successes": 8,
+      "task_successes_by_task_type": {
+        "ordered_plan": 8
+      },
+      "update": 22
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.125,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.11666666666666665,
+      "mean_summary_fidelity_multiplier": 0.22184343434343434,
+      "positive_by_task_type": {
+        "ordered_plan": 6
+      },
+      "positive_compact_logical_rollouts": 6,
+      "positive_logical_rollouts": 6,
+      "summary_training_segments": 74,
+      "task_successes": 6,
+      "task_successes_by_task_type": {
+        "ordered_plan": 6
+      },
+      "update": 23
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.16666666666666666,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.12881944444444446,
+      "mean_summary_fidelity_multiplier": 0.2767361111111111,
+      "positive_by_task_type": {
+        "ordered_plan": 8
+      },
+      "positive_compact_logical_rollouts": 8,
+      "positive_logical_rollouts": 8,
+      "summary_training_segments": 74,
+      "task_successes": 8,
+      "task_successes_by_task_type": {
+        "ordered_plan": 8
+      },
+      "update": 24
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.125,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.10243055555555554,
+      "mean_summary_fidelity_multiplier": 0.24090608465608468,
+      "positive_by_task_type": {
+        "ordered_plan": 6
+      },
+      "positive_compact_logical_rollouts": 6,
+      "positive_logical_rollouts": 6,
+      "summary_training_segments": 81,
+      "task_successes": 6,
+      "task_successes_by_task_type": {
+        "ordered_plan": 6
+      },
+      "update": 25
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.22916666666666666,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.17013888888888887,
+      "mean_summary_fidelity_multiplier": 0.3559704184704185,
+      "positive_by_task_type": {
+        "ordered_plan": 10
+      },
+      "positive_compact_logical_rollouts": 10,
+      "positive_logical_rollouts": 10,
+      "summary_training_segments": 78,
+      "task_successes": 11,
+      "task_successes_by_task_type": {
+        "ordered_plan": 11
+      },
+      "update": 26
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.3333333333333333,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.2754960317460317,
+      "mean_summary_fidelity_multiplier": 0.40795304232804236,
+      "positive_by_task_type": {
+        "ordered_plan": 16
+      },
+      "positive_compact_logical_rollouts": 16,
+      "positive_logical_rollouts": 16,
+      "summary_training_segments": 75,
+      "task_successes": 16,
+      "task_successes_by_task_type": {
+        "ordered_plan": 16
+      },
+      "update": 27
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.3541666666666667,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.3043515512265512,
+      "mean_summary_fidelity_multiplier": 0.4404270498020499,
+      "positive_by_task_type": {
+        "ordered_plan": 17
+      },
+      "positive_compact_logical_rollouts": 17,
+      "positive_logical_rollouts": 17,
+      "summary_training_segments": 75,
+      "task_successes": 17,
+      "task_successes_by_task_type": {
+        "ordered_plan": 17
+      },
+      "update": 28
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.2708333333333333,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.2036751443001443,
+      "mean_summary_fidelity_multiplier": 0.428945418007918,
+      "positive_by_task_type": {
+        "ordered_plan": 13
+      },
+      "positive_compact_logical_rollouts": 13,
+      "positive_logical_rollouts": 13,
+      "summary_training_segments": 78,
+      "task_successes": 13,
+      "task_successes_by_task_type": {
+        "ordered_plan": 13
+      },
+      "update": 29
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.25,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.21116522366522364,
+      "mean_summary_fidelity_multiplier": 0.3962235272897037,
+      "positive_by_task_type": {
+        "ordered_plan": 12
+      },
+      "positive_compact_logical_rollouts": 12,
+      "positive_logical_rollouts": 12,
+      "summary_training_segments": 76,
+      "task_successes": 12,
+      "task_successes_by_task_type": {
+        "ordered_plan": 12
+      },
+      "update": 30
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.5,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.3894390331890332,
+      "mean_summary_fidelity_multiplier": 0.5087523009398011,
+      "positive_by_task_type": {
+        "ordered_plan": 24
+      },
+      "positive_compact_logical_rollouts": 24,
+      "positive_logical_rollouts": 24,
+      "summary_training_segments": 73,
+      "task_successes": 24,
+      "task_successes_by_task_type": {
+        "ordered_plan": 24
+      },
+      "update": 31
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.4583333333333333,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.3615575396825397,
+      "mean_summary_fidelity_multiplier": 0.5069915038665039,
+      "positive_by_task_type": {
+        "ordered_plan": 22
+      },
+      "positive_compact_logical_rollouts": 22,
+      "positive_logical_rollouts": 22,
+      "summary_training_segments": 73,
+      "task_successes": 22,
+      "task_successes_by_task_type": {
+        "ordered_plan": 22
+      },
+      "update": 32
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.4791666666666667,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.35863095238095233,
+      "mean_summary_fidelity_multiplier": 0.5535358160358161,
+      "positive_by_task_type": {
+        "ordered_plan": 22
+      },
+      "positive_compact_logical_rollouts": 22,
+      "positive_logical_rollouts": 22,
+      "summary_training_segments": 77,
+      "task_successes": 23,
+      "task_successes_by_task_type": {
+        "ordered_plan": 23
+      },
+      "update": 33
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.4166666666666667,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.356197274947275,
+      "mean_summary_fidelity_multiplier": 0.5540865962740963,
+      "positive_by_task_type": {
+        "ordered_plan": 20
+      },
+      "positive_compact_logical_rollouts": 20,
+      "positive_logical_rollouts": 20,
+      "summary_training_segments": 78,
+      "task_successes": 20,
+      "task_successes_by_task_type": {
+        "ordered_plan": 20
+      },
+      "update": 34
+    },
+    {
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.5416666666666666,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": 0.42791005291005296,
+      "mean_summary_fidelity_multiplier": 0.5959026505901508,
+      "positive_by_task_type": {
+        "ordered_plan": 26
+      },
+      "positive_compact_logical_rollouts": 26,
+      "positive_logical_rollouts": 26,
+      "summary_training_segments": 70,
+      "task_successes": 26,
+      "task_successes_by_task_type": {
+        "ordered_plan": 26
+      },
+      "update": 35
+    }
+  ],
+  "mean_exact_match": 0.1545138888888889,
+  "mean_shaped_reward": 0.12474317092372648,
+  "mean_summary_fidelity_multiplier": 0.22225749893488864,
+  "schema_version": 1,
+  "total_positive_by_task_type": {
+    "ordered_plan": 260
+  },
+  "total_positive_logical_rollouts": 260,
+  "total_task_successes": 267,
+  "total_task_successes_by_task_type": {
+    "ordered_plan": 267
+  },
+  "updates": 36
+}
