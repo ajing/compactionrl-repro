@@ -1,0 +1,113 @@
+{
+  "arms": {
+    "run": {
+      "actor_diagnostic_count": 5,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.02395734190940857,
+          "compactionrl_boundary_value_gap_max": 0.048828125,
+          "compactionrl_boundary_value_gap_mean": 0.016497161239385605,
+          "compactionrl_value_explained_variance": 0.18108141422271729,
+          "compactionrl_value_mask_sums": 28.31,
+          "raw_reward": 0.06,
+          "returns": 0.0685654878616333,
+          "rewards": 0.06,
+          "update": 12,
+          "values": 0.044608160853385925
+        },
+        "last": {
+          "advantages": 0.004348347273965676,
+          "compactionrl_boundary_value_gap_max": 0.095703125,
+          "compactionrl_boundary_value_gap_mean": 0.019476497545838356,
+          "compactionrl_value_explained_variance": 0.29030656814575195,
+          "compactionrl_value_mask_sums": 30.92391304347826,
+          "raw_reward": 0.03260869565217391,
+          "returns": 0.04459532101949056,
+          "rewards": 0.03260869565217391,
+          "update": 19,
+          "values": 0.040246978402137756
+        },
+        "means": {
+          "advantages": 0.01765616045643886,
+          "compactionrl_boundary_value_gap_max": 0.10537109375,
+          "compactionrl_boundary_value_gap_mean": 0.01742202788591385,
+          "compactionrl_value_explained_variance": 0.2250420093536377,
+          "compactionrl_value_mask_sums": 28.78856038647343,
+          "raw_reward": 0.049188405797101445,
+          "returns": 0.05603874524434408,
+          "rewards": 0.049188405797101445,
+          "values": 0.03838258882363637
+        }
+      },
+      "actor_training": {
+        "first": {
+          "entropy_loss": 1.2030818808504062,
+          "grad_norm": 0.9829044863010985,
+          "loss": -0.011707048540778987,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.011707048540778987,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.023147782433879372,
+          "step": 12
+        },
+        "last": {
+          "entropy_loss": 0.8949608345232865,
+          "grad_norm": 0.5617302024639442,
+          "loss": -0.0011425582302475646,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.0011425582302475646,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.02231347028735652,
+          "step": 19
+        },
+        "learning_rates": [
+          1e-06
+        ],
+        "max_grad_norm": 1.5939074419830686,
+        "max_kl_loss": null,
+        "max_rollout_logprob_abs_diff": 0.02478101581870439,
+        "mean_grad_norm": 0.886080962074914,
+        "mean_kl_loss": null,
+        "mean_pg_clipfrac": 0.0,
+        "mean_rollout_logprob_abs_diff": 0.022891597788418133,
+        "objective_parity": null
+      },
+      "actor_update_count": 5,
+      "critic": {
+        "first": {
+          "grad_norm": 7.106733229553852,
+          "lr": 3e-06,
+          "step": 0,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.015333331392576546
+        },
+        "joint_last_10_mean_value_loss": 0.01249988816124466,
+        "joint_max_grad_norm": 15.359476828407367,
+        "joint_mean_grad_norm": 6.553206578870783,
+        "joint_mean_value_loss": 0.01049865768105915,
+        "last": {
+          "grad_norm": 2.4340724810964858,
+          "lr": 3e-06,
+          "step": 19,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.010506889061684767
+        },
+        "learning_rates": [
+          3e-06
+        ],
+        "max_grad_norm": 15.359476828407367,
+        "mean_grad_norm": 6.588000615474128,
+        "phase_split": "train_step",
+        "warmup_last_10_mean_value_loss": 0.016541911111607556,
+        "warmup_max_grad_norm": 12.741275569950368,
+        "warmup_mean_grad_norm": 6.611196639876359,
+        "warmup_mean_value_loss": 0.017362215030545556
+      },
+      "critic_update_count": 40,
+      "train_log": "/results/runs/20260719T120331Z_dea423c58471_full_planphase4gated_s73/train.log"
+    }
+  },
+  "schema_version": 1
+}

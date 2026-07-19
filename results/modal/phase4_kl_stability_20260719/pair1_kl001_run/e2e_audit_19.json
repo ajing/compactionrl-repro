@@ -1,0 +1,189 @@
+{
+  "artifact_inventory": {
+    "checkpoint_trackers": [
+      {
+        "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/critic/latest_checkpointed_iteration.txt",
+        "sha256": "9400f1b21cb527d7fa3d3eabba93557a18ebe7a2ca4e471cfe5e4c5b4ca7f767",
+        "size_bytes": 2
+      },
+      {
+        "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/latest_checkpointed_iteration.txt",
+        "sha256": "9400f1b21cb527d7fa3d3eabba93557a18ebe7a2ca4e471cfe5e4c5b4ca7f767",
+        "size_bytes": 2
+      }
+    ],
+    "checkpoint_tree": {
+      "file_count": 62,
+      "total_bytes": 13866676886
+    },
+    "grad_norms": [
+      {
+        "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/grad_norm_critic_19_0.pt",
+        "sha256": "abeb92c33dd0d6c06795246398b85e0133fd2d005538be110b3b7b41c812eea0",
+        "size_bytes": 1345
+      }
+    ],
+    "rollout_dump": {
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/rollout_19.pt",
+      "sha256": "e89525d557de49823eae2107ef3ba824ce83bb82b9691dcfb435557ae1ba2b51",
+      "size_bytes": 1058815
+    },
+    "run_manifest": {
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/run_manifest.json",
+      "sha256": "0f11ded8eab9086f8b344dba6fcff69d007d74b7682877d813287c387b3c03a6",
+      "size_bytes": 2747
+    },
+    "train_log": {
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/train.log",
+      "sha256": "680f5287c3a2f442b8696231ebc6c54279c4814756fb60702d33ec5b666ca2e0",
+      "size_bytes": 934216
+    },
+    "training_curve": {
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/training_curve.json",
+      "sha256": "ab8a58c8b820c1c129d70a8631a2c5021e2b0ecb60d552978d60c369bbae6327",
+      "size_bytes": 8236
+    },
+    "value_diagnostics": {
+      "path": "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/value_diagnostics.json",
+      "sha256": "8e58cc9f7517e3141c8bba54c9bd1c53e9b1a7b61c14fdb158039c93031e0566",
+      "size_bytes": 4110
+    }
+  },
+  "audit_kind": "reward_gated_actor_skip",
+  "checks": [
+    {
+      "detail": {
+        "group_errors": {},
+        "logical_rewards": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "name": "rollout_batch_has_no_positive_task_reward",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_logical_rollouts": 24,
+        "logical_rollouts": 24,
+        "summary_segments": 34
+      },
+      "name": "live_compaction_and_summary_segments_observed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_logical_rollouts": 24,
+        "exact_match_rate": 0.0,
+        "logical_by_task_type": {
+          "ordered_plan": 24
+        },
+        "logical_rollouts": 24,
+        "positive_by_task_type": {
+          "ordered_plan": 0
+        },
+        "positive_compact_logical_rollouts": 0,
+        "positive_logical_rollouts": 0,
+        "summary_training_segments": 34,
+        "update": 19
+      },
+      "name": "curve_records_zero_positive_gate_batch",
+      "passed": true
+    },
+    {
+      "detail": {
+        "critic_only_steps": 12,
+        "expected": 4,
+        "observed": 4
+      },
+      "name": "actor_optimizer_update_count_matches_reward_bearing_actor_batches",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected": 40,
+        "observed": 40
+      },
+      "name": "configured_critic_updates_completed",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "actor_gradient_artifact_absent",
+      "passed": true
+    },
+    {
+      "detail": [
+        3.340054046970218
+      ],
+      "name": "critic_gradient_is_finite_and_nonzero",
+      "passed": true
+    },
+    {
+      "detail": {
+        "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/critic/latest_checkpointed_iteration.txt": "19",
+        "/results/runs/20260719T120333Z_dea423c58471_full_planphase4gated_s73/checkpoints/latest_checkpointed_iteration.txt": "19"
+      },
+      "name": "actor_and_critic_checkpoint_trackers_aligned_after_skip",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actor_requires_positive_reward": true,
+        "training_profile": "ordered_plan_phase4_reward_gated"
+      },
+      "name": "reward_gate_enabled_in_run_manifest",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected": 40,
+        "observed": 40
+      },
+      "name": "train_log_contains_all_critic_updates",
+      "passed": true
+    },
+    {
+      "detail": 2,
+      "name": "actor_and_critic_deterministic_training_mode_observed",
+      "passed": true
+    }
+  ],
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_grad_norms": [],
+    "critic_grad_norms": [
+      3.340054046970218
+    ],
+    "critic_update_count": 40,
+    "gae_parity_status": "not_available_actor_train_dump_absent",
+    "logical_rollouts": 24,
+    "positive_logical_rollouts": 0,
+    "rollout_id": 19,
+    "summary_segments": 34
+  }
+}
