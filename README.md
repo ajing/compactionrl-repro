@@ -215,8 +215,14 @@ is the first positive long-horizon result: the critic sees three positive tasks
 before the actor is enabled, the final actor scores `16/20` versus the frozen
 baseline's `8/20`, and paired outcomes are nine improvements to one regression
 (`p=0.0215`). Summary milestone recall rises from 56.10% to 93.90% with zero
-invented plan tokens. This remains a tuned single-seed dev result; the next
-gate is an independent-seed replication followed by a fresh locked test split.
+invented plan tokens. The subsequent
+[independent-seed replication and locked test](reports/modal_phase2_replication_locked_test_20260719.md)
+passes the two remaining gates. Seed 29 scores `15/20` on dev, while the fresh
+test20 comparison is `6/20` for the SFT baseline, `16/20` for RL seed 23, and
+`13/20` for RL seed 29. Paired test outcomes are `+10/-0` (`p=0.00195`) and
+`+8/-1` (`p=0.0391`). Test summary milestone recall rises from 32.14% to
+95.24% and 89.29%. This is replicated small-model, synthetic long-horizon
+evidence through pinned slime; it is not a GLM-scale benchmark claim.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision

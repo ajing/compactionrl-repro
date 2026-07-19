@@ -477,6 +477,28 @@ the result is a positive single-seed demonstration rather than a confirmatory
 capability estimate; independent-seed replication and a fresh locked test set
 remain required.
 
+Both remaining gates now pass. An otherwise identical run with training seed
+29 and rollout seed 43 observes five positive tasks during critic-only warm-up
+and six during joint training. It completes 8 actor and 40 critic updates,
+passes the full runtime audit with independent GAE/return error `5.63e-7`, and
+scores 15/20 on the same dev20 profile (`+8/-1` versus baseline,
+`p=0.0391`). Critic behavior remains bounded: value clip fraction is zero,
+actor gradient peaks at `2.98`, critic gradient at `36.99`, and mean boundary
+value gap is `0.00495`.
+
+The pre-existing ordered-plan test split was then evaluated once without
+further tuning. Its file SHA256 is
+`c6b3c09bb4827e06e346c6deaece71575e947332518604a7843abbb55233c32b`.
+The SFT checkpoint scores 6/20, RL seed 23 scores 16/20, and RL seed 29 scores
+13/20 under identical deterministic `1024 x 4` compaction. Paired outcomes are
+`+10/-0` (`p=0.001953`) and `+8/-1` (`p=0.039063`). Mean compactions are 1.60
+for all arms and all invalid, early-submit, and truncation rates are zero.
+Readable summary traces show milestone recall of 32.14% for baseline, 95.24%
+for seed 23, and 89.29% for seed 29. Correct RL tasks have perfect summary
+milestone preservation with no invented or repeated plan tokens. This closes
+the repository's replicated small-model long-horizon gate, while leaving model
+scale and real-agent benchmark transfer open.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
@@ -484,3 +506,5 @@ The current controlled evidence is in
 [`reports/modal_deterministic_seed17_kl_replication_20260719.md`](../reports/modal_deterministic_seed17_kl_replication_20260719.md)
 and
 [`reports/modal_full_context_learnability_20260719.md`](../reports/modal_full_context_learnability_20260719.md).
+The completed ordered-plan replication is documented in
+[`reports/modal_phase2_replication_locked_test_20260719.md`](../reports/modal_phase2_replication_locked_test_20260719.md).

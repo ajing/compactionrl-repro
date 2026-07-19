@@ -1,5 +1,9 @@
 # Modal phase-2 reward-effective critic warm-up
 
+> Follow-up: the independent-seed and fresh locked-test gates requested by this
+> report subsequently passed. See
+> [`modal_phase2_replication_locked_test_20260719.md`](modal_phase2_replication_locked_test_20260719.md).
+
 ## Outcome
 
 The controlled 20-rollout CompactRL recipe is the first run in this repository
@@ -19,8 +23,9 @@ This is strong single-seed reproduction evidence, not yet a general capability
 claim. The same dev20 set informed the recipe change, so its paired p-value is
 descriptive rather than a confirmatory test. The recipe also changes two
 factors together: it gives the critic 12 frozen-actor batches and halves actor
-LR. Replication across rollout/training seeds and a fresh locked test split is
-the next scale gate.
+LR. At the time of this run, replication across rollout/training seeds and a
+fresh locked test split was the next scale gate; the follow-up linked above now
+records that result.
 
 ## Training run
 
