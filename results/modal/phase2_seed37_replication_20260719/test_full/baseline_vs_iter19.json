@@ -1,0 +1,86 @@
+{
+  "base_checkpoint_run_id": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23_iter0000009",
+  "by_task_type": {
+    "early_fact": {
+      "improved": 4,
+      "regressed": 1,
+      "unchanged_correct": 8,
+      "unchanged_incorrect": 7
+    },
+    "latest_update": {
+      "improved": 0,
+      "regressed": 3,
+      "unchanged_correct": 16,
+      "unchanged_incorrect": 1
+    },
+    "ordered_plan": {
+      "improved": 0,
+      "regressed": 4,
+      "unchanged_correct": 2,
+      "unchanged_incorrect": 14
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T084316Z_d0db675db060_full_planphase2_s37_iter0000019",
+  "improved_task_ids": [
+    "sim-test-00000-early_fact",
+    "sim-test-00006-early_fact",
+    "sim-test-00027-early_fact",
+    "sim-test-00036-early_fact"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.5666666666666667,
+      "candidate": 0.5,
+      "delta": -0.06666666666666665
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.5666666666666667,
+      "candidate": 0.5,
+      "delta": -0.06666666666666665
+    },
+    "invalid_command_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "mean_compactions": {
+      "base": 1.5166666666666666,
+      "candidate": 1.5166666666666666,
+      "delta": 0.0
+    },
+    "mean_summary_tokens": {
+      "base": 64.15,
+      "candidate": 63.31666666666667,
+      "delta": -0.8333333333333357
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    }
+  },
+  "paired_exact_match": {
+    "improved": 4,
+    "mcnemar_exact_two_sided_p": 0.3876953125,
+    "regressed": 8,
+    "unchanged_correct": 26,
+    "unchanged_incorrect": 22
+  },
+  "regressed_task_ids": [
+    "sim-test-00014-ordered_plan",
+    "sim-test-00038-ordered_plan",
+    "sim-test-00040-latest_update",
+    "sim-test-00043-latest_update",
+    "sim-test-00044-ordered_plan",
+    "sim-test-00050-ordered_plan",
+    "sim-test-00051-early_fact",
+    "sim-test-00052-latest_update"
+  ],
+  "schema_version": 1,
+  "tasks": 60
+}
