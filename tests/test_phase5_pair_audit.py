@@ -222,6 +222,20 @@ class Phase5PairAuditTests(unittest.TestCase):
             report["failed_checks"],
         )
 
+    def test_required_packing_cap_rejects_matched_wrong_value(self) -> None:
+        items = list(fixtures())
+        items[0] = copy.deepcopy(items[0])
+        items[0]["shared_training"]["max_tokens_per_gpu"] = 2048
+        for index in (3, 10):
+            items[index] = copy.deepcopy(items[index])
+            items[index]["max_tokens_per_gpu"] = 4096
+        report = audit_pair(*items)
+        self.assertFalse(report["passed"])
+        self.assertIn(
+            "pair:both:packing_matches_preregistration",
+            report["failed_checks"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

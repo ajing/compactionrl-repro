@@ -93,6 +93,7 @@ def audit_pair(
         "seed",
         "rollout_seed",
         "rollout_batch_size",
+        "max_tokens_per_gpu",
         "actor_lr",
         "critic_lr",
         "kl_loss_coef",
@@ -132,6 +133,29 @@ def audit_pair(
             ),
             observed_data_sha256,
             {"exact": expected_data_sha256},
+        )
+    if "max_tokens_per_gpu" in protocol["shared_training"]:
+        expected_max_tokens = int(
+            protocol["shared_training"]["max_tokens_per_gpu"]
+        )
+        observed_max_tokens = {
+            "batch_gate": batch_manifest.get("max_tokens_per_gpu"),
+            "positive_advantages": positive_manifest.get(
+                "max_tokens_per_gpu"
+            ),
+        }
+        check(
+            "pair",
+            "both",
+            "packing_matches_preregistration",
+            all(
+                int(value) == expected_max_tokens
+                for value in observed_max_tokens.values()
+                if value is not None
+            )
+            and all(value is not None for value in observed_max_tokens.values()),
+            observed_max_tokens,
+            {"exact": expected_max_tokens},
         )
 
     matching_seed_pairs = [
