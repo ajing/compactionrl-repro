@@ -13,6 +13,7 @@ prompt-side context in later siblings and therefore never receive loss twice.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import zlib
 from typing import Any, Callable, Iterable, Sequence
@@ -21,6 +22,7 @@ from compactionrl.simulation import SyntheticMemoryEnv
 
 
 SEGMENT_INDEX_STRIDE = 1000
+SGLANG_SAMPLING_SEED_MODULUS = 2**31 - 1
 
 
 def extract_command(text: str) -> str:
@@ -70,6 +72,66 @@ def chronological_sample_index(rollout_id: int, segment_order: int) -> int:
     if segment_order < 0 or segment_order >= SEGMENT_INDEX_STRIDE:
         raise ValueError("segment order is outside the reserved index stride")
     return rollout_id * SEGMENT_INDEX_STRIDE + segment_order
+
+
+def deterministic_sampling_seed(
+    *,
+    base_seed: int,
+    rollout_id: int,
+    task_id: str,
+    generation_kind: str,
+    generation_index: int,
+) -> int:
+    """Derive a stable SGLang seed for one logical generation request.
+
+    slime supplies ``sampling_seed`` only when deterministic inference is
+    enabled. CompactRL performs several sequential generation requests inside
+    one logical sample, so reusing that seed would restart the same random
+    stream at every action and summary. This derivation keeps corresponding
+    requests aligned across experiment arms while assigning distinct streams
+    to different tasks and trajectory positions.
+    """
+    if base_seed < 0 or rollout_id < 0 or generation_index < 0:
+        raise ValueError("sampling seed inputs must be non-negative")
+    if not generation_kind:
+        raise ValueError("generation_kind cannot be empty")
+    identity = json.dumps(
+        [base_seed, rollout_id, task_id, generation_kind, generation_index],
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    digest = hashlib.sha256(identity).digest()
+    return int.from_bytes(digest[:8], "big") % SGLANG_SAMPLING_SEED_MODULUS
+
+
+def sampling_params_for_generation(
+    sampling_params: dict[str, Any],
+    *,
+    rollout_id: int,
+    task_id: str,
+    generation_kind: str,
+    generation_index: int,
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """Return request-local params and an auditable deterministic-seed record."""
+    params = dict(sampling_params)
+    raw_base_seed = params.get("sampling_seed")
+    if raw_base_seed is None:
+        return params, None
+    base_seed = int(raw_base_seed)
+    seed = deterministic_sampling_seed(
+        base_seed=base_seed,
+        rollout_id=rollout_id,
+        task_id=task_id,
+        generation_kind=generation_kind,
+        generation_index=generation_index,
+    )
+    params["sampling_seed"] = seed
+    return params, {
+        "base_seed": base_seed,
+        "generation_kind": generation_kind,
+        "generation_index": generation_index,
+        "seed": seed,
+    }
 
 
 def reconstruct_prompt_ids(
@@ -318,6 +380,11 @@ async def generate(args, sample, sampling_params, evaluation=False):
         raise ValueError("action cap must be smaller than trigger threshold to avoid overflow")
 
     rollout_id = logical_rollout_id(sample)
+    task_id = str((sample.metadata or {}).get("task_id", "missing-task-id"))
+    deterministic_sampling = sampling_params.get("sampling_seed") is not None
+    sampling_seed_base = (
+        int(sampling_params["sampling_seed"]) if deterministic_sampling else None
+    )
     original_prompt_ids = _encode_prompt(tokenizer, sample.prompt)
     environment = _environment_from_sample(sample)
     environment.reset()
@@ -344,14 +411,25 @@ async def generate(args, sample, sampling_params, evaluation=False):
             current.status = type(sample).Status.TRUNCATED
             termination_reason = "context_exhausted"
             break
+        action_sampling_params, action_seed_record = sampling_params_for_generation(
+            sampling_params,
+            rollout_id=rollout_id,
+            task_id=task_id,
+            generation_kind="action",
+            generation_index=turn_index,
+        )
         text, action_tokens, action_log_probs, meta = await _sample_tokens(
             post=post,
             url=url,
             input_ids=current.tokens,
-            sampling_params=sampling_params,
+            sampling_params=action_sampling_params,
             max_new_tokens=min(action_cap, available),
             stop=None if environment.end_observed else ("\n",),
         )
+        if action_seed_record is not None:
+            current.metadata.setdefault("compactionrl_sampling_seeds", []).append(
+                action_seed_record
+            )
         text, action_tokens, action_log_probs = strip_trailing_chat_end(
             tokenizer,
             text,
@@ -427,13 +505,24 @@ async def generate(args, sample, sampling_params, evaluation=False):
             segment_order=segment_order,
             segment_kind="summary",
         )
+        summary_sampling_params, summary_seed_record = sampling_params_for_generation(
+            sampling_params,
+            rollout_id=rollout_id,
+            task_id=task_id,
+            generation_kind="summary",
+            generation_index=compactions_used,
+        )
         summary_text, summary_tokens, summary_log_probs, summary_meta = await _sample_tokens(
             post=post,
             url=url,
             input_ids=summary_prompt_ids,
-            sampling_params=sampling_params,
+            sampling_params=summary_sampling_params,
             max_new_tokens=min(summary_cap, summary_available),
         )
+        if summary_seed_record is not None:
+            summary_segment.metadata.setdefault("compactionrl_sampling_seeds", []).append(
+                summary_seed_record
+            )
         summary_text, summary_tokens, summary_log_probs = strip_trailing_chat_end(
             tokenizer,
             summary_text,
@@ -504,6 +593,8 @@ async def generate(args, sample, sampling_params, evaluation=False):
         segment.metadata["compactionrl_early_submit"] = termination_reason == "early_submit"
         segment.metadata["compactionrl_end_observed"] = bool(environment.end_observed)
         segment.metadata["compactionrl_records_observed"] = int(environment.cursor)
+        segment.metadata["compactionrl_deterministic_sampling"] = deterministic_sampling
+        segment.metadata["compactionrl_sampling_seed_base"] = sampling_seed_base
 
     completed = [
         segment

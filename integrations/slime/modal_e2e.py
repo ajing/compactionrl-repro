@@ -232,6 +232,8 @@ def evaluate_checkpoint(
     arm: str = "base",
     split: str = "dev",
     num_tasks: int = 60,
+    deterministic_rollout: bool = False,
+    rollout_seed: int = 42,
 ) -> dict:
     """Run deterministic held-out evaluation from a Megatron actor checkpoint."""
     import hashlib
@@ -248,6 +250,8 @@ def evaluate_checkpoint(
         raise ValueError("split must be dev or test")
     if not 1 <= num_tasks <= 60:
         raise ValueError("num_tasks must be in [1, 60]")
+    if rollout_seed < 0:
+        raise ValueError("rollout_seed must be non-negative")
     if checkpoint_run_dir:
         checkpoint_run_dir = os.path.normpath(checkpoint_run_dir)
         if not checkpoint_run_dir.startswith("/results/runs/"):
@@ -296,6 +300,8 @@ def evaluate_checkpoint(
             "TOTAL_GPUS": "2",
             "ROLLOUT_GPUS": "1",
             "SEED": "17",
+            "ROLLOUT_SEED": str(rollout_seed),
+            "DETERMINISTIC_ROLLOUT": "1" if deterministic_rollout else "0",
             "PYTHON_BIN": NATIVE_PYTHON,
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
@@ -311,6 +317,8 @@ def evaluate_checkpoint(
         "temperature": 0.0,
         "top_p": 1.0,
         "seed": 17,
+        "rollout_seed": rollout_seed,
+        "deterministic_rollout": deterministic_rollout,
         "checkpoint_run_id": checkpoint_run_id,
         "load_checkpoint": load_checkpoint,
         "source_commit": source_commit,
@@ -382,6 +390,8 @@ def evaluate_checkpoint(
         "arm": arm,
         "split": split,
         "num_tasks": num_tasks,
+        "rollout_seed": rollout_seed,
+        "deterministic_rollout": deterministic_rollout,
         "checkpoint_run_id": checkpoint_run_id,
         "elapsed_seconds": time.monotonic() - started_clock,
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -411,6 +421,8 @@ def run_one_batch(
     critic_lr: float = 3.0e-6,
     kl_loss_coef: float = 0.0,
     kl_loss_type: str = "k3",
+    deterministic_rollout: bool = False,
+    rollout_seed: int = 42,
 ) -> dict:
     import math
     import json
@@ -435,6 +447,8 @@ def run_one_batch(
         raise ValueError("kl_loss_coef must be finite and non-negative")
     if kl_loss_type not in {"k1", "k2", "k3", "low_var_kl"}:
         raise ValueError("kl_loss_type must be k1, k2, k3, or low_var_kl")
+    if rollout_seed < 0:
+        raise ValueError("rollout_seed must be non-negative")
     if resume_run_dir:
         resume_run_dir = os.path.normpath(resume_run_dir)
         if not resume_run_dir.startswith("/results/runs/"):
@@ -480,6 +494,8 @@ def run_one_batch(
             "CRITIC_LR": str(critic_lr),
             "KL_LOSS_COEF": str(kl_loss_coef),
             "KL_LOSS_TYPE": kl_loss_type,
+            "ROLLOUT_SEED": str(rollout_seed),
+            "DETERMINISTIC_ROLLOUT": "1" if deterministic_rollout else "0",
             "SAVE_DEBUG_ROLLOUTS": "1",
             "SAVE_INTERVAL": str(num_rollout),
             "TOTAL_GPUS": "4",
@@ -532,6 +548,8 @@ def run_one_batch(
         "critic_lr": critic_lr,
         "kl_loss_coef": kl_loss_coef,
         "kl_loss_type": kl_loss_type,
+        "rollout_seed": rollout_seed,
+        "deterministic_rollout": deterministic_rollout,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
@@ -547,6 +565,8 @@ def run_one_batch(
                 "CRITIC_LR",
                 "KL_LOSS_COEF",
                 "KL_LOSS_TYPE",
+                "ROLLOUT_SEED",
+                "DETERMINISTIC_ROLLOUT",
                 "SAVE_DEBUG_ROLLOUTS",
                 "SAVE_INTERVAL",
                 "TOTAL_GPUS",
@@ -579,6 +599,8 @@ def run_one_batch(
                 "critic_lr": critic_lr,
                 "kl_loss_coef": kl_loss_coef,
                 "kl_loss_type": kl_loss_type,
+                "rollout_seed": rollout_seed,
+                "deterministic_rollout": deterministic_rollout,
                 "started_at": started_at.isoformat(),
             },
             handle,
@@ -623,6 +645,8 @@ def run_one_batch(
         "critic_lr": critic_lr,
         "kl_loss_coef": kl_loss_coef,
         "kl_loss_type": kl_loss_type,
+        "rollout_seed": rollout_seed,
+        "deterministic_rollout": deterministic_rollout,
         "slime_commit": SLIME_COMMIT,
         "megatron_commit": MEGATRON_COMMIT,
         "base_image": SLIME_IMAGE,
@@ -694,6 +718,8 @@ def audit_one_batch(run_dir: str = "", rollout_id: int = 0, arm: str = "full") -
                 "tokenwise_lambda",
             ]
         )
+    if manifest.get("deterministic_rollout"):
+        command.append("--expected-deterministic-sampling")
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
@@ -837,8 +863,12 @@ def summarize_value(run_dir: str = "", critic_only_steps: int = 50) -> dict:
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
-def compare_rollout_streams(base_run_dir: str, candidate_run_dir: str) -> dict:
-    """Verify that a checkpoint-resume ablation used the same sampled tasks."""
+def compare_rollout_streams(
+    base_run_dir: str,
+    candidate_run_dir: str,
+    require_trajectory_match: bool = False,
+) -> dict:
+    """Compare sampled tasks and, optionally, exact saved trajectories."""
     import json
     import os
     import subprocess
@@ -851,8 +881,7 @@ def compare_rollout_streams(base_run_dir: str, candidate_run_dir: str) -> dict:
         **os.environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
     }
-    completed = subprocess.run(
-        [
+    command = [
             NATIVE_PYTHON,
             "/workspace/compactionrl-repro/scripts/compare_rollout_streams.py",
             "--base-rollout-glob",
@@ -861,7 +890,11 @@ def compare_rollout_streams(base_run_dir: str, candidate_run_dir: str) -> dict:
             f"{run_dirs[1]}/checkpoints/rollout_*.pt",
             "--output",
             output_path,
-        ],
+        ]
+    if require_trajectory_match:
+        command.append("--require-trajectory-match")
+    completed = subprocess.run(
+        command,
         text=True,
         env=environment,
     )
@@ -871,7 +904,12 @@ def compare_rollout_streams(base_run_dir: str, candidate_run_dir: str) -> dict:
     with open(output_path, "r", encoding="utf-8") as handle:
         payload = json.load(handle)
     if completed.returncode != 0 or not payload.get("all_task_streams_match"):
-        raise RuntimeError(f"rollout task streams differ; inspect {output_path}")
+        mismatch = (
+            "rollout trajectories differ"
+            if require_trajectory_match and payload.get("all_task_streams_match")
+            else "rollout task streams differ"
+        )
+        raise RuntimeError(f"{mismatch}; inspect {output_path}")
     return payload
 
 
@@ -891,6 +929,8 @@ def main(
     critic_lr: float = 3.0e-6,
     kl_loss_coef: float = 0.0,
     kl_loss_type: str = "k3",
+    deterministic_rollout: bool = False,
+    rollout_seed: int = 42,
     checkpoint_run_dir: str = "",
     split: str = "dev",
     num_tasks: int = 60,
@@ -918,6 +958,15 @@ def main(
     if mode == "compare-streams":
         print(compare_rollout_streams.remote(base_run_dir, run_dir))
         return
+    if mode == "compare-trajectories":
+        print(
+            compare_rollout_streams.remote(
+                base_run_dir,
+                run_dir,
+                require_trajectory_match=True,
+            )
+        )
+        return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
             f"GPU mode requires --confirm {GPU_CONFIRMATION}; requested mode={mode!r}"
@@ -936,6 +985,8 @@ def main(
             seed=seed,
             num_rollout=1,
             critic_only_steps=0,
+            deterministic_rollout=deterministic_rollout,
+            rollout_seed=rollout_seed,
         )
         print(run_result)
         print(audit_one_batch.remote(run_result["run_dir"], rollout_id=0, arm=arm))
@@ -955,6 +1006,8 @@ def main(
             critic_lr=critic_lr,
             kl_loss_coef=kl_loss_coef,
             kl_loss_type=kl_loss_type,
+            deterministic_rollout=deterministic_rollout,
+            rollout_seed=rollout_seed,
         )
         print(run_result)
         print(summarize_curve.remote(run_result["run_dir"], arm=arm))
@@ -982,6 +1035,8 @@ def main(
                 arm=arm,
                 split=split,
                 num_tasks=num_tasks,
+                deterministic_rollout=deterministic_rollout,
+                rollout_seed=rollout_seed,
             )
         )
     else:

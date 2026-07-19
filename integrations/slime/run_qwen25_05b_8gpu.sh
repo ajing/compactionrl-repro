@@ -21,6 +21,8 @@ COMPACTIONRL_CONFIG_PATH="${COMPACTIONRL_CONFIG_PATH:-${REPRO_ROOT}/integrations
 LOAD_DIR="${LOAD_DIR:-}"
 CRITIC_LOAD_DIR="${CRITIC_LOAD_DIR:-}"
 SEED="${SEED:-1234}"
+ROLLOUT_SEED="${ROLLOUT_SEED:-42}"
+DETERMINISTIC_ROLLOUT="${DETERMINISTIC_ROLLOUT:-0}"
 PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/train.jsonl}"
 ROLLOUT_MAX_CONTEXT_LEN="${ROLLOUT_MAX_CONTEXT_LEN:-1024}"
 MAX_TOKENS_PER_GPU="${MAX_TOKENS_PER_GPU:-4096}"
@@ -41,6 +43,14 @@ if (( 2 * ACTOR_GPUS + ROLLOUT_GPUS != TOTAL_GPUS )); then
 fi
 if (( TENSOR_PARALLEL_SIZE != ACTOR_GPUS )); then
   echo "This integration requires actor/critic DP=1, so TP must equal actor GPUs" >&2
+  exit 2
+fi
+if [[ "${DETERMINISTIC_ROLLOUT}" != "0" && "${DETERMINISTIC_ROLLOUT}" != "1" ]]; then
+  echo "DETERMINISTIC_ROLLOUT must be 0 or 1" >&2
+  exit 2
+fi
+if (( ROLLOUT_SEED < 0 )); then
+  echo "ROLLOUT_SEED must be non-negative" >&2
   exit 2
 fi
 case "${KL_LOSS_TYPE}" in
@@ -128,6 +138,7 @@ ROLLOUT_ARGS=(
   --rollout-top-p 1.0
   --global-batch-size "${GLOBAL_BATCH_SIZE}"
   --seed "${SEED}"
+  --rollout-seed "${ROLLOUT_SEED}"
 )
 if [[ "${SAVE_DEBUG_ROLLOUTS}" == "1" ]]; then
   ROLLOUT_ARGS+=(--save-debug-rollout-data "${SAVE_DIR}/rollout_{rollout_id}.pt")
@@ -204,6 +215,9 @@ SGLANG_ARGS=(
   --rollout-num-gpus-per-engine 1
   --sglang-mem-fraction-static 0.65
 )
+if [[ "${DETERMINISTIC_ROLLOUT}" == "1" ]]; then
+  SGLANG_ARGS+=(--sglang-enable-deterministic-inference)
+fi
 
 MISC_ARGS=(
   --megatron-config-path "${ROLE_CONFIG_PATH}"

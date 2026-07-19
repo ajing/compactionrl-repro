@@ -34,6 +34,9 @@ several infrastructure details are not public.
   learning curves, a frozen-summary control, and a readable successful trace.
 - A deterministic 360-task synthetic memory environment with exact rewards,
   balanced train/dev/test splits, and pinned regeneration hashes.
+- Optional common-random-number SGLang sampling with stable per-task and
+  per-action/summary seeds, auditable seed metadata, and exact saved-trajectory
+  comparison gates for paired training arms.
 - Versioned reported-paper, eight-GPU debug, and causal-ablation settings.
 - An out-of-tree integration for pinned public `slime`: native compact
   `list[Sample]` rollout generation, exact token provenance, verifier rewards,

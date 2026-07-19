@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import glob
+import hashlib
 import json
 from pathlib import Path
 
@@ -18,9 +19,7 @@ def _update(path: str | Path) -> int:
 
 def logical_task_rows(path: str | Path) -> list[dict[str, object]]:
     artifact = load_artifact(path)
-    grouped: dict[int, dict[str, list[object] | set[str]]] = defaultdict(
-        lambda: {"task_ids": set(), "rewards": []}
-    )
+    grouped: dict[int, list[dict[str, object]]] = defaultdict(list)
     for sample in artifact.get("samples", []):
         if sample.get("status") not in {"completed", "truncated"}:
             continue
@@ -28,21 +27,58 @@ def logical_task_rows(path: str | Path) -> list[dict[str, object]]:
         task_id = metadata.get("task_id")
         if task_id is None:
             raise ValueError(f"sample in {path} is missing metadata.task_id")
-        group = grouped[int(sample["rollout_id"])]
-        group["task_ids"].add(str(task_id))
-        group["rewards"].append(float(sample.get("reward") or 0.0))
+        grouped[int(sample["rollout_id"])].append(sample)
     rows = []
-    for rollout_id, group in sorted(grouped.items()):
-        task_ids = group["task_ids"]
+    for rollout_id, samples in sorted(grouped.items()):
+        samples = sorted(samples, key=lambda sample: int(sample.get("index") or 0))
+        task_ids = {
+            str((sample.get("metadata") or {}).get("task_id")) for sample in samples
+        }
         if len(task_ids) != 1:
             raise ValueError(
                 f"logical rollout {rollout_id} in {path} has task IDs {sorted(task_ids)}"
             )
+        trajectory = [
+            {
+                "index": int(sample.get("index") or 0),
+                "status": sample.get("status"),
+                "tokens": sample.get("tokens") or [],
+                "response": sample.get("response") or "",
+                "response_length": int(sample.get("response_length") or 0),
+                "loss_mask": sample.get("loss_mask") or [],
+                "reward": float(sample.get("reward") or 0.0),
+                "segment_kind": (sample.get("metadata") or {}).get(
+                    "compactionrl_segment_kind"
+                ),
+                "segment_order": (sample.get("metadata") or {}).get(
+                    "compactionrl_segment_order"
+                ),
+                "termination_reason": (sample.get("metadata") or {}).get(
+                    "compactionrl_termination_reason"
+                ),
+                "sampling_seeds": (sample.get("metadata") or {}).get(
+                    "compactionrl_sampling_seeds"
+                ),
+            }
+            for sample in samples
+        ]
+        digest = hashlib.sha256(
+            json.dumps(
+                trajectory,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ).encode("utf-8")
+        ).hexdigest()
         rows.append(
             {
                 "rollout_id": rollout_id,
                 "task_id": next(iter(task_ids)),
-                "reward": max(group["rewards"], default=0.0),
+                "reward": max(
+                    (float(sample.get("reward") or 0.0) for sample in samples),
+                    default=0.0,
+                ),
+                "trajectory_sha256": digest,
             }
         )
     return rows
@@ -66,11 +102,16 @@ def compare_streams(base_paths: list[str], candidate_paths: list[str]) -> dict:
         candidate_task_ids = [str(row["task_id"]) for row in candidate[update]]
         base_rewards = [float(row["reward"]) for row in base[update]]
         candidate_rewards = [float(row["reward"]) for row in candidate[update]]
+        base_trajectories = [str(row["trajectory_sha256"]) for row in base[update]]
+        candidate_trajectories = [
+            str(row["trajectory_sha256"]) for row in candidate[update]
+        ]
         updates.append(
             {
                 "update": update,
                 "task_ids_match": base_task_ids == candidate_task_ids,
                 "outcomes_match": base_rewards == candidate_rewards,
+                "trajectories_match": base_trajectories == candidate_trajectories,
                 "base_task_ids": base_task_ids,
                 "candidate_task_ids": candidate_task_ids,
                 "base_positive_task_ids": [
@@ -83,6 +124,8 @@ def compare_streams(base_paths: list[str], candidate_paths: list[str]) -> dict:
                     for task_id, reward in zip(candidate_task_ids, candidate_rewards)
                     if reward > 0
                 ],
+                "base_trajectory_sha256": base_trajectories,
+                "candidate_trajectory_sha256": candidate_trajectories,
             }
         )
     return {
@@ -91,6 +134,10 @@ def compare_streams(base_paths: list[str], candidate_paths: list[str]) -> dict:
         "logical_tasks": sum(len(row["base_task_ids"]) for row in updates),
         "all_task_streams_match": all(row["task_ids_match"] for row in updates),
         "matching_outcome_updates": sum(row["outcomes_match"] for row in updates),
+        "matching_trajectory_updates": sum(
+            row["trajectories_match"] for row in updates
+        ),
+        "all_trajectories_match": all(row["trajectories_match"] for row in updates),
         "by_update": updates,
     }
 
@@ -100,6 +147,7 @@ def main() -> None:
     parser.add_argument("--base-rollout-glob", required=True)
     parser.add_argument("--candidate-rollout-glob", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--require-trajectory-match", action="store_true")
     args = parser.parse_args()
     payload = compare_streams(
         glob.glob(args.base_rollout_glob),
@@ -111,6 +159,8 @@ def main() -> None:
     print(json.dumps(payload, indent=2, sort_keys=True))
     if not payload["all_task_streams_match"]:
         raise SystemExit("training task streams differ")
+    if args.require_trajectory_match and not payload["all_trajectories_match"]:
+        raise SystemExit("training trajectories differ")
 
 
 if __name__ == "__main__":

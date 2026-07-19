@@ -10,6 +10,7 @@ from unittest.mock import patch
 from integrations.slime.rollout import (
     action_instruction,
     chronological_sample_index,
+    deterministic_sampling_seed,
     extract_command,
     format_observation_turn,
     format_summary_turn,
@@ -17,6 +18,7 @@ from integrations.slime.rollout import (
     strip_trailing_chat_end,
     validate_compact_samples,
     generate,
+    sampling_params_for_generation,
 )
 
 
@@ -92,6 +94,46 @@ class FakeSample:
 
 
 class SlimeRolloutTests(unittest.TestCase):
+    def test_request_sampling_seeds_are_stable_and_position_specific(self) -> None:
+        params = {"temperature": 1.0, "sampling_seed": 42}
+        action, action_record = sampling_params_for_generation(
+            params,
+            rollout_id=5,
+            task_id="fake-task",
+            generation_kind="action",
+            generation_index=0,
+        )
+        repeated, repeated_record = sampling_params_for_generation(
+            params,
+            rollout_id=5,
+            task_id="fake-task",
+            generation_kind="action",
+            generation_index=0,
+        )
+        summary, summary_record = sampling_params_for_generation(
+            params,
+            rollout_id=5,
+            task_id="fake-task",
+            generation_kind="summary",
+            generation_index=0,
+        )
+
+        self.assertEqual(action, repeated)
+        self.assertEqual(action_record, repeated_record)
+        self.assertNotEqual(action["sampling_seed"], summary["sampling_seed"])
+        self.assertEqual(params["sampling_seed"], 42)
+        self.assertEqual(
+            action["sampling_seed"],
+            deterministic_sampling_seed(
+                base_seed=42,
+                rollout_id=5,
+                task_id="fake-task",
+                generation_kind="action",
+                generation_index=0,
+            ),
+        )
+        self.assertEqual(summary_record["generation_kind"], "summary")
+
     def test_action_instruction_scaffolds_protocol_without_leaking_answer(self) -> None:
         answer = {"access_code": "123456"}
         self.assertEqual(
@@ -181,6 +223,7 @@ class SlimeRolloutTests(unittest.TestCase):
             validate_compact_samples([sample])
 
     def test_end_to_end_custom_generate_emits_compact_siblings(self) -> None:
+        request_seeds = []
         responses = iter(
             [
                 ("next", [101]),
@@ -191,6 +234,7 @@ class SlimeRolloutTests(unittest.TestCase):
         )
 
         async def fake_post(url, payload):
+            request_seeds.append(payload["sampling_params"].get("sampling_seed"))
             text, tokens = next(responses)
             return {
                 "text": text,
@@ -232,7 +276,13 @@ class SlimeRolloutTests(unittest.TestCase):
         )
 
         with patch.dict(sys.modules, modules):
-            samples = asyncio.run(generate(args, FakeSample(), {"temperature": 1.0}))
+            samples = asyncio.run(
+                generate(
+                    args,
+                    FakeSample(),
+                    {"temperature": 1.0, "sampling_seed": 42},
+                )
+            )
 
         self.assertEqual(
             [sample.metadata["compactionrl_segment_kind"] for sample in samples],
@@ -243,6 +293,26 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertTrue(all(sum(sample.loss_mask) > 0 for sample in samples))
         self.assertTrue(any(0 in sample.loss_mask for sample in (samples[0], samples[2])))
         self.assertTrue(all(value == 1 for value in samples[1].loss_mask))
+        self.assertEqual(len(request_seeds), 4)
+        self.assertEqual(len(set(request_seeds)), 4)
+        seed_records = [
+            record
+            for generated_sample in samples
+            for record in generated_sample.metadata["compactionrl_sampling_seeds"]
+        ]
+        self.assertEqual([record["seed"] for record in seed_records], request_seeds)
+        self.assertTrue(
+            all(
+                generated_sample.metadata["compactionrl_deterministic_sampling"]
+                for generated_sample in samples
+            )
+        )
+        self.assertTrue(
+            all(
+                generated_sample.metadata["compactionrl_sampling_seed_base"] == 42
+                for generated_sample in samples
+            )
+        )
         for sample in samples:
             self.assertEqual(sample.metadata["compactionrl_action_count"], 3)
             self.assertEqual(sample.metadata["compactionrl_invalid_command_count"], 0)
@@ -316,6 +386,12 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertTrue(all(sample.metadata["compactionrl_train_summaries"] is False for sample in samples))
         self.assertEqual(samples[1].loss_mask, [0, 0])
         self.assertTrue(samples[1].metadata["compactionrl_policy_loss_enabled"] is False)
+        self.assertTrue(
+            all(
+                sample.metadata["compactionrl_deterministic_sampling"] is False
+                for sample in samples
+            )
+        )
         self.assertGreater(sum(samples[0].loss_mask), 0)
         self.assertGreater(sum(samples[2].loss_mask), 0)
 

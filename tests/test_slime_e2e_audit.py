@@ -10,6 +10,7 @@ from compactionrl.advantages import (
     terminal_reward_vector,
 )
 from scripts.audit_slime_e2e import audit_payloads, critic_update_metrics
+from integrations.slime.rollout import deterministic_sampling_seed
 
 
 def fixture_payloads():
@@ -48,6 +49,7 @@ def fixture_payloads():
                 "loss_mask": list(mask),
                 "rollout_log_probs": [-0.1] * len(mask),
                 "metadata": {
+                    "task_id": "fixture-task",
                     "compactionrl_segment_kind": kind,
                     "compactionrl_segment_order": order,
                     "compactionrl_compactions_used": 1,
@@ -78,6 +80,66 @@ def fixture_payloads():
 
 
 class SlimeE2EAuditTests(unittest.TestCase):
+    def test_deterministic_request_seed_contract_passes_and_detects_tampering(
+        self,
+    ) -> None:
+        rollout_dump, train_dump = fixture_payloads()
+        request_positions = (("action", 0), ("summary", 0), ("action", 1))
+        for sample, (kind, index) in zip(
+            rollout_dump["samples"], request_positions
+        ):
+            metadata = sample["metadata"]
+            seed = deterministic_sampling_seed(
+                base_seed=42,
+                rollout_id=7,
+                task_id="fixture-task",
+                generation_kind=kind,
+                generation_index=index,
+            )
+            metadata.update(
+                {
+                    "compactionrl_deterministic_sampling": True,
+                    "compactionrl_sampling_seed_base": 42,
+                    "compactionrl_sampling_seeds": [
+                        {
+                            "base_seed": 42,
+                            "generation_kind": kind,
+                            "generation_index": index,
+                            "seed": seed,
+                        }
+                    ],
+                }
+            )
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            deterministic_sampling=True,
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        check = next(
+            check
+            for check in report["checks"]
+            if check["name"] == "deterministic_request_sampling_seed_contract"
+        )
+        self.assertEqual(check["detail"]["request_seed_records"], 3)
+
+        rollout_dump["samples"][1]["metadata"]["compactionrl_sampling_seeds"][0][
+            "seed"
+        ] += 1
+        broken = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            deterministic_sampling=True,
+        )
+        self.assertFalse(broken["passed"])
+        self.assertIn(
+            "deterministic_request_sampling_seed_contract", broken["failed_checks"]
+        )
+
     def test_critic_update_metrics_count_sequential_updates(self) -> None:
         log = "\n".join(
             [

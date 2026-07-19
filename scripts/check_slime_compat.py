@@ -25,6 +25,8 @@ SOURCE_CONTRACTS = {
         "async def generate(args: Namespace, sample: Sample",
         "if isinstance(sample, list):",
         "samples_need_reward = [sample for sample in samples if sample.reward is None]",
+        'current_sampling_params["sampling_seed"] = seed',
+        'getattr(args, "sglang_enable_deterministic_inference", False)',
     ),
     "slime/ray/rollout.py": (
         '"rollout_ids": rollout_ids',

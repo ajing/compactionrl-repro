@@ -127,6 +127,9 @@ not pseudocode. It:
 6. reconstructs `original goal + copied summary + newest fitting k=2 steps`;
 7. returns all execution/summary siblings with one `rollout_id` and verifier
    reward.
+8. when slime deterministic inference is enabled, derives a separate stable
+   SGLang seed for every task/action/summary position and records it in sample
+   metadata for exact audit and common-random-number comparisons.
 
 The custom values are loaded from `integrations/slime/compactionrl.yaml`.
 The launcher applies `integrations/slime/patches/compactionrl_critic.patch` to
@@ -196,6 +199,7 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --max-tokens-per-gpu 2048 \
   --actor-lr 2e-6 --critic-lr 1e-6 \
   --kl-loss-coef 0.01 --kl-loss-type k3 \
+  --deterministic-rollout --rollout-seed 42 \
   --confirm spend_modal_credits
 ```
 
@@ -213,6 +217,13 @@ checkpoint; it does not alter rewards, CompactRL advantages, returns, or critic
 targets. `k3` is the non-negative estimator used by the stabilization ablation.
 Because the GLM-5 report does not disclose this setting, any positive value is
 an engineering ablation rather than a report-faithful setting.
+`--deterministic-rollout` enables the upstream
+`--sglang-enable-deterministic-inference` path. slime injects its rollout seed,
+and the custom rollout hashes that base with logical rollout ID, task ID,
+generation kind, and generation position before every SGLang request. Use the
+same `--rollout-seed` for paired arms. The E2E audit recomputes every recorded
+request seed; this controls sampling random numbers but does not claim that
+GPU optimizer updates are bitwise deterministic.
 The corresponding 30-minute and six-hour timeouts cap GPU use if either
 preflight hangs; successful runs stop and stop billing earlier.
 
@@ -233,6 +244,16 @@ It exits non-zero if any gate fails. Re-run only the audit without GPU with:
 
 ```bash
 uvx --from modal modal run integrations/slime/modal_e2e.py --mode audit
+```
+
+After two duplicate deterministic smoke runs, require exact saved token
+trajectories with:
+
+```bash
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode compare-trajectories \
+  --base-run-dir /results/runs/<first-run> \
+  --run-dir /results/runs/<second-run>
 ```
 
 Each attempt writes an `/results/runs/<UTC>_<source-commit>` bundle

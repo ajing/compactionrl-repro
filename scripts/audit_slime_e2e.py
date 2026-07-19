@@ -24,6 +24,7 @@ from compactionrl.advantages import (
     cross_trajectory_gae,
     stitched_trajectory_gae,
 )
+from integrations.slime.rollout import deterministic_sampling_seed
 
 
 def _to_builtin(value: Any) -> Any:
@@ -123,6 +124,7 @@ def audit_payloads(
     train_summaries: bool = True,
     value_target_mode: str = "reported_local",
     correction_mode: str = "source_lambda",
+    deterministic_sampling: bool = False,
 ) -> dict[str, Any]:
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError("unknown value_target_mode")
@@ -251,6 +253,74 @@ def audit_payloads(
         and all(any(value == 1 for value in mask) and any(value == 0 for value in mask) for mask in execution_masks),
         {"execution_segments": len(execution_masks)},
     )
+
+    if deterministic_sampling:
+        seed_errors: list[str] = []
+        seed_records = 0
+        request_identities: set[tuple[int, str, int]] = set()
+        derived_seeds: set[int] = set()
+        for sample in trainable_samples:
+            metadata = sample.get("metadata") or {}
+            rollout_id = _integer(sample["rollout_id"])
+            task_id = str(metadata.get("task_id", "missing-task-id"))
+            if metadata.get("compactionrl_deterministic_sampling") is not True:
+                seed_errors.append(
+                    f"rollout {rollout_id}, sample {sample.get('index')}: deterministic marker missing"
+                )
+            raw_base_seed = metadata.get("compactionrl_sampling_seed_base")
+            try:
+                base_seed = int(raw_base_seed)
+            except (TypeError, ValueError):
+                seed_errors.append(
+                    f"rollout {rollout_id}, sample {sample.get('index')}: invalid base seed"
+                )
+                continue
+            records = metadata.get("compactionrl_sampling_seeds") or []
+            if not records:
+                seed_errors.append(
+                    f"rollout {rollout_id}, sample {sample.get('index')}: no request seeds"
+                )
+                continue
+            for record in records:
+                try:
+                    record_base = int(record["base_seed"])
+                    generation_kind = str(record["generation_kind"])
+                    generation_index = int(record["generation_index"])
+                    observed_seed = int(record["seed"])
+                except (KeyError, TypeError, ValueError):
+                    seed_errors.append(
+                        f"rollout {rollout_id}, sample {sample.get('index')}: malformed seed record"
+                    )
+                    continue
+                expected_seed = deterministic_sampling_seed(
+                    base_seed=base_seed,
+                    rollout_id=rollout_id,
+                    task_id=task_id,
+                    generation_kind=generation_kind,
+                    generation_index=generation_index,
+                )
+                identity = (rollout_id, generation_kind, generation_index)
+                if identity in request_identities:
+                    seed_errors.append(f"duplicate request seed identity: {identity}")
+                request_identities.add(identity)
+                if record_base != base_seed or observed_seed != expected_seed:
+                    seed_errors.append(
+                        f"request {identity}: observed seed {observed_seed}, expected {expected_seed}"
+                    )
+                derived_seeds.add(observed_seed)
+                seed_records += 1
+        _check(
+            checks,
+            "deterministic_request_sampling_seed_contract",
+            seed_records > 0
+            and len(derived_seeds) == seed_records
+            and not seed_errors,
+            {
+                "request_seed_records": seed_records,
+                "unique_derived_seeds": len(derived_seeds),
+                "errors": seed_errors[:20],
+            },
+        )
 
     rollout_data = train_dump.get("rollout_data") or {}
     required = {
@@ -496,6 +566,7 @@ def main() -> None:
     parser.add_argument("--kl-coefficient", type=float, default=0.0)
     parser.add_argument("--tolerance", type=float, default=5e-5)
     parser.add_argument("--summary-mode", choices=("full", "masked"), default="full")
+    parser.add_argument("--expected-deterministic-sampling", action="store_true")
     parser.add_argument(
         "--value-target-mode",
         choices=("reported_local", "stitched_bootstrap"),
@@ -523,6 +594,7 @@ def main() -> None:
         train_summaries=args.summary_mode == "full",
         value_target_mode=args.value_target_mode,
         correction_mode=args.correction_mode,
+        deterministic_sampling=args.expected_deterministic_sampling,
     )
     critic_metrics = []
     if args.train_log:

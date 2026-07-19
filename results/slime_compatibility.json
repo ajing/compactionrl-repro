@@ -29,7 +29,7 @@
       "python",
       "/Users/ajing/Documents/Codex/2026-07-13/pppp/outputs/compactionrl-repro/scripts/probe_slime_sample_contract.py",
       "--slime-root",
-      "/Users/ajing/Documents/Codex/2026-07-13/pppp/work/slime-pinned-source",
+      "/private/tmp/compactionrl-slime-source",
       "--repro-root",
       "/Users/ajing/Documents/Codex/2026-07-13/pppp/outputs/compactionrl-repro"
     ],
@@ -71,6 +71,16 @@
     },
     {
       "contract": "samples_need_reward = [sample for sample in samples if sample.reward is None]",
+      "file": "slime/rollout/sglang_rollout.py",
+      "passed": true
+    },
+    {
+      "contract": "current_sampling_params[\"sampling_seed\"] = seed",
+      "file": "slime/rollout/sglang_rollout.py",
+      "passed": true
+    },
+    {
+      "contract": "getattr(args, \"sglang_enable_deterministic_inference\", False)",
       "file": "slime/rollout/sglang_rollout.py",
       "passed": true
     },

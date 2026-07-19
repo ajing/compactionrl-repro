@@ -14,11 +14,21 @@ COMPACTIONRL_CONFIG_PATH="${COMPACTIONRL_CONFIG_PATH:-${REPRO_ROOT}/integrations
 TOTAL_GPUS="${TOTAL_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-1}"
 SEED="${SEED:-17}"
+ROLLOUT_SEED="${ROLLOUT_SEED:-42}"
+DETERMINISTIC_ROLLOUT="${DETERMINISTIC_ROLLOUT:-0}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 RAY_BIN="${RAY_BIN:-ray}"
 
 if (( TOTAL_GPUS != 1 + ROLLOUT_GPUS )); then
   echo "Eval GPU split must satisfy actor(1) + rollout = total" >&2
+  exit 2
+fi
+if [[ "${DETERMINISTIC_ROLLOUT}" != "0" && "${DETERMINISTIC_ROLLOUT}" != "1" ]]; then
+  echo "DETERMINISTIC_ROLLOUT must be 0 or 1" >&2
+  exit 2
+fi
+if (( ROLLOUT_SEED < 0 )); then
+  echo "ROLLOUT_SEED must be non-negative" >&2
   exit 2
 fi
 
@@ -31,6 +41,11 @@ fi
 if [[ ! -f "${LOAD_CHECKPOINT}/latest_checkpointed_iteration.txt" ]]; then
   echo "LOAD_CHECKPOINT has no latest_checkpointed_iteration.txt: ${LOAD_CHECKPOINT}" >&2
   exit 2
+fi
+
+SGLANG_DETERMINISM_ARGS=()
+if [[ "${DETERMINISTIC_ROLLOUT}" == "1" ]]; then
+  SGLANG_DETERMINISM_ARGS+=(--sglang-enable-deterministic-inference)
 fi
 
 mkdir -p "${EVAL_DIR}"
@@ -70,6 +85,7 @@ RUNTIME_ENV_JSON="$(
   --rollout-top-p 1.0 \
   --global-batch-size 8 \
   --seed "${SEED}" \
+  --rollout-seed "${ROLLOUT_SEED}" \
   --eval-interval 1 \
   --eval-prompt-data heldout "${EVAL_DATA_PATH}" \
   --eval-input-key prompt \
@@ -107,6 +123,7 @@ RUNTIME_ENV_JSON="$(
   --use-dynamic-batch-size \
   --max-tokens-per-gpu 4096 \
   --sglang-mem-fraction-static 0.65 \
+  "${SGLANG_DETERMINISM_ARGS[@]}" \
   --megatron-config-path "${REPRO_ROOT}/integrations/slime/megatron_roles.yaml" \
   --attention-dropout 0.0 \
   --hidden-dropout 0.0 \
