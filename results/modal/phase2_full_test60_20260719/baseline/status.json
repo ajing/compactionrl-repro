@@ -1,0 +1,22 @@
+{
+  "arm": "full",
+  "checkpoint_iteration": 9,
+  "checkpoint_run_id": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23_iter0000009",
+  "completed_at": "2026-07-19T08:39:56.956323+00:00",
+  "deterministic_rollout": true,
+  "elapsed_seconds": 231.33620557799998,
+  "eval_dir": "/results/evaluations/20260719T083603Z_e8b33f0af11b_full_compacted1024x4_planexample_iter0000009_test_n60",
+  "eval_id": "20260719T083603Z_e8b33f0af11b_full_compacted1024x4_planexample_iter0000009_test_n60",
+  "eval_max_context_len": 1024,
+  "evaluation_profile": "compacted1024x4_planexample_iter0000009",
+  "full_context": false,
+  "num_tasks": 60,
+  "passed": true,
+  "plan_example_hint": true,
+  "plan_schema_hint": false,
+  "returncode": 0,
+  "rollout_seed": 42,
+  "split": "test",
+  "summary_returncode": 0,
+  "task_type_filter": null
+}

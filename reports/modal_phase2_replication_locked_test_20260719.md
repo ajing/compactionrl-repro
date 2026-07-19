@@ -172,6 +172,42 @@ failed tasks. This alignment supports the intended causal story: RL improves
 the compact memory action used by later execution, rather than exploiting a
 termination or formatting shortcut.
 
+## Full test60 side-effect audit
+
+After the ordered-plan result was fixed, all three checkpoints were also run on
+the complete existing test60 mixture. This is a post-result side-effect audit,
+not a second model-selection set.
+
+| task type | SFT baseline | RL seed 23 | RL seed 29 |
+| --- | ---: | ---: | ---: |
+| early fact | 9/20 (45%) | 6/20 (30%) | 11/20 (55%) |
+| latest update | 19/20 (95%) | 17/20 (85%) | 16/20 (80%) |
+| ordered plan | 6/20 (30%) | 16/20 (80%) | 13/20 (65%) |
+| **all tasks** | **34/60 (56.7%)** | **39/60 (65.0%)** | **40/60 (66.7%)** |
+
+Seed 23 has 13 paired improvements and eight regressions overall
+(`p=0.3833`); seed 29 has 14 improvements and eight regressions (`p=0.2863`).
+The total-score gains are therefore not statistically resolved. The task-type
+composition is more informative:
+
+- seed 23 ordered-plan is `+10/-0`, but early-fact is `+2/-5` and
+  latest-update is `+1/-3`;
+- seed 29 ordered-plan is `+8/-1`, early-fact is `+5/-3`, and latest-update is
+  `+1/-4`.
+
+Neither non-target regression is significant by itself on these small slices,
+but latest-update declines directionally in both seeds. Mean summary length
+also grows on the mixed distribution, from `64.15` baseline tokens to `76.13`
+and `91.58`; this differs from the shorter ordered-plan summaries and shows
+that the learned summary style is task-distribution dependent. Invalid,
+early-submit, and truncation rates remain zero in every arm.
+
+This audit narrows the claim: the recipe reproducibly learns its targeted
+ordered-plan compact state, but the eight actor updates are not a universal
+Pareto improvement. A production integration should mix task types during RL,
+track per-type guardrails, and stop or regularize against non-target
+regressions rather than selecting only on the aggregate reward.
+
 ## Decision and remaining limits
 
 The small-model reproduction gate is now passed. Preserve the phase-2 recipe as
@@ -189,7 +225,9 @@ The next scientifically useful scale-up is not more tuning on test20. It is a
 larger locked task set and at least one additional training seed, followed by a
 larger model or real tool benchmark. The present evidence does not establish
 GLM-5.2-scale sample efficiency, transfer to arbitrary summary prompts, or
-performance outside the versioned ordered-plan environment.
+performance outside the versioned ordered-plan environment. The mixed test60
+audit additionally makes non-target retention a required guardrail for that
+scale-up.
 
 Lightweight run, audit, dev, test, paired-comparison, and readable-trace
 artifacts are committed under:
@@ -197,3 +235,4 @@ artifacts are committed under:
 - `results/modal/phase2_reward_effective_warmup_20260719/`
 - `results/modal/phase2_seed29_replication_20260719/`
 - `results/modal/phase2_locked_test_20260719/`
+- `results/modal/phase2_full_test60_20260719/`

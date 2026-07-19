@@ -222,7 +222,11 @@ test20 comparison is `6/20` for the SFT baseline, `16/20` for RL seed 23, and
 `13/20` for RL seed 29. Paired test outcomes are `+10/-0` (`p=0.00195`) and
 `+8/-1` (`p=0.0391`). Test summary milestone recall rises from 32.14% to
 95.24% and 89.29%. This is replicated small-model, synthetic long-horizon
-evidence through pinned slime; it is not a GLM-scale benchmark claim.
+evidence through pinned slime; it is not a GLM-scale benchmark claim. A
+complete test60 side-effect audit scores `34/60`, `39/60`, and `40/60`, but
+the overall paired deltas are not significant and both RL seeds regress
+slightly on latest-update (`19/20` to `17/20` and `16/20`). The supported claim
+is targeted ordered-plan learning, not a universal Pareto improvement.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision

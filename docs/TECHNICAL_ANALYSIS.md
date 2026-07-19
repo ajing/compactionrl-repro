@@ -499,6 +499,16 @@ milestone preservation with no invented or repeated plan tokens. This closes
 the repository's replicated small-model long-horizon gate, while leaving model
 scale and real-agent benchmark transfer open.
 
+A post-result evaluation on the complete test60 mixture adds an important
+guardrail. Aggregate exact match is 34/60 for the SFT baseline, 39/60 for RL
+seed 23, and 40/60 for RL seed 29, but paired overall results are not
+significant (`p=0.383` and `0.286`). Ordered-plan retains the `6 -> 16/13`
+gain. Early-fact changes `9 -> 6/11`, while latest-update changes
+`19 -> 17/16`; the latter is a directional regression in both RL seeds. This
+does not invalidate the targeted summary-state result, but it rules out calling
+the eight-update actor a universal Pareto improvement. Future scale runs need
+mixed-task training and per-task-type retention gates.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).

@@ -1,0 +1,96 @@
+{
+  "base_checkpoint_run_id": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23_iter0000009",
+  "by_task_type": {
+    "early_fact": {
+      "improved": 5,
+      "regressed": 3,
+      "unchanged_correct": 6,
+      "unchanged_incorrect": 6
+    },
+    "latest_update": {
+      "improved": 1,
+      "regressed": 4,
+      "unchanged_correct": 15,
+      "unchanged_incorrect": 0
+    },
+    "ordered_plan": {
+      "improved": 8,
+      "regressed": 1,
+      "unchanged_correct": 5,
+      "unchanged_incorrect": 6
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T074952Z_6b0ef0db9bb3_full_planphase2_s29_iter0000019",
+  "improved_task_ids": [
+    "sim-test-00005-ordered_plan",
+    "sim-test-00006-early_fact",
+    "sim-test-00009-early_fact",
+    "sim-test-00011-ordered_plan",
+    "sim-test-00017-ordered_plan",
+    "sim-test-00020-ordered_plan",
+    "sim-test-00025-latest_update",
+    "sim-test-00026-ordered_plan",
+    "sim-test-00033-early_fact",
+    "sim-test-00035-ordered_plan",
+    "sim-test-00041-ordered_plan",
+    "sim-test-00048-early_fact",
+    "sim-test-00054-early_fact",
+    "sim-test-00059-ordered_plan"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.5666666666666667,
+      "candidate": 0.6666666666666666,
+      "delta": 0.09999999999999998
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.5666666666666667,
+      "candidate": 0.6666666666666666,
+      "delta": 0.09999999999999998
+    },
+    "invalid_command_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "mean_compactions": {
+      "base": 1.5166666666666666,
+      "candidate": 1.5333333333333334,
+      "delta": 0.01666666666666683
+    },
+    "mean_summary_tokens": {
+      "base": 64.15,
+      "candidate": 91.58333333333333,
+      "delta": 27.433333333333323
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    }
+  },
+  "paired_exact_match": {
+    "improved": 14,
+    "mcnemar_exact_two_sided_p": 0.28627872467041016,
+    "regressed": 8,
+    "unchanged_correct": 26,
+    "unchanged_incorrect": 12
+  },
+  "regressed_task_ids": [
+    "sim-test-00007-latest_update",
+    "sim-test-00015-early_fact",
+    "sim-test-00018-early_fact",
+    "sim-test-00021-early_fact",
+    "sim-test-00023-ordered_plan",
+    "sim-test-00040-latest_update",
+    "sim-test-00049-latest_update",
+    "sim-test-00052-latest_update"
+  ],
+  "schema_version": 1,
+  "tasks": 60
+}
