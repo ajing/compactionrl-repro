@@ -103,6 +103,8 @@ class ConfigTests(unittest.TestCase):
         )
         training = protocol["shared_training"]
         self.assertEqual(simulation["dataset"]["namespace"], "phase6")
+        self.assertEqual(training["max_tokens_per_gpu"], 2048)
+        self.assertEqual(len(protocol["infrastructure_amendments"]), 1)
         self.assertEqual(
             protocol["dataset"]["train_rows"],
             training["total_updates"] * training["rollout_batch_size"],

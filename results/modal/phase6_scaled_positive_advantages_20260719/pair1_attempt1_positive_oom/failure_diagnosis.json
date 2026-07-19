@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "classification": "infrastructure_failure",
+  "excluded_from_scientific_comparison": true,
+  "run_id": "20260719T153502Z_38bcf0881f0c_full_planphase6positive_s109",
+  "source_commit": "38bcf0881f0c763af3d03af640e1077fe001900c",
+  "failed_rollout": 13,
+  "returncode": 1,
+  "error_type": "torch.OutOfMemoryError",
+  "operation": "vocab_parallel_softmax during actor log-probability training",
+  "requested_allocation_gib": 2.32,
+  "gpu_total_gib": 22.06,
+  "gpu_free_gib": 2.44,
+  "slime_memory_margin_bytes": 1073741824,
+  "original_max_tokens_per_gpu": 4096,
+  "amended_max_tokens_per_gpu": 2048,
+  "final_checkpoint_produced": false,
+  "trained_phase6_dev_evaluated": false,
+  "locked_test_evaluated": false,
+  "matched_control_action": "Stopped during rollout 13 and excluded so both arms can restart from the same SFT checkpoint under the same amended microbatch cap."
+}

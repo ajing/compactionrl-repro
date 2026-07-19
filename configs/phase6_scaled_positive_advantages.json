@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase6-scaled-positive-advantages-v1",
-  "status": "preregistered_before_modal_phase6",
+  "status": "preregistered_with_pre_dev_infrastructure_amendment",
   "objective": "Replicate the phase-5 pair-1 benefit of actor-only positive-trajectory advantages while prospectively making reward-bearing actor batches likely under the worst phase-5 train-stream success rate.",
   "empirical_basis": {
     "phase5_train_only_positive_logical_rollouts": 29,
@@ -43,7 +43,7 @@
     "raw_reward_actor_batch_gate": true,
     "deterministic_rollout": true,
     "deterministic_training": true,
-    "max_tokens_per_gpu": 4096,
+    "max_tokens_per_gpu": 2048,
     "kl_loss_coefficient": 0.0,
     "hardware_per_arm": "4x NVIDIA A10"
   },
@@ -106,5 +106,17 @@
     "evaluate": "Fresh phase-6 SFT baseline plus both preselected batch-gate and both preselected positive-advantages final actors on all 60 phase-6 ordered-plan test tasks exactly once."
   },
   "phase5_test_policy": "The failed phase-5 locked test remains closed and is never reused by phase 6.",
+  "infrastructure_amendments": [
+    {
+      "order": 1,
+      "time": "2026-07-19T15:52:40Z",
+      "trigger": "The first positive-advantages attempt failed during rollout-13 actor training before any final checkpoint or trained phase-6 dev evaluation. Vocab-parallel log-prob computation requested 2.32 GiB while the A10 actor had 2.44 GiB free and slime preserved a 1 GiB memory margin.",
+      "excluded_candidate_run": "20260719T153502Z_38bcf0881f0c_full_planphase6positive_s109",
+      "excluded_control_run": "20260719T153503Z_38bcf0881f0c_full_planphase6gated_s109",
+      "control_action": "The still-running matched control was stopped during rollout 13 and is excluded rather than compared with a restarted candidate.",
+      "change": "Reduce max_tokens_per_gpu from 4096 to 2048 for both arms and restart both from SFT iteration 9 with the same data, seeds, schedule, global batch, losses, and optimizer settings.",
+      "semantic_boundary": "This changes only dynamic microbatch packing. It does not change logical task order, rollout/global batch size, GAE, returns, masks, loss normalization, or optimizer-step counts."
+    }
+  ],
   "claim_boundary": "Positive-trajectory actor advantage masking is a slime-compatible engineering ablation, not a disclosed GLM-5 CompactRL setting."
 }

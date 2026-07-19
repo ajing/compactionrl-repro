@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "classification": "matched_control_terminated_after_peer_infrastructure_failure",
+  "excluded_from_scientific_comparison": true,
+  "run_id": "20260719T153503Z_38bcf0881f0c_full_planphase6gated_s109",
+  "source_commit": "38bcf0881f0c763af3d03af640e1077fe001900c",
+  "stopped_during_rollout": 13,
+  "reason": "The candidate OOM made the pair incomplete; retaining a partial control while restarting only the candidate would violate the matched-pair design.",
+  "final_checkpoint_produced": false,
+  "trained_phase6_dev_evaluated": false,
+  "locked_test_evaluated": false,
+  "restart_policy": "Restart both arms from SFT iteration 9 with max_tokens_per_gpu=2048 and every scientific setting unchanged."
+}

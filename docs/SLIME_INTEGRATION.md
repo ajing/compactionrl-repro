@@ -247,6 +247,7 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --warmstart-iteration 9 \
   --seed <phase6-training-seed> --rollout-seed <phase6-rollout-seed> \
   --num-rollout 36 --critic-only-steps 12 \
+  --max-tokens-per-gpu 2048 \
   --actor-lr 1e-6 --critic-lr 3e-6 --kl-loss-coef 0 \
   --deterministic-rollout --deterministic-training \
   --confirm spend_modal_credits

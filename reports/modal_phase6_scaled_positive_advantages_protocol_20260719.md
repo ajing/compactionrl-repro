@@ -48,6 +48,7 @@ iteration 9 and use:
 - two critic optimizer steps per batch, hence exactly 72 critic updates;
 - the raw-reward actor batch gate and no reference KL;
 - deterministic training and per-request rollout seeds;
+- dynamic Megatron packing capped at 2048 tokens per GPU;
 - 4 A10 GPUs per arm.
 
 The fixed seed pairs are `(training=109, rollout=113)` and
@@ -92,5 +93,24 @@ The phase-6 locked test opens only if both candidate pairs pass every training,
 SFT-relative dev, and paired gate. The failed phase-5 locked test stays closed
 and is never reused.
 
-The authoritative hashes, seeds, thresholds, and arm names are frozen in
+The authoritative hashes, seeds, thresholds, arm names, and the infrastructure
+amendment below are recorded in
 `configs/phase6_scaled_positive_advantages.json`.
+
+## Pre-dev infrastructure amendment
+
+The first pair-1 launch used the originally declared 4096-token dynamic
+microbatch cap. The positive-advantages arm failed during rollout-13 actor
+training before it produced a final checkpoint or received any trained dev
+evaluation. Vocab-parallel log-prob computation requested 2.32 GiB while the
+A10 actor had 2.44 GiB free and slime preserved a 1 GiB memory margin. The
+still-running control was stopped during rollout 13 so that a partial control
+could not be compared with a restarted candidate.
+
+Both arms therefore restart from SFT iteration 9 with the cap reduced to 2048.
+This is a memory-packing amendment only: all 48 logical examples remain in the
+global batch, with the same order, losses, loss denominator, GAE/returns,
+optimizer steps, seeds, and schedule. The failed/stopped runs are excluded and
+recorded under
+`results/modal/phase6_scaled_positive_advantages_20260719/pair1_attempt1_*`.
+No trained phase-6 dev or locked-test outcome was observed before this change.
