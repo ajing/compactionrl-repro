@@ -183,12 +183,27 @@ uvx --from modal modal run integrations/slime/modal_e2e.py \
   --mode experiment --arm stitched_bootstrap --seed 7 --num-rollout 51 \
   --critic-only-steps 50 \
   --confirm spend_modal_credits
+
+# Resume a role-isolated checkpoint to a longer horizon. Detached mode keeps
+# the GPU function alive if the local client disconnects. Both role trackers
+# must name the same checkpoint iteration.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full --seed 23 --num-rollout 60 \
+  --critic-only-steps 50 \
+  --resume-run-dir /results/runs/<run-id> \
+  --max-tokens-per-gpu 2048 \
+  --actor-lr 2e-6 --critic-lr 1e-6 \
+  --confirm spend_modal_credits
 ```
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result
 artifacts persist in the `compactionrl-models` and `compactionrl-results`
 volumes.
+The actor and critic learning rates default to `2e-6` and `3e-6` respectively.
+They are rendered into separate role configs and recorded in each run manifest;
+`--actor-lr` and `--critic-lr` make value-stability ablations explicit. The
+dynamic token budget changes only microbatch packing, not the global batch size.
 The corresponding 30-minute and six-hour timeouts cap GPU use if either
 preflight hangs; successful runs stop and stop billing earlier.
 

@@ -106,6 +106,11 @@ documents the diagnosis, role-specific checkpoint fix, passing fixed-run audit,
 and a paired dev-60 result. After two actor updates the fixed model scored
 12/60 versus 14/60 for the base model, so there is not yet evidence of held-out
 LLM capability improvement.
+The follow-up [seed replication and checkpoint-resume report](reports/modal_seed_replication_20260719.md)
+records a complete 60-rollout continuation and a second deterministic dev-60
+comparison. Seed 17 scored 20/60 while seed 23 scored 12/60 versus the same
+14/60 base, so the positive seed-17 capability result did not replicate. The
+implementation is operational, but stable LLM improvement remains an open gate.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
