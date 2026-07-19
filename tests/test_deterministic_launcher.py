@@ -156,6 +156,7 @@ class DeterministicLauncherTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('mode in {"experiment", "experiment-run-only"}', modal_runner)
         self.assertIn("trace_one_batch.remote(run_dir=run_dir)", modal_runner)
+        self.assertIn("rollout_id=audit_rollout_id", modal_runner)
 
 
 if __name__ == "__main__":

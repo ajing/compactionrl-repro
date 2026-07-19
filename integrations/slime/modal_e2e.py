@@ -1272,6 +1272,7 @@ def main(
     num_rollout: int = 1,
     critic_only_steps: int = 50,
     run_dir: str = "",
+    audit_rollout_id: int = 0,
     eval_dir: str = "",
     base_run_dir: str = "",
     resume_run_dir: str = "",
@@ -1306,6 +1307,7 @@ def main(
         print(
             audit_one_batch.remote(
                 run_dir=run_dir,
+                rollout_id=audit_rollout_id,
                 arm=arm,
                 expect_actor_skipped=expect_actor_skipped,
             )
