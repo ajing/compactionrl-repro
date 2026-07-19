@@ -94,6 +94,27 @@ class RewardGateAuditTests(unittest.TestCase):
         )
         self.assertIn("actor_gradient_artifact_absent", report["failed_checks"])
 
+    def test_phase5_reward_gated_profiles_pass_manifest_check(self) -> None:
+        for profile in (
+            "ordered_plan_phase5_reward_gated",
+            "ordered_plan_phase5_positive_advantages",
+        ):
+            with self.subTest(profile=profile):
+                manifest, curve, diagnostics, rollout, log = fixtures()
+                manifest["training_profile"] = profile
+                report = audit_skip(
+                    manifest,
+                    curve,
+                    diagnostics,
+                    rollout,
+                    grad_norms={"grad_norm_critic_19_0.pt": 0.5},
+                    tracker_values={"actor": "19", "critic": "19"},
+                    train_log=log,
+                    rollout_id=19,
+                    expected_critic_updates=2,
+                )
+                self.assertTrue(report["passed"], report["failed_checks"])
+
     def test_final_skip_allows_earlier_reward_bearing_actor_updates(self) -> None:
         manifest, curve, diagnostics, rollout, log = fixtures()
         manifest["training_profile"] = "ordered_plan_phase4_reward_gated"
