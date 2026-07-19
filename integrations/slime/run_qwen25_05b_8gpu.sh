@@ -23,6 +23,7 @@ CRITIC_LOAD_DIR="${CRITIC_LOAD_DIR:-}"
 SEED="${SEED:-1234}"
 PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/train.jsonl}"
 ROLLOUT_MAX_CONTEXT_LEN="${ROLLOUT_MAX_CONTEXT_LEN:-1024}"
+MAX_TOKENS_PER_GPU="${MAX_TOKENS_PER_GPU:-4096}"
 TOTAL_GPUS="${TOTAL_GPUS:-8}"
 ACTOR_GPUS="${ACTOR_GPUS:-2}"
 ROLLOUT_GPUS="${ROLLOUT_GPUS:-4}"
@@ -173,7 +174,7 @@ PARALLEL_ARGS=(
   --expert-tensor-parallel-size 1
   --sequence-parallel
   --use-dynamic-batch-size
-  --max-tokens-per-gpu 4096
+  --max-tokens-per-gpu "${MAX_TOKENS_PER_GPU}"
 )
 
 SGLANG_ARGS=(

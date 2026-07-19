@@ -397,6 +397,7 @@ def run_one_batch(
     num_rollout: int = 1,
     critic_only_steps: int = 0,
     resume_run_dir: str = "",
+    max_tokens_per_gpu: int = 4096,
 ) -> dict:
     import json
     import os
@@ -410,6 +411,8 @@ def run_one_batch(
         raise ValueError("num_rollout must be in [1, 100]")
     if critic_only_steps < 0 or critic_only_steps >= num_rollout:
         raise ValueError("critic_only_steps must be non-negative and smaller than num_rollout")
+    if max_tokens_per_gpu <= 0:
+        raise ValueError("max_tokens_per_gpu must be positive")
     if resume_run_dir:
         resume_run_dir = os.path.normpath(resume_run_dir)
         if not resume_run_dir.startswith("/results/runs/"):
@@ -450,6 +453,7 @@ def run_one_batch(
             "NUM_CRITIC_ONLY_STEPS": str(critic_only_steps),
             "ROLLOUT_BATCH_SIZE": "8",
             "GLOBAL_BATCH_SIZE": "8",
+            "MAX_TOKENS_PER_GPU": str(max_tokens_per_gpu),
             "SAVE_DEBUG_ROLLOUTS": "1",
             "SAVE_INTERVAL": str(num_rollout),
             "TOTAL_GPUS": "4",
@@ -495,6 +499,7 @@ def run_one_batch(
         "start_rollout_id": start_rollout_id,
         "effective_num_rollout": effective_num_rollout,
         "resume_run_dir": resume_run_dir or None,
+        "max_tokens_per_gpu": max_tokens_per_gpu,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
@@ -505,6 +510,7 @@ def run_one_batch(
                 "NUM_CRITIC_ONLY_STEPS",
                 "ROLLOUT_BATCH_SIZE",
                 "GLOBAL_BATCH_SIZE",
+                "MAX_TOKENS_PER_GPU",
                 "SAVE_DEBUG_ROLLOUTS",
                 "SAVE_INTERVAL",
                 "TOTAL_GPUS",
@@ -572,6 +578,7 @@ def run_one_batch(
         "start_rollout_id": start_rollout_id,
         "effective_num_rollout": effective_num_rollout,
         "resume_run_dir": resume_run_dir or None,
+        "max_tokens_per_gpu": max_tokens_per_gpu,
         "slime_commit": SLIME_COMMIT,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "elapsed_seconds": time.monotonic() - started_clock,
@@ -750,6 +757,7 @@ def main(
     critic_only_steps: int = 50,
     run_dir: str = "",
     resume_run_dir: str = "",
+    max_tokens_per_gpu: int = 4096,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -795,6 +803,7 @@ def main(
             num_rollout=num_rollout,
             critic_only_steps=critic_only_steps,
             resume_run_dir=resume_run_dir,
+            max_tokens_per_gpu=max_tokens_per_gpu,
         )
         print(run_result)
         print(summarize_curve.remote(run_result["run_dir"], arm=arm))
