@@ -1,0 +1,75 @@
+{
+  "base_checkpoint_run_id": "20260719T155545Z_bc86808c4c2a_full_planphase6gated_s109_iter0000035",
+  "by_task_type": {
+    "ordered_plan": {
+      "improved": 4,
+      "regressed": 9,
+      "unchanged_correct": 46,
+      "unchanged_incorrect": 1
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T155545Z_bc86808c4c2a_full_planphase6positive_s109_iter0000035",
+  "improved_task_ids": [
+    "sim-phase6-dev-00038-ordered_plan",
+    "sim-phase6-dev-00080-ordered_plan",
+    "sim-phase6-dev-00131-ordered_plan",
+    "sim-phase6-dev-00140-ordered_plan"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.9166666666666666,
+      "candidate": 0.8333333333333334,
+      "delta": -0.08333333333333326
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.9166666666666666,
+      "candidate": 0.8333333333333334,
+      "delta": -0.08333333333333326
+    },
+    "invalid_command_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "mean_compactions": {
+      "base": 1.6,
+      "candidate": 1.6,
+      "delta": 0.0
+    },
+    "mean_summary_tokens": {
+      "base": 156.83333333333334,
+      "candidate": 148.5,
+      "delta": -8.333333333333343
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    }
+  },
+  "paired_exact_match": {
+    "improved": 4,
+    "mcnemar_exact_two_sided_p": 0.266845703125,
+    "regressed": 9,
+    "unchanged_correct": 46,
+    "unchanged_incorrect": 1
+  },
+  "regressed_task_ids": [
+    "sim-phase6-dev-00011-ordered_plan",
+    "sim-phase6-dev-00092-ordered_plan",
+    "sim-phase6-dev-00104-ordered_plan",
+    "sim-phase6-dev-00116-ordered_plan",
+    "sim-phase6-dev-00134-ordered_plan",
+    "sim-phase6-dev-00143-ordered_plan",
+    "sim-phase6-dev-00146-ordered_plan",
+    "sim-phase6-dev-00158-ordered_plan",
+    "sim-phase6-dev-00179-ordered_plan"
+  ],
+  "schema_version": 1,
+  "tasks": 60
+}
