@@ -359,6 +359,7 @@ def evaluate_checkpoint(
     source_tree_sha256: str = "unknown",
     source_dirty: bool = True,
     checkpoint_run_dir: str = "",
+    checkpoint_iteration: int = -1,
     arm: str = "base",
     split: str = "dev",
     num_tasks: int = 60,
@@ -373,7 +374,9 @@ def evaluate_checkpoint(
     import hashlib
     import json
     import os
+    import shutil
     import subprocess
+    import tempfile
     import time
     from datetime import datetime, timezone
     from pathlib import Path
@@ -390,13 +393,33 @@ def evaluate_checkpoint(
         raise ValueError("select at most one plan hint profile")
     if task_type not in {"", "early_fact", "latest_update", "ordered_plan"}:
         raise ValueError(f"unknown task_type filter: {task_type!r}")
+    if checkpoint_iteration < -1:
+        raise ValueError("checkpoint_iteration must be -1 (latest) or non-negative")
+    checkpoint_view = None
     if checkpoint_run_dir:
         checkpoint_run_dir = os.path.normpath(checkpoint_run_dir)
         if not checkpoint_run_dir.startswith("/results/runs/"):
             raise ValueError("checkpoint_run_dir must be under /results/runs")
-        load_checkpoint = f"{checkpoint_run_dir}/checkpoints"
+        checkpoint_source = f"{checkpoint_run_dir}/checkpoints"
+        load_checkpoint = checkpoint_source
         checkpoint_run_id = Path(checkpoint_run_dir).name
+        if checkpoint_iteration >= 0:
+            iteration_name = f"iter_{checkpoint_iteration:07d}"
+            iteration_dir = f"{checkpoint_source}/{iteration_name}"
+            if not os.path.isdir(iteration_dir):
+                raise ValueError(f"checkpoint iteration does not exist: {iteration_dir}")
+            checkpoint_view = tempfile.mkdtemp(prefix="compactionrl-checkpoint-view-")
+            os.symlink(iteration_dir, f"{checkpoint_view}/{iteration_name}", target_is_directory=True)
+            with open(
+                f"{checkpoint_view}/latest_checkpointed_iteration.txt", "w", encoding="utf-8"
+            ) as handle:
+                handle.write(f"{checkpoint_iteration}\n")
+            load_checkpoint = checkpoint_view
+            checkpoint_run_id += f"_iter{checkpoint_iteration:07d}"
     else:
+        if checkpoint_iteration >= 0:
+            raise ValueError("checkpoint_iteration requires checkpoint_run_dir")
+        checkpoint_source = "/models/Qwen2.5-0.5B-Instruct_torch_dist"
         load_checkpoint = "/models/Qwen2.5-0.5B-Instruct_torch_dist"
         checkpoint_run_id = "base_qwen25_05b_instruct"
 
@@ -409,6 +432,8 @@ def evaluate_checkpoint(
         evaluation_profile += "_planexample"
     if task_type:
         evaluation_profile += f"_{task_type}"
+    if checkpoint_iteration >= 0:
+        evaluation_profile += f"_iter{checkpoint_iteration:07d}"
     eval_id = (
         f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_"
         f"{evaluation_profile}_{split}_n{num_tasks}"
@@ -504,6 +529,8 @@ def evaluate_checkpoint(
         "eval_max_context_len": eval_max_context_len,
         "compaction_config_path": config_path,
         "checkpoint_run_id": checkpoint_run_id,
+        "checkpoint_iteration": checkpoint_iteration if checkpoint_iteration >= 0 else None,
+        "checkpoint_source": checkpoint_source,
         "load_checkpoint": load_checkpoint,
         "source_commit": source_commit,
         "source_tree_sha256": source_tree_sha256,
@@ -535,6 +562,8 @@ def evaluate_checkpoint(
             )
     finally:
         subprocess.run([NATIVE_RAY, "stop", "--force"], check=False)
+        if checkpoint_view is not None:
+            shutil.rmtree(checkpoint_view, ignore_errors=True)
         results.commit()
 
     summary_path = f"{eval_dir}/evaluation.json"
@@ -583,6 +612,7 @@ def evaluate_checkpoint(
         "evaluation_profile": evaluation_profile,
         "eval_max_context_len": eval_max_context_len,
         "checkpoint_run_id": checkpoint_run_id,
+        "checkpoint_iteration": checkpoint_iteration if checkpoint_iteration >= 0 else None,
         "elapsed_seconds": time.monotonic() - started_clock,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -1165,6 +1195,7 @@ def main(
     deterministic_training: bool = False,
     rollout_seed: int = 42,
     checkpoint_run_dir: str = "",
+    checkpoint_iteration: int = -1,
     split: str = "dev",
     num_tasks: int = 60,
     full_context: bool = False,
@@ -1291,6 +1322,7 @@ def main(
                 str(identity["source_tree_sha256"]),
                 bool(identity["dirty"]),
                 checkpoint_run_dir=checkpoint_run_dir,
+                checkpoint_iteration=checkpoint_iteration,
                 arm=arm,
                 split=split,
                 num_tasks=num_tasks,

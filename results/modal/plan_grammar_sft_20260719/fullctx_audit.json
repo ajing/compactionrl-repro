@@ -1,0 +1,70 @@
+{
+  "behavior": {
+    "by_task_type": {
+      "ordered_plan": {
+        "exact_match_rate": 0.0,
+        "exact_matches": 0,
+        "tasks": 20
+      }
+    },
+    "early_submit_rate": 0.0,
+    "exact_matches": 0,
+    "invalid_command_rate": 1.0,
+    "termination_reasons": {
+      "invalid_command": 20
+    }
+  },
+  "checks": [
+    {
+      "detail": {
+        "eval_max_context_len": 4096,
+        "evaluation_profile": "fullctx4096_planexample_ordered_plan",
+        "full_context": true
+      },
+      "name": "full_context_profile_recorded",
+      "passed": true
+    },
+    {
+      "detail": "/workspace/compactionrl-repro/integrations/slime/compactionrl_full_context_plan_example.yaml",
+      "name": "no_compaction_config_recorded",
+      "passed": true
+    },
+    {
+      "detail": {
+        "reported_tasks": 20,
+        "task_rows": 20
+      },
+      "name": "expected_task_count",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compacted_tasks": 0,
+        "max_row_compactions": 0,
+        "mean_compactions": 0.0
+      },
+      "name": "zero_compactions",
+      "passed": true
+    },
+    {
+      "detail": {
+        "max_summary_segments": 0,
+        "max_summary_tokens": 0,
+        "mean_summary_tokens": 0.0
+      },
+      "name": "zero_summary_generation",
+      "passed": true
+    },
+    {
+      "detail": {
+        "truncated_rate": 0.0,
+        "truncated_task_ids": []
+      },
+      "name": "context_budget_did_not_truncate",
+      "passed": true
+    }
+  ],
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1
+}

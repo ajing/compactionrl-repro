@@ -64,6 +64,19 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn('gpu="A100"', modal_runner)
         self.assertIn('"MAX_TOKENS_PER_GPU": "8192"', modal_runner)
 
+    def test_eval_can_select_an_immutable_intermediate_checkpoint(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn("checkpoint_iteration: int = -1", modal_runner)
+        self.assertIn('iteration_name = f"iter_{checkpoint_iteration:07d}"', modal_runner)
+        self.assertIn("tempfile.mkdtemp", modal_runner)
+        self.assertIn("os.symlink(iteration_dir", modal_runner)
+        self.assertNotIn(
+            'open(f"{checkpoint_source}/latest_checkpointed_iteration.txt", "w"',
+            modal_runner,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
