@@ -1,0 +1,15 @@
+{
+  "arm": "full",
+  "checkpoint_run_id": "20260719T041349Z_c5b75adb07b5_full_s17",
+  "completed_at": "2026-07-19T04:35:27.535365+00:00",
+  "deterministic_rollout": true,
+  "elapsed_seconds": 269.266584762,
+  "eval_dir": "/results/evaluations/20260719T043057Z_cdc255cbed48_full_dev_n60",
+  "eval_id": "20260719T043057Z_cdc255cbed48_full_dev_n60",
+  "num_tasks": 60,
+  "passed": true,
+  "returncode": 0,
+  "rollout_seed": 42,
+  "split": "dev",
+  "summary_returncode": 0
+}

@@ -1,0 +1,17 @@
+{
+  "kl0": {
+    "deterministic_mode_markers": 2,
+    "final_audit_passed": true,
+    "max_advantage_error": 5.433471461646633e-07,
+    "max_return_error": 5.529579958363229e-07,
+    "status_passed": true
+  },
+  "kl05": {
+    "deterministic_mode_markers": 2,
+    "final_audit_passed": true,
+    "max_advantage_error": 7.180336706325008e-07,
+    "max_return_error": 7.180336706325008e-07,
+    "status_passed": true
+  },
+  "schema_version": 1
+}

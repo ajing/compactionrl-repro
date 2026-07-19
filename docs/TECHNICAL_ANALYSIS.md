@@ -379,8 +379,8 @@ with `p=0.00754`. An independent same-seed rerun scores 25/60 versus base
 14/60 (`+15/-4`, `p=0.0192`) and raises early-fact accuracy to 16/20. The
 aggregate gain is therefore robust to one independent GPU rerun, although its
 early/latest composition and value diagnostics vary materially. Both repeats
-remain 0/20 on ordered-plan, and a second model seed is still required before
-treating this as a general capability result.
+remain 0/20 on ordered-plan; a second model seed was still required at that
+stage before treating the retention result as replicated.
 
 The residual divergence is now addressed at the framework level. The pinned
 slime checkout's separate `--deterministic-mode` recipe, deterministic
@@ -388,11 +388,21 @@ Transformer Engine algorithms, NCCL Ring reduction, and cuBLAS workspace
 configuration are exposed through an opt-in launcher flag. Two independent
 2-update 4×A10 jobs match all 16 token trajectories, both actor updates, four
 critic updates, and all value diagnostics exactly. This establishes a clean
-optimizer-control path through two updates; it does not add capability evidence
-and still requires an eight-update scale test.
+optimizer-control path through two updates.
+
+The subsequent eight-update seed-17 KL pair passes that scale test. On update
+60, all eight trajectories, all recorded value/advantage diagnostics, and both
+critic steps match exactly; actor PG metrics match until the KL arm adds its
+configured k3 term. No KL then scores 29/60 versus frozen-base 14/60
+(`+17/-2`, `p=0.000729`). Together with seed-23 no KL at 26/60 versus 14/60,
+this replicates synthetic early-fact/latest-update retention across two model
+seeds. KL `0.05` is heterogeneous: 32/60 versus no-KL 29/60 on seed 17, but
+19/60 versus 26/60 on seed 23. It remains an ablation, not the default. All
+arms are still 0/20 on ordered-plan, so a full-context learnability control is
+required before interpreting that failure as a CompactRL optimization limit.
 
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
 The current controlled evidence is in
-[`reports/modal_controlled_kl_replication_20260719.md`](../reports/modal_controlled_kl_replication_20260719.md).
+[`reports/modal_deterministic_seed17_kl_replication_20260719.md`](../reports/modal_deterministic_seed17_kl_replication_20260719.md).

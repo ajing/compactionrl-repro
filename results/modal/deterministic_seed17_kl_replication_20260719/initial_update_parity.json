@@ -1,0 +1,34 @@
+{
+  "actor": {
+    "entropy_loss_exact": true,
+    "kl0_grad_norm": 2.4765155198126756,
+    "kl0_loss": -0.22303269061256437,
+    "kl05_grad_norm": 2.6594440778463717,
+    "kl05_k3_loss": 0.022717010364699156,
+    "kl05_loss": -0.22189683473660854,
+    "pg_loss_exact": true,
+    "pg_loss_value": -0.22303269061256437,
+    "rollout_logprob_abs_diff_exact": true
+  },
+  "critic": {
+    "both_updates_exact": true,
+    "grad_norms": [
+      111.75022283954291,
+      117.89474499924711
+    ],
+    "value_losses": [
+      0.08211421133129486,
+      0.08931109253386879
+    ]
+  },
+  "interpretation": "The saved rollout and all pre-objective value/advantage inputs match. The actor loss and gradient differ only after the KL arm adds its configured reference penalty.",
+  "rollout": {
+    "all_8_task_ids_exact": true,
+    "all_8_token_trajectories_exact": true,
+    "all_outcomes_exact": true,
+    "diagnostic_fields_checked": 9,
+    "diagnostics_exact": true,
+    "update": 60
+  },
+  "schema_version": 1
+}

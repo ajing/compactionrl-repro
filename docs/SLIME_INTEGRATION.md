@@ -199,7 +199,7 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --max-tokens-per-gpu 2048 \
   --actor-lr 2e-6 --critic-lr 1e-6 \
   --kl-loss-coef 0.01 --kl-loss-type k3 \
-  --deterministic-rollout --rollout-seed 42 \
+  --deterministic-rollout --deterministic-training --rollout-seed 42 \
   --confirm spend_modal_credits
 ```
 
@@ -312,11 +312,19 @@ compared no KL with actor k3 reference KL `0.05` from the same iteration-51
 checkpoint. The KL arm scored 19/60 on deterministic dev-60 versus 26/60 for
 no KL, so the prior KL advantage did not replicate. An independent no-KL rerun
 scores 25/60; both runs beat frozen-base 14/60 in paired tests. This is a
-same-seed replicated candidate whose task-type composition still varies and
-whose cross-seed gate remains open. See
+same-seed replicated candidate whose task-type composition still varies.
+
+The next deterministic eight-update pair resumes the independent seed-17
+checkpoint. Its first update matches all tokens, value/advantage diagnostics,
+and critic metrics exactly before the objectives diverge. No KL scores 29/60
+and KL `0.05` scores 32/60 versus frozen-base 14/60. The direct KL comparison
+is not significant (`+6/-3`, `p=0.5078`) and the direction reverses relative to
+seed 23, so no KL remains the default. The no-KL result itself now clears the
+second-model-seed gate for early-fact/latest-update retention. Ordered-plan is
+still 0/20 and requires a full-context learnability control. See
 [`reports/modal_deterministic_sampling_20260719.md`](../reports/modal_deterministic_sampling_20260719.md)
 and
-[`reports/modal_controlled_kl_replication_20260719.md`](../reports/modal_controlled_kl_replication_20260719.md).
+[`reports/modal_deterministic_seed17_kl_replication_20260719.md`](../reports/modal_deterministic_seed17_kl_replication_20260719.md).
 
 After the value fix, run
 `20260718T162835Z_98769ceffc76_summary_loss_masked_s17` completed a bounded

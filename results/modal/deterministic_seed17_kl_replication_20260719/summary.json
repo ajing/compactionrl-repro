@@ -1,0 +1,73 @@
+{
+  "cross_seed_conclusion": {
+    "kl05_effect_is_heterogeneous": true,
+    "kl05_minus_no_kl_by_model_seed": {
+      "17": 3,
+      "23": -7
+    },
+    "no_kl_beats_frozen_base_on_both_model_seeds": true,
+    "no_kl_dev60_by_model_seed": {
+      "17": 29,
+      "23": 26
+    },
+    "ordered_plan_solved": false
+  },
+  "date": "2026-07-19",
+  "decision": {
+    "capability_boundary": "Replicated synthetic early-fact and latest-update retention, not ordered planning or a paper-scale benchmark claim.",
+    "default_kl_loss_coefficient": 0.0,
+    "deterministic_eight_update_control_validated": true,
+    "next_gate": "Evaluate a 4096-token no-compaction learnability control before changing the reward or scaling ordered-plan RL."
+  },
+  "evaluation": {
+    "frozen_base": {
+      "early_fact": 2,
+      "exact_matches": 14,
+      "latest_update": 12,
+      "ordered_plan": 0
+    },
+    "kl0": {
+      "early_fact": 13,
+      "exact_matches": 29,
+      "invalid_command_rate": 0.16558441558441558,
+      "latest_update": 16,
+      "ordered_plan": 0,
+      "truncated_rate": 0.3
+    },
+    "kl05": {
+      "early_fact": 15,
+      "exact_matches": 32,
+      "invalid_command_rate": 0.1258964143426295,
+      "latest_update": 17,
+      "ordered_plan": 0,
+      "truncated_rate": 0.3
+    },
+    "paired_kl05_vs_kl0": {
+      "improved": 6,
+      "mcnemar_exact_two_sided_p": 0.5078125,
+      "regressed": 3
+    },
+    "source_seed17": {
+      "early_fact": 8,
+      "exact_matches": 20,
+      "latest_update": 12,
+      "ordered_plan": 0
+    }
+  },
+  "experiment": {
+    "actor_lr": 2e-06,
+    "critic_lr": 1e-06,
+    "model_seed": 17,
+    "rollout_seed": 42,
+    "source_checkpoint": "/results/runs/20260718T230112Z_85f2bb994f04_full_s17",
+    "source_commit": "c5b75adb07b56d3e5d0f66a7bb76600575c022d3",
+    "source_tree_sha256": "cc7d1c3ac67c14462b2469aa04e37499d0d321049ae151781b19511a43da966d",
+    "start_update": 60,
+    "updates": 8
+  },
+  "runs": {
+    "kl0": "20260719T041349Z_c5b75adb07b5_full_s17",
+    "kl05": "20260719T041449Z_c5b75adb07b5_full_s17"
+  },
+  "schema_version": 1
+}

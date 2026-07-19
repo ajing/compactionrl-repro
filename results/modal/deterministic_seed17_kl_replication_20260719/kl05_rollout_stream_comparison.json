@@ -1,0 +1,435 @@
+{
+  "all_task_streams_match": true,
+  "all_trajectories_match": false,
+  "by_update": [
+    {
+      "base_positive_task_ids": [
+        "sim-train-00214-latest_update"
+      ],
+      "base_task_ids": [
+        "sim-train-00214-latest_update",
+        "sim-train-00051-early_fact",
+        "sim-train-00006-early_fact",
+        "sim-train-00022-latest_update",
+        "sim-train-00043-latest_update",
+        "sim-train-00126-early_fact",
+        "sim-train-00144-early_fact",
+        "sim-train-00163-latest_update"
+      ],
+      "base_trajectory_sha256": [
+        "b2c6b79c224045612bf2bbf14920af58fa1fb16d0e2651179685d2295a7c7573",
+        "b812fd3510ec704d56c3e0ab67671eab4d9d6313dca27d2541626cf391b22329",
+        "c07522a3fb41ad7f1a7152772a2c495c67b72dee4bf14ff5e50ca7c3bdcd1fd6",
+        "11c99f30bbac99ba42361540c2af9993644a1ea02bc9ab0bfa8c463ae3e4f48a",
+        "e0aa19606000b63e8c118b6ddeeff5902f44071ead770e2a988d9e78a20d7a94",
+        "dc334a2c11b1780ce01d43ab540511bbef2dd83d77a451de2e0ae03aec2c3cad",
+        "0a585cc1f2110312a8b19c200ff2b7b6dc4ce08e61085b7ebe1036051c0ec0d8",
+        "39a436e8c5dfc0a2f4d2aa3d82d94241740cb29fe578ba038b2f985f6b97ba48"
+      ],
+      "candidate_positive_task_ids": [
+        "sim-train-00214-latest_update"
+      ],
+      "candidate_task_ids": [
+        "sim-train-00214-latest_update",
+        "sim-train-00051-early_fact",
+        "sim-train-00006-early_fact",
+        "sim-train-00022-latest_update",
+        "sim-train-00043-latest_update",
+        "sim-train-00126-early_fact",
+        "sim-train-00144-early_fact",
+        "sim-train-00163-latest_update"
+      ],
+      "candidate_trajectory_sha256": [
+        "b2c6b79c224045612bf2bbf14920af58fa1fb16d0e2651179685d2295a7c7573",
+        "b812fd3510ec704d56c3e0ab67671eab4d9d6313dca27d2541626cf391b22329",
+        "c07522a3fb41ad7f1a7152772a2c495c67b72dee4bf14ff5e50ca7c3bdcd1fd6",
+        "11c99f30bbac99ba42361540c2af9993644a1ea02bc9ab0bfa8c463ae3e4f48a",
+        "e0aa19606000b63e8c118b6ddeeff5902f44071ead770e2a988d9e78a20d7a94",
+        "dc334a2c11b1780ce01d43ab540511bbef2dd83d77a451de2e0ae03aec2c3cad",
+        "0a585cc1f2110312a8b19c200ff2b7b6dc4ce08e61085b7ebe1036051c0ec0d8",
+        "39a436e8c5dfc0a2f4d2aa3d82d94241740cb29fe578ba038b2f985f6b97ba48"
+      ],
+      "outcomes_match": true,
+      "task_ids_match": true,
+      "trajectories_match": true,
+      "update": 60
+    },
+    {
+      "base_positive_task_ids": [
+        "sim-train-00127-latest_update"
+      ],
+      "base_task_ids": [
+        "sim-train-00238-latest_update",
+        "sim-train-00147-early_fact",
+        "sim-train-00172-latest_update",
+        "sim-train-00219-early_fact",
+        "sim-train-00127-latest_update",
+        "sim-train-00154-latest_update",
+        "sim-train-00052-latest_update",
+        "sim-train-00189-early_fact"
+      ],
+      "base_trajectory_sha256": [
+        "239090729dfe67584b8251ac0f961c97c25d41e6a609f24955f11bbe41f972c1",
+        "f0418fc7942b2814298b18597491d36e80c7300e72628af431d44ddc39bae997",
+        "cce857658ea9a6ae6cdb8373d0a5b2333277a3576406faac6adb29e8822fffca",
+        "f5496cf5c8a582b2f5f6f950b1bb0e3c3abd6b33e7278e7384ae4f7943aed4d9",
+        "550e5fbddbe1096a693e999c289507d7b36466b11648c578900a16e41869d47f",
+        "e512ca0d2b92bab259da67d6ec3389a5eef3ce26d74d6ac701aa4d95e7001c72",
+        "b6f803d51d77c64b095ba7d4de4e987e70e0823d7ec977b39dd0ce6cab3ab073",
+        "32f5381703b2a30908c86164e834772ff512a452eb897e9ac83a769aee0e6d37"
+      ],
+      "candidate_positive_task_ids": [
+        "sim-train-00127-latest_update"
+      ],
+      "candidate_task_ids": [
+        "sim-train-00238-latest_update",
+        "sim-train-00147-early_fact",
+        "sim-train-00172-latest_update",
+        "sim-train-00219-early_fact",
+        "sim-train-00127-latest_update",
+        "sim-train-00154-latest_update",
+        "sim-train-00052-latest_update",
+        "sim-train-00189-early_fact"
+      ],
+      "candidate_trajectory_sha256": [
+        "d2e78935f351b34b6e3d8a67ef228e2d14ba36eb1d5589757f4158e4e024ca4a",
+        "8879d9800255f42de1821be433b6361167c340b8b1ad28091ace0f075f83e5d4",
+        "1265a2837266263c771016c7740103c7130e64b8439f65cfd76c64059020d2da",
+        "f5496cf5c8a582b2f5f6f950b1bb0e3c3abd6b33e7278e7384ae4f7943aed4d9",
+        "cabd86eecd2f0931665fe6e09c896291b9f8841695990a397274c819cbd760de",
+        "f56f368d5b4bdf459e2d69f9a87eadb3757da76d4c82dbe4df974ae98accf326",
+        "baf8e9705bf711da997bcab5bb4fc43b624d40ae448408383f1c865fc47b19e3",
+        "29f30bc9db41f22a2ff511d8c985dc87e8a997635d4f4fb2217f28df930d25f0"
+      ],
+      "outcomes_match": true,
+      "task_ids_match": true,
+      "trajectories_match": false,
+      "update": 61
+    },
+    {
+      "base_positive_task_ids": [
+        "sim-train-00072-early_fact"
+      ],
+      "base_task_ids": [
+        "sim-train-00072-early_fact",
+        "sim-train-00190-latest_update",
+        "sim-train-00232-latest_update",
+        "sim-train-00186-early_fact",
+        "sim-train-00081-early_fact",
+        "sim-train-00237-early_fact",
+        "sim-train-00061-latest_update",
+        "sim-train-00000-early_fact"
+      ],
+      "base_trajectory_sha256": [
+        "0f70f47fff7b2fceb2154d7c66e6eab8831106038a160c2538fe8b2e3f414cb1",
+        "1e77e52ec4a68ae49e23ed2a2c0a0eb802e12a11538e7235f41aecdad0b6cd24",
+        "c68bf02d07e667c317ccb93d1236521fce7fa4253dbd208177543e145266d665",
+        "f2ad9698626353354058cba80e26b159a2ce69d01113485cafa9f2f23cf8b54d",
+        "f6fd214f38e80ede4ace7c3dbba25bb49ba0e7e1a3f1674f369ab30d168ffe4e",
+        "9a66a89e189ef8073d1c1226903a3e5da18cc2355f18c0d6e3cec401971e1050",
+        "fd61cb5db419bfb21cf316acd0acd6a6cdd7d8bb9ceabcc9d8d3ff3bd624ec48",
+        "85ef2208e04b6f50eb8c4ae9f8e6f51fb36d50b4765d51bbcfb2baf0a981b6dc"
+      ],
+      "candidate_positive_task_ids": [
+        "sim-train-00072-early_fact",
+        "sim-train-00190-latest_update"
+      ],
+      "candidate_task_ids": [
+        "sim-train-00072-early_fact",
+        "sim-train-00190-latest_update",
+        "sim-train-00232-latest_update",
+        "sim-train-00186-early_fact",
+        "sim-train-00081-early_fact",
+        "sim-train-00237-early_fact",
+        "sim-train-00061-latest_update",
+        "sim-train-00000-early_fact"
+      ],
+      "candidate_trajectory_sha256": [
+        "305a41a301e02cde62783af338ffc0b5cb19cb1aa4603c9ff44fe2f1140c7098",
+        "e32c33131572d645e99598e5d70009ce19a44c9bb49df8a709029cce78a368b1",
+        "7737fe0ac17a8736eca115348074418088020662aa7be1e61d938482008ca35f",
+        "f2ad9698626353354058cba80e26b159a2ce69d01113485cafa9f2f23cf8b54d",
+        "f0d78692509e3df87e85e3af7cd0d2cd9c2c5655200e999e203f5e5a28d2b6c6",
+        "446b5cc9a2e66401037b31a130281bea3edae1318018e05ba0a13f5f559bc289",
+        "d313bd4895465c3379836c7022933e39366719901176fa789fc5c92034b296e7",
+        "9bc0e1a3017e99d09198f99fdd0f9ec81ae73c2911af98e0611df182ac2ad2f1"
+      ],
+      "outcomes_match": false,
+      "task_ids_match": true,
+      "trajectories_match": false,
+      "update": 62
+    },
+    {
+      "base_positive_task_ids": [
+        "sim-train-00010-latest_update",
+        "sim-train-00205-latest_update"
+      ],
+      "base_task_ids": [
+        "sim-train-00225-early_fact",
+        "sim-train-00066-early_fact",
+        "sim-train-00054-early_fact",
+        "sim-train-00027-early_fact",
+        "sim-train-00198-early_fact",
+        "sim-train-00010-latest_update",
+        "sim-train-00078-early_fact",
+        "sim-train-00205-latest_update"
+      ],
+      "base_trajectory_sha256": [
+        "09a671bcc2456b57fd53cb2a77e58ff4381f13aad32bab643d357eec60cd243f",
+        "904ae5f07bb251bdfc016c209de56d47017d13b336f1904f5b1a63c01de5d914",
+        "eaa5b6b5cd936ef55e9cade678553748c50d4fdb6e077219ce23f5e2fc0cdd1e",
+        "80a2f8189b9cd458da5374e7e55dcd2eb3a4b3c0417f75b93939aa464acae607",
+        "7d1e6953f3b6a879f46a20f4bed3b4de5a3f28f33604624cae06519d4c4b0491",
+        "8d8a14775cc55fcb8181fd576f5ab860a77a22cd70c9b8b8bca81d84e86ee1bf",
+        "e2f2a87df7e239ad2c8a81f58c4d5bf97a9393a3db0ddf5229b88c431d66603e",
+        "1789707f95566b4de55a8f8a3e178a4d4eb4e6782011f0107d28998d7477c70c"
+      ],
+      "candidate_positive_task_ids": [
+        "sim-train-00010-latest_update",
+        "sim-train-00205-latest_update"
+      ],
+      "candidate_task_ids": [
+        "sim-train-00225-early_fact",
+        "sim-train-00066-early_fact",
+        "sim-train-00054-early_fact",
+        "sim-train-00027-early_fact",
+        "sim-train-00198-early_fact",
+        "sim-train-00010-latest_update",
+        "sim-train-00078-early_fact",
+        "sim-train-00205-latest_update"
+      ],
+      "candidate_trajectory_sha256": [
+        "fbc3acbd49f22b2c6a303172680a47ba41fbf3cf9505830cdae2406544ffef2d",
+        "c7908f2529446470f5af92e7adb4c541f22a26bf65ee02659343e22968ceb11d",
+        "eaa5b6b5cd936ef55e9cade678553748c50d4fdb6e077219ce23f5e2fc0cdd1e",
+        "ae6c8e682db8c659a565c66998552b33b36f89c40d54d558e3722c874c98ce32",
+        "334a6f8d4295a69ffa2336ee19530a875b23bc665c15d5062b739a9b396725ee",
+        "8d8a14775cc55fcb8181fd576f5ab860a77a22cd70c9b8b8bca81d84e86ee1bf",
+        "c16760dcae9ebb50a8b106b9988180ce9f90780b2bd8ff7441820b4586e11a4b",
+        "70bb387b87a84622e00c13b07af39891316b844c38b77e18831a505e72b17c7a"
+      ],
+      "outcomes_match": true,
+      "task_ids_match": true,
+      "trajectories_match": false,
+      "update": 63
+    },
+    {
+      "base_positive_task_ids": [
+        "sim-train-00174-early_fact",
+        "sim-train-00070-latest_update"
+      ],
+      "base_task_ids": [
+        "sim-train-00058-latest_update",
+        "sim-train-00129-early_fact",
+        "sim-train-00115-latest_update",
+        "sim-train-00174-early_fact",
+        "sim-train-00105-early_fact",
+        "sim-train-00208-latest_update",
+        "sim-train-00070-latest_update",
+        "sim-train-00099-early_fact"
+      ],
+      "base_trajectory_sha256": [
+        "729c4c0958e6e6fba855bd83a55dd12e39191bb1ec2c5d514afdff4d8ddd67fe",
+        "b46c439a96b33d9adcb6a850960e544dc2c2a9276ec707246d6d92c9347333e3",
+        "0a05b6361e01d0448e7a9d31d6a5d8e4b5264494c384c9f4479e2ad88e4e2602",
+        "5a2c62d576d4eafbec4ce2c80f97b3617fa7ce0280578699ff168a05ac146ba9",
+        "24bf282ac9b4663157b2fd2133b42b8c6d455553d87118980fe7a0446eaa1f17",
+        "afe92224b59cb6e590899d2dd30557be1a7653ff48452cd2e51233f26c979e10",
+        "bd8978c0468ba9f3431ea38aecf40fc2a4a5e1eb593d554d14f4b8fa7feda7cb",
+        "c73566b12a03a966392a571a2610b277eb12ccdb8ee4a027f891c25e1a38ee76"
+      ],
+      "candidate_positive_task_ids": [
+        "sim-train-00129-early_fact",
+        "sim-train-00174-early_fact",
+        "sim-train-00208-latest_update",
+        "sim-train-00070-latest_update"
+      ],
+      "candidate_task_ids": [
+        "sim-train-00058-latest_update",
+        "sim-train-00129-early_fact",
+        "sim-train-00115-latest_update",
+        "sim-train-00174-early_fact",
+        "sim-train-00105-early_fact",
+        "sim-train-00208-latest_update",
+        "sim-train-00070-latest_update",
+        "sim-train-00099-early_fact"
+      ],
+      "candidate_trajectory_sha256": [
+        "4c196d87fdd36ec7c87ab44799a4b8e87add1d843638c90a24a9d4a8d07b5783",
+        "ff5cd55bc486e8f6c0016ab03a1435241757df38b4483676b68fca9e96f33e01",
+        "f406d37040c1eaccf7b289d3e32239fe077470b744ab8a2b42c0906d440da442",
+        "28b6b9d643e08ac83617bbae9bf78fcb0aebd831b084c0c2411b00334e7336ed",
+        "9eb3830e21aff991936df980e94d48957873fda7fcc88baa44f005111b2d6938",
+        "fdffc70674e3f29084f96f645135f50f1948495ff33fb031e8cb7778665594f6",
+        "ddfd3ef75b5fb79bc396b36920c27fce97e090b60bc4c5b397f0782f4c4367c8",
+        "1e13d02f3be4c4773fdd973743296aa0b0a162175fce52f2d7a5a09aacfc6a89"
+      ],
+      "outcomes_match": false,
+      "task_ids_match": true,
+      "trajectories_match": false,
+      "update": 64
+    },
+    {
+      "base_positive_task_ids": [],
+      "base_task_ids": [
+        "sim-train-00100-latest_update",
+        "sim-train-00102-early_fact",
+        "sim-train-00210-early_fact",
+        "sim-train-00165-early_fact",
+        "sim-train-00049-latest_update",
+        "sim-train-00019-latest_update",
+        "sim-train-00120-early_fact",
+        "sim-train-00075-early_fact"
+      ],
+      "base_trajectory_sha256": [
+        "e26d11e2dc0011f72d8b5db973f53b4b296770d5255f533768f80fe54098b508",
+        "ac697a2781e98bd71633d1975ab170f9a757d409020b11f75ef23d4d6d3ce3cb",
+        "a59b9f2fdaa8e5b8c0de454686a6e133b29d1b48e36f51434d44913843d5d483",
+        "6392b7ad87f4aecfa339b836a443de6370d3c31fc73005e461823d76ee19eef9",
+        "3c6c18bff06304a1eefc2c0af93aa09ed3f7c9f8732248c90354fffd785caa42",
+        "37beb7f7b5822e314ee60aee6c3e32f024b348fa15714d0315254fc0c2c3c7b5",
+        "f4674a6c43e15ead4a6295809d5d164fcb3809419d11b57d1c63c9fd8e2295fd",
+        "471d9cecbc99b473088ddadedd7ddfb324ea8e6fafb2d174c88ff5ff59dcc0c7"
+      ],
+      "candidate_positive_task_ids": [
+        "sim-train-00019-latest_update"
+      ],
+      "candidate_task_ids": [
+        "sim-train-00100-latest_update",
+        "sim-train-00102-early_fact",
+        "sim-train-00210-early_fact",
+        "sim-train-00165-early_fact",
+        "sim-train-00049-latest_update",
+        "sim-train-00019-latest_update",
+        "sim-train-00120-early_fact",
+        "sim-train-00075-early_fact"
+      ],
+      "candidate_trajectory_sha256": [
+        "1a05269a0b9ce59a321374b959121125b9e6b1b90ce61b6d15cc368513c7bd3b",
+        "6cdbe966d0102e48120b171896781473157c4272fb9b595b2a5f036b36a7536d",
+        "961d9fcb390b894f565ceae1817780ad6b5e00232605a99848b62ae6f4044e37",
+        "48a12cc7804101022a3db463bdbaa6958d81e1494ca9de1b0c4044bd2a44383b",
+        "70f4b089ab862316812bf0bc16859c31027c7737c1af8a9939dbbc8baf673939",
+        "1093fa08f287da792094d57db05d73f8b674ea16168206c00671bda8df43c892",
+        "41bf2d6f6a79d465aea0b0345a68f54ec50a3b85ff7c4dda81d3c0c3ca554e21",
+        "1e2e2bc7e18d5569e59bc56e496415b4f26ef1d9f8dcdabaa8c2575dfc58505f"
+      ],
+      "outcomes_match": false,
+      "task_ids_match": true,
+      "trajectories_match": false,
+      "update": 65
+    },
+    {
+      "base_positive_task_ids": [
+        "sim-train-00004-latest_update"
+      ],
+      "base_task_ids": [
+        "sim-train-00171-early_fact",
+        "sim-train-00040-latest_update",
+        "sim-train-00030-early_fact",
+        "sim-train-00213-early_fact",
+        "sim-train-00138-early_fact",
+        "sim-train-00211-latest_update",
+        "sim-train-00036-early_fact",
+        "sim-train-00004-latest_update"
+      ],
+      "base_trajectory_sha256": [
+        "77d95e4314d9791f56f7cca6e7b96d6e42fb3eb815c075e236130647869fc902",
+        "4274cd2ffd3df390561c002a54e27beaaaefa709bb7e72be7ecc0a6724e11288",
+        "d218b1c8d81f3baca838a96681aa29c24d9320f747eec99473ac8064e45f8681",
+        "ef2c8227c8aec4d48053d0d87b8e5ea953f57d96c55807625e210b2bffa46355",
+        "41718a3eedbb1830b83d8706fb073b05bb759d2595fc7bf344378af869d2119e",
+        "7b7c0941cdfc98bb318d99c4fec0846001ecaca4100028dba615b778b70b44d1",
+        "bece0175e123bd326ee7442aade7b319b3c36d1b55e6d9f1679c256a3a9ae41e",
+        "f12cb1850760fab92f1d3f1ad51db1777425c36a3690139bfcb5196781ad9268"
+      ],
+      "candidate_positive_task_ids": [
+        "sim-train-00040-latest_update",
+        "sim-train-00213-early_fact",
+        "sim-train-00004-latest_update"
+      ],
+      "candidate_task_ids": [
+        "sim-train-00171-early_fact",
+        "sim-train-00040-latest_update",
+        "sim-train-00030-early_fact",
+        "sim-train-00213-early_fact",
+        "sim-train-00138-early_fact",
+        "sim-train-00211-latest_update",
+        "sim-train-00036-early_fact",
+        "sim-train-00004-latest_update"
+      ],
+      "candidate_trajectory_sha256": [
+        "e47842a33630090db989f1eb6f086131ee7fc514fa388c2a99be6b71925a3e8e",
+        "c0ee3a54e73464f138adb8b5ce316bd207c17ec006a14087c50a3da92f4220a2",
+        "8735d7bf42e496d512ed24399c7b1f7ba3ca86a9bbf1e6c17e421ecb212286b9",
+        "997491876b6bc29dceada7648925b7c0405e89bdb302b8b64fc1be6b79a3c5b3",
+        "dffdc3bd4691b51c77c9794e51c2483042991f8589dbd5de0b458fa1a2690578",
+        "2e3e5d6001710cce50a471cf78a689b7165443284cbc22f2ee02310ff2ff8036",
+        "6a1a170fc981d5ffdebbe55055efa035473dbb41b27a267a477fbaa3e8fd4542",
+        "e33076b305a68663484d9043178d3af3300145e23040841fd9b8035bf178f562"
+      ],
+      "outcomes_match": false,
+      "task_ids_match": true,
+      "trajectories_match": false,
+      "update": 66
+    },
+    {
+      "base_positive_task_ids": [
+        "sim-train-00070-latest_update",
+        "sim-train-00207-early_fact"
+      ],
+      "base_task_ids": [
+        "sim-train-00091-latest_update",
+        "sim-train-00042-early_fact",
+        "sim-train-00121-latest_update",
+        "sim-train-00070-latest_update",
+        "sim-train-00022-latest_update",
+        "sim-train-00126-early_fact",
+        "sim-train-00207-early_fact",
+        "sim-train-00165-early_fact"
+      ],
+      "base_trajectory_sha256": [
+        "82311ab29efc20a53e4a5a528d99202fcb8ef58836d59e6a0a32afcf1977cdea",
+        "5cff7667b47c4e2e5cb4914a907fefaa315b77e04293f40944520c11a9b9d871",
+        "2ed54fc5e9206dc30c22d709e0be8bf619579e4f43e1a90eb13e67633f3536fd",
+        "fecba3eef614f3de6de06849b52fc3a3f9e7388f23caa92845a2791804a5507b",
+        "88e8bfe591de07237b9adf13654f94f059ab9f35f693b7637e230e8f9645ba5e",
+        "9d963044ff442edc4e484580bf7d9231596d236f8ec7f426c17a9883845af3e4",
+        "95aa1d32468f38c326187991b3c4bb79cb5301186146c2a1c87c9716528b0591",
+        "1d5bb6a2bdd70b2b006ce7a0b59c84f024746bd8c717d54c902d9aecc0bcee2f"
+      ],
+      "candidate_positive_task_ids": [
+        "sim-train-00070-latest_update"
+      ],
+      "candidate_task_ids": [
+        "sim-train-00091-latest_update",
+        "sim-train-00042-early_fact",
+        "sim-train-00121-latest_update",
+        "sim-train-00070-latest_update",
+        "sim-train-00022-latest_update",
+        "sim-train-00126-early_fact",
+        "sim-train-00207-early_fact",
+        "sim-train-00165-early_fact"
+      ],
+      "candidate_trajectory_sha256": [
+        "dd5f256acfd163c1f0bceeb135e9c75316718c53d6d943412fe9001d2beea1c5",
+        "4e8c30f7db44084ed1b85ad3bc47ee10454d24f5d915d8117355f0d09b74a4fd",
+        "4ebbef1fbd6224ee37d607dbe60f1a84e662e953459cc9db63ec9702285a05af",
+        "f9b40ee612bc51bc30da99858f3d5f292eb199b3ec01a3f1c499ed7f2dd1c16f",
+        "7d79ee6a0cbc089fc217fce716e8c654465d3c57ab1ca0ceaac2a49b4c91aea7",
+        "b0de4c296870ac618e87136f822797cfcf701a396e2fbc66d9978f8fd147ba55",
+        "475f4556e04efe06d269c44b34756681bcbcf177173b1f3a50fa96024b4b4874",
+        "adf463395fb788ac289987873ebf00a4085d1343b9baf1e7fc78a80d0cb9f89b"
+      ],
+      "outcomes_match": false,
+      "task_ids_match": true,
+      "trajectories_match": false,
+      "update": 67
+    }
+  ],
+  "logical_tasks": 64,
+  "matching_outcome_updates": 3,
+  "matching_trajectory_updates": 1,
+  "schema_version": 1,
+  "updates": 8
+}

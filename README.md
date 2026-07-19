@@ -147,13 +147,23 @@ scores 25/60, including 16/20 early-fact, versus the original 26/60 and frozen
 base 14/60. The original and repeat each beat base in paired tests
 (`p=0.00754` and `p=0.0192`), so the aggregate gain is robust to one independent
 same-seed GPU rerun. Their early/latest composition and value diagnostics still
-vary materially, and cross-model-seed replication remains open.
+vary materially; cross-model-seed replication was the remaining gate at that
+stage.
 The follow-up [deterministic training validation](reports/modal_deterministic_training_validation_20260719.md)
 adds the pinned slime Megatron reproducibility recipe and runs two independent
 2-update 4×A10 jobs. Both updates' 16 token trajectories, actor gradients, four
 critic updates, and value diagnostics match exactly. This validates controlled
 optimizer experiments through two updates; it is infrastructure evidence, not
 a model-quality result.
+The full [deterministic second-seed KL replication](reports/modal_deterministic_seed17_kl_replication_20260719.md)
+extends that control to eight updates from the seed-17 checkpoint. Update 60
+matches all sampled tokens, value/advantage diagnostics, and both critic
+updates exactly before the KL objective separates the arms. No KL scores 29/60
+versus frozen-base 14/60 (`+17/-2`, `p=0.000729`), giving positive no-KL
+results on both seed 17 and seed 23. KL `0.05` scores 32/60 on seed 17 but its
+direct advantage over no KL is not significant and reverses on seed 23, so KL
+`0` remains the default. Every arm remains 0/20 on ordered-plan; the next gate
+is a 4096-token no-compaction learnability control.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -243,6 +253,7 @@ reports/modal_deterministic_sampling_20260719.md exact SGLang trajectory gate
 reports/modal_controlled_kl_replication_20260719.md common-random-number KL result
 reports/modal_deterministic_no_kl_replication_20260719.md same-seed robustness result
 reports/modal_deterministic_training_validation_20260719.md exact optimizer repeat gate
+reports/modal_deterministic_seed17_kl_replication_20260719.md eight-update second-seed gate
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```
