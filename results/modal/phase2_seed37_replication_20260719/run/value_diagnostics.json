@@ -1,0 +1,113 @@
+{
+  "arms": {
+    "run": {
+      "actor_diagnostic_count": 8,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.00030487915500998497,
+          "compactionrl_boundary_value_gap_max": 0.0057373046875,
+          "compactionrl_boundary_value_gap_mean": 0.0019797817803919315,
+          "compactionrl_value_explained_variance": -3.447861671447754,
+          "compactionrl_value_mask_sums": 26.566666666666666,
+          "raw_reward": 0.0,
+          "returns": 0.00022533422452397645,
+          "rewards": 0.0,
+          "update": 12,
+          "values": -7.95449159340933e-05
+        },
+        "last": {
+          "advantages": 0.06683579832315445,
+          "compactionrl_boundary_value_gap_max": 0.004241943359375,
+          "compactionrl_boundary_value_gap_mean": 0.001799726509489119,
+          "compactionrl_value_explained_variance": 0.0008018016815185547,
+          "compactionrl_value_mask_sums": 26.071428571428573,
+          "raw_reward": 0.10714285714285714,
+          "returns": 0.06799636036157608,
+          "rewards": 0.10714285714285714,
+          "update": 19,
+          "values": 0.0011605683248490095
+        },
+        "means": {
+          "advantages": 0.008593531327221626,
+          "compactionrl_boundary_value_gap_max": 0.005331516265869141,
+          "compactionrl_boundary_value_gap_mean": 0.0018644916563061997,
+          "compactionrl_value_explained_variance": -1.048335961997509,
+          "compactionrl_value_mask_sums": 25.6046957927908,
+          "raw_reward": 0.013392857142857142,
+          "returns": 0.00839189025646192,
+          "rewards": 0.013392857142857142,
+          "values": -0.00020164023408142384
+        }
+      },
+      "actor_training": {
+        "first": {
+          "entropy_loss": 1.0013390975435226,
+          "grad_norm": 0.033122024995773,
+          "loss": 2.649265669819103e-05,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": 2.649265669819103e-05,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.0188195157978436,
+          "step": 12
+        },
+        "last": {
+          "entropy_loss": 1.2529263431078768,
+          "grad_norm": 5.020344732841786,
+          "loss": -0.0792021241906571,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.0792021241906571,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.02246796856187794,
+          "step": 19
+        },
+        "learning_rates": [
+          1e-06
+        ],
+        "max_grad_norm": 5.020344732841786,
+        "max_kl_loss": null,
+        "max_rollout_logprob_abs_diff": 0.027587387383178313,
+        "mean_grad_norm": 0.6534309672841537,
+        "mean_kl_loss": null,
+        "mean_pg_clipfrac": 0.0,
+        "mean_rollout_logprob_abs_diff": 0.023213806938116123,
+        "objective_parity": null
+      },
+      "actor_update_count": 8,
+      "critic": {
+        "first": {
+          "grad_norm": 8.477848134791165,
+          "lr": 3e-06,
+          "step": 0,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.018980483462857432
+        },
+        "joint_last_10_mean_value_loss": 0.010114075189180826,
+        "joint_max_grad_norm": 26.14200954567069,
+        "joint_mean_grad_norm": 3.3778657568802704,
+        "joint_mean_value_loss": 0.006323084451637022,
+        "last": {
+          "grad_norm": 25.47928031923071,
+          "lr": 3e-06,
+          "step": 19,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.05049658997418129
+        },
+        "learning_rates": [
+          3e-06
+        ],
+        "max_grad_norm": 26.14200954567069,
+        "mean_grad_norm": 4.64643850599933,
+        "phase_split": "train_step",
+        "warmup_last_10_mean_value_loss": 0.009495730903022092,
+        "warmup_max_grad_norm": 19.734872940075835,
+        "warmup_mean_grad_norm": 5.492153672078705,
+        "warmup_mean_value_loss": 0.01315494043734223
+      },
+      "critic_update_count": 40,
+      "train_log": "/results/runs/20260719T084316Z_d0db675db060_full_planphase2_s37/train.log"
+    }
+  },
+  "schema_version": 1
+}
