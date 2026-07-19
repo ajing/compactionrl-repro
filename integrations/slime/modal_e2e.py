@@ -761,6 +761,49 @@ def summarize_curve(run_dir: str = "", arm: str = "full") -> dict:
         return json.load(handle)
 
 
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def summarize_value(run_dir: str = "", critic_only_steps: int = 50) -> dict:
+    """Persist critic LR, gradient, loss, and explained-variance diagnostics."""
+    import json
+    import os
+    import subprocess
+
+    if not run_dir:
+        with open("/results/latest_run.json", "r", encoding="utf-8") as handle:
+            run_dir = str(json.load(handle)["run_dir"])
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError(f"value diagnostics run_dir must be under /results/runs: {run_dir!r}")
+    if critic_only_steps < 0:
+        raise ValueError("critic_only_steps cannot be negative")
+    output_path = f"{run_dir}/value_diagnostics.json"
+    environment = {
+        **os.environ,
+        "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+    }
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/summarize_value_diagnostics.py",
+            "--train-log",
+            f"run={run_dir}/train.log",
+            "--critic-only-steps",
+            str(critic_only_steps),
+            "--output",
+            output_path,
+        ],
+        text=True,
+        env=environment,
+    )
+    results.commit()
+    if completed.returncode != 0:
+        raise RuntimeError(
+            f"value diagnostics failed with return code {completed.returncode}"
+        )
+    with open(output_path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "inspect",
@@ -789,6 +832,14 @@ def main(
         return
     if mode == "curve":
         print(summarize_curve.remote(run_dir=run_dir, arm=arm))
+        return
+    if mode == "value":
+        print(
+            summarize_value.remote(
+                run_dir=run_dir,
+                critic_only_steps=critic_only_steps,
+            )
+        )
         return
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
@@ -828,6 +879,12 @@ def main(
         )
         print(run_result)
         print(summarize_curve.remote(run_result["run_dir"], arm=arm))
+        print(
+            summarize_value.remote(
+                run_result["run_dir"],
+                critic_only_steps=critic_only_steps,
+            )
+        )
         print(
             audit_one_batch.remote(
                 run_result["run_dir"],

@@ -149,6 +149,7 @@ def main() -> None:
         help="Repeat for each experiment arm.",
     )
     parser.add_argument("--critic-only-steps", type=int, default=50)
+    parser.add_argument("--output")
     args = parser.parse_args()
 
     result = {"schema_version": 1, "arms": {}}
@@ -159,7 +160,12 @@ def main() -> None:
         result["arms"][arm] = summarize_log(
             path, critic_only_steps=args.critic_only_steps
         )
-    print(json.dumps(result, indent=2, sort_keys=True))
+    serialized = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(serialized, encoding="utf-8")
+    print(serialized, end="")
 
 
 if __name__ == "__main__":
