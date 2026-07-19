@@ -133,7 +133,7 @@ def positive_trajectory_actor_mask_payloads():
     for position, advantages in enumerate(zero_data["advantages"]):
         zero_data["advantages"][position] = [0.0] * len(advantages)
     zero_data["raw_reward"] = [0.0, 0.0, 0.0]
-    positive_data["raw_reward"] = [1.0, 1.0, 1.0]
+    positive_data["raw_reward"] = [0.0, 0.0, 1.0]
 
     merged = {
         field: copy.deepcopy(zero_data[field]) + copy.deepcopy(positive_data[field])

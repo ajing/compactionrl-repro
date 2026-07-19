@@ -375,7 +375,7 @@ def audit_payloads(
             for positions in _group_positions(rollout_ids, sample_indices):
                 actor_advantages_enabled = True
                 if actor_positive_reward_advantages_only:
-                    raw_reward_signs = set()
+                    group_raw_rewards = []
                     for position in positions:
                         raw_reward = _vector(rollout_data["raw_reward"][position])
                         if len(raw_reward) != 1:
@@ -383,13 +383,15 @@ def audit_payloads(
                                 f"sample {sample_indices[position]} does not have one scalar raw reward"
                             )
                             continue
-                        raw_reward_signs.add(raw_reward[0] > 0)
-                    if len(raw_reward_signs) != 1:
-                        parity_errors.append(
-                            f"rollout {rollout_ids[positions[0]]} has inconsistent raw reward signs"
+                        group_raw_rewards.append(raw_reward[0])
+                    if len(group_raw_rewards) == len(positions):
+                        # Live slime uses sparse terminal raw rewards: zero on
+                        # earlier compact siblings and the verifier reward on
+                        # the terminal sibling.  Aggregate before deciding the
+                        # logical-trajectory actor mask.
+                        actor_advantages_enabled = any(
+                            reward > 0 for reward in group_raw_rewards
                         )
-                    else:
-                        actor_advantages_enabled = raw_reward_signs.pop()
                         if actor_advantages_enabled:
                             actor_enabled_groups += 1
                         else:

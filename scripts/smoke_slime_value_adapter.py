@@ -64,7 +64,10 @@ def mixed_reward_payload() -> dict:
     positive = payload()
     merged = {key: zero[key] + positive[key] for key in zero}
     merged["rewards"] = [0.0] * 3 + [1.0] * 3
-    merged["raw_reward"] = [0.0] * 3 + [1.0] * 3
+    # Match live slime's sparse terminal raw-reward layout.  The positive
+    # logical trajectory is classified from the group aggregate, not by
+    # requiring every compact sibling to repeat the verifier reward.
+    merged["raw_reward"] = [0.0] * 3 + [0.0, 0.0, 1.0]
     merged["rollout_ids"] = [7, 7, 7, 8, 8, 8]
     merged["sample_indices"] = [7000, 7001, 7002, 8000, 8001, 8002]
     return merged

@@ -69,6 +69,10 @@ Rules:
 - Keep the tool call and its observation in the same atomic history step.
 - Assign the task reward to every sibling; the advantage hook places it at each
   segment's final enabled token before applying the cross-trajectory shift.
+- Treat slime's actor-side `raw_reward` transport separately: live training can
+  leave earlier compact siblings at zero and place the verifier reward only on
+  the terminal sibling. Positive-trajectory actor masking aggregates
+  `raw_reward` across the logical rollout before broadcasting its mask.
 - Preserve behavior log-probabilities from sampling. Do not decode and
   re-tokenize the response to reconstruct training targets.
 

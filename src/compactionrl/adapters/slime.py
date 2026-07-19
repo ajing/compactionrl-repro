@@ -173,9 +173,12 @@ def _positive_reward_group_flags(
 ) -> list[bool]:
     """Classify logical rollouts from their unnormalized task rewards.
 
-    slime repeats a task's scalar reward on every compact sibling.  Requiring
-    a consistent sign within each sibling group makes the actor-only
-    trajectory ablation fail closed if that transport contract changes.
+    ``raw_reward`` is sample aligned, but live slime may transport a sparse
+    terminal task reward: earlier compact siblings carry zero while the final
+    sibling carries the positive verifier reward.  A logical trajectory is
+    therefore positive when *any* sibling has positive raw reward.  This also
+    matches the existing batch-level actor gate, which admits a batch when any
+    sample has positive raw reward.
     """
 
     if raw_rewards is None:
@@ -187,19 +190,15 @@ def _positive_reward_group_flags(
 
     flags = []
     for indices in groups:
-        signs = set()
+        group_rewards = []
         for index in indices:
             rewards = list(_iter_scalar_numbers(raw_rewards[index]))
             if len(rewards) != 1:
                 raise ValueError(
                     "CompactionRL logical trajectory masking expects one scalar raw reward per sample"
                 )
-            signs.add(rewards[0] > threshold)
-        if len(signs) != 1:
-            raise ValueError(
-                "CompactionRL compact siblings disagree on raw reward sign"
-            )
-        flags.append(signs.pop())
+            group_rewards.append(rewards[0])
+        flags.append(any(reward > threshold for reward in group_rewards))
     return flags
 
 

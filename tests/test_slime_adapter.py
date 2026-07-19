@@ -56,9 +56,14 @@ class SlimeAdapterTests(unittest.TestCase):
         )
         self.assertEqual(flags, [False, True])
 
-    def test_positive_reward_flags_reject_sibling_sign_disagreement(self) -> None:
-        with self.assertRaisesRegex(ValueError, "disagree"):
-            _positive_reward_group_flags([[0, 1]], [0.0, 1.0])
+    def test_positive_reward_flags_aggregate_sparse_terminal_reward(self) -> None:
+        self.assertEqual(
+            _positive_reward_group_flags(
+                [[0, 1, 2], [3, 4, 5]],
+                [0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
+            ),
+            [True, False],
+        )
 
     def test_positive_reward_flags_require_raw_rewards(self) -> None:
         with self.assertRaisesRegex(KeyError, "raw_reward"):
