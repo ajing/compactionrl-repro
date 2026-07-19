@@ -18,6 +18,8 @@ GLOBAL_BATCH_SIZE="${GLOBAL_BATCH_SIZE:-32}"
 SAVE_DEBUG_ROLLOUTS="${SAVE_DEBUG_ROLLOUTS:-0}"
 SAVE_INTERVAL="${SAVE_INTERVAL:-100}"
 COMPACTIONRL_CONFIG_PATH="${COMPACTIONRL_CONFIG_PATH:-${REPRO_ROOT}/integrations/slime/compactionrl.yaml}"
+LOAD_DIR="${LOAD_DIR:-}"
+CRITIC_LOAD_DIR="${CRITIC_LOAD_DIR:-}"
 SEED="${SEED:-1234}"
 PROMPT_DATA_PATH="${PROMPT_DATA_PATH:-${REPRO_ROOT}/data/synthetic/train.jsonl}"
 ROLLOUT_MAX_CONTEXT_LEN="${ROLLOUT_MAX_CONTEXT_LEN:-1024}"
@@ -62,6 +64,31 @@ CKPT_ARGS=(
   --save "${SAVE_DIR}"
   --save-interval "${SAVE_INTERVAL}"
 )
+if [[ -n "${LOAD_DIR}" || -n "${CRITIC_LOAD_DIR}" ]]; then
+  if [[ -z "${LOAD_DIR}" || -z "${CRITIC_LOAD_DIR}" ]]; then
+    echo "LOAD_DIR and CRITIC_LOAD_DIR must be set together" >&2
+    exit 2
+  fi
+  for tracker in \
+    "${LOAD_DIR}/latest_checkpointed_iteration.txt" \
+    "${CRITIC_LOAD_DIR}/latest_checkpointed_iteration.txt"; do
+    if [[ ! -f "${tracker}" ]]; then
+      echo "resume checkpoint tracker missing: ${tracker}" >&2
+      exit 2
+    fi
+  done
+  ACTOR_ITERATION="$(tr -d '[:space:]' < "${LOAD_DIR}/latest_checkpointed_iteration.txt")"
+  CRITIC_ITERATION="$(tr -d '[:space:]' < "${CRITIC_LOAD_DIR}/latest_checkpointed_iteration.txt")"
+  if [[ "${ACTOR_ITERATION}" != "${CRITIC_ITERATION}" ]]; then
+    echo "actor/critic resume iterations differ: ${ACTOR_ITERATION} != ${CRITIC_ITERATION}" >&2
+    exit 2
+  fi
+  if (( ACTOR_ITERATION + 1 >= NUM_ROLLOUT )); then
+    echo "resume iteration ${ACTOR_ITERATION} leaves no rollout before NUM_ROLLOUT=${NUM_ROLLOUT}" >&2
+    exit 2
+  fi
+  CKPT_ARGS+=(--load "${LOAD_DIR}")
+fi
 
 ROLLOUT_ARGS=(
   --prompt-data "${PROMPT_DATA_PATH}"
@@ -98,6 +125,14 @@ mkdir -p "${SAVE_DIR}" "${CRITIC_SAVE_DIR}"
   --actor-save "${SAVE_DIR}" \
   --critic-save "${CRITIC_SAVE_DIR}" \
   --output "${ROLE_CONFIG_PATH}"
+if [[ -n "${LOAD_DIR}" ]]; then
+  "${PYTHON_BIN}" "${REPRO_ROOT}/scripts/render_megatron_roles.py" \
+    --actor-save "${SAVE_DIR}" \
+    --critic-save "${CRITIC_SAVE_DIR}" \
+    --actor-load "${LOAD_DIR}" \
+    --critic-load "${CRITIC_LOAD_DIR}" \
+    --output "${ROLE_CONFIG_PATH}"
+fi
 
 PPO_ARGS=(
   --advantage-estimator ppo

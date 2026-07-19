@@ -24,6 +24,21 @@ class MegatronRoleConfigTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.role_config("/same", "/same")
 
+    def test_resume_loads_each_role_from_its_own_checkpoint(self) -> None:
+        config = MODULE.role_config(
+            "/new/actor",
+            "/new/critic",
+            "/old/actor",
+            "/old/critic",
+        )
+        by_role = {entry["role"]: entry["overrides"] for entry in config["megatron"]}
+        self.assertEqual(by_role["actor"]["load"], "/old/actor")
+        self.assertEqual(by_role["critic"]["load"], "/old/critic")
+
+    def test_partial_resume_pair_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            MODULE.role_config("/new/actor", "/new/critic", "/old/actor", None)
+
 
 if __name__ == "__main__":
     unittest.main()

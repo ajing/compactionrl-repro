@@ -396,6 +396,7 @@ def run_one_batch(
     seed: int = 1234,
     num_rollout: int = 1,
     critic_only_steps: int = 0,
+    resume_run_dir: str = "",
 ) -> dict:
     import json
     import os
@@ -409,6 +410,28 @@ def run_one_batch(
         raise ValueError("num_rollout must be in [1, 100]")
     if critic_only_steps < 0 or critic_only_steps >= num_rollout:
         raise ValueError("critic_only_steps must be non-negative and smaller than num_rollout")
+    if resume_run_dir:
+        resume_run_dir = os.path.normpath(resume_run_dir)
+        if not resume_run_dir.startswith("/results/runs/"):
+            raise ValueError("resume_run_dir must be under /results/runs")
+        actor_tracker = f"{resume_run_dir}/checkpoints/latest_checkpointed_iteration.txt"
+        critic_tracker = f"{resume_run_dir}/checkpoints/critic/latest_checkpointed_iteration.txt"
+        with open(actor_tracker, "r", encoding="utf-8") as handle:
+            actor_iteration = int(handle.read().strip())
+        with open(critic_tracker, "r", encoding="utf-8") as handle:
+            critic_iteration = int(handle.read().strip())
+        if actor_iteration != critic_iteration:
+            raise ValueError(
+                f"actor/critic resume iterations differ: {actor_iteration} != {critic_iteration}"
+            )
+        start_rollout_id = actor_iteration + 1
+        if start_rollout_id >= num_rollout:
+            raise ValueError(
+                f"resume starts at rollout {start_rollout_id}, but num_rollout={num_rollout}"
+            )
+    else:
+        start_rollout_id = 0
+    effective_num_rollout = num_rollout - start_rollout_id
     started_at = datetime.now(timezone.utc)
     safe_commit = "".join(character for character in source_commit if character.isalnum())[:12] or "unknown"
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_s{seed}"
@@ -445,6 +468,9 @@ def run_one_batch(
             "SEED": str(seed),
         }
     )
+    if resume_run_dir:
+        environment["LOAD_DIR"] = f"{resume_run_dir}/checkpoints"
+        environment["CRITIC_LOAD_DIR"] = f"{resume_run_dir}/checkpoints/critic"
     gpu_inventory = subprocess.run(
         [
             "nvidia-smi",
@@ -466,6 +492,9 @@ def run_one_batch(
         "arm": arm,
         "seed": seed,
         "expected_critic_updates_per_rollout": 2,
+        "start_rollout_id": start_rollout_id,
+        "effective_num_rollout": effective_num_rollout,
+        "resume_run_dir": resume_run_dir or None,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
@@ -488,6 +517,7 @@ def run_one_batch(
                 "PROMPT_DATA_PATH",
                 "COMPACTIONRL_CONFIG_PATH",
                 "SEED",
+                *(('LOAD_DIR', 'CRITIC_LOAD_DIR') if resume_run_dir else ()),
             )
         },
     }
@@ -539,6 +569,9 @@ def run_one_batch(
         "seed": seed,
         "num_rollout": num_rollout,
         "critic_only_steps": critic_only_steps,
+        "start_rollout_id": start_rollout_id,
+        "effective_num_rollout": effective_num_rollout,
+        "resume_run_dir": resume_run_dir or None,
         "slime_commit": SLIME_COMMIT,
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "elapsed_seconds": time.monotonic() - started_clock,
@@ -574,7 +607,7 @@ def audit_one_batch(run_dir: str = "", rollout_id: int = 0, arm: str = "full") -
         raise ValueError(f"unknown audit arm: {arm!r}")
     with open(f"{run_dir}/run_manifest.json", "r", encoding="utf-8") as handle:
         manifest = json.load(handle)
-    expected_critic_updates = int(manifest["environment"]["NUM_ROLLOUT"]) * int(
+    expected_critic_updates = int(manifest.get("effective_num_rollout", manifest["environment"]["NUM_ROLLOUT"])) * int(
         manifest.get("expected_critic_updates_per_rollout", 2)
     )
     audit_path = f"{run_dir}/e2e_audit_{rollout_id}.json"
@@ -716,6 +749,7 @@ def main(
     num_rollout: int = 1,
     critic_only_steps: int = 50,
     run_dir: str = "",
+    resume_run_dir: str = "",
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -760,6 +794,7 @@ def main(
             seed=seed,
             num_rollout=num_rollout,
             critic_only_steps=critic_only_steps,
+            resume_run_dir=resume_run_dir,
         )
         print(run_result)
         print(summarize_curve.remote(run_result["run_dir"], arm=arm))
