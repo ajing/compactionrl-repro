@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "run_id": "20260719T015442Z_b5e04b64d81a_full_s23",
+  "train_log": {
+    "modal_path": "/results/runs/20260719T015442Z_b5e04b64d81a_full_s23/train.log",
+    "sha256": "a1424a77637cf0242e1c3b02cff485373efc35ce7ee723df84231a616fa6edce",
+    "size_bytes": 830439
+  },
+  "observed_actor_steps": 8,
+  "observed_actor_lr_2e_6_steps": 8,
+  "observed_critic_steps": 16,
+  "observed_critic_lr_1e_6_steps": 16,
+  "observed_kl_loss_steps": 8,
+  "all_requested_runtime_settings_observed": true
+}

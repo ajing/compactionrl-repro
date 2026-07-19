@@ -36,6 +36,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(rollout["trigger_threshold"], rollout["max_assistant_response_tokens"])
         self.assertEqual(rollout["samples_per_prompt"], 1)
         self.assertEqual(optimization["global_batch_size"], rollout["rollout_batch_size"])
+        self.assertEqual(optimization["critic_updates_per_actor_update"], 2)
         self.assertEqual(hardware["actor_data_parallel_size"], 1)
         self.assertEqual(hardware["critic_data_parallel_size"], 1)
         self.assertEqual(hardware["tensor_parallel_size"], hardware["actor_gpus"])

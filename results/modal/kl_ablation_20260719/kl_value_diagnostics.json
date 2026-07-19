@@ -1,0 +1,114 @@
+{
+  "arms": {
+    "kl01": {
+      "actor_diagnostic_count": 8,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.06845355778932571,
+          "compactionrl_boundary_value_gap_max": 0.7578125,
+          "compactionrl_boundary_value_gap_mean": 0.2861226499080658,
+          "compactionrl_value_explained_variance": 0.5080682039260864,
+          "compactionrl_value_mask_sums": 38.65625,
+          "raw_reward": 0.1875,
+          "returns": 0.21161864697933197,
+          "rewards": 0.1875,
+          "update": 52,
+          "values": 0.14316509664058685
+        },
+        "last": {
+          "advantages": 0.1870492845773697,
+          "compactionrl_boundary_value_gap_max": 0.1907958984375,
+          "compactionrl_boundary_value_gap_mean": 0.11319039762020111,
+          "compactionrl_value_explained_variance": 0.27165865898132324,
+          "compactionrl_value_mask_sums": 33.233333333333334,
+          "raw_reward": 0.2,
+          "returns": 0.09108613431453705,
+          "rewards": 0.2,
+          "update": 59,
+          "values": -0.09596314281225204
+        },
+        "means": {
+          "advantages": -0.01760312868282199,
+          "compactionrl_boundary_value_gap_max": 0.4273529052734375,
+          "compactionrl_boundary_value_gap_mean": 0.1700228787958622,
+          "compactionrl_value_explained_variance": 0.38884929567575455,
+          "compactionrl_value_mask_sums": 42.042771489078085,
+          "raw_reward": 0.15496968524251806,
+          "returns": 0.2563957553356886,
+          "rewards": 0.15496968524251806,
+          "values": 0.27399889566004276
+        }
+      },
+      "actor_training": {
+        "first": {
+          "entropy_loss": 1.4959025032209985,
+          "grad_norm": 2.436902486485189,
+          "kl_loss": 0.0024247354524407354,
+          "loss": -0.04013792699445325,
+          "lr": 2e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.04016217206308894,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.022899936068510953,
+          "step": 52
+        },
+        "last": {
+          "entropy_loss": 1.1457664007647943,
+          "grad_norm": 3.3993012832304763,
+          "kl_loss": 0.026251227590241427,
+          "loss": -0.15359085373797174,
+          "lr": 2e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.15385337531148133,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.017917233221270257,
+          "step": 59
+        },
+        "learning_rates": [
+          2e-06
+        ],
+        "max_grad_norm": 3.9286961300367236,
+        "max_kl_loss": 0.026251227590241427,
+        "max_rollout_logprob_abs_diff": 0.022899936068510953,
+        "mean_grad_norm": 2.296055126604036,
+        "mean_kl_loss": 0.007844828573527748,
+        "mean_pg_clipfrac": 0.0,
+        "mean_rollout_logprob_abs_diff": 0.016837482850784367
+      },
+      "actor_update_count": 8,
+      "critic": {
+        "first": {
+          "grad_norm": 25.182882108081497,
+          "lr": 1e-06,
+          "step": 52,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.04179479464852434
+        },
+        "joint_last_10_mean_value_loss": 0.05547214219219153,
+        "joint_max_grad_norm": 135.22838031918448,
+        "joint_mean_grad_norm": 69.8149029424303,
+        "joint_mean_value_loss": 0.06112502677513488,
+        "last": {
+          "grad_norm": 79.12751773245512,
+          "lr": 1e-06,
+          "step": 59,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.06630095364217653
+        },
+        "learning_rates": [
+          1e-06
+        ],
+        "max_grad_norm": 135.22838031918448,
+        "mean_grad_norm": 69.8149029424303,
+        "phase_split": "train_step",
+        "warmup_last_10_mean_value_loss": null,
+        "warmup_max_grad_norm": null,
+        "warmup_mean_grad_norm": null,
+        "warmup_mean_value_loss": null
+      },
+      "critic_update_count": 16,
+      "train_log": "results/modal/kl_ablation_20260719/kl_train.log"
+    }
+  },
+  "schema_version": 1
+}

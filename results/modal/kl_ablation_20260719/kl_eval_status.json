@@ -1,0 +1,13 @@
+{
+  "arm": "full",
+  "checkpoint_run_id": "20260719T015442Z_b5e04b64d81a_full_s23",
+  "completed_at": "2026-07-19T02:16:46.395110+00:00",
+  "elapsed_seconds": 252.308472379,
+  "eval_dir": "/results/evaluations/20260719T021232Z_b5e04b64d81a_full_dev_n60",
+  "eval_id": "20260719T021232Z_b5e04b64d81a_full_dev_n60",
+  "num_tasks": 60,
+  "passed": true,
+  "returncode": 0,
+  "split": "dev",
+  "summary_returncode": 0
+}

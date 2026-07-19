@@ -36,8 +36,8 @@
     "actor_learning_rate": 0.000002,
     "critic_learning_rate": 0.000003,
     "critic_pretraining_steps": 50,
-    "critic_updates_per_actor_update": 1,
-    "critic_update_note": "Current slime exposes critic-only warmup but not the paper's explicit 2:1 update ratio; start at 1:1 before changing framework scheduling. Critic LR is supplied through integrations/slime/megatron_roles.yaml.",
+    "critic_updates_per_actor_update": 2,
+    "critic_update_note": "The pinned slime integration applies the repository's critic patch to run the paper-reported 2:1 update ratio. Critic LR is supplied through the generated role config.",
     "gamma": 1.0,
     "length_adaptive_gae": true,
     "gae_alpha": 1.5,
@@ -54,7 +54,7 @@
     "cross_trajectory_gae": true,
     "notes": [
       "Learning rates, alpha, critic warmup, PPO, and token loss follow reported settings where available.",
-      "Gamma, clip values, KL, entropy, gradient clipping, and 1:1 update scheduling are explicit assumptions.",
+      "Gamma, clip values, KL, entropy, and gradient clipping are explicit assumptions.",
       "Keep both reward KL and actor-loss KL at zero for the first causal test; a positive actor-loss KL coefficient is an explicit stability ablation when policy drift is observed."
     ]
   },

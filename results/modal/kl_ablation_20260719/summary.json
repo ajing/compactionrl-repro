@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "date": "2026-07-19",
+  "question": "Does a 0.01 actor-only k3 reference KL loss recover protocol stability after reducing the CompactRL critic LR to 1e-6?",
+  "shared_source_checkpoint": {
+    "run_id": "20260718T222227Z_85f2bb994f04_full_s23",
+    "iteration": 51
+  },
+  "baseline_run": {
+    "run_id": "20260719T012015Z_2a186b80d11b_full_s23",
+    "actor_lr": 0.000002,
+    "critic_lr": 0.000001,
+    "kl_loss_coef": 0.0
+  },
+  "candidate_run": {
+    "run_id": "20260719T015442Z_b5e04b64d81a_full_s23",
+    "source_commit": "b5e04b64d81a8af99c7400c86d0a9f884c1516c6",
+    "source_dirty": false,
+    "actor_lr": 0.000002,
+    "critic_lr": 0.000001,
+    "kl_loss_coef": 0.01,
+    "kl_loss_type": "k3",
+    "reference_checkpoint": "Qwen/Qwen2.5-0.5B-Instruct converted torch_dist",
+    "elapsed_seconds": 894.0095180650001,
+    "e2e_audit_passed": true
+  },
+  "runtime_verification": {
+    "actor_updates": 8,
+    "critic_updates": 16,
+    "kl_loss_metrics": 8,
+    "mean_kl_loss": 0.007844828573527748,
+    "max_kl_loss": 0.026251227590241427,
+    "max_gae_error": 4.789666385174307e-7,
+    "iteration_59_actor_and_critic_checkpoints_present": true
+  },
+  "task_stream_control": {
+    "all_64_task_ids_match_in_order": true,
+    "matching_outcome_vectors": "1/8 updates",
+    "limitation": "Temperature-1 training rollouts are task-stream controlled but not bitwise trajectory controlled."
+  },
+  "optimization_lr1_to_kl01": {
+    "actor_mean_preclip_grad_norm": {
+      "baseline": 2.4837829597329026,
+      "candidate": 2.296055126604036,
+      "relative_delta": -0.07558141599822157
+    },
+    "actor_mean_rollout_logprob_abs_diff": {
+      "baseline": 0.018845460188439245,
+      "candidate": 0.016837482850784367,
+      "relative_delta": -0.10654965798535776
+    },
+    "critic_mean_preclip_grad_norm": {
+      "baseline": 47.931751486600746,
+      "candidate": 69.8149029424303,
+      "relative_delta": 0.45654812889420393
+    },
+    "critic_mean_value_loss": {
+      "baseline": 0.04714558863462594,
+      "candidate": 0.06112502677513488,
+      "relative_delta": 0.2965163559383748
+    },
+    "mean_value_explained_variance": {
+      "baseline": 0.34811728447675705,
+      "candidate": 0.38884929567575455,
+      "absolute_delta": 0.0407320111989975
+    },
+    "mean_compaction_boundary_value_gap": {
+      "baseline": 0.18145836424082518,
+      "candidate": 0.1700228787958622,
+      "relative_delta": -0.06301988609236113
+    }
+  },
+  "deterministic_dev60": {
+    "eval_id": "20260719T021232Z_b5e04b64d81a_full_dev_n60",
+    "candidate": {
+      "exact_match": "14/60",
+      "early_fact": "1/20",
+      "latest_update": "13/20",
+      "ordered_plan": "0/20",
+      "invalid_command_rate": 0.22027439024390244,
+      "truncated_rate": 0.4166666666666667
+    },
+    "versus_kl0_lr1": {
+      "exact_match_delta": "1/60",
+      "improved": 5,
+      "regressed": 4,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "invalid_command_rate_delta": -0.14330220410192268,
+      "truncated_rate_delta": -0.23333333333333334
+    },
+    "versus_base": {
+      "exact_match_delta": "0/60",
+      "improved": 5,
+      "regressed": 5,
+      "mcnemar_exact_two_sided_p": 1.0
+    }
+  },
+  "decision": {
+    "protocol_drift_partially_recovered": true,
+    "held_out_capability_improvement_established": false,
+    "promote_kl_loss_coef_0_01_to_default": false,
+    "next_ablation": "Keep the same source checkpoint and critic LR, then test k3 actor KL coefficient 0.05 as a dose-response arm."
+  }
+}

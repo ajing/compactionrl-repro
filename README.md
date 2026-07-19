@@ -116,6 +116,11 @@ shows that reducing the resumed critic LR from `3e-6` to `1e-6` halves mean
 value loss and materially reduces actor/critic gradient excursions. Its dev-60
 score changes only from 12/60 to 13/60 (`p=1.0`) while invalid commands and
 truncation regress, so the stability gain is not presented as capability gain.
+The follow-on [actor reference-KL ablation](reports/modal_actor_kl_ablation_20260719.md)
+verifies slime's actor-only k3 KL path on the same continuation. KL `0.01`
+partially recovers invalid-command and truncation rates and ties the base model
+at 14/60, but early-fact memory falls to 1/20. It remains an engineering
+stability control, not a report-reported setting or a capability result.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
