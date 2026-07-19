@@ -157,6 +157,11 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn('mode in {"experiment", "experiment-run-only"}', modal_runner)
         self.assertIn("trace_one_batch.remote(run_dir=run_dir)", modal_runner)
         self.assertIn("rollout_id=audit_rollout_id", modal_runner)
+        self.assertIn("final_actor_was_reward_gated", modal_runner)
+        self.assertIn("positive_logical_rollouts", modal_runner)
+        self.assertIn(
+            "expect_actor_skipped=final_actor_was_reward_gated", modal_runner
+        )
 
 
 if __name__ == "__main__":

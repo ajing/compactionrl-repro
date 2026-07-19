@@ -217,16 +217,28 @@ baseline's `8/20`, and paired outcomes are nine improvements to one regression
 (`p=0.0215`). Summary milestone recall rises from 56.10% to 93.90% with zero
 invented plan tokens. The subsequent
 [independent-seed replication and locked test](reports/modal_phase2_replication_locked_test_20260719.md)
-passes the two remaining gates. Seed 29 scores `15/20` on dev, while the fresh
-test20 comparison is `6/20` for the SFT baseline, `16/20` for RL seed 23, and
-`13/20` for RL seed 29. Paired test outcomes are `+10/-0` (`p=0.00195`) and
-`+8/-1` (`p=0.0391`). Test summary milestone recall rises from 32.14% to
-95.24% and 89.29%. This is replicated small-model, synthetic long-horizon
-evidence through pinned slime; it is not a GLM-scale benchmark claim. A
-complete test60 side-effect audit scores `34/60`, `39/60`, and `40/60`, but
-the overall paired deltas are not significant and both RL seeds regress
-slightly on latest-update (`19/20` to `17/20` and `16/20`). The supported claim
-is targeted ordered-plan learning, not a universal Pareto improvement.
+initially passes the two remaining gates. Seed 29 scores `15/20` on dev, while
+the fresh test20 comparison is `6/20` for the SFT baseline, `16/20` for RL seed
+23, and `13/20` for RL seed 29. Those checkpoint measurements remain valid,
+but the later
+[seed-sensitivity and reward-gate experiment](reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md)
+changes the conclusion: an identical seed-37 run scores only `6/20` on dev,
+`2/20` on ordered-plan test, and `30/60` on full test. Its test summary recall
+falls to `21.43%`, with increased invention and repetition. The fixed ungated
+recipe succeeds on two of three observed training seeds and is not robust
+enough to scale as a default.
+
+The opt-in raw-reward gate fixes the concrete zero-positive-batch failure mode.
+It continues critic training but skips an actor update unless the batch has at
+least one positive verifier reward. Under the exact seed-37 counterfactual all
+eight actor-phase batches remain zero-positive, so actor/critic update counts
+are `0/40` and deterministic dev20 is exactly unchanged from SFT at `8/20`.
+The remote skip audit passes all 11 applicable checks. This is a verified safe
+no-op, not learning: the next experiment must create a new dev/test protocol
+and make reward-bearing actor batches sufficiently likely before model
+scale-up. Across all runs, the evidence is small-model synthetic long-horizon
+wiring and capability evidence through pinned slime, not a GLM-scale benchmark
+claim or a universal Pareto improvement.
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
@@ -290,6 +302,7 @@ integrations/slime/run_*.sh          pinned configurable-GPU PPO launcher
 integrations/slime/modal_e2e.py      official-image Modal preflight and E2E
 integrations/slime/patches/           minimal pinned-slime critic-loop patch
 scripts/audit_slime_e2e.py           independent live-artifact E2E gate
+scripts/audit_reward_gated_skip.py   zero-positive actor-skip audit
 scripts/summarize_training_curve.py  logical reward curve from slime dumps
 scripts/summarize_value_diagnostics.py critic and boundary-value log summary
 scripts/summarize_eval_rollout.py    fixed held-out logical-task metrics
@@ -318,6 +331,7 @@ reports/modal_deterministic_no_kl_replication_20260719.md same-seed robustness r
 reports/modal_deterministic_training_validation_20260719.md exact optimizer repeat gate
 reports/modal_deterministic_seed17_kl_replication_20260719.md eight-update second-seed gate
 reports/modal_full_context_learnability_20260719.md no-compaction grammar gate
+reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md current phase-2 conclusion
 reports/modal_plan_schema_hint_20260719.md non-leaking plan-schema calibration
 reports/modal_plan_example_gate_20260719.md fixed-example gate and SFT decision
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics

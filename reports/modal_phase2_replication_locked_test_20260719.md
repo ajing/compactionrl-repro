@@ -1,5 +1,13 @@
 # Modal phase-2 replication and locked test
 
+> **Subsequent result (2026-07-19):** this report records the two initially
+> positive seeds and their valid locked-test measurements. A third identical
+> hyperparameter run (seed 37) later regressed to `6/20` on dev and `2/20` on
+> ordered-plan test, so the fixed recipe is not training-seed robust and the
+> population-level interpretation is withdrawn. See the
+> [seed-sensitivity and reward-gate report](modal_phase2_seed_sensitivity_reward_gate_20260719.md)
+> for the current conclusion and the safe no-op counterfactual.
+
 ## Outcome
 
 The reward-effective CompactRL recipe now passes both gates that were left open
@@ -208,10 +216,11 @@ Pareto improvement. A production integration should mix task types during RL,
 track per-type guardrails, and stop or regularize against non-target
 regressions rather than selecting only on the aggregate reward.
 
-## Decision and remaining limits
+## Historical decision and remaining limits
 
-The small-model reproduction gate is now passed. Preserve the phase-2 recipe as
-the repository default for this ordered-plan experiment:
+The two-run result originally passed the then-defined small-model gate. After
+the seed-37 failure, preserve this phase-2 recipe for exact reproduction only;
+do not treat it as the robust repository default. Its measured settings were:
 
 - zero-initialize only a missing scalar critic head;
 - freeze the actor for 12 reward-effective batches;
@@ -221,9 +230,10 @@ the repository default for this ordered-plan experiment:
 - evaluate a saved actor checkpoint on an untouched split with identical
   compaction settings.
 
-The next scientifically useful scale-up is not more tuning on test20. It is a
-larger locked task set and at least one additional training seed, followed by a
-larger model or real tool benchmark. The present evidence does not establish
+The additional seed has now been run and failed. The next scientifically useful
+experiment is not more tuning on test20; it requires a new versioned dev/test
+set and a reward-bearing actor schedule, followed by multiple training seeds.
+The present evidence does not establish
 GLM-5.2-scale sample efficiency, transfer to arbitrary summary prompts, or
 performance outside the versioned ordered-plan environment. The mixed test60
 audit additionally makes non-target retention a required guardrail for that
@@ -236,3 +246,5 @@ artifacts are committed under:
 - `results/modal/phase2_seed29_replication_20260719/`
 - `results/modal/phase2_locked_test_20260719/`
 - `results/modal/phase2_full_test60_20260719/`
+- `results/modal/phase2_seed37_replication_20260719/`
+- `results/modal/phase2_seed37_reward_gate_20260719/`

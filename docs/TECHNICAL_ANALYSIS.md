@@ -475,9 +475,9 @@ always zero, actor gradient peaks at `3.44`, critic gradient at `24.07`, and
 independent GAE parity is within `3.49e-8`. Because dev20 informed the recipe,
 the result is a positive single-seed demonstration rather than a confirmatory
 capability estimate; independent-seed replication and a fresh locked test set
-remain required.
+were still required at that point.
 
-Both remaining gates now pass. An otherwise identical run with training seed
+The next two-run gate initially passed. An otherwise identical run with training seed
 29 and rollout seed 43 observes five positive tasks during critic-only warm-up
 and six during joint training. It completes 8 actor and 40 critic updates,
 passes the full runtime audit with independent GAE/return error `5.63e-7`, and
@@ -495,9 +495,9 @@ The SFT checkpoint scores 6/20, RL seed 23 scores 16/20, and RL seed 29 scores
 for all arms and all invalid, early-submit, and truncation rates are zero.
 Readable summary traces show milestone recall of 32.14% for baseline, 95.24%
 for seed 23, and 89.29% for seed 29. Correct RL tasks have perfect summary
-milestone preservation with no invented or repeated plan tokens. This closes
-the repository's replicated small-model long-horizon gate, while leaving model
-scale and real-agent benchmark transfer open.
+milestone preservation with no invented or repeated plan tokens. This initially closed
+the repository's then-defined two-run small-model long-horizon gate, while
+leaving model scale and real-agent benchmark transfer open.
 
 A post-result evaluation on the complete test60 mixture adds an important
 guardrail. Aggregate exact match is 34/60 for the SFT baseline, 39/60 for RL
@@ -509,6 +509,28 @@ does not invalidate the targeted summary-state result, but it rules out calling
 the eight-update actor a universal Pareto improvement. Future scale runs need
 mixed-task training and per-task-type retention gates.
 
+A third identical-hyperparameter seed changes the robustness conclusion. With
+training seed 37 and rollout seed 44, the run observes four positive tasks in
+warm-up but only one positive task in the joint phase. It still performs all
+eight actor updates because critic-derived advantages can be nonzero on an
+all-zero raw-reward batch. The final checkpoint scores 6/20 on dev, 2/20 on
+ordered-plan test, and 30/60 on full test. Locked-test summary recall falls to
+21.43%, all-seen preservation to 12.50%, while invention and repetition rise
+to 15.63% and 28.13%. The fixed phase-2 recipe therefore succeeds in two of
+three observed seeds and is not training-seed robust.
+
+An exact seed-37 reward-gated counterfactual separates critic learning from
+actor eligibility. The missing critic head is still zero-initialized and the
+critic still performs all 40 updates using the normal CompactionRL targets,
+but the actor step requires a positive raw verifier reward in the current
+batch. All eight joint batches remain zero-positive under the unchanged actor,
+so actor/critic update counts are 0/40 and deterministic dev20 remains exactly
+equal to SFT at 8/20 (`+0/-0`). A dedicated remote audit verifies live
+compaction, absent actor gradients, finite critic gradients, aligned
+iteration-19 role trackers, and all critic updates. This is a safety no-op, not
+a capability result: reward-bearing actor batches and a newly versioned
+dev/locked-test protocol are required before scale-up.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).
@@ -518,3 +540,5 @@ and
 [`reports/modal_full_context_learnability_20260719.md`](../reports/modal_full_context_learnability_20260719.md).
 The completed ordered-plan replication is documented in
 [`reports/modal_phase2_replication_locked_test_20260719.md`](../reports/modal_phase2_replication_locked_test_20260719.md).
+The current three-seed conclusion and value/actor gate are documented in
+[`reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md`](../reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md).

@@ -1428,7 +1428,8 @@ def main(
             rollout_seed=rollout_seed,
         )
         print(run_result)
-        print(summarize_curve.remote(run_result["run_dir"], arm=arm))
+        curve_result = summarize_curve.remote(run_result["run_dir"], arm=arm)
+        print(curve_result)
         print(
             summarize_value.remote(
                 run_result["run_dir"],
@@ -1436,11 +1437,28 @@ def main(
             )
         )
         if mode == "experiment":
+            final_curve_row = next(
+                (
+                    row
+                    for row in curve_result.get("curve", [])
+                    if int(row.get("update", -1)) == num_rollout - 1
+                ),
+                None,
+            )
+            if final_curve_row is None:
+                raise RuntimeError(
+                    f"training curve is missing final update {num_rollout - 1}"
+                )
+            final_actor_was_reward_gated = (
+                training_profile == "ordered_plan_phase2_reward_gated"
+                and int(final_curve_row.get("positive_logical_rollouts", -1)) == 0
+            )
             print(
                 audit_one_batch.remote(
                     run_result["run_dir"],
                     rollout_id=num_rollout - 1,
                     arm=arm,
+                    expect_actor_skipped=final_actor_was_reward_gated,
                 )
             )
     elif mode == "evaluate":

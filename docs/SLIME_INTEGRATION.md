@@ -201,6 +201,18 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --kl-loss-coef 0.01 --kl-loss-type k3 \
   --deterministic-rollout --deterministic-training --rollout-seed 42 \
   --confirm spend_modal_credits
+
+# Sparse-reward phase-2 safety profile. The critic always trains; the actor
+# trains only on a batch containing at least one positive raw verifier reward.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full \
+  --training-profile ordered_plan_phase2_reward_gated \
+  --warmstart-run-dir /results/runs/<grammar-sft-run> \
+  --warmstart-iteration 9 \
+  --seed 37 --rollout-seed 44 --num-rollout 20 \
+  --critic-only-steps 12 --actor-lr 1e-6 --critic-lr 3e-6 \
+  --kl-loss-coef 0 --deterministic-rollout --deterministic-training \
+  --confirm spend_modal_credits
 ```
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
@@ -231,6 +243,14 @@ cuBLAS workspace configuration. It is opt-in because deterministic kernels can
 reduce throughput or reject an operation that lacks a deterministic
 implementation. Pair it with `--deterministic-rollout`; neither flag silently
 changes the report-reproduction default.
+The `ordered_plan_phase2_reward_gated` profile is an opt-in sparse-reward
+safety control, not a different advantage estimator. It tests actor eligibility
+from logical-rollout raw rewards before the actor step. Zero-positive batches
+still execute both critic updates and save an aligned actor checkpoint, but do
+not let critic-baseline error create a policy update without positive task
+evidence. Positive batches retain the normal CompactionRL returns, advantages,
+and PPO loss. See the
+[three-seed and gated-counterfactual report](../reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md).
 The corresponding 30-minute and six-hour timeouts cap GPU use if either
 preflight hangs; successful runs stop and stop billing earlier.
 
@@ -334,6 +354,18 @@ actor mask zero while remaining critic-enabled; independent GAE parity was
 to `5.7646`; every one of the 12 runtime gates passed. This is wiring evidence,
 not a capability result. See
 [`reports/value_function_fix_20260718.md`](../reports/value_function_fix_20260718.md).
+
+The later ordered-plan phase-2 experiment is seed-sensitive. Seeds 23 and 29
+improve dev20 from `8/20` to `16/20` and `15/20`, but seed 37 regresses to
+`6/20` and scores `2/20` on the already-opened ordered-plan test20. The exact
+seed-37 reward-gated counterfactual sees zero positive tasks in all eight joint
+batches, performs `0/40` actor/critic updates, and remains exactly equal to SFT
+on deterministic dev20 (`8/20`, `+0/-0`). Its dedicated remote audit passes 11
+checks, including live compaction, absent actor gradient, finite critic
+gradient, all critic steps, and aligned iteration-19 trackers. Because the
+actor path is skipped, slime emits no actor debug train dump; the audit records
+GAE parity as unavailable instead of inferring it. This validates a safe no-op,
+not reward-effective learning.
 
 ## 6. Upstream changes still worth making
 
