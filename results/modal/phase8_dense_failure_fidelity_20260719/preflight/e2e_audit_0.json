@@ -1,0 +1,206 @@
+{
+  "actor_positive_reward_advantages_only": false,
+  "artifact_inventory": {
+    "checkpoint_trackers": [
+      {
+        "path": "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/checkpoints/critic/latest_checkpointed_iteration.txt",
+        "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "size_bytes": 1
+      },
+      {
+        "path": "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/checkpoints/latest_checkpointed_iteration.txt",
+        "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "size_bytes": 1
+      }
+    ],
+    "checkpoint_tree": {
+      "file_count": 18,
+      "total_bytes": 13841541550
+    },
+    "grad_norms": [
+      {
+        "path": "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/checkpoints/grad_norm_actor_0_0.pt",
+        "sha256": "cca466dc8b666d3cb0ed549629da7af254f5630a6941b388fe2f7d35166f9671",
+        "size_bytes": 1333
+      },
+      {
+        "path": "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/checkpoints/grad_norm_critic_0_0.pt",
+        "sha256": "7bf1b61ab92d657409c1a395abd292e545e0afc0f93b7323031239744ba404ac",
+        "size_bytes": 1339
+      }
+    ],
+    "rollout_dump": {
+      "path": "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/checkpoints/rollout_0.pt",
+      "sha256": "4765901e17dda8ba63979ea3e3f061fe1156e954ee305d191995ea9bafd4e556",
+      "size_bytes": 2089913
+    },
+    "train_dump": {
+      "path": "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/checkpoints/train_0_rank_0.pt",
+      "sha256": "a91c6a8e8572b629f71a64ce781709800ef3c0e9a2cf14e71244de4214e9cac3",
+      "size_bytes": 3604455
+    },
+    "train_log": {
+      "path": "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/train.log",
+      "sha256": "edcc762e4af48c09598d675db01b73e621a816fd7e3c1807a22bf498b1307500",
+      "size_bytes": 248766
+    }
+  },
+  "checks": [
+    {
+      "detail": {
+        "count": 182
+      },
+      "name": "completed_rollout_samples_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_groups": 48,
+        "total_groups": 48
+      },
+      "name": "live_compaction_observed",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "compact_sibling_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "complete_compaction_paths": 48
+      },
+      "name": "execution_summary_execution_path_observed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "summary_segments": 67
+      },
+      "name": "summary_sampled_tokens_trainable",
+      "passed": true
+    },
+    {
+      "detail": {
+        "execution_segments": 115
+      },
+      "name": "execution_observations_masked",
+      "passed": true
+    },
+    {
+      "detail": {
+        "errors": [],
+        "request_seed_records": 849,
+        "unique_derived_seeds": 849
+      },
+      "name": "deterministic_request_sampling_seed_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "missing": []
+      },
+      "name": "train_dump_has_advantage_inputs_and_outputs",
+      "passed": true
+    },
+    {
+      "detail": {
+        "audited_groups": 48,
+        "errors": [],
+        "max_advantage_error": 1.1858423523136707e-06,
+        "max_return_error": 1.1858423523136707e-06,
+        "tolerance": 5e-05
+      },
+      "name": "cross_trajectory_gae_numerical_parity",
+      "passed": true
+    },
+    {
+      "detail": [
+        3.2732109774416065
+      ],
+      "name": "actor_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": [
+        98.48147827129729
+      ],
+      "name": "critic_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": {
+        "file_count": 18,
+        "tracker_files": [
+          "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/checkpoints/critic/latest_checkpointed_iteration.txt",
+          "/results/runs/20260719T215328Z_f6cf745d0134_full_planphase8dense_s163/checkpoints/latest_checkpointed_iteration.txt"
+        ]
+      },
+      "name": "post_update_checkpoint_written",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected": 2,
+        "observed": 2,
+        "updates": [
+          {
+            "grad_norm": 99.21264745012351,
+            "value_loss": 0.25929814698428705
+          },
+          {
+            "grad_norm": 98.48147827129729,
+            "value_loss": 0.25634028127875974
+          }
+        ]
+      },
+      "name": "configured_critic_updates_completed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected_minimum_role_initializations": 2,
+        "observed": 2
+      },
+      "name": "actor_and_critic_deterministic_training_mode_observed",
+      "passed": true
+    }
+  ],
+  "correction_mode": "source_lambda",
+  "expect_actor_skipped": false,
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_advantage_enabled_logical_rollouts": 0,
+    "actor_advantage_masked_logical_rollouts": 0,
+    "actor_grad_norms": [
+      3.2732109774416065
+    ],
+    "audited_train_groups": 48,
+    "checkpoint_file_count": 18,
+    "compact_logical_rollouts": 48,
+    "completed_samples": 182,
+    "critic_grad_norms": [
+      98.48147827129729
+    ],
+    "critic_update_metrics": [
+      {
+        "grad_norm": 99.21264745012351,
+        "value_loss": 0.25929814698428705
+      },
+      {
+        "grad_norm": 98.48147827129729,
+        "value_loss": 0.25634028127875974
+      }
+    ],
+    "logical_rollouts": 48,
+    "max_advantage_error": 1.1858423523136707e-06,
+    "max_return_error": 1.1858423523136707e-06,
+    "mean_task_reward": -0.8833987441130299,
+    "positive_reward_samples": 6,
+    "reward_sample_count": 182,
+    "trainable_samples": 182
+  },
+  "value_target_mode": "reported_local"
+}
