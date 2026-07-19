@@ -311,6 +311,14 @@ rule are frozen in
 [`configs/phase7_fidelity_reward.json`](../configs/phase7_fidelity_reward.json)
 and explained in
 [`reports/modal_phase7_fidelity_reward_protocol_20260719.md`](../reports/modal_phase7_fidelity_reward_protocol_20260719.md).
+Both phase-7 pairs are complete. The candidate keeps the large SFT-relative
+capability gain but fails the summary-quality gate in both pairs: repetition
+remains 95.7--100%, invention is not consistently reduced, and summaries grow
+by more than the paired length allowance. All shaped rewards and final
+cross-trajectory returns reconstruct successfully, and candidate final
+on-policy critic explained variance is 0.813 and 0.795. The locked test stays
+closed; see
+[`reports/modal_phase7_fidelity_reward_results_20260719.md`](../reports/modal_phase7_fidelity_reward_results_20260719.md).
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result

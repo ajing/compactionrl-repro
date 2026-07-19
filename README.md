@@ -321,6 +321,18 @@ reconstruct every shaped reward before any dev claim or locked-test opening.
 See the
 [phase-7 preregistration](reports/modal_phase7_fidelity_reward_protocol_20260719.md).
 
+Phase 7 is now complete and the multiplicative fidelity reward fails its
+two-pair gate. It retains the long-horizon capability gain: the candidates
+score `51/60` and `52/60` against the fresh SFT baseline's `24/60`. But neither
+candidate reduces invention or repetition by the required ten points versus
+its matched terminal-reward control; both also exceed the SFT-relative quality
+limits and make summaries 12.7--13.2 tokens longer than control. All scalar
+reward reconstruction, critic, GAE, return, mask, optimizer, and checkpoint
+audits pass. The failure is therefore attributed to sparse multiplicative
+credit (`R=0` for every failed task), not to the scalar critic architecture.
+The phase-7 locked test remains unopened. See the
+[phase-7 result](reports/modal_phase7_fidelity_reward_results_20260719.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

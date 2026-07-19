@@ -560,3 +560,20 @@ The completed ordered-plan replication is documented in
 [`reports/modal_phase2_replication_locked_test_20260719.md`](../reports/modal_phase2_replication_locked_test_20260719.md).
 The current three-seed conclusion and value/actor gate are documented in
 [`reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md`](../reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md).
+
+### Phase-7 value-target conclusion
+
+The two-pair phase-7 experiment changes only the shared scalar return from
+terminal exact match `y` to `y * q`, where `q` is minimum sampled-summary
+plan-token F1. Both candidate critics fit that fractional return: final
+actor-batch explained variance is `0.813` and `0.795`, all 72 critic updates
+complete per run, and independent GAE/return and reward-reconstruction audits
+pass. The candidates still fail both preregistered summary-quality gates.
+
+This localizes the problem to the supplied objective. Multiplication makes
+every failed task's terminal target zero regardless of summary fidelity, so
+most phase-7 training trajectories provide no direct quality ordering. The
+next causal reward ablation should preserve the scalar critic and use a dense
+failure cost such as `R = y + q - 1` on fresh data. Full evidence and claim
+boundaries are in
+[`reports/modal_phase7_fidelity_reward_results_20260719.md`](../reports/modal_phase7_fidelity_reward_results_20260719.md).
