@@ -531,6 +531,24 @@ iteration-19 role trackers, and all critic updates. This is a safety no-op, not
 a capability result: reward-bearing actor batches and a newly versioned
 dev/locked-test protocol are required before scale-up.
 
+Phase 3 supplies that reward density on a fresh namespace by increasing the
+rollout/global batch from 8 to 24 while retaining the raw-reward actor gate.
+All three seeds now have at least four reward-bearing actor batches and produce
+fresh-dev ordered-plan gains: `22/60 -> 31/60`, `41/60`, and `36/60`. Summary
+micro milestone recall rises from `48.37%` to `67.07%`, `74.80%`, and `79.27%`.
+This is consistent three-seed mechanism evidence that the cross-trajectory
+value/advantage path can credit summaries when the actor actually receives
+positive batches.
+
+The strict protocol still fails its first-two-seed confirmation because seed
+53 increases the incidence of invented plan tokens in summaries by `6.45`
+points versus a preregistered five-point maximum. Seeds 41 and diagnostic 67
+pass every per-seed check, but repetition increases in all three actors. The
+locked phase-3 test remains unopened. This separates critic correctness from
+summary-policy safety: the existing scalar value targets and independent GAE
+audits remain valid, while a future engineering phase needs a preregistered
+stability constraint rather than a post-dev change to the reproduction critic.
+
 The gated identities and artifact hashes are in
 [`results/final_e2e_report.md`](../results/final_e2e_report.md) and the newer
 [`reports/modal_scale_pilot_20260718.md`](../reports/modal_scale_pilot_20260718.md).

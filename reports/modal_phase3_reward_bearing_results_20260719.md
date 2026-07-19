@@ -11,8 +11,11 @@ plan token rises by `6.45` percentage points, above the preregistered `5`-point
 maximum.
 
 The locked `synthetic_phase3` test split remains unread by Modal evaluation.
-Seed 67 is the preregistered diagnostic replication; it cannot retroactively
-change the first-two-seed confirmatory decision.
+The preregistered seed-67 diagnostic subsequently passes every per-seed gate,
+but it cannot retroactively change the first-two-seed confirmatory decision.
+The result is therefore stronger than a failed learning experiment and weaker
+than an opened-test confirmation: capability improves on all three dev runs,
+while the summary-quality guardrail passes on two of three.
 
 ## Frozen protocol and data
 
@@ -54,33 +57,35 @@ The diagnostic seed's actor gradient peaks at `1.70`, critic gradient at
 
 ## Fresh dev result
 
-| metric | frozen SFT | seed 41 | seed 53 |
-| --- | ---: | ---: | ---: |
-| exact match | 22/60 (36.67%) | 31/60 (51.67%) | 41/60 (68.33%) |
-| paired improved / regressed vs SFT | -- | 12 / 3 | 23 / 4 |
-| exact McNemar p | -- | 0.03516 | 0.000311 |
-| summary micro milestone recall | 48.37% | 67.07% | 74.80% |
-| all-seen summary preservation | 43.01% | 60.22% | 69.89% |
-| summaries with invented plan token | 3.23% | 3.23% | 9.68% |
-| summaries with repeated plan token | 9.68% | 25.81% | 53.76% |
-| mean evaluation summary tokens | 76.18 | 79.02 | 98.80 |
-| invalid command / truncation / early submit | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| metric | frozen SFT | seed 41 | seed 53 | seed 67 diagnostic |
+| --- | ---: | ---: | ---: | ---: |
+| exact match | 22/60 (36.67%) | 31/60 (51.67%) | 41/60 (68.33%) | 36/60 (60.00%) |
+| paired improved / regressed vs SFT | -- | 12 / 3 | 23 / 4 | 19 / 5 |
+| exact McNemar p | -- | 0.03516 | 0.000311 | 0.006611 |
+| summary micro milestone recall | 48.37% | 67.07% | 74.80% | 79.27% |
+| all-seen summary preservation | 43.01% | 60.22% | 69.89% | 70.97% |
+| summaries with invented plan token | 3.23% | 3.23% | 9.68% | 6.45% |
+| summaries with repeated plan token | 9.68% | 25.81% | 53.76% | 48.39% |
+| mean evaluation summary tokens | 76.18 | 79.02 | 98.80 | 73.78 |
+| invalid command / truncation / early submit | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
 
-The exact-match and recall effects are not marginal. Seed 41 gains 15 points
-and seed 53 gains 31.7 points on the same deterministic task set. The failure
-is narrower: seed 53's invention incidence increases by `0.064516`, so its
-machine gate report fails exactly one of 12 checks. Repetition and summary
-length were reported as diagnostics rather than preregistered rejection gates;
-their large seed-53 increases are still important evidence of policy drift.
+The exact-match and recall effects are not marginal. Seeds 41, 53, and 67 gain
+15.0, 31.7, and 23.3 points on the same deterministic task set. Seed 67 passes
+all 12 checks: recall increases by `0.308943` and invention incidence by only
+`0.032258`. The failure is narrower: seed 53's invention incidence increases
+by `0.064516`, so its machine gate report fails exactly one of 12 checks.
+Repetition and summary length were reported as diagnostics rather than
+preregistered rejection gates; the large repetition increases in every actor
+remain important evidence of policy drift.
 
 ## Interpretation
 
 The larger rollout batch did what it was designed to do. Under the frozen
 actor estimate, batch 24 made reward-bearing actor updates likely; empirically,
-both completed seeds clear the minimum and avoid phase 2's all-zero actor
-phase. The shared terminal verifier plus cross-trajectory value function then
+all three seeds clear the minimum and avoid phase 2's all-zero actor phase. The
+shared terminal verifier plus cross-trajectory value function then
 assigns useful credit to summaries: milestone recall and terminal execution
-accuracy rise together.
+accuracy rise together on every seed.
 
 The same objective does not directly require a summary to be concise or
 non-inventive. A terminally successful trajectory can contain repeated or
@@ -103,6 +108,8 @@ not be tuned against the still-locked phase-3 test.
 - `results/modal/phase3_preregistered_20260719/seed41_gate.json`: 12/12 pass
 - `results/modal/phase3_preregistered_20260719/seed53_gate.json`: one failed
   invention check
+- `results/modal/phase3_preregistered_20260719/seed67_gate.json`: diagnostic
+  12/12 pass
 - `scripts/audit_phase3_gate.py`: executable gate calculation
 - `results/modal/phase3_preregistered_20260719/*_dev`: evaluation manifests,
   task rows, readable traces, summary analyses, and paired comparisons

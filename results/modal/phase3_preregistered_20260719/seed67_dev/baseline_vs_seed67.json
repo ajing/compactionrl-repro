@@ -1,0 +1,86 @@
+{
+  "base_checkpoint_run_id": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23_iter0000009",
+  "by_task_type": {
+    "ordered_plan": {
+      "improved": 19,
+      "regressed": 5,
+      "unchanged_correct": 17,
+      "unchanged_incorrect": 19
+    }
+  },
+  "candidate_checkpoint_run_id": "20260719T111447Z_9811c08ceb8c_full_planphase3gated_s67_iter0000019",
+  "improved_task_ids": [
+    "sim-phase3-dev-00011-ordered_plan",
+    "sim-phase3-dev-00017-ordered_plan",
+    "sim-phase3-dev-00020-ordered_plan",
+    "sim-phase3-dev-00038-ordered_plan",
+    "sim-phase3-dev-00041-ordered_plan",
+    "sim-phase3-dev-00044-ordered_plan",
+    "sim-phase3-dev-00047-ordered_plan",
+    "sim-phase3-dev-00071-ordered_plan",
+    "sim-phase3-dev-00095-ordered_plan",
+    "sim-phase3-dev-00101-ordered_plan",
+    "sim-phase3-dev-00107-ordered_plan",
+    "sim-phase3-dev-00110-ordered_plan",
+    "sim-phase3-dev-00116-ordered_plan",
+    "sim-phase3-dev-00128-ordered_plan",
+    "sim-phase3-dev-00131-ordered_plan",
+    "sim-phase3-dev-00134-ordered_plan",
+    "sim-phase3-dev-00137-ordered_plan",
+    "sim-phase3-dev-00155-ordered_plan",
+    "sim-phase3-dev-00170-ordered_plan"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.36666666666666664,
+      "candidate": 0.6,
+      "delta": 0.23333333333333334
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.36666666666666664,
+      "candidate": 0.6,
+      "delta": 0.23333333333333334
+    },
+    "invalid_command_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "mean_compactions": {
+      "base": 1.55,
+      "candidate": 1.55,
+      "delta": 0.0
+    },
+    "mean_summary_tokens": {
+      "base": 76.18333333333334,
+      "candidate": 73.78333333333333,
+      "delta": -2.4000000000000057
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    }
+  },
+  "paired_exact_match": {
+    "improved": 19,
+    "mcnemar_exact_two_sided_p": 0.006610751152038574,
+    "regressed": 5,
+    "unchanged_correct": 17,
+    "unchanged_incorrect": 19
+  },
+  "regressed_task_ids": [
+    "sim-phase3-dev-00002-ordered_plan",
+    "sim-phase3-dev-00083-ordered_plan",
+    "sim-phase3-dev-00086-ordered_plan",
+    "sim-phase3-dev-00113-ordered_plan",
+    "sim-phase3-dev-00122-ordered_plan"
+  ],
+  "schema_version": 1,
+  "tasks": 60
+}

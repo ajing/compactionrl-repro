@@ -240,14 +240,20 @@ scale-up. Across all runs, the evidence is small-model synthetic long-horizon
 wiring and capability evidence through pinned slime, not a GLM-scale benchmark
 claim or a universal Pareto improvement.
 
-That next experiment is now preregistered, but has no result yet. The
+That next experiment is now complete. The
 [phase-3 protocol](reports/modal_phase3_preregistered_protocol_20260719.md)
 uses new `phase3` task IDs, 480 train-only ordered-plan rows, and fresh 60-task
 ordered-plan dev/test slices. It selects rollout/global batch 24 from the
 frozen-actor reward estimate (`12/288`) and requires at least four
 reward-bearing actor batches plus a 10-point dev gain on two independent seeds
-before opening the new locked test. The exact seed order and hashes are fixed
-in `configs/phase3_reward_bearing.json`.
+before opening the new locked test. All three seeds improve fresh dev from the
+SFT baseline's `22/60`: seed 41 scores `31/60`, seed 53 `41/60`, and diagnostic
+seed 67 `36/60`. Seeds 41 and 67 pass all 12 per-seed training/dev checks; seed
+53 fails only the preregistered invention guardrail because summary invention
+incidence rises by `6.45` points versus a five-point maximum. Under the strict
+first-two-seed rule, locked test remains unopened. The exact evidence and
+interpretation are in the
+[phase-3 result](reports/modal_phase3_reward_bearing_results_20260719.md).
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision

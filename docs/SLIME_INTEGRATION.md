@@ -387,6 +387,13 @@ least four of eight actor-phase batches contain reward rises from 17.4% to
 `data/synthetic_phase3/ordered_plan_train.jsonl`; the fixed settings and
 locked-test-open rule are in
 [`configs/phase3_reward_bearing.json`](../configs/phase3_reward_bearing.json).
+All three phase-3 seeds clear the reward-bearing training gate with `4/8`,
+`7/8`, and `6/8` actor-updated batches and exactly 40 critic steps. Their
+fresh-dev ordered-plan scores are `31/60`, `41/60`, and `36/60` against SFT
+`22/60`. The first and diagnostic third seeds pass every per-seed gate; the
+second misses only the invented-plan-token guardrail. The strict preregistered
+first-two rule therefore keeps locked test closed. See
+[`reports/modal_phase3_reward_bearing_results_20260719.md`](../reports/modal_phase3_reward_bearing_results_20260719.md).
 Evaluate the new dev namespace explicitly with:
 
 ```bash
