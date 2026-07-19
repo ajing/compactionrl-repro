@@ -1,0 +1,127 @@
+{
+  "candidate_checkpoint_run_id": "20260719T104508Z_0e5119cfb018_full_planphase3gated_s53_iter0000019",
+  "checks": [
+    {
+      "name": "reward_bearing_actor_batches",
+      "observed": 7,
+      "passed": true,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "name": "actor_optimizer_updates",
+      "observed": 7,
+      "passed": true,
+      "required": {
+        "minimum": 4
+      },
+      "section": "training"
+    },
+    {
+      "name": "critic_optimizer_updates",
+      "observed": 40,
+      "passed": true,
+      "required": {
+        "exact": 40
+      },
+      "section": "training"
+    },
+    {
+      "name": "remote_actor_batch_gae_audit",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "name": "remote_final_batch_schedule_audit",
+      "observed": true,
+      "passed": true,
+      "required": true,
+      "section": "training"
+    },
+    {
+      "name": "exact_match_rate_delta_vs_sft",
+      "observed": 0.3166666666666667,
+      "passed": true,
+      "required": {
+        "minimum": 0.1
+      },
+      "section": "dev"
+    },
+    {
+      "name": "paired_improvements_exceed_regressions",
+      "observed": {
+        "improved": 23,
+        "regressed": 4
+      },
+      "passed": true,
+      "required": "improved > regressed",
+      "section": "dev"
+    },
+    {
+      "name": "summary_micro_recall_delta_vs_sft",
+      "observed": 0.2642276422764227,
+      "passed": true,
+      "required": {
+        "minimum": 0.15
+      },
+      "section": "dev"
+    },
+    {
+      "name": "invented_plan_token_rate_increase_vs_sft",
+      "observed": 0.06451612903225806,
+      "passed": false,
+      "required": {
+        "maximum": 0.05
+      },
+      "section": "dev"
+    },
+    {
+      "name": "invalid_command_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev"
+    },
+    {
+      "name": "truncated_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev"
+    },
+    {
+      "name": "early_submit_rate",
+      "observed": 0.0,
+      "passed": true,
+      "required": {
+        "maximum": 0.0
+      },
+      "section": "dev"
+    }
+  ],
+  "dev_passed": false,
+  "failed_checks": [
+    "invented_plan_token_rate_increase_vs_sft"
+  ],
+  "passed": false,
+  "protocol_name": "ordered-plan-phase3-reward-bearing-v1",
+  "schema_version": 1,
+  "summary": {
+    "actor_optimizer_updates": 7,
+    "actor_phase_batches": 8,
+    "critic_optimizer_updates": 40,
+    "exact_match_rate_delta": 0.3166666666666667,
+    "invented_plan_token_rate_delta": 0.06451612903225806,
+    "reward_bearing_actor_batches": 7,
+    "summary_micro_recall_delta": 0.2642276422764227
+  },
+  "training_passed": true
+}
