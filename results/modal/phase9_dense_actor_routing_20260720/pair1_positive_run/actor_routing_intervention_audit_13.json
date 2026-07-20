@@ -1,0 +1,189 @@
+{
+  "checks": [
+    {
+      "detail": {
+        "candidate_task_ids": [
+          "sim-phase9-train-02018-ordered_plan",
+          "sim-phase9-train-02864-ordered_plan",
+          "sim-phase9-train-00308-ordered_plan",
+          "sim-phase9-train-00752-ordered_plan",
+          "sim-phase9-train-04085-ordered_plan",
+          "sim-phase9-train-04631-ordered_plan",
+          "sim-phase9-train-04565-ordered_plan",
+          "sim-phase9-train-01220-ordered_plan",
+          "sim-phase9-train-01640-ordered_plan",
+          "sim-phase9-train-01481-ordered_plan",
+          "sim-phase9-train-01046-ordered_plan",
+          "sim-phase9-train-03212-ordered_plan",
+          "sim-phase9-train-01778-ordered_plan",
+          "sim-phase9-train-04742-ordered_plan",
+          "sim-phase9-train-03332-ordered_plan",
+          "sim-phase9-train-02435-ordered_plan",
+          "sim-phase9-train-03689-ordered_plan",
+          "sim-phase9-train-01100-ordered_plan",
+          "sim-phase9-train-02267-ordered_plan",
+          "sim-phase9-train-01340-ordered_plan",
+          "sim-phase9-train-01598-ordered_plan",
+          "sim-phase9-train-00764-ordered_plan",
+          "sim-phase9-train-02585-ordered_plan",
+          "sim-phase9-train-04076-ordered_plan",
+          "sim-phase9-train-01667-ordered_plan",
+          "sim-phase9-train-04037-ordered_plan",
+          "sim-phase9-train-03830-ordered_plan",
+          "sim-phase9-train-00797-ordered_plan",
+          "sim-phase9-train-03704-ordered_plan",
+          "sim-phase9-train-02867-ordered_plan",
+          "sim-phase9-train-00137-ordered_plan",
+          "sim-phase9-train-04061-ordered_plan",
+          "sim-phase9-train-02777-ordered_plan",
+          "sim-phase9-train-04583-ordered_plan",
+          "sim-phase9-train-03362-ordered_plan",
+          "sim-phase9-train-04385-ordered_plan",
+          "sim-phase9-train-01391-ordered_plan",
+          "sim-phase9-train-02336-ordered_plan",
+          "sim-phase9-train-01388-ordered_plan",
+          "sim-phase9-train-02726-ordered_plan",
+          "sim-phase9-train-01346-ordered_plan",
+          "sim-phase9-train-03341-ordered_plan",
+          "sim-phase9-train-01364-ordered_plan",
+          "sim-phase9-train-01475-ordered_plan",
+          "sim-phase9-train-03917-ordered_plan",
+          "sim-phase9-train-00305-ordered_plan",
+          "sim-phase9-train-00833-ordered_plan",
+          "sim-phase9-train-04901-ordered_plan"
+        ],
+        "control_task_ids": [
+          "sim-phase9-train-02018-ordered_plan",
+          "sim-phase9-train-02864-ordered_plan",
+          "sim-phase9-train-00308-ordered_plan",
+          "sim-phase9-train-00752-ordered_plan",
+          "sim-phase9-train-04085-ordered_plan",
+          "sim-phase9-train-04631-ordered_plan",
+          "sim-phase9-train-04565-ordered_plan",
+          "sim-phase9-train-01220-ordered_plan",
+          "sim-phase9-train-01640-ordered_plan",
+          "sim-phase9-train-01481-ordered_plan",
+          "sim-phase9-train-01046-ordered_plan",
+          "sim-phase9-train-03212-ordered_plan",
+          "sim-phase9-train-01778-ordered_plan",
+          "sim-phase9-train-04742-ordered_plan",
+          "sim-phase9-train-03332-ordered_plan",
+          "sim-phase9-train-02435-ordered_plan",
+          "sim-phase9-train-03689-ordered_plan",
+          "sim-phase9-train-01100-ordered_plan",
+          "sim-phase9-train-02267-ordered_plan",
+          "sim-phase9-train-01340-ordered_plan",
+          "sim-phase9-train-01598-ordered_plan",
+          "sim-phase9-train-00764-ordered_plan",
+          "sim-phase9-train-02585-ordered_plan",
+          "sim-phase9-train-04076-ordered_plan",
+          "sim-phase9-train-01667-ordered_plan",
+          "sim-phase9-train-04037-ordered_plan",
+          "sim-phase9-train-03830-ordered_plan",
+          "sim-phase9-train-00797-ordered_plan",
+          "sim-phase9-train-03704-ordered_plan",
+          "sim-phase9-train-02867-ordered_plan",
+          "sim-phase9-train-00137-ordered_plan",
+          "sim-phase9-train-04061-ordered_plan",
+          "sim-phase9-train-02777-ordered_plan",
+          "sim-phase9-train-04583-ordered_plan",
+          "sim-phase9-train-03362-ordered_plan",
+          "sim-phase9-train-04385-ordered_plan",
+          "sim-phase9-train-01391-ordered_plan",
+          "sim-phase9-train-02336-ordered_plan",
+          "sim-phase9-train-01388-ordered_plan",
+          "sim-phase9-train-02726-ordered_plan",
+          "sim-phase9-train-01346-ordered_plan",
+          "sim-phase9-train-03341-ordered_plan",
+          "sim-phase9-train-01364-ordered_plan",
+          "sim-phase9-train-01475-ordered_plan",
+          "sim-phase9-train-03917-ordered_plan",
+          "sim-phase9-train-00305-ordered_plan",
+          "sim-phase9-train-00833-ordered_plan",
+          "sim-phase9-train-04901-ordered_plan"
+        ],
+        "logical_rollouts": 48
+      },
+      "name": "rollout_trajectories_identical_before_intervention",
+      "passed": true
+    },
+    {
+      "detail": {
+        "candidate_samples": 192,
+        "control_samples": 192
+      },
+      "name": "train_sample_keys_identical",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "raw_rewards_identical",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "shaped_rewards_identical",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "value_predictions_identical_before_actor_routing",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "returns_identical_after_actor_routing",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "actor_loss_masks_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "nonpositive_logical_rollouts": 44,
+        "positive_logical_rollouts": 4
+      },
+      "name": "mixed_positive_and_nonpositive_logical_rollouts_present",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "positive_actor_advantages_unchanged",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "candidate_nonpositive_actor_advantages_zero",
+      "passed": true
+    },
+    {
+      "detail": {
+        "absolute_advantage_mass": 1173.4717357073523
+      },
+      "name": "control_nonpositive_actor_signal_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "absolute_return_mass": 3320.823298752308,
+        "enabled_tokens": 4816
+      },
+      "name": "candidate_nonpositive_critic_targets_preserved",
+      "passed": true
+    }
+  ],
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "candidate_nonpositive_absolute_return_mass": 3320.823298752308,
+    "candidate_nonpositive_enabled_critic_tokens": 4816,
+    "control_nonpositive_absolute_advantage_mass": 1173.4717357073523,
+    "nonpositive_logical_rollouts": 44,
+    "positive_logical_rollouts": 4,
+    "train_samples": 192
+  },
+  "tolerance": 5e-05
+}
