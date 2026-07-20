@@ -78,6 +78,41 @@ class ActorRoutingInterventionAuditTest(unittest.TestCase):
             "returns_identical_after_actor_routing", report["failed_checks"]
         )
 
+    def test_accepts_stricter_positive_fidelity_threshold(self) -> None:
+        control = train_dump(route_nonpositive=False)
+        candidate = train_dump(route_nonpositive=False)
+        for payload in (control, candidate):
+            payload["rollout_data"]["raw_reward"] = [
+                [0.0],
+                [0.75],
+                [0.0],
+                [1.0],
+            ]
+            payload["rollout_data"]["rewards"] = [
+                [0.75],
+                [0.75],
+                [1.0],
+                [1.0],
+            ]
+        candidate["rollout_data"]["advantages"][0] = [0.0]
+        candidate["rollout_data"]["advantages"][1] = [0.0]
+        report = audit_intervention(
+            rollout_dump(),
+            rollout_dump(),
+            control,
+            candidate,
+            control_reward_threshold=0.0,
+            candidate_reward_threshold=0.999,
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertEqual(
+            report["summary"]["control_only_enabled_logical_rollouts"], 1
+        )
+        self.assertIn(
+            "candidate_at_or_below_threshold_actor_advantages_zero",
+            {check["name"] for check in report["checks"] if check["passed"]},
+        )
+
     def test_rejects_nonpositive_advantage_leak(self) -> None:
         candidate = train_dump(route_nonpositive=True)
         candidate["rollout_data"]["advantages"][0][0] = -0.1

@@ -1593,6 +1593,10 @@ def audit_actor_routing_intervention(
     output_path = (
         f"{run_dirs[1]}/actor_routing_intervention_audit_{rollout_id}.json"
     )
+    with open(f"{run_dirs[0]}/run_manifest.json", "r", encoding="utf-8") as handle:
+        control_manifest = json.load(handle)
+    with open(f"{run_dirs[1]}/run_manifest.json", "r", encoding="utf-8") as handle:
+        candidate_manifest = json.load(handle)
     command = [
         NATIVE_PYTHON,
         "/workspace/compactionrl-repro/scripts/audit_actor_routing_intervention.py",
@@ -1604,9 +1608,18 @@ def audit_actor_routing_intervention(
         f"{run_dirs[0]}/checkpoints/train_{rollout_id}_rank_0.pt",
         "--candidate-train-dump",
         f"{run_dirs[1]}/checkpoints/train_{rollout_id}_rank_0.pt",
+        "--candidate-reward-threshold",
+        str(candidate_manifest.get("actor_reward_threshold", 0.0)),
         "--output",
         output_path,
     ]
+    if control_manifest.get("actor_positive_reward_advantages_only"):
+        command.extend(
+            [
+                "--control-reward-threshold",
+                str(control_manifest.get("actor_reward_threshold", 0.0)),
+            ]
+        )
     completed = subprocess.run(
         command,
         text=True,

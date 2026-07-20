@@ -3,6 +3,12 @@
 Date: 2026-07-20  
 Status: preregistered before any phase-10 dev or test evaluation
 
+Evidence hardening at 03:16:20Z, while only the frozen-SFT baseline dev run was
+in progress: the phase-9 cross-arm tensor audit was generalized to explicit
+control and candidate thresholds. This changes no training or gate. It requires
+the exact actor-only threshold intervention stated below and is recorded in the
+machine-readable protocol.
+
 ## Question
 
 Phase-9 Pair 1 shows that actor-only any-success routing rescues the dense

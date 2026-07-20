@@ -119,5 +119,15 @@
     "evaluate": "Fresh phase-10 SFT baseline plus both any-success and both perfect-fidelity final actors on all 60 phase-10 ordered-plan test tasks exactly once."
   },
   "prior_test_policy": "Every unopened phase-4 through phase-9 locked test remains closed and is never reused.",
+  "analysis_hardening": [
+    {
+      "order": 1,
+      "time": "2026-07-20T03:16:20Z",
+      "timing": "Added while the frozen-SFT phase-10 baseline dev evaluation was running, before its result and before any phase-10 RL training or trained-checkpoint dev evaluation.",
+      "change": "Generalize the existing cross-arm actor-only tensor audit to accept explicit control and candidate reward thresholds.",
+      "requirements": "At a trajectory-matched batch containing both candidate-eligible and control-only eligible logical rollouts, raw and shaped rewards, values, returns, and actor loss masks must match. Above-threshold actor advantages must match; only the candidate at-or-below-threshold actor advantages may become zero, and their critic targets must remain present.",
+      "semantic_boundary": "No data, reward, training, threshold, seed, gate, checkpoint, or split policy changes. This only makes the already preregistered actor-threshold invariant directly auditable."
+    }
+  ],
   "claim_boundary": "Fidelity-thresholded actor routing is a slime-compatible engineering ablation motivated by local small-model evidence. It is not a disclosed GLM-5 CompactRL setting."
 }

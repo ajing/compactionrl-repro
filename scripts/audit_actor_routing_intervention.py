@@ -73,6 +73,8 @@ def audit_intervention(
     candidate_train: Mapping[str, Any],
     *,
     tolerance: float = 5e-5,
+    control_reward_threshold: float | None = None,
+    candidate_reward_threshold: float = 0.0,
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
@@ -137,8 +139,9 @@ def audit_intervention(
     for key in sorted(candidate):
         groups[key[0]].append(key)
 
-    positive_groups = 0
-    nonpositive_groups = 0
+    candidate_enabled_groups = 0
+    candidate_disabled_groups = 0
+    control_only_enabled_groups = 0
     positive_advantage_errors: list[dict[str, Any]] = []
     candidate_nonpositive_leaks: list[dict[str, Any]] = []
     control_nonpositive_advantage_abs = 0.0
@@ -146,19 +149,29 @@ def audit_intervention(
     candidate_nonpositive_enabled_tokens = 0
     if keys_match:
         for rollout_id, group_keys in sorted(groups.items()):
-            group_positive = any(
-                reward > 0
+            candidate_enabled = any(
+                reward > candidate_reward_threshold
                 for key in group_keys
                 for reward in candidate[key]["raw_reward"]
             )
-            if group_positive:
-                positive_groups += 1
+            control_enabled = (
+                True
+                if control_reward_threshold is None
+                else any(
+                    reward > control_reward_threshold
+                    for key in group_keys
+                    for reward in control[key]["raw_reward"]
+                )
+            )
+            if candidate_enabled:
+                candidate_enabled_groups += 1
             else:
-                nonpositive_groups += 1
+                candidate_disabled_groups += 1
+                control_only_enabled_groups += int(control_enabled)
             for key in group_keys:
                 control_advantages = control[key]["advantages"]
                 candidate_advantages = candidate[key]["advantages"]
-                if group_positive:
+                if candidate_enabled:
                     if not _close(control_advantages, candidate_advantages, tolerance):
                         positive_advantage_errors.append(
                             {
@@ -181,9 +194,10 @@ def audit_intervention(
                             "maximum_absolute_advantage": max(map(abs, leaking)),
                         }
                     )
-                control_nonpositive_advantage_abs += sum(
-                    abs(value) for value in control_advantages
-                )
+                if control_enabled:
+                    control_nonpositive_advantage_abs += sum(
+                        abs(value) for value in control_advantages
+                    )
                 masks = [bool(value) for value in candidate[key]["loss_masks"]]
                 returns = candidate[key]["returns"]
                 if len(masks) != len(returns):
@@ -200,22 +214,27 @@ def audit_intervention(
                         candidate_nonpositive_return_abs += abs(value)
 
     mixed_detail = {
-        "positive_logical_rollouts": positive_groups,
-        "nonpositive_logical_rollouts": nonpositive_groups,
+        "positive_logical_rollouts": candidate_enabled_groups,
+        "nonpositive_logical_rollouts": candidate_disabled_groups,
+        "candidate_enabled_logical_rollouts": candidate_enabled_groups,
+        "candidate_disabled_logical_rollouts": candidate_disabled_groups,
+        "control_only_enabled_logical_rollouts": control_only_enabled_groups,
+        "control_reward_threshold": control_reward_threshold,
+        "candidate_reward_threshold": candidate_reward_threshold,
     }
     check(
         "mixed_positive_and_nonpositive_logical_rollouts_present",
-        positive_groups > 0 and nonpositive_groups > 0,
+        candidate_enabled_groups > 0 and candidate_disabled_groups > 0,
         mixed_detail,
     )
     check(
         "positive_actor_advantages_unchanged",
-        positive_groups > 0 and not positive_advantage_errors,
+        candidate_enabled_groups > 0 and not positive_advantage_errors,
         positive_advantage_errors[:20],
     )
     check(
         "candidate_nonpositive_actor_advantages_zero",
-        nonpositive_groups > 0 and not candidate_nonpositive_leaks,
+        candidate_disabled_groups > 0 and not candidate_nonpositive_leaks,
         candidate_nonpositive_leaks[:20],
     )
     check(
@@ -232,12 +251,42 @@ def audit_intervention(
             "absolute_return_mass": candidate_nonpositive_return_abs,
         },
     )
+    check(
+        "above_threshold_actor_advantages_unchanged",
+        candidate_enabled_groups > 0 and not positive_advantage_errors,
+        positive_advantage_errors[:20],
+    )
+    check(
+        "candidate_at_or_below_threshold_actor_advantages_zero",
+        candidate_disabled_groups > 0 and not candidate_nonpositive_leaks,
+        candidate_nonpositive_leaks[:20],
+    )
+    check(
+        "control_only_threshold_actor_signal_present",
+        control_only_enabled_groups > 0
+        and control_nonpositive_advantage_abs > tolerance,
+        {
+            "logical_rollouts": control_only_enabled_groups,
+            "absolute_advantage_mass": control_nonpositive_advantage_abs,
+        },
+    )
+    check(
+        "candidate_below_threshold_critic_targets_preserved",
+        candidate_nonpositive_enabled_tokens > 0
+        and candidate_nonpositive_return_abs > tolerance,
+        {
+            "enabled_tokens": candidate_nonpositive_enabled_tokens,
+            "absolute_return_mass": candidate_nonpositive_return_abs,
+        },
+    )
 
     failed = [item["name"] for item in checks if not item["passed"]]
     return {
         "schema_version": 1,
         "passed": not failed,
         "tolerance": tolerance,
+        "control_reward_threshold": control_reward_threshold,
+        "candidate_reward_threshold": candidate_reward_threshold,
         "failed_checks": failed,
         "checks": checks,
         "summary": {
@@ -263,6 +312,8 @@ def main() -> None:
     parser.add_argument("--control-train-dump", required=True)
     parser.add_argument("--candidate-train-dump", required=True)
     parser.add_argument("--tolerance", type=float, default=5e-5)
+    parser.add_argument("--control-reward-threshold", type=float)
+    parser.add_argument("--candidate-reward-threshold", type=float, default=0.0)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     payload = audit_intervention(
@@ -271,6 +322,8 @@ def main() -> None:
         load_artifact(args.control_train_dump),
         load_artifact(args.candidate_train_dump),
         tolerance=args.tolerance,
+        control_reward_threshold=args.control_reward_threshold,
+        candidate_reward_threshold=args.candidate_reward_threshold,
     )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
