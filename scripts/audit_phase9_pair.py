@@ -68,6 +68,7 @@ def audit_pair(
     positive_eval: Mapping[str, Any],
     positive_summary: Mapping[str, Any],
     stream_comparison: Mapping[str, Any],
+    routing_intervention_audit: Mapping[str, Any],
 ) -> dict[str, Any]:
     base = audit_actor_pair(
         _compatibility_protocol(protocol),
@@ -250,6 +251,42 @@ def audit_pair(
     for name, passed in routing_checks.items():
         check("actor_routing", "positive_advantages", name, passed, passed, True)
 
+    required_intervention_checks = {
+        "rollout_trajectories_identical_before_intervention",
+        "train_sample_keys_identical",
+        "raw_rewards_identical",
+        "shaped_rewards_identical",
+        "value_predictions_identical_before_actor_routing",
+        "returns_identical_after_actor_routing",
+        "actor_loss_masks_identical",
+        "mixed_positive_and_nonpositive_logical_rollouts_present",
+        "positive_actor_advantages_unchanged",
+        "candidate_nonpositive_actor_advantages_zero",
+        "control_nonpositive_actor_signal_present",
+        "candidate_nonpositive_critic_targets_preserved",
+    }
+    passed_intervention_checks = {
+        item.get("name")
+        for item in routing_intervention_audit.get("checks", [])
+        if item.get("passed") is True
+    }
+    missing_intervention_checks = sorted(
+        required_intervention_checks - passed_intervention_checks
+    )
+    check(
+        "actor_routing",
+        "positive_advantages",
+        "cross_arm_actor_only_tensor_intervention",
+        routing_intervention_audit.get("passed") is True
+        and not missing_intervention_checks,
+        {
+            "artifact_passed": routing_intervention_audit.get("passed"),
+            "missing_or_failed_checks": missing_intervention_checks,
+            "summary": routing_intervention_audit.get("summary"),
+        },
+        {"passed": True, "required_checks": sorted(required_intervention_checks)},
+    )
+
     dev_gate = protocol["candidate_dev_gate_vs_sft"]
     candidate_metrics = {
         "exact_match_rate_delta": float(positive_eval["exact_match_rate"])
@@ -367,6 +404,9 @@ def audit_pair(
         "checks": checks,
         "training_observations": base["training_observations"],
         "reward_audits": reward_summaries,
+        "routing_intervention_audit_summary": routing_intervention_audit.get(
+            "summary"
+        ),
         "candidate_dev_metrics_vs_sft": candidate_metrics,
         "paired_metrics": paired_metrics,
     }
@@ -391,6 +431,7 @@ def main() -> None:
         parser.add_argument(f"--{arm}-eval", required=True)
         parser.add_argument(f"--{arm}-summary", required=True)
     parser.add_argument("--stream-comparison", required=True)
+    parser.add_argument("--routing-intervention-audit", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     report = audit_pair(
@@ -414,6 +455,7 @@ def main() -> None:
         _load(args.positive_eval),
         _load(args.positive_summary),
         _load(args.stream_comparison),
+        _load(args.routing_intervention_audit),
     )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

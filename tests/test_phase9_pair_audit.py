@@ -57,6 +57,31 @@ def e2e_audit(*, positive_only: bool = False):
     return {"passed": True, "checks": checks}
 
 
+def intervention_audit():
+    names = (
+        "rollout_trajectories_identical_before_intervention",
+        "train_sample_keys_identical",
+        "raw_rewards_identical",
+        "shaped_rewards_identical",
+        "value_predictions_identical_before_actor_routing",
+        "returns_identical_after_actor_routing",
+        "actor_loss_masks_identical",
+        "mixed_positive_and_nonpositive_logical_rollouts_present",
+        "positive_actor_advantages_unchanged",
+        "candidate_nonpositive_actor_advantages_zero",
+        "control_nonpositive_actor_signal_present",
+        "candidate_nonpositive_critic_targets_preserved",
+    )
+    return {
+        "passed": True,
+        "checks": [{"name": name, "passed": True} for name in names],
+        "summary": {
+            "positive_logical_rollouts": 2,
+            "nonpositive_logical_rollouts": 46,
+        },
+    }
+
+
 class Phase9PairAuditTests(unittest.TestCase):
     def setUp(self) -> None:
         self.protocol = json.loads(
@@ -150,6 +175,7 @@ class Phase9PairAuditTests(unittest.TestCase):
             self.positive_eval,
             self.positive_summary,
             self.stream,
+            intervention_audit(),
         )
 
     def test_passing_pair(self) -> None:
@@ -179,10 +205,44 @@ class Phase9PairAuditTests(unittest.TestCase):
             self.positive_eval,
             self.positive_summary,
             self.stream,
+            intervention_audit(),
         )
         self.assertFalse(result["passed"])
         self.assertIn(
             "actor_routing:positive_advantages:nonpositive_actor_advantages_masked_after_gae",
+            result["failed_checks"],
+        )
+
+    def test_cross_arm_tensor_audit_is_required(self) -> None:
+        broken = intervention_audit()
+        broken["passed"] = False
+        broken["checks"][-1]["passed"] = False
+        result = audit_pair(
+            self.protocol,
+            self.baseline_eval,
+            self.baseline_summary,
+            manifest("ordered_plan_phase9_dense_signed", False),
+            self.curve,
+            self.diagnostics,
+            e2e_audit(),
+            e2e_audit(),
+            self.reward_audit,
+            self.batch_eval,
+            self.batch_summary,
+            manifest("ordered_plan_phase9_dense_positive_advantages", True),
+            self.curve,
+            self.diagnostics,
+            e2e_audit(positive_only=True),
+            e2e_audit(),
+            self.reward_audit,
+            self.positive_eval,
+            self.positive_summary,
+            self.stream,
+            broken,
+        )
+        self.assertFalse(result["passed"])
+        self.assertIn(
+            "actor_routing:positive_advantages:cross_arm_actor_only_tensor_intervention",
             result["failed_checks"],
         )
 
