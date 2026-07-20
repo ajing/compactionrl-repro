@@ -1,0 +1,227 @@
+{
+  "candidate_reward_threshold": 0.999,
+  "checks": [
+    {
+      "detail": {
+        "candidate_task_ids": [
+          "sim-phase10-train-02738-ordered_plan",
+          "sim-phase10-train-01397-ordered_plan",
+          "sim-phase10-train-03422-ordered_plan",
+          "sim-phase10-train-01226-ordered_plan",
+          "sim-phase10-train-03512-ordered_plan",
+          "sim-phase10-train-00239-ordered_plan",
+          "sim-phase10-train-03050-ordered_plan",
+          "sim-phase10-train-01526-ordered_plan",
+          "sim-phase10-train-04589-ordered_plan",
+          "sim-phase10-train-00551-ordered_plan",
+          "sim-phase10-train-01277-ordered_plan",
+          "sim-phase10-train-01517-ordered_plan",
+          "sim-phase10-train-01187-ordered_plan",
+          "sim-phase10-train-03644-ordered_plan",
+          "sim-phase10-train-01595-ordered_plan",
+          "sim-phase10-train-03080-ordered_plan",
+          "sim-phase10-train-01949-ordered_plan",
+          "sim-phase10-train-04985-ordered_plan",
+          "sim-phase10-train-02876-ordered_plan",
+          "sim-phase10-train-01958-ordered_plan",
+          "sim-phase10-train-02480-ordered_plan",
+          "sim-phase10-train-01532-ordered_plan",
+          "sim-phase10-train-01160-ordered_plan",
+          "sim-phase10-train-04763-ordered_plan",
+          "sim-phase10-train-00023-ordered_plan",
+          "sim-phase10-train-04607-ordered_plan",
+          "sim-phase10-train-00395-ordered_plan",
+          "sim-phase10-train-03725-ordered_plan",
+          "sim-phase10-train-01670-ordered_plan",
+          "sim-phase10-train-04457-ordered_plan",
+          "sim-phase10-train-03491-ordered_plan",
+          "sim-phase10-train-03134-ordered_plan",
+          "sim-phase10-train-02918-ordered_plan",
+          "sim-phase10-train-03281-ordered_plan",
+          "sim-phase10-train-01079-ordered_plan",
+          "sim-phase10-train-00128-ordered_plan",
+          "sim-phase10-train-04961-ordered_plan",
+          "sim-phase10-train-02324-ordered_plan",
+          "sim-phase10-train-02840-ordered_plan",
+          "sim-phase10-train-03596-ordered_plan",
+          "sim-phase10-train-00956-ordered_plan",
+          "sim-phase10-train-00296-ordered_plan",
+          "sim-phase10-train-00110-ordered_plan",
+          "sim-phase10-train-01340-ordered_plan",
+          "sim-phase10-train-02381-ordered_plan",
+          "sim-phase10-train-00446-ordered_plan",
+          "sim-phase10-train-01649-ordered_plan",
+          "sim-phase10-train-00383-ordered_plan"
+        ],
+        "control_task_ids": [
+          "sim-phase10-train-02738-ordered_plan",
+          "sim-phase10-train-01397-ordered_plan",
+          "sim-phase10-train-03422-ordered_plan",
+          "sim-phase10-train-01226-ordered_plan",
+          "sim-phase10-train-03512-ordered_plan",
+          "sim-phase10-train-00239-ordered_plan",
+          "sim-phase10-train-03050-ordered_plan",
+          "sim-phase10-train-01526-ordered_plan",
+          "sim-phase10-train-04589-ordered_plan",
+          "sim-phase10-train-00551-ordered_plan",
+          "sim-phase10-train-01277-ordered_plan",
+          "sim-phase10-train-01517-ordered_plan",
+          "sim-phase10-train-01187-ordered_plan",
+          "sim-phase10-train-03644-ordered_plan",
+          "sim-phase10-train-01595-ordered_plan",
+          "sim-phase10-train-03080-ordered_plan",
+          "sim-phase10-train-01949-ordered_plan",
+          "sim-phase10-train-04985-ordered_plan",
+          "sim-phase10-train-02876-ordered_plan",
+          "sim-phase10-train-01958-ordered_plan",
+          "sim-phase10-train-02480-ordered_plan",
+          "sim-phase10-train-01532-ordered_plan",
+          "sim-phase10-train-01160-ordered_plan",
+          "sim-phase10-train-04763-ordered_plan",
+          "sim-phase10-train-00023-ordered_plan",
+          "sim-phase10-train-04607-ordered_plan",
+          "sim-phase10-train-00395-ordered_plan",
+          "sim-phase10-train-03725-ordered_plan",
+          "sim-phase10-train-01670-ordered_plan",
+          "sim-phase10-train-04457-ordered_plan",
+          "sim-phase10-train-03491-ordered_plan",
+          "sim-phase10-train-03134-ordered_plan",
+          "sim-phase10-train-02918-ordered_plan",
+          "sim-phase10-train-03281-ordered_plan",
+          "sim-phase10-train-01079-ordered_plan",
+          "sim-phase10-train-00128-ordered_plan",
+          "sim-phase10-train-04961-ordered_plan",
+          "sim-phase10-train-02324-ordered_plan",
+          "sim-phase10-train-02840-ordered_plan",
+          "sim-phase10-train-03596-ordered_plan",
+          "sim-phase10-train-00956-ordered_plan",
+          "sim-phase10-train-00296-ordered_plan",
+          "sim-phase10-train-00110-ordered_plan",
+          "sim-phase10-train-01340-ordered_plan",
+          "sim-phase10-train-02381-ordered_plan",
+          "sim-phase10-train-00446-ordered_plan",
+          "sim-phase10-train-01649-ordered_plan",
+          "sim-phase10-train-00383-ordered_plan"
+        ],
+        "logical_rollouts": 48
+      },
+      "name": "rollout_trajectories_identical_before_intervention",
+      "passed": true
+    },
+    {
+      "detail": {
+        "candidate_samples": 204,
+        "control_samples": 204
+      },
+      "name": "train_sample_keys_identical",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "raw_rewards_identical",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "shaped_rewards_identical",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "value_predictions_identical_before_actor_routing",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "returns_identical_after_actor_routing",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "actor_loss_masks_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "candidate_disabled_logical_rollouts": 46,
+        "candidate_enabled_logical_rollouts": 2,
+        "candidate_reward_threshold": 0.999,
+        "control_only_enabled_logical_rollouts": 1,
+        "control_reward_threshold": 0.0,
+        "nonpositive_logical_rollouts": 46,
+        "positive_logical_rollouts": 2
+      },
+      "name": "mixed_positive_and_nonpositive_logical_rollouts_present",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "positive_actor_advantages_unchanged",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "candidate_nonpositive_actor_advantages_zero",
+      "passed": true
+    },
+    {
+      "detail": {
+        "absolute_advantage_mass": 74.0055400414858
+      },
+      "name": "control_nonpositive_actor_signal_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "absolute_return_mass": 3537.6568054556847,
+        "enabled_tokens": 5474
+      },
+      "name": "candidate_nonpositive_critic_targets_preserved",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "above_threshold_actor_advantages_unchanged",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "candidate_at_or_below_threshold_actor_advantages_zero",
+      "passed": true
+    },
+    {
+      "detail": {
+        "absolute_advantage_mass": 74.0055400414858,
+        "logical_rollouts": 1
+      },
+      "name": "control_only_threshold_actor_signal_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "absolute_return_mass": 3537.6568054556847,
+        "enabled_tokens": 5474
+      },
+      "name": "candidate_below_threshold_critic_targets_preserved",
+      "passed": true
+    }
+  ],
+  "control_reward_threshold": 0.0,
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "candidate_disabled_logical_rollouts": 46,
+    "candidate_enabled_logical_rollouts": 2,
+    "candidate_nonpositive_absolute_return_mass": 3537.6568054556847,
+    "candidate_nonpositive_enabled_critic_tokens": 5474,
+    "candidate_reward_threshold": 0.999,
+    "control_nonpositive_absolute_advantage_mass": 74.0055400414858,
+    "control_only_enabled_logical_rollouts": 1,
+    "control_reward_threshold": 0.0,
+    "nonpositive_logical_rollouts": 46,
+    "positive_logical_rollouts": 2,
+    "train_samples": 204
+  },
+  "tolerance": 5e-05
+}
