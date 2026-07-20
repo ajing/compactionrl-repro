@@ -3,14 +3,14 @@
 Date: 2026-07-20
 Status: preregistered before any phase-9 dev or test evaluation
 
-Pre-dev infrastructure amendment: the first clean-commit candidate preflight
-completed training and reward reconstruction, correctly skipped the actor on
-an all-negative batch, and completed both critic steps. Its final audit then
+Pre-dev infrastructure amendment: both clean-commit preflight arms completed
+training and reward reconstruction, correctly skipped the actor on the same
+all-negative batch, and completed both critic steps. Their final audits then
 failed only because the skip-auditor profile whitelist ended at phase 6. The
 whitelist and regression test were extended through the already reward-gated
 phase-7, phase-8, and phase-9 profiles. No training semantics, data, seeds,
-thresholds, or dev/test access changed; the excluded preflight run is recorded
-in the machine-readable protocol.
+thresholds, or dev/test access changed; both affected preflight runs are
+recorded in the machine-readable protocol.
 
 ## Question
 
