@@ -15,7 +15,12 @@ def fixtures():
     }
     curve = {
         "curve": [
-            {"update": 19, "positive_logical_rollouts": 0, "logical_rollouts": 1}
+            {
+                "update": 19,
+                "positive_logical_rollouts": 0,
+                "actor_eligible_logical_rollouts": 0,
+                "logical_rollouts": 1,
+            }
         ]
     }
     diagnostics = {
@@ -90,7 +95,7 @@ class RewardGateAuditTests(unittest.TestCase):
         )
         self.assertFalse(report["passed"])
         self.assertIn(
-            "rollout_batch_has_no_positive_task_reward", report["failed_checks"]
+            "rollout_batch_has_no_actor_eligible_reward", report["failed_checks"]
         )
         self.assertIn("actor_gradient_artifact_absent", report["failed_checks"])
 
@@ -106,6 +111,8 @@ class RewardGateAuditTests(unittest.TestCase):
             "ordered_plan_phase8_dense_failure_fidelity",
             "ordered_plan_phase9_dense_signed",
             "ordered_plan_phase9_dense_positive_advantages",
+            "ordered_plan_phase10_any_success",
+            "ordered_plan_phase10_perfect_fidelity",
         ):
             with self.subTest(profile=profile):
                 manifest, curve, diagnostics, rollout, log = fixtures()
@@ -127,8 +134,16 @@ class RewardGateAuditTests(unittest.TestCase):
         manifest, curve, diagnostics, rollout, log = fixtures()
         manifest["training_profile"] = "ordered_plan_phase4_reward_gated"
         curve["curve"] = [
-            {"update": 12, "positive_logical_rollouts": 2},
-            {"update": 13, "positive_logical_rollouts": 0},
+            {
+                "update": 12,
+                "positive_logical_rollouts": 2,
+                "actor_eligible_logical_rollouts": 2,
+            },
+            {
+                "update": 13,
+                "positive_logical_rollouts": 0,
+                "actor_eligible_logical_rollouts": 0,
+            },
         ]
         diagnostics["arms"]["run"] = {
             "actor_update_count": 1,

@@ -47,12 +47,20 @@ class TrainingCurveTests(unittest.TestCase):
             path = Path(directory) / "rollout_7.json"
             path.write_text(json.dumps(artifact), encoding="utf-8")
             result = summarize_rollout(str(path))
+            thresholded = summarize_rollout(
+                str(path), actor_reward_threshold=0.9
+            )
         self.assertEqual(result["update"], 7)
         self.assertEqual(result["task_successes"], 1)
         self.assertEqual(result["positive_logical_rollouts"], 1)
+        self.assertEqual(result["actor_eligible_logical_rollouts"], 1)
         self.assertEqual(result["exact_match_rate"], 0.5)
         self.assertEqual(result["mean_shaped_reward"], 0.25)
         self.assertEqual(result["mean_summary_fidelity_multiplier"], 0.75)
+
+        self.assertEqual(thresholded["positive_logical_rollouts"], 1)
+        self.assertEqual(thresholded["actor_eligible_logical_rollouts"], 0)
+        self.assertEqual(thresholded["actor_reward_threshold"], 0.9)
 
     def test_negative_dense_rewards_are_counted_without_losing_task_success(self) -> None:
         artifact = {

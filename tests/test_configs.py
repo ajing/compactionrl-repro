@@ -228,6 +228,37 @@ class ConfigTests(unittest.TestCase):
             "Two critic steps after every rollout batch in both arms.",
         )
 
+    def test_phase10_changes_only_actor_admission_threshold(self) -> None:
+        simulation = load("simulation_phase10.json")
+        protocol = load("phase10_fidelity_admission.json")
+        manifest = json.loads(
+            (ROOT / "data" / "synthetic_phase10" / "manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        training = protocol["shared_training"]
+        self.assertEqual(simulation["dataset"]["namespace"], "phase10")
+        self.assertEqual(
+            protocol["dataset"]["train_rows"],
+            training["total_updates"] * training["rollout_batch_size"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["ordered_plan_train_sha256"],
+            manifest["ordered_plan_train"]["sha256"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["locked_test_sha256"],
+            manifest["splits"]["test"]["sha256"],
+        )
+        arms = {arm["name"]: arm for arm in protocol["paired_arms"]}
+        self.assertEqual(arms["any_success"]["actor_reward_threshold"], 0.0)
+        self.assertEqual(
+            arms["perfect_fidelity"]["actor_reward_threshold"], 0.999
+        )
+        self.assertTrue(
+            all(arm["actor_positive_reward_advantages_only"] for arm in arms.values())
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

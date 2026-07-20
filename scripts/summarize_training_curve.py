@@ -12,7 +12,7 @@ from pathlib import Path
 from scripts.audit_slime_e2e import load_artifact
 
 
-def summarize_rollout(path: str) -> dict:
+def summarize_rollout(path: str, *, actor_reward_threshold: float = 0.0) -> dict:
     artifact = load_artifact(path)
     groups = defaultdict(list)
     for sample in artifact.get("samples", []):
@@ -20,6 +20,7 @@ def summarize_rollout(path: str) -> dict:
             continue
         groups[int(sample["rollout_id"])].append(sample)
     positive = 0
+    actor_eligible = 0
     zero = 0
     negative = 0
     task_successes = 0
@@ -44,6 +45,7 @@ def summarize_rollout(path: str) -> dict:
         task_type = str(metadata[0].get("task_type", "unknown"))
         is_compact = any(int(item.get("compactionrl_compactions_used", 0)) > 0 for item in metadata)
         positive += int(reward > 0)
+        actor_eligible += int(reward > actor_reward_threshold)
         zero += int(reward == 0)
         negative += int(reward < 0)
         task_successes += int(task_reward > 0)
@@ -64,6 +66,8 @@ def summarize_rollout(path: str) -> dict:
         "update": update,
         "logical_rollouts": total,
         "positive_logical_rollouts": positive,
+        "actor_eligible_logical_rollouts": actor_eligible,
+        "actor_reward_threshold": actor_reward_threshold,
         "zero_reward_logical_rollouts": zero,
         "negative_reward_logical_rollouts": negative,
         "task_successes": task_successes,
@@ -88,21 +92,31 @@ def main() -> None:
     parser.add_argument("--rollout-glob", required=True)
     parser.add_argument("--arm", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--actor-reward-threshold", type=float, default=0.0)
     args = parser.parse_args()
     curve = sorted(
-        (summarize_rollout(path) for path in glob.glob(args.rollout_glob)),
+        (
+            summarize_rollout(
+                path, actor_reward_threshold=args.actor_reward_threshold
+            )
+            for path in glob.glob(args.rollout_glob)
+        ),
         key=lambda item: item["update"],
     )
     payload = {
         "schema_version": 1,
         "arm": args.arm,
         "updates": len(curve),
+        "actor_reward_threshold": args.actor_reward_threshold,
         "curve": curve,
         "mean_exact_match": (
             sum(item["exact_match_rate"] for item in curve) / len(curve) if curve else None
         ),
         "total_positive_logical_rollouts": sum(
             item["positive_logical_rollouts"] for item in curve
+        ),
+        "total_actor_eligible_logical_rollouts": sum(
+            item["actor_eligible_logical_rollouts"] for item in curve
         ),
         "total_zero_reward_logical_rollouts": sum(
             item["zero_reward_logical_rollouts"] for item in curve

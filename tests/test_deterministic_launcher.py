@@ -257,6 +257,25 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("compactionrl_actor_reward_threshold: 0.0", config)
         self.assertIn("compactionrl_actor_reward_threshold", patch)
 
+    def test_phase10_selects_fresh_fidelity_threshold_profiles(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_dense_failure_perfect_fidelity.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase10_any_success"', modal_runner)
+        self.assertIn('"ordered_plan_phase10_perfect_fidelity"', modal_runner)
+        self.assertIn(
+            'data/synthetic_phase10/ordered_plan_train.jsonl', modal_runner
+        )
+        self.assertIn("compactionrl_actor_reward_threshold: 0.999", config)
+        self.assertIn('"actor_reward_threshold"', modal_runner)
+        self.assertIn("actor_eligible_logical_rollouts", modal_runner)
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"
@@ -338,7 +357,7 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("trace_one_batch.remote(run_dir=run_dir)", modal_runner)
         self.assertIn("rollout_id=audit_rollout_id", modal_runner)
         self.assertIn("final_actor_was_reward_gated", modal_runner)
-        self.assertIn("positive_logical_rollouts", modal_runner)
+        self.assertIn("actor_eligible_logical_rollouts", modal_runner)
         self.assertIn(
             "expect_actor_skipped=final_actor_was_reward_gated", modal_runner
         )

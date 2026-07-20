@@ -39,6 +39,9 @@ def audit_skip(
         checks.append({"name": name, "passed": bool(passed), "detail": _to_builtin(detail)})
 
     samples = list(rollout_dump.get("samples", []))
+    actor_reward_threshold = float(manifest.get("actor_reward_threshold", 0.0))
+    if not math.isfinite(actor_reward_threshold):
+        raise ValueError("actor_reward_threshold must be finite")
     grouped_rewards: dict[int, set[float]] = defaultdict(set)
     summary_segments = 0
     compact_rollouts: set[int] = set()
@@ -57,11 +60,15 @@ def audit_skip(
     }
     logical_rewards = [next(iter(rewards)) for rewards in grouped_rewards.values() if len(rewards) == 1]
     check(
-        "rollout_batch_has_no_positive_task_reward",
+        "rollout_batch_has_no_actor_eligible_reward",
         bool(logical_rewards)
         and not group_contract_errors
-        and not any(reward > 0 for reward in logical_rewards),
-        {"logical_rewards": logical_rewards, "group_errors": group_contract_errors},
+        and not any(reward > actor_reward_threshold for reward in logical_rewards),
+        {
+            "logical_rewards": logical_rewards,
+            "actor_reward_threshold": actor_reward_threshold,
+            "group_errors": group_contract_errors,
+        },
     )
     check(
         "live_compaction_and_summary_segments_observed",
@@ -78,8 +85,9 @@ def audit_skip(
         None,
     )
     check(
-        "curve_records_zero_positive_gate_batch",
-        curve_row is not None and int(curve_row.get("positive_logical_rollouts", -1)) == 0,
+        "curve_records_zero_actor_eligible_gate_batch",
+        curve_row is not None
+        and int(curve_row.get("actor_eligible_logical_rollouts", -1)) == 0,
         curve_row,
     )
     run_diagnostics = diagnostics.get("arms", {}).get("run", {})
@@ -87,7 +95,7 @@ def audit_skip(
         (manifest.get("environment") or {}).get("NUM_CRITIC_ONLY_STEPS", 0)
     )
     expected_actor_updates = sum(
-        int(row.get("positive_logical_rollouts", 0)) > 0
+        int(row.get("actor_eligible_logical_rollouts", 0)) > 0
         for row in curve.get("curve", [])
         if int(row.get("update", -1)) >= critic_only_steps
     )
@@ -142,6 +150,8 @@ def audit_skip(
         "ordered_plan_phase8_dense_failure_fidelity",
         "ordered_plan_phase9_dense_signed",
         "ordered_plan_phase9_dense_positive_advantages",
+        "ordered_plan_phase10_any_success",
+        "ordered_plan_phase10_perfect_fidelity",
     }
     check(
         "reward_gate_enabled_in_run_manifest",
