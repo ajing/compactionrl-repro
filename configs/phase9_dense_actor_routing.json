@@ -135,5 +135,15 @@
     "evaluate": "Fresh phase-9 SFT baseline plus both preselected dense-signed and both dense-positive-advantages final actors on all 60 phase-9 ordered-plan test tasks exactly once."
   },
   "prior_test_policy": "All unopened phase-4 through phase-8 locked tests remain closed and are never reused.",
+  "infrastructure_amendments": [
+    {
+      "order": 1,
+      "time": "2026-07-20T01:18:06Z",
+      "trigger": "The clean-commit candidate preflight completed training, reconstructed all dense rewards, skipped the actor on an all-negative batch, and completed both critic steps, but the skip auditor rejected its phase-9 training_profile because the auditor whitelist ended at phase 6.",
+      "affected_preflight_run": "20260720T011233Z_158049f0275b_full_planphase9positive_s181",
+      "change": "Extend only the reward-gated skip auditor profile whitelist and its regression test through the already reward-gated phase-7, phase-8, and phase-9 profiles.",
+      "semantic_boundary": "No rollout, reward, actor, critic, GAE, mask, optimizer, data, seed, gate threshold, or checkpoint behavior changes. No phase-9 dev or test evaluation was opened."
+    }
+  ],
   "claim_boundary": "Dense actor-only positive-return advantage routing is a slime-compatible engineering ablation. It is not a disclosed GLM-5 CompactRL setting."
 }

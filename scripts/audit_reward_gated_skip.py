@@ -136,6 +136,12 @@ def audit_skip(
         "ordered_plan_phase5_positive_advantages",
         "ordered_plan_phase6_reward_gated",
         "ordered_plan_phase6_positive_advantages",
+        "ordered_plan_phase7_reward_gated",
+        "ordered_plan_phase7_fidelity_reward",
+        "ordered_plan_phase8_reward_gated",
+        "ordered_plan_phase8_dense_failure_fidelity",
+        "ordered_plan_phase9_dense_signed",
+        "ordered_plan_phase9_dense_positive_advantages",
     }
     check(
         "reward_gate_enabled_in_run_manifest",
