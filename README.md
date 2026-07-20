@@ -361,6 +361,20 @@ SFT-relative quality gates, matched rescue gates, and the locked-test policy
 are frozen in the
 [phase-9 protocol](reports/modal_phase9_dense_actor_routing_protocol_20260720.md).
 
+Phase-9 Pair 1 validates the mechanism but fails the full quality gate. The
+signed control collapses to 5/60 dev while actor-only any-success routing
+reaches 51/60 and passes every reward, value, GAE, return, mask, schedule, and
+cross-arm tensor check. Its summaries nevertheless reach 18.5% invention and
+98.9% repetition, so the locked test remains closed while Pair 2 replicates.
+
+Phase 10 is preregistered on another fresh namespace to isolate the remaining
+actor-admission issue. Both arms keep Phase 9's dense critic and post-GAE actor
+routing; the control admits any success (`R > 0`) while the candidate admits
+only a task success whose minimum sampled-summary F1 is exactly one
+(`R > 0.999`). The threshold is shared by the batch gate and trajectory mask,
+and every below-threshold trajectory remains critic data. See the
+[phase-10 protocol](reports/modal_phase10_fidelity_admission_protocol_20260720.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

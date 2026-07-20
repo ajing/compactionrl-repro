@@ -600,3 +600,22 @@ advantages are not altered. See
 [`reports/modal_phase8_dense_failure_fidelity_results_20260720.md`](../reports/modal_phase8_dense_failure_fidelity_results_20260720.md)
 and
 [`reports/modal_phase9_dense_actor_routing_protocol_20260720.md`](../reports/modal_phase9_dense_actor_routing_protocol_20260720.md).
+
+### Phase-9 Pair-1 actor rescue and phase-10 threshold invariant
+
+The first Phase-9 pair cleanly separates critic correctness from actor quality.
+Both arms use identical signed rewards, values, returns, loss masks, and critic
+targets. The tensor audit finds four positive and 44 nonpositive logical
+rollouts in the first matched actor batch; the candidate zeros only the latter
+actor advantages while preserving 4,816 critic-enabled tokens and 3,320.82
+absolute return mass. On dev, this changes the dense signed control's 5/60
+exact to 51/60.
+
+The rescue still fails the preregistered invention and repetition limits. In
+training, only 96 of 279 successful candidate trajectories have minimum
+summary F1 exactly one; median successful F1 is 0.8571. Thus the `R > 0` actor
+route admits successful but imperfect summaries. Phase 10 keeps the scalar
+critic and every return invariant, changing only actor admission from `R > 0`
+to `R > 0.999`. A generalized cross-arm audit must show that trajectories with
+`0 < R <= 0.999` lose only their actor advantages while their critic targets
+remain present. This is an engineering ablation, not a reported GLM-5 setting.

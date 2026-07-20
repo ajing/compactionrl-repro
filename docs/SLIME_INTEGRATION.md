@@ -369,6 +369,23 @@ and locked-test rule are in
 [`configs/phase9_dense_actor_routing.json`](../configs/phase9_dense_actor_routing.json)
 and
 [`reports/modal_phase9_dense_actor_routing_protocol_20260720.md`](../reports/modal_phase9_dense_actor_routing_protocol_20260720.md).
+Pair-1 any-success routing rescues exact match from 5/60 to 51/60 but fails the
+invention and repetition guardrails. The next frozen engineering ablation uses
+the same critic and exposes one additional custom-config field:
+
+```yaml
+compactionrl_actor_positive_reward_advantages_only: true
+compactionrl_actor_reward_threshold: 0.999
+```
+
+The pinned slime patch uses this threshold for actor batch admission, and the
+advantage hook uses the same threshold for post-GAE logical-trajectory
+masking. It does not threshold critic data or returns. Threshold zero preserves
+the Phase-9 any-success behavior. The fresh-data hashes, paired thresholds,
+training-opportunity gate, and locked-test rule are in
+[`configs/phase10_fidelity_admission.json`](../configs/phase10_fidelity_admission.json)
+and
+[`reports/modal_phase10_fidelity_admission_protocol_20260720.md`](../reports/modal_phase10_fidelity_admission_protocol_20260720.md).
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result
