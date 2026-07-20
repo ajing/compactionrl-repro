@@ -86,6 +86,11 @@ def validate_phase11_training_budget(
     """Refuse Phase-11 GPU allocation outside its recorded cost envelope."""
 
     import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
     from compactionrl.phase11_budget import (
         validate_phase11_training_budget as validate_budget,
     )

@@ -334,6 +334,7 @@ class DeterministicLauncherTests(unittest.TestCase):
         )
         self.assertIn("def validate_phase11_training_budget(", modal_runner)
         self.assertIn("from compactionrl.phase11_budget import (", modal_runner)
+        self.assertIn('source_root = str(REPRO_ROOT / "src")', modal_runner)
         self.assertIn(
             "before Modal can allocate the 4xA10 function", modal_runner
         )
