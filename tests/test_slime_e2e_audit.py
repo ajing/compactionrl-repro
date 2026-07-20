@@ -311,6 +311,10 @@ class SlimeE2EAuditTests(unittest.TestCase):
             "zero_reward_actor_advantages_masked_after_gae",
             {check["name"] for check in report["checks"] if check["passed"]},
         )
+        self.assertIn(
+            "nonpositive_reward_actor_advantages_masked_after_gae",
+            {check["name"] for check in report["checks"] if check["passed"]},
+        )
 
     def test_positive_trajectory_actor_mask_detects_leaked_advantage(self) -> None:
         rollout_dump, train_dump = positive_trajectory_actor_mask_payloads()

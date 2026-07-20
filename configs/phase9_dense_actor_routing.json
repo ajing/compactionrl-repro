@@ -1,0 +1,139 @@
+{
+  "name": "ordered-plan-phase9-dense-actor-routing-v1",
+  "status": "preregistered",
+  "objective": "Test whether keeping dense signed failure-aware returns for the critic while excluding nonpositive-return trajectories only from the actor advantage prevents the phase-8 short-summary collapse.",
+  "empirical_basis": {
+    "phase8_dev_only_observation": "Both dense signed actors collapsed to near-empty summaries, while their scalar critics followed the intended negative returns and every GAE, mask, schedule, and reward-reconstruction audit passed.",
+    "causal_hypothesis": "The phase-8 batch gate admitted actor updates whenever any trajectory was positive but retained predominantly negative trajectories in the policy loss. Masking only their actor advantages should remove the broad unlikelihood-style update while preserving failure-aware critic learning.",
+    "fresh_phase9_dev_or_test_used_to_choose_settings": false
+  },
+  "reward_definition": {
+    "both_arms": "R = y + q - 1, where q is the minimum plan-token F1 across sampled summaries",
+    "success": "When y = 1, R = q in [0, 1].",
+    "failure": "When y = 0, R = q - 1 in [-1, 0].",
+    "range": [
+      -1.0,
+      1.0
+    ],
+    "shared_sibling_return": true,
+    "summary_reward_mode": "ordered_plan_dense_failure_fidelity",
+    "summary_reward_aggregation": "minimum"
+  },
+  "value_function_invariant": {
+    "scalar_head": "unchanged",
+    "value_target_mode": "reported_local",
+    "cross_trajectory_correction": "source_lambda",
+    "critic_data": "Every positive, zero, and negative trajectory in both arms.",
+    "critic_masks": "Execution and sampled-summary response tokens are enabled; observations and copied prompt tokens are disabled.",
+    "returns": "GAE and return = advantage + value are computed before candidate actor-only masking.",
+    "critic_optimizer_schedule": "Two critic steps after every rollout batch in both arms."
+  },
+  "dataset": {
+    "config": "configs/simulation_phase9.json",
+    "directory": "data/synthetic_phase9",
+    "train_file": "data/synthetic_phase9/ordered_plan_train.jsonl",
+    "train_rows": 1728,
+    "dev_ordered_plan_rows": 60,
+    "locked_test_ordered_plan_rows": 60,
+    "dev_sha256": "3ff6bb6298f673265da91530530d2570565a89c54b638b00c7697c5c46fa29cd",
+    "locked_test_sha256": "429c835fca4c0baee9c5405285f480fbb9ee8290d3777e369aac7d6b1971ad83",
+    "ordered_plan_train_sha256": "15628f7c651045aed61abc43deb1cf51b2bde2ba42e429524cdd5544a7cfdefe",
+    "require_run_manifest_sha256": true
+  },
+  "shared_training": {
+    "warmstart_run": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23",
+    "warmstart_iteration": 9,
+    "total_updates": 36,
+    "critic_only_updates": 12,
+    "actor_phase_batches": 24,
+    "rollout_batch_size": 48,
+    "global_batch_size": 48,
+    "unique_train_tasks_consumed": 1728,
+    "actor_lr": 0.000001,
+    "critic_lr": 0.000003,
+    "critic_updates_per_batch": 2,
+    "positive_scalar_return_actor_batch_gate": true,
+    "deterministic_rollout": true,
+    "deterministic_training": true,
+    "max_tokens_per_gpu": 2048,
+    "kl_loss_coefficient": 0.0,
+    "hardware_per_arm": "4x NVIDIA A10"
+  },
+  "paired_arms": [
+    {
+      "name": "batch_gate",
+      "description": "Dense signed control: once a batch has any positive return, all logical trajectories retain their actor advantages.",
+      "training_profile": "ordered_plan_phase9_dense_signed",
+      "actor_positive_reward_advantages_only": false,
+      "summary_reward_mode": "ordered_plan_dense_failure_fidelity",
+      "summary_reward_aggregation": "minimum"
+    },
+    {
+      "name": "positive_advantages",
+      "description": "Dense actor-routing candidate: after full GAE construction, actor advantages are retained only for logical trajectories with any raw shaped reward greater than zero.",
+      "training_profile": "ordered_plan_phase9_dense_positive_advantages",
+      "actor_positive_reward_advantages_only": true,
+      "summary_reward_mode": "ordered_plan_dense_failure_fidelity",
+      "summary_reward_aggregation": "minimum",
+      "invariant": "Returns, critic-side advantages, value masks, critic loss, actor loss masks, enabled-token normalization, and optimizer schedules are unchanged. Nonpositive trajectories remain critic training data."
+    }
+  ],
+  "seed_pairs": [
+    {
+      "order": 1,
+      "training_seed": 181,
+      "rollout_seed": 191
+    },
+    {
+      "order": 2,
+      "training_seed": 193,
+      "rollout_seed": 197,
+      "condition": "run after pair 1 completes without an infrastructure failure"
+    }
+  ],
+  "training_gate_per_arm": {
+    "minimum_reward_bearing_actor_batches": 6,
+    "minimum_actor_optimizer_updates": 6,
+    "critic_optimizer_updates": 72,
+    "require_remote_actor_batch_gae_audit": true,
+    "require_remote_final_batch_schedule_audit": true,
+    "require_remote_scalar_reward_reconstruction": true,
+    "minimum_audited_compacted_logical_rollouts": 1728,
+    "minimum_negative_shaped_rollouts": 100,
+    "required_reward_range": [
+      -1.0,
+      1.0
+    ]
+  },
+  "candidate_training_gate": {
+    "require_nonpositive_actor_advantages_masked_after_gae": true,
+    "require_positive_actor_advantages_enabled": true,
+    "require_returns_unchanged_by_actor_mask": true,
+    "require_critic_uses_all_trajectories": true
+  },
+  "candidate_dev_gate_vs_sft": {
+    "tasks": 60,
+    "task_type": "ordered_plan",
+    "minimum_exact_match_rate_delta": 0.1,
+    "minimum_summary_micro_recall_delta": 0.15,
+    "maximum_invented_plan_token_rate_increase": 0.05,
+    "maximum_repeated_plan_token_rate_increase": 0.2,
+    "minimum_mean_summary_tokens": 30.0,
+    "maximum_mean_summary_token_increase": 90.0,
+    "maximum_invalid_command_rate": 0.0,
+    "maximum_truncated_rate": 0.0,
+    "maximum_early_submit_rate": 0.0
+  },
+  "paired_candidate_gate_vs_signed_control": {
+    "minimum_exact_match_rate_improvement": 0.3,
+    "minimum_summary_micro_recall_improvement": 0.3,
+    "minimum_mean_summary_token_improvement": 20.0
+  },
+  "locked_test_policy": {
+    "open_after": "The positive-advantages candidate passes every training, reward, actor-routing, SFT-relative dev, and paired rescue gate in both preselected seed pairs. The signed control is required to pass integrity gates but is not required to pass a capability gate.",
+    "selection_after_open": "none",
+    "evaluate": "Fresh phase-9 SFT baseline plus both preselected dense-signed and both dense-positive-advantages final actors on all 60 phase-9 ordered-plan test tasks exactly once."
+  },
+  "prior_test_policy": "All unopened phase-4 through phase-8 locked tests remain closed and are never reused.",
+  "claim_boundary": "Dense actor-only positive-return advantage routing is a slime-compatible engineering ablation. It is not a disclosed GLM-5 CompactRL setting."
+}

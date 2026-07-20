@@ -186,6 +186,48 @@ class ConfigTests(unittest.TestCase):
             protocol["reward_definition"]["range"], [-1.0, 1.0]
         )
 
+    def test_phase9_keeps_dense_critic_and_changes_only_actor_routing(self) -> None:
+        simulation = load("simulation_phase9.json")
+        protocol = load("phase9_dense_actor_routing.json")
+        manifest = json.loads(
+            (ROOT / "data" / "synthetic_phase9" / "manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        training = protocol["shared_training"]
+        self.assertEqual(simulation["dataset"]["namespace"], "phase9")
+        self.assertEqual(
+            protocol["dataset"]["train_rows"],
+            training["total_updates"] * training["rollout_batch_size"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["ordered_plan_train_sha256"],
+            manifest["ordered_plan_train"]["sha256"],
+        )
+        self.assertEqual(
+            protocol["dataset"]["locked_test_sha256"],
+            manifest["splits"]["test"]["sha256"],
+        )
+        arms = {arm["name"]: arm for arm in protocol["paired_arms"]}
+        self.assertFalse(
+            arms["batch_gate"]["actor_positive_reward_advantages_only"]
+        )
+        self.assertTrue(
+            arms["positive_advantages"][
+                "actor_positive_reward_advantages_only"
+            ]
+        )
+        for arm in arms.values():
+            self.assertEqual(
+                arm["summary_reward_mode"],
+                "ordered_plan_dense_failure_fidelity",
+            )
+            self.assertEqual(arm["summary_reward_aggregation"], "minimum")
+        self.assertEqual(
+            protocol["value_function_invariant"]["critic_optimizer_schedule"],
+            "Two critic steps after every rollout batch in both arms.",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

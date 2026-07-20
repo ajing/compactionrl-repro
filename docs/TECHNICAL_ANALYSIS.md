@@ -577,3 +577,26 @@ next causal reward ablation should preserve the scalar critic and use a dense
 failure cost such as `R = y + q - 1` on fresh data. Full evidence and claim
 boundaries are in
 [`reports/modal_phase7_fidelity_reward_results_20260719.md`](../reports/modal_phase7_fidelity_reward_results_20260719.md).
+
+### Phase-8 signed-return conclusion and phase-9 value invariant
+
+Phase 8 supplies the missing failure ordering with `R = y + q - 1`, but both
+actors collapse: the candidates score `0/60` and `2/60` on fresh dev and emit
+2.9- and 5.6-token summaries. This is not a scalar-value implementation
+failure. Every reward is reconstructed, all critics complete 72 updates, all
+GAE/return audits pass, and final dense values approach the observed negative
+returns. Low explained variance when returns concentrate near `-1` should not
+be confused with failure to fit their mean.
+
+The implicated boundary is the policy loss. The batch gate admits an actor
+update if any logical trajectory has positive raw reward, then retains all
+negative trajectories. Negative advantages consequently act like broad
+unlikelihood updates on the sampled summary tokens. Phase 9 therefore holds
+the value side fixed: both arms compute the same signed returns, enable the
+same critic tokens, retain all failed trajectories for critic training, and
+run the same two critic steps per batch. Only the candidate zeroes
+nonpositive-return actor advantages after GAE; returns and critic-side
+advantages are not altered. See
+[`reports/modal_phase8_dense_failure_fidelity_results_20260720.md`](../reports/modal_phase8_dense_failure_fidelity_results_20260720.md)
+and
+[`reports/modal_phase9_dense_actor_routing_protocol_20260720.md`](../reports/modal_phase9_dense_actor_routing_protocol_20260720.md).

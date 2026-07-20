@@ -65,6 +65,15 @@ class SlimeAdapterTests(unittest.TestCase):
             [True, False],
         )
 
+    def test_positive_reward_flags_disable_negative_dense_returns(self) -> None:
+        self.assertEqual(
+            _positive_reward_group_flags(
+                [[0, 1], [2, 3], [4, 5]],
+                [0.0, -0.75, 0.0, 0.0, 0.0, 0.25],
+            ),
+            [False, False, True],
+        )
+
     def test_positive_reward_flags_require_raw_rewards(self) -> None:
         with self.assertRaisesRegex(KeyError, "raw_reward"):
             _positive_reward_group_flags([[0]], None)

@@ -343,6 +343,24 @@ control remain unchanged. The fixed hashes, seed pairs, negative-return audit,
 dev gates, and locked-test rule are in the
 [phase-8 preregistration](reports/modal_phase8_dense_failure_fidelity_protocol_20260719.md).
 
+Phase 8 is now complete and fails in the same way in both seed pairs. The
+dense candidates score `0/60` and `2/60`, versus `53/60` and `55/60` for the
+matched terminal controls; their summaries collapse to 2.9 and 5.6 mean
+tokens. All reward reconstruction, critic, value-mask, GAE, return, gradient,
+schedule, and checkpoint audits pass, and the dense critics track the supplied
+negative returns. The failure is therefore actor-side: admitted batches retain
+predominantly negative trajectories, whose signed policy gradients suppress
+almost every sampled summary. The locked test remains closed. See the
+[phase-8 result](reports/modal_phase8_dense_failure_fidelity_results_20260720.md).
+
+Phase 9 freezes the dense critic target and changes only actor routing. Both
+arms use `R = task_exact + minimum_summary_F1 - 1` and train the critic on every
+trajectory. After GAE, only the candidate zeroes actor advantages for logical
+returns that are not positive. Fresh data, two fixed seed pairs, strong
+SFT-relative quality gates, matched rescue gates, and the locked-test policy
+are frozen in the
+[phase-9 protocol](reports/modal_phase9_dense_actor_routing_protocol_20260720.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

@@ -222,6 +222,32 @@ class DeterministicLauncherTests(unittest.TestCase):
             'compactionrl_actor_requires_positive_reward: true', config
         )
 
+    def test_phase9_selects_dense_actor_routing_profiles(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_dense_failure_positive_advantages.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase9_dense_signed"', modal_runner)
+        self.assertIn(
+            '"ordered_plan_phase9_dense_positive_advantages"', modal_runner
+        )
+        self.assertIn(
+            'data/synthetic_phase9/ordered_plan_train.jsonl', modal_runner
+        )
+        self.assertIn(
+            "compactionrl_summary_reward_mode: ordered_plan_dense_failure_fidelity",
+            config,
+        )
+        self.assertIn(
+            "compactionrl_actor_positive_reward_advantages_only: true",
+            config,
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

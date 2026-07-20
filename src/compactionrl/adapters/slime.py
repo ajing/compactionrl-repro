@@ -176,10 +176,11 @@ def _positive_reward_group_flags(
 
     ``raw_reward`` is sample aligned, but live slime may transport a sparse
     terminal task reward: earlier compact siblings carry zero while the final
-    sibling carries the positive verifier reward.  A logical trajectory is
-    therefore positive when *any* sibling has positive raw reward.  This also
-    matches the existing batch-level actor gate, which admits a batch when any
-    sample has positive raw reward.
+    sibling carries the shaped reward. A logical trajectory is therefore
+    positive when *any* sibling has raw reward above ``threshold``; zero and
+    negative logical returns are disabled. This also matches the existing
+    batch-level actor gate, which admits a batch when any sample has positive
+    raw reward.
     """
 
     if raw_rewards is None:
@@ -470,6 +471,8 @@ def compactionrl_advantages(args, rollout_data) -> None:
                     # Preserve the original policy masks and therefore slime's
                     # loss denominator.  Only the policy-gradient signal is
                     # removed; returns and critic-side advantages stay intact.
+                    # With a signed reward this applies to negative as well as
+                    # exactly-zero logical trajectories.
                     output_advantages[index] = torch.zeros_like(
                         output_advantages[index]
                     )

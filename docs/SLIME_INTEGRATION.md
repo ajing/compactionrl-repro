@@ -287,6 +287,22 @@ uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
   --deterministic-rollout --deterministic-training \
   --confirm spend_modal_credits
 
+# Phase 9 uses the same dense signed reward in both arms. Use
+# ordered_plan_phase9_dense_signed for the matched signed control; the profile
+# below changes only actor-side advantage routing after GAE.
+uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
+  --mode experiment --arm full \
+  --training-profile ordered_plan_phase9_dense_positive_advantages \
+  --rollout-batch-size 48 \
+  --warmstart-run-dir /results/runs/20260719T055604Z_b57793840f73_plan_grammar_sft_s23 \
+  --warmstart-iteration 9 \
+  --seed <phase9-training-seed> --rollout-seed <phase9-rollout-seed> \
+  --num-rollout 36 --critic-only-steps 12 \
+  --max-tokens-per-gpu 2048 \
+  --actor-lr 1e-6 --critic-lr 3e-6 --kl-loss-coef 0 \
+  --deterministic-rollout --deterministic-training \
+  --confirm spend_modal_credits
+
 # Sparse-reward phase-2 safety profile. The critic always trains; the actor
 # trains only on a batch containing at least one positive raw verifier reward.
 uvx --from modal modal run --detach integrations/slime/modal_e2e.py \
@@ -342,6 +358,17 @@ locked-test policy are in
 [`configs/phase8_dense_failure_fidelity.json`](../configs/phase8_dense_failure_fidelity.json)
 and
 [`reports/modal_phase8_dense_failure_fidelity_protocol_20260719.md`](../reports/modal_phase8_dense_failure_fidelity_protocol_20260719.md).
+Both phase-8 dense actors collapse to near-empty summaries despite complete
+reward, GAE, return, value-mask, optimizer, and checkpoint audits. Their
+critics correctly move toward the predominantly negative return. The test
+stays closed; see
+[`reports/modal_phase8_dense_failure_fidelity_results_20260720.md`](../reports/modal_phase8_dense_failure_fidelity_results_20260720.md).
+Phase 9 keeps that dense critic objective in both arms and isolates the actor
+mask. Its data hashes, fixed seeds, value-function invariants, candidate gates,
+and locked-test rule are in
+[`configs/phase9_dense_actor_routing.json`](../configs/phase9_dense_actor_routing.json)
+and
+[`reports/modal_phase9_dense_actor_routing_protocol_20260720.md`](../reports/modal_phase9_dense_actor_routing_protocol_20260720.md).
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result

@@ -550,14 +550,26 @@ def audit_payloads(
             not actor_reward_alignment_errors,
             {"errors": actor_reward_alignment_errors[:20]},
         )
+        actor_mask_detail = {
+            "masked_logical_rollouts": actor_masked_groups,
+            "enabled_logical_rollouts": actor_enabled_groups,
+        }
+        actor_mask_passed = (
+            actor_masked_groups > 0 and actor_enabled_groups > 0 and not parity_errors
+        )
         _check(
             checks,
             "zero_reward_actor_advantages_masked_after_gae",
-            actor_masked_groups > 0 and actor_enabled_groups > 0 and not parity_errors,
-            {
-                "masked_logical_rollouts": actor_masked_groups,
-                "enabled_logical_rollouts": actor_enabled_groups,
-            },
+            actor_mask_passed,
+            actor_mask_detail,
+        )
+        # Accurate name for signed-reward experiments; retain the legacy check
+        # above for phase-5/6 artifact and gate compatibility.
+        _check(
+            checks,
+            "nonpositive_reward_actor_advantages_masked_after_gae",
+            actor_mask_passed,
+            actor_mask_detail,
         )
 
     actor_grad_norms = [
