@@ -57,6 +57,30 @@ def validate_phase11_training_budget(
     if authorization_scope.get("evaluation_authorized") is not False:
         raise ValueError("Phase-11 evaluation must remain unauthorized")
 
+    attempts = cost_gate.get("attempt_history", [])
+    maximum_attempts = authorization_scope.get("maximum_preflight_attempts", 1)
+    if len(attempts) >= maximum_attempts:
+        raise RuntimeError("Phase-11 preflight has exhausted its authorized attempts")
+    consumed_gpu_minutes = sum(
+        float(attempt["training_gpu_minutes_upper_bound"])
+        for attempt in attempts
+    )
+    projected_gpu_minutes = consumed_gpu_minutes + max_run_seconds * 4 / 60
+    maximum_gpu_minutes = float(
+        authorization_scope["maximum_training_gpu_minutes"]
+    )
+    if projected_gpu_minutes > maximum_gpu_minutes:
+        raise ValueError(
+            "Phase-11 preflight would exceed its cumulative 80 A10 GPU-minute cap: "
+            f"projected={projected_gpu_minutes:.6f}"
+        )
+    if attempts:
+        retry_cap = authorization_scope.get("retry_training_subprocess_cap_seconds")
+        if retry_cap is None or max_run_seconds > retry_cap:
+            raise ValueError(
+                f"Phase-11 retry max_run_seconds cannot exceed {retry_cap}"
+            )
+
     shared = protocol["shared_training"]
     candidate = protocol["candidate"]
     fixed = {

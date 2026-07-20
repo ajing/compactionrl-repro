@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "preflight_attempt_1_failed_local_fix_in_progress",
+  "status": "preflight_retry_authorized_under_remaining_budget",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -72,7 +72,7 @@
     "locked_test_sha256": "2cc1eab78edd9668f5e53f3e53f78ab23c78b3704802948714799e853eb29c50"
   },
   "cost_gate": {
-    "modal_run_authorized": false,
+    "modal_run_authorized": true,
     "authorized_stage": "single_actor_update_preflight",
     "authorized_at_utc": "2026-07-20T22:05:53Z",
     "authorized_by": "user_in_current_codex_task",
@@ -83,10 +83,14 @@
       "hardware": "4x NVIDIA A10",
       "training_subprocess_cap_seconds": 1200,
       "maximum_training_gpu_minutes": 80,
+      "maximum_preflight_attempts": 2,
+      "retry_training_subprocess_cap_seconds": 810,
       "full_training_authorized": false,
       "evaluation_authorized": false
     },
     "authorization_paused_at_utc": "2026-07-20T22:15:51Z",
+    "authorization_resumed_for_retry_at_utc": "2026-07-20T22:18:12Z",
+    "retry_fix_source_commit": "b19e18709c67e4797ecc4d7ed727dfc0e8c83f35",
     "attempt_history": [
       {
         "attempt": 1,

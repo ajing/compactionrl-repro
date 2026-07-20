@@ -11,7 +11,12 @@ from compactionrl.phase11_budget import validate_phase11_training_budget
 ROOT = Path(__file__).parents[1]
 
 
-def protocol(*, authorized: bool, stage: str = "single_actor_update_preflight") -> dict:
+def protocol(
+    *,
+    authorized: bool,
+    stage: str = "single_actor_update_preflight",
+    include_history: bool = False,
+) -> dict:
     payload = json.loads(
         (ROOT / "configs" / "phase11_summary_only_kl.json").read_text(
             encoding="utf-8"
@@ -20,6 +25,8 @@ def protocol(*, authorized: bool, stage: str = "single_actor_update_preflight") 
     payload = copy.deepcopy(payload)
     payload["cost_gate"]["modal_run_authorized"] = authorized
     payload["cost_gate"]["authorized_stage"] = stage
+    if not include_history:
+        payload["cost_gate"]["attempt_history"] = []
     return payload
 
 
@@ -59,6 +66,17 @@ class Phase11BudgetTests(unittest.TestCase):
             validate_phase11_training_budget(
                 protocol(authorized=True, stage="one_candidate_full_training"),
                 **settings(),
+            )
+
+    def test_retry_is_bounded_by_cumulative_gpu_minutes(self) -> None:
+        validate_phase11_training_budget(
+            protocol(authorized=True, include_history=True),
+            **settings(max_run_seconds=810),
+        )
+        with self.assertRaisesRegex(ValueError, "cumulative 80"):
+            validate_phase11_training_budget(
+                protocol(authorized=True, include_history=True),
+                **settings(max_run_seconds=815),
             )
 
     def test_time_cap_and_frozen_settings_are_enforced(self) -> None:

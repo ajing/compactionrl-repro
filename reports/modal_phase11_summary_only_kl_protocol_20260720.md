@@ -122,6 +122,14 @@ immediately returned to false while the device-placement fix is tested. The
 unspent training allowance is at most 54.3242 A10 GPU-minutes; it is not an
 authorization for full training or evaluation.
 
+The device-placement fix passed all 203 local tests, the pinned-patch
+application check, and the slime sample runtime probe at source commit
+`b19e18709c67e4797ecc4d7ed727dfc0e8c83f35`. The same preflight authorization
+was then resumed for exactly one retry with a reduced 810-second subprocess
+cap. Its projected cumulative ceiling is 79.6758 A10 GPU-minutes. The cost fuse
+sums prior attempts before allocation, rejects any third attempt, and continues
+to reject full training and evaluation.
+
 ## Gates
 
 The preflight must prove mask parity, original-denominator parity, objective

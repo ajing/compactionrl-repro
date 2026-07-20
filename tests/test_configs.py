@@ -286,7 +286,7 @@ class ConfigTests(unittest.TestCase):
             protocol["fresh_confirmation_dataset"]["locked_test_sha256"],
             phase11_manifest["splits"]["test"]["sha256"],
         )
-        self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
+        self.assertTrue(protocol["cost_gate"]["modal_run_authorized"])
         self.assertEqual(
             protocol["cost_gate"]["authorized_stage"],
             "single_actor_update_preflight",
@@ -295,6 +295,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(authorization["maximum_training_gpu_minutes"], 80)
         self.assertFalse(authorization["full_training_authorized"])
         self.assertFalse(authorization["evaluation_authorized"])
+        self.assertEqual(authorization["retry_training_subprocess_cap_seconds"], 810)
         attempt = protocol["cost_gate"]["attempt_history"][0]
         self.assertEqual(attempt["returncode"], 1)
         self.assertEqual(attempt["completed_actor_updates"], 0)
