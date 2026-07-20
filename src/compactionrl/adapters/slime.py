@@ -24,6 +24,8 @@ update.
 
 from __future__ import annotations
 
+import math
+
 
 SEGMENT_INDEX_STRIDE = 1000
 
@@ -61,6 +63,9 @@ def actor_batch_has_positive_raw_reward(
     contract is testable without importing Ray.
     """
 
+    threshold = float(threshold)
+    if not math.isfinite(threshold):
+        raise ValueError("CompactionRL actor reward threshold must be finite")
     if object_getter is None:
         import ray
 
@@ -183,6 +188,9 @@ def _positive_reward_group_flags(
     raw reward.
     """
 
+    threshold = float(threshold)
+    if not math.isfinite(threshold):
+        raise ValueError("CompactionRL actor reward threshold must be finite")
     if raw_rewards is None:
         raise KeyError(
             "CompactionRL positive-trajectory actor advantages require raw_reward"
@@ -293,6 +301,11 @@ def compactionrl_advantages(args, rollout_data) -> None:
             False,
         )
     )
+    actor_reward_threshold = float(
+        getattr(args, "compactionrl_actor_reward_threshold", 0.0)
+    )
+    if not math.isfinite(actor_reward_threshold):
+        raise ValueError("compactionrl_actor_reward_threshold must be finite")
     value_train_summaries = bool(
         getattr(args, "compactionrl_value_train_summaries", True)
     )
@@ -462,6 +475,7 @@ def compactionrl_advantages(args, rollout_data) -> None:
         group_enabled = _positive_reward_group_flags(
             groups,
             rollout_data.get("raw_reward"),
+            threshold=actor_reward_threshold,
         )
         sample_enabled = [0] * len(output_advantages)
         for indices, enabled in zip(groups, group_enabled):

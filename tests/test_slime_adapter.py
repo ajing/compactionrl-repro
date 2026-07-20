@@ -74,6 +74,20 @@ class SlimeAdapterTests(unittest.TestCase):
             [False, False, True],
         )
 
+    def test_reward_threshold_selects_only_high_fidelity_successes(self) -> None:
+        self.assertEqual(
+            _positive_reward_group_flags(
+                [[0], [1], [2]],
+                [0.75, 0.95, 1.0],
+                threshold=0.9,
+            ),
+            [False, True, True],
+        )
+
+    def test_reward_threshold_must_be_finite(self) -> None:
+        with self.assertRaisesRegex(ValueError, "threshold must be finite"):
+            _positive_reward_group_flags([[0]], [1.0], threshold=float("nan"))
+
     def test_positive_reward_flags_require_raw_rewards(self) -> None:
         with self.assertRaisesRegex(KeyError, "raw_reward"):
             _positive_reward_group_flags([[0]], None)

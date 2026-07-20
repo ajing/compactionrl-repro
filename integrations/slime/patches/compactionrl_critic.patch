@@ -16,7 +16,10 @@ index 420d8bb..68e9982 100644
 +            # batches that contain raw positive task reward.
 +            from compactionrl.adapters.slime import actor_batch_has_positive_raw_reward
 +
-+            actor_trains = actor_batch_has_positive_raw_reward(rollout_data_ref)
++            actor_trains = actor_batch_has_positive_raw_reward(
++                rollout_data_ref,
++                threshold=float(getattr(args, "compactionrl_actor_reward_threshold", 0.0)),
++            )
          if args.use_critic:
 -            value_refs = critic_model.async_train(rollout_id, rollout_data_ref)
 +            critic_updates = int(getattr(args, "compactionrl_critic_updates_per_actor_update", 1))

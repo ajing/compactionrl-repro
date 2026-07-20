@@ -17,6 +17,7 @@ compactionrl_critic_updates_per_actor_update: 2
 compactionrl_custom_critic_advantages: true
 compactionrl_actor_requires_positive_reward: true
 compactionrl_actor_positive_reward_advantages_only: true
+compactionrl_actor_reward_threshold: 0.0
 compactionrl_length_adaptive_lambda: true
 compactionrl_alpha: 1.5
 compactionrl_plan_example_hint: true

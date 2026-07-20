@@ -44,6 +44,19 @@ class ActorRewardGateTests(unittest.TestCase):
             actor_batch_has_positive_raw_reward(refs, object_getter=self.resolve)
         )
 
+    def test_configured_threshold_controls_actor_admission(self) -> None:
+        refs = [Box({"raw_reward": [0.75, 0.95]})]
+        self.assertTrue(
+            actor_batch_has_positive_raw_reward(
+                refs, object_getter=self.resolve, threshold=0.9
+            )
+        )
+        self.assertFalse(
+            actor_batch_has_positive_raw_reward(
+                refs, object_getter=self.resolve, threshold=0.99
+            )
+        )
+
     def test_missing_raw_reward_is_rejected(self) -> None:
         with self.assertRaisesRegex(KeyError, "raw_reward"):
             actor_batch_has_positive_raw_reward(

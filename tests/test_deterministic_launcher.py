@@ -232,6 +232,13 @@ class DeterministicLauncherTests(unittest.TestCase):
             / "slime"
             / "compactionrl_plan_example_dense_failure_positive_advantages.yaml"
         ).read_text(encoding="utf-8")
+        patch = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "patches"
+            / "compactionrl_critic.patch"
+        ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase9_dense_signed"', modal_runner)
         self.assertIn(
             '"ordered_plan_phase9_dense_positive_advantages"', modal_runner
@@ -247,6 +254,8 @@ class DeterministicLauncherTests(unittest.TestCase):
             "compactionrl_actor_positive_reward_advantages_only: true",
             config,
         )
+        self.assertIn("compactionrl_actor_reward_threshold: 0.0", config)
+        self.assertIn("compactionrl_actor_reward_threshold", patch)
 
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
