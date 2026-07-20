@@ -293,6 +293,46 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn('"actor_reward_threshold"', modal_runner)
         self.assertIn("actor_eligible_logical_rollouts", modal_runner)
 
+    def test_phase11_summary_only_kl_is_masked_and_cost_bounded(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_dense_failure_perfect_fidelity_summary_kl.yaml"
+        ).read_text(encoding="utf-8")
+        patch = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "patches"
+            / "compactionrl_critic.patch"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase11_summary_kl"', modal_runner)
+        self.assertIn(
+            'data/synthetic_phase10/ordered_plan_train.jsonl', modal_runner
+        )
+        self.assertIn("compactionrl_summary_only_kl_loss: true", config)
+        self.assertIn('batch["rollout_mask_sums"]', patch)
+        self.assertIn('"compactionrl_kl_loss_masks"', patch)
+        self.assertIn("summary_kl_token_fraction", patch)
+        self.assertIn(
+            "summary_kl_token_fraction = summary_tokens.to(dtype=kl.dtype)",
+            patch,
+        )
+        self.assertNotIn(
+            "summary_tokens / torch.clamp_min(actor_tokens", patch
+        )
+        self.assertIn("timeout=max_run_seconds", modal_runner)
+        self.assertIn("timeout=max_eval_seconds", modal_runner)
+        self.assertIn('command.append("--summary-only-kl-loss")', modal_runner)
+        self.assertIn('if mode == "compare-summary-kl":', modal_runner)
+        self.assertIn(
+            'scripts/audit_summary_kl_intervention.py', modal_runner
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

@@ -1,0 +1,125 @@
+# Phase 11 protocol: summary-only reference KL under a hard cost gate
+
+Date: 2026-07-20
+
+## Decision
+
+Phase 11 is locally implemented and preregistered, but **no Modal run is
+authorized yet**. The experiment reuses the completed Phase-10 Pair-2
+perfect-fidelity run as its matched no-KL control and trains at most one new
+candidate. This avoids paying for a redundant second 36-update arm.
+
+This is a slime-compatible engineering ablation. Summary-only KL is not a
+setting disclosed by the GLM-5 CompactRL report.
+
+## Why this experiment
+
+All-token actor KL at coefficient `0.01` reduced invention, repetition, and
+summary length in Phase 4, but also caused a material loss in exact match and
+summary recall. Phase 10 isolated a better actor-admission rule: require a task
+success with perfect sampled-summary fidelity. That retained capability and
+reduced repetition, but did not fully satisfy the summary-quality guardrails.
+
+The remaining hypothesis is narrow: regularize the summary language toward the
+frozen reference without constraining execution tokens.
+
+## Exact objective
+
+Let `m_t` be the normal actor mask and `s_t` indicate that token `t` was sampled
+in a summary segment. The new actor regularizer is
+
+```text
+L_summary_KL = sum_t m_t s_t KL_k3(pi_t || pi_ref_t) / sum_t m_t
+L_actor      = L_PPO + 0.01 * L_summary_KL
+```
+
+The denominator remains the original number of actor tokens, not the number of
+summary tokens. Therefore the option removes execution-token KL without
+secretly increasing the coefficient for a short summary. The live metric
+`train/summary_kl_token_fraction` records the numerator-mask token fraction.
+slime still computes frozen-reference log probabilities for the whole actor
+batch, so this mask isolates the gradient objective but does not eliminate the
+reference-model forward-pass cost.
+
+If a batch is admitted by one perfect-fidelity success, below-threshold
+trajectories still have zero task-policy-gradient advantage, but their sampled
+summaries receive reference KL. This is intentional stability regularization.
+
+## Value-function treatment
+
+Summary-only KL does not change the value function at all:
+
+- values and dense returns are computed before actor routing;
+- every failed and actor-ineligible trajectory remains critic data;
+- execution and summary response tokens retain their critic masks;
+- the critic still takes two optimizer steps per rollout batch;
+- reference KL is an actor loss and never enters rewards, GAE, returns, value
+  targets, value masks, value clipping, or critic admission.
+
+The pinned slime patch transports a separate
+`compactionrl_kl_loss_masks` field. It does not reuse or overwrite
+`loss_masks`, `advantages`, `returns`, or `rollout_mask_sums`. The E2E auditor
+checks both the segment mask and the unchanged full actor denominator from a
+saved train batch. A second paired auditor,
+`scripts/audit_summary_kl_intervention.py`, requires the historical control
+and candidate at update 12 to have identical trajectories, reward, value,
+return, advantage, PPO-mask, and denominator tensors; only the candidate may
+add the summary-KL mask.
+
+## Cost-aware matched design
+
+Historical control:
+
+```text
+20260720T163925Z_57c732fb7c2a_full_planphase10perfect_s223
+```
+
+The one new candidate freezes the same phase-10 ordered-plan train hash,
+warm-start iteration 9, training seed `223`, rollout seed `227`, 36 updates,
+12 critic-only updates, batch size 48, actor LR `1e-6`, critic LR `3e-6`, dense
+fidelity reward, perfect-fidelity threshold, and deterministic settings. Its
+only objective difference is summary-only `k3` KL at `0.01`.
+
+A fresh `synthetic_phase11` namespace is generated locally for later dev
+confirmation. It is not used to train the candidate, because doing so would
+destroy exact pairing with the already-paid control. Its train split is only a
+30-row generator/oracle smoke set; the full 60-task ordered-plan dev and test
+subsets are retained.
+
+## Spend ladder
+
+Each stage stops unless every earlier gate passes:
+
+1. Local-only patch, mask, denominator, config, data, and compatibility tests.
+2. Two rollout batches on `4xA10`, batch 48, `critic_only_steps=0`, with a
+   1,200-second training subprocess cap. In the already observed seed-223
+   stream, batch 0 has zero perfect-fidelity trajectories and batch 1 has one,
+   so this deterministically produces exactly one actor update instead of
+   risking a wasted small-batch preflight. The cap is 80 A10 GPU-minutes plus
+   small startup/cleanup overhead.
+3. One 36-update candidate on `4xA10`, capped at 6,000 training seconds: at
+   most 400 A10 GPU-minutes plus overhead. Do not retrain the control.
+4. Evaluate only the candidate on the already-open Phase-10 dev split, capped
+   at 3,600 seconds on `2xA10`: at most 120 A10 GPU-minutes. This is an
+   exploratory screen, not fresh evidence.
+5. Only after that screen passes, evaluate SFT, the historical control, and
+   the candidate on the 60 fresh Phase-11 ordered-plan dev tasks.
+
+The maximum authorized amount before fresh confirmation would be 600 A10
+GPU-minutes. It is currently **zero**, because the Modal authorization field in
+`configs/phase11_summary_only_kl.json` is false.
+
+## Gates
+
+The preflight must prove mask parity, original-denominator parity, objective
+parity, deterministic sampling, dense GAE/return parity, and finite nonzero
+actor/critic gradients. Full training must complete all 72 critic steps and at
+least six actor updates. The candidate then must retain at least 52/60 exact on
+the reused Phase-10 dev screen while satisfying the fixed invention,
+repetition, invalid-command, and truncation limits.
+
+Only a passing exploratory screen opens the fresh Phase-11 dev confirmation.
+The Phase-11 locked test remains closed until every preceding gate passes.
+
+The machine-readable frozen protocol is
+`configs/phase11_summary_only_kl.json`.

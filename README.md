@@ -390,6 +390,16 @@ complete 72 critic updates and reach final value explained variance above
 had already made the locked-test decision irreversible. See the
 [phase-10 result](reports/modal_phase10_fidelity_admission_results_20260720.md).
 
+Phase 11 is implemented locally behind a zero-spend hold. It applies `k3`
+reference KL only to sampled summary tokens while retaining the original full
+actor-token denominator; PPO advantages, returns, actor admission, and the
+dense critic path are unchanged. To conserve quota, the completed Phase-10
+Pair-2 perfect-fidelity run is the matched no-KL control, so only one candidate
+would be trained. A one-update preflight, one full candidate, and staged evals
+have explicit subprocess caps, and no Modal call is authorized until a hard
+cap is explicitly accepted. See the
+[phase-11 protocol](reports/modal_phase11_summary_only_kl_protocol_20260720.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

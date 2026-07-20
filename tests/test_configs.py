@@ -259,6 +259,47 @@ class ConfigTests(unittest.TestCase):
             all(arm["actor_positive_reward_advantages_only"] for arm in arms.values())
         )
 
+    def test_phase11_reuses_control_and_reserves_fresh_confirmation_data(self) -> None:
+        simulation = load("simulation_phase11.json")
+        protocol = load("phase11_summary_only_kl.json")
+        phase10_manifest = json.loads(
+            (ROOT / "data" / "synthetic_phase10" / "manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        phase11_manifest = json.loads(
+            (ROOT / "data" / "synthetic_phase11" / "manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(simulation["dataset"]["namespace"], "phase11")
+        self.assertEqual(simulation["dataset"]["split_sizes"]["train"], 30)
+        self.assertEqual(
+            protocol["shared_training"]["ordered_plan_train_sha256"],
+            phase10_manifest["ordered_plan_train"]["sha256"],
+        )
+        self.assertEqual(
+            protocol["fresh_confirmation_dataset"]["dev_sha256"],
+            phase11_manifest["splits"]["dev"]["sha256"],
+        )
+        self.assertEqual(
+            protocol["fresh_confirmation_dataset"]["locked_test_sha256"],
+            phase11_manifest["splits"]["test"]["sha256"],
+        )
+        self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
+        preflight = protocol["cost_gate"]["stages"][1]
+        self.assertEqual(preflight["training_subprocess_cap_seconds"], 1200)
+        self.assertIn("batch size 48", preflight["schedule"])
+        self.assertEqual(
+            protocol["value_function_invariant"]["summary_only_kl_effect_on_value"],
+            "none",
+        )
+        self.assertEqual(protocol["candidate"]["kl_loss_coefficient"], 0.01)
+        self.assertIn(
+            "Original full actor rollout_mask_sums",
+            protocol["candidate"]["kl_denominator"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

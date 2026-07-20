@@ -9,6 +9,7 @@ from compactionrl.adapters.slime import (
     _group_segment_kinds,
     _positive_reward_group_flags,
     _tokenwise_correction_factors,
+    build_summary_only_kl_masks,
     compactionrl_advantages,
     sync_override_scheduler_param_groups,
 )
@@ -40,6 +41,33 @@ class SlimeAdapterTests(unittest.TestCase):
             _group_segment_kinds(indices, sample_indices),
             ["summary", "execution", "execution"],
         )
+
+    def test_summary_only_kl_mask_survives_dynamic_reordering(self) -> None:
+        self.assertEqual(
+            build_summary_only_kl_masks(
+                [[1, 1], [1, 0, 1], [0, 1]],
+                [7002, 7001, 7000],
+            ),
+            [[0, 0], [1, 0, 1], [0, 0]],
+        )
+
+    def test_summary_only_kl_preserves_original_actor_mask(self) -> None:
+        masks = [[1, 0, 1], [0, 1, 1]]
+        output = build_summary_only_kl_masks(masks, [2000, 2001])
+        self.assertEqual(output, [[0, 0, 0], [0, 1, 1]])
+        self.assertEqual(masks, [[1, 0, 1], [0, 1, 1]])
+        # The KL numerator retains two tokens, while slime's denominator stays
+        # the original four actor tokens.  The helper never renormalizes it.
+        self.assertEqual(sum(map(sum, output)), 2)
+        self.assertEqual(sum(map(sum, masks)), 4)
+
+    def test_summary_only_kl_requires_alignment_and_binary_masks(self) -> None:
+        with self.assertRaisesRegex(ValueError, "misaligned"):
+            build_summary_only_kl_masks([[1]], [0, 1])
+        with self.assertRaisesRegex(ValueError, "binary"):
+            build_summary_only_kl_masks([[1, 2]], [1])
+        with self.assertRaisesRegex(KeyError, "sample_indices"):
+            build_summary_only_kl_masks([[1]], None)
 
     def test_tokenwise_correction_matches_mixed_lambda_reference(self) -> None:
         corrections = _tokenwise_correction_factors(

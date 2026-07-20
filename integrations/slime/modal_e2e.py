@@ -380,6 +380,7 @@ def evaluate_checkpoint(
     plan_example_hint: bool = False,
     task_type: str = "",
     dataset_name: str = "synthetic",
+    max_eval_seconds: int = 2 * 60 * 60,
 ) -> dict:
     """Run deterministic held-out evaluation from a Megatron actor checkpoint."""
     import hashlib
@@ -411,6 +412,8 @@ def evaluate_checkpoint(
         raise ValueError("dataset_name must use letters, digits, '-' or '_'")
     if checkpoint_iteration < -1:
         raise ValueError("checkpoint_iteration must be -1 (latest) or non-negative")
+    if not 60 <= max_eval_seconds <= 2 * 60 * 60:
+        raise ValueError("max_eval_seconds must be in [60, 7200]")
     checkpoint_view = None
     if checkpoint_run_dir:
         checkpoint_run_dir = os.path.normpath(checkpoint_run_dir)
@@ -567,6 +570,7 @@ def evaluate_checkpoint(
         "task_ids": [row["metadata"]["task_id"] for row in rows],
         "started_at": started_at.isoformat(),
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
+        "max_eval_seconds": max_eval_seconds,
     }
     with open(f"{eval_dir}/eval_manifest.json", "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2, sort_keys=True)
@@ -576,15 +580,22 @@ def evaluate_checkpoint(
     log_path = f"{eval_dir}/eval.log"
     started_clock = time.monotonic()
     completed = None
+    timed_out = False
     try:
         with open(log_path, "w", encoding="utf-8") as log:
-            completed = subprocess.run(
-                ["bash", "/workspace/compactionrl-repro/integrations/slime/run_qwen25_05b_eval.sh"],
-                text=True,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                env=environment,
-            )
+            try:
+                completed = subprocess.run(
+                    ["bash", "/workspace/compactionrl-repro/integrations/slime/run_qwen25_05b_eval.sh"],
+                    text=True,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    env=environment,
+                    timeout=max_eval_seconds,
+                )
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                log.write(f"\nCost guard: evaluation exceeded {max_eval_seconds} seconds.\n")
+                completed = subprocess.CompletedProcess([], 124)
     finally:
         subprocess.run([NATIVE_RAY, "stop", "--force"], check=False)
         if checkpoint_view is not None:
@@ -639,6 +650,8 @@ def evaluate_checkpoint(
         "eval_max_context_len": eval_max_context_len,
         "checkpoint_run_id": checkpoint_run_id,
         "checkpoint_iteration": checkpoint_iteration if checkpoint_iteration >= 0 else None,
+        "max_eval_seconds": max_eval_seconds,
+        "timed_out": timed_out,
         "elapsed_seconds": time.monotonic() - started_clock,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -674,6 +687,7 @@ def run_one_batch(
     deterministic_training: bool = False,
     rollout_seed: int = 42,
     rollout_batch_size: int = 8,
+    max_run_seconds: int = 6 * 60 * 60,
 ) -> dict:
     import hashlib
     import json
@@ -702,6 +716,7 @@ def run_one_batch(
         "ordered_plan_phase9_dense_positive_advantages",
         "ordered_plan_phase10_any_success",
         "ordered_plan_phase10_perfect_fidelity",
+        "ordered_plan_phase11_summary_kl",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
@@ -719,6 +734,7 @@ def run_one_batch(
         "ordered_plan_phase9_dense_positive_advantages",
         "ordered_plan_phase10_any_success",
         "ordered_plan_phase10_perfect_fidelity",
+        "ordered_plan_phase11_summary_kl",
     }
     phase5_profiles = {
         "ordered_plan_phase5_reward_gated",
@@ -744,16 +760,23 @@ def run_one_batch(
         "ordered_plan_phase10_any_success",
         "ordered_plan_phase10_perfect_fidelity",
     }
+    phase11_profiles = {"ordered_plan_phase11_summary_kl"}
     dense_failure_fidelity_profiles = {
         "ordered_plan_phase8_dense_failure_fidelity",
         *phase9_profiles,
         *phase10_profiles,
+        *phase11_profiles,
     }
     dense_positive_advantage_profiles = {
         "ordered_plan_phase9_dense_positive_advantages",
         *phase10_profiles,
+        *phase11_profiles,
     }
-    perfect_fidelity_profiles = {"ordered_plan_phase10_perfect_fidelity"}
+    perfect_fidelity_profiles = {
+        "ordered_plan_phase10_perfect_fidelity",
+        *phase11_profiles,
+    }
+    summary_only_kl_profiles = phase11_profiles
     fidelity_reward_profiles = {
         "ordered_plan_phase7_fidelity_reward",
         *dense_failure_fidelity_profiles,
@@ -781,10 +804,14 @@ def run_one_batch(
         raise ValueError("kl_loss_coef must be finite and non-negative")
     if kl_loss_type not in {"k1", "k2", "k3", "low_var_kl"}:
         raise ValueError("kl_loss_type must be k1, k2, k3, or low_var_kl")
+    if training_profile in summary_only_kl_profiles and kl_loss_coef <= 0:
+        raise ValueError("summary-only KL profiles require a positive kl_loss_coef")
     if rollout_seed < 0:
         raise ValueError("rollout_seed must be non-negative")
     if not 1 <= rollout_batch_size <= 64:
         raise ValueError("rollout_batch_size must be in [1, 64]")
+    if not 60 <= max_run_seconds <= 6 * 60 * 60:
+        raise ValueError("max_run_seconds must be in [60, 21600]")
     if resume_run_dir and warmstart_run_dir:
         raise ValueError("resume_run_dir and warmstart_run_dir are mutually exclusive")
     if warmstart_iteration < -1:
@@ -852,6 +879,7 @@ def run_one_batch(
         "ordered_plan_phase9_dense_positive_advantages": "planphase9positive",
         "ordered_plan_phase10_any_success": "planphase10any",
         "ordered_plan_phase10_perfect_fidelity": "planphase10perfect",
+        "ordered_plan_phase11_summary_kl": "planphase11summarykl",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -888,7 +916,7 @@ def run_one_batch(
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": (
                 "/workspace/compactionrl-repro/data/synthetic_phase10/ordered_plan_train.jsonl"
-                if training_profile in phase10_profiles
+                if training_profile in phase10_profiles or training_profile in phase11_profiles
                 else (
                     "/workspace/compactionrl-repro/data/synthetic_phase9/ordered_plan_train.jsonl"
                     if training_profile in phase9_profiles
@@ -925,24 +953,28 @@ def run_one_batch(
             ),
             "COMPACTIONRL_CONFIG_PATH": (
                 (
-                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_perfect_fidelity.yaml"
-                    if training_profile in perfect_fidelity_profiles
+                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_perfect_fidelity_summary_kl.yaml"
+                    if training_profile in summary_only_kl_profiles
                     else (
-                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_positive_advantages.yaml"
-                        if training_profile in dense_positive_advantage_profiles
+                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_perfect_fidelity.yaml"
+                        if training_profile in perfect_fidelity_profiles
                         else (
-                            "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_fidelity_reward.yaml"
-                            if training_profile in dense_failure_fidelity_profiles
+                            "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_positive_advantages.yaml"
+                            if training_profile in dense_positive_advantage_profiles
                             else (
-                                "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_fidelity_reward.yaml"
-                                if training_profile in fidelity_reward_profiles
+                                "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_fidelity_reward.yaml"
+                                if training_profile in dense_failure_fidelity_profiles
                                 else (
-                                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_positive_advantages.yaml"
-                                    if training_profile in positive_advantage_profiles
+                                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_fidelity_reward.yaml"
+                                    if training_profile in fidelity_reward_profiles
                                     else (
-                                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
-                                        if training_profile in reward_gated_profiles
-                                        else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+                                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_positive_advantages.yaml"
+                                        if training_profile in positive_advantage_profiles
+                                        else (
+                                            "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
+                                            if training_profile in reward_gated_profiles
+                                            else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+                                        )
                                     )
                                 )
                             )
@@ -1009,6 +1041,7 @@ def run_one_batch(
         "actor_reward_threshold": (
             0.999 if training_profile in perfect_fidelity_profiles else 0.0
         ),
+        "summary_only_kl_loss": training_profile in summary_only_kl_profiles,
         "summary_reward_mode": (
             "ordered_plan_dense_failure_fidelity"
             if training_profile in dense_failure_fidelity_profiles
@@ -1033,6 +1066,7 @@ def run_one_batch(
         "modal_task_id": os.environ.get("MODAL_TASK_ID"),
         "started_at": started_at.isoformat(),
         "gpu_inventory": gpu_inventory.stdout.strip().splitlines(),
+        "max_run_seconds": max_run_seconds,
         "environment": {
             key: environment[key]
             for key in (
@@ -1092,6 +1126,7 @@ def run_one_batch(
                 "actor_reward_threshold": (
                     0.999 if training_profile in perfect_fidelity_profiles else 0.0
                 ),
+                "summary_only_kl_loss": training_profile in summary_only_kl_profiles,
                 "summary_reward_mode": (
                     "ordered_plan_dense_failure_fidelity"
                     if training_profile in dense_failure_fidelity_profiles
@@ -1121,15 +1156,22 @@ def run_one_batch(
     results.commit()
     command = ["bash", "/workspace/compactionrl-repro/integrations/slime/run_qwen25_05b_8gpu.sh"]
     started_clock = time.monotonic()
+    timed_out = False
     try:
         with open(log_path, "w", encoding="utf-8") as log:
-            completed = subprocess.run(
-                command,
-                text=True,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                env=environment,
-            )
+            try:
+                completed = subprocess.run(
+                    command,
+                    text=True,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    env=environment,
+                    timeout=max_run_seconds,
+                )
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                log.write(f"\nCost guard: training exceeded {max_run_seconds} seconds.\n")
+                completed = subprocess.CompletedProcess(command, 124)
     finally:
         subprocess.run([NATIVE_RAY, "stop", "--force"], check=False)
         results.commit()
@@ -1160,6 +1202,7 @@ def run_one_batch(
         "actor_reward_threshold": (
             0.999 if training_profile in perfect_fidelity_profiles else 0.0
         ),
+        "summary_only_kl_loss": training_profile in summary_only_kl_profiles,
         "summary_reward_mode": (
             "ordered_plan_dense_failure_fidelity"
             if training_profile in dense_failure_fidelity_profiles
@@ -1181,6 +1224,8 @@ def run_one_batch(
         "rollout_seed": rollout_seed,
         "deterministic_rollout": deterministic_rollout,
         "deterministic_training": deterministic_training,
+        "max_run_seconds": max_run_seconds,
+        "timed_out": timed_out,
         "slime_commit": SLIME_COMMIT,
         "megatron_commit": MEGATRON_COMMIT,
         "base_image": SLIME_IMAGE,
@@ -1299,6 +1344,8 @@ def audit_one_batch(
                     str(manifest.get("actor_reward_threshold", 0.0)),
                 ]
             )
+        if manifest.get("summary_only_kl_loss"):
+            command.append("--summary-only-kl-loss")
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
@@ -1639,6 +1686,55 @@ def audit_actor_routing_intervention(
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def audit_summary_kl_intervention(
+    control_run_dir: str,
+    candidate_run_dir: str,
+    rollout_id: int,
+) -> dict:
+    """Prove that a paired update adds only the summary reference-KL mask."""
+    import json
+    import os
+    import subprocess
+
+    run_dirs = [os.path.normpath(control_run_dir), os.path.normpath(candidate_run_dir)]
+    if any(not path.startswith("/results/runs/") for path in run_dirs):
+        raise ValueError("summary-KL comparison run dirs must be under /results/runs")
+    if rollout_id < 0:
+        raise ValueError("summary-KL comparison rollout_id cannot be negative")
+    output_path = f"{run_dirs[1]}/summary_kl_intervention_audit_{rollout_id}.json"
+    command = [
+        NATIVE_PYTHON,
+        "/workspace/compactionrl-repro/scripts/audit_summary_kl_intervention.py",
+        "--control-rollout-dump",
+        f"{run_dirs[0]}/checkpoints/rollout_{rollout_id}.pt",
+        "--candidate-rollout-dump",
+        f"{run_dirs[1]}/checkpoints/rollout_{rollout_id}.pt",
+        "--control-train-dump",
+        f"{run_dirs[0]}/checkpoints/train_{rollout_id}_rank_0.pt",
+        "--candidate-train-dump",
+        f"{run_dirs[1]}/checkpoints/train_{rollout_id}_rank_0.pt",
+        "--output",
+        output_path,
+    ]
+    completed = subprocess.run(
+        command,
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+        },
+    )
+    results.commit()
+    if not os.path.exists(output_path):
+        raise RuntimeError("summary-KL intervention audit produced no report")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    if completed.returncode != 0 or not payload.get("passed"):
+        raise RuntimeError(f"summary-KL intervention audit failed: {output_path}")
+    return payload
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
 def summarize_actor_advantages(run_dir: str) -> dict:
     """Partition actor advantage mass by positive versus zero raw reward."""
     import json
@@ -1745,6 +1841,8 @@ def main(
     sft_learning_rate: float = 2.0e-6,
     expect_actor_skipped: bool = False,
     rollout_batch_size: int = 8,
+    max_run_seconds: int = 6 * 60 * 60,
+    max_eval_seconds: int = 2 * 60 * 60,
 ) -> None:
     if mode == "inspect":
         print(inspect_image.remote())
@@ -1797,6 +1895,15 @@ def main(
             )
         )
         return
+    if mode == "compare-summary-kl":
+        print(
+            audit_summary_kl_intervention.remote(
+                base_run_dir,
+                run_dir,
+                audit_rollout_id,
+            )
+        )
+        return
     if mode == "actor-advantage":
         print(summarize_actor_advantages.remote(run_dir))
         return
@@ -1839,6 +1946,7 @@ def main(
             deterministic_training=deterministic_training,
             rollout_seed=rollout_seed,
             rollout_batch_size=rollout_batch_size,
+            max_run_seconds=max_run_seconds,
         )
         print(run_result)
         print(audit_one_batch.remote(run_result["run_dir"], rollout_id=0, arm=arm))
@@ -1865,6 +1973,7 @@ def main(
             deterministic_training=deterministic_training,
             rollout_seed=rollout_seed,
             rollout_batch_size=rollout_batch_size,
+            max_run_seconds=max_run_seconds,
         )
         print(run_result)
         curve_result = summarize_curve.remote(run_result["run_dir"], arm=arm)
@@ -1882,6 +1991,7 @@ def main(
             "ordered_plan_phase9_dense_positive_advantages",
             "ordered_plan_phase10_any_success",
             "ordered_plan_phase10_perfect_fidelity",
+            "ordered_plan_phase11_summary_kl",
         }:
             print(audit_fidelity_rewards.remote(run_result["run_dir"]))
         if mode == "experiment":
@@ -1915,6 +2025,7 @@ def main(
                     "ordered_plan_phase9_dense_positive_advantages",
                     "ordered_plan_phase10_any_success",
                     "ordered_plan_phase10_perfect_fidelity",
+                    "ordered_plan_phase11_summary_kl",
                 }
                 and int(
                     final_curve_row.get("actor_eligible_logical_rollouts", -1)
@@ -1948,6 +2059,7 @@ def main(
                 plan_example_hint=plan_example_hint,
                 task_type=task_type,
                 dataset_name=dataset_name,
+                max_eval_seconds=max_eval_seconds,
             )
         )
     else:

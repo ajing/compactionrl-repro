@@ -98,6 +98,10 @@ def summarize_log(
                     ("pg_clipfrac", "train/pg_clipfrac"),
                     ("ppo_kl", "train/ppo_kl"),
                     ("kl_loss", "train/kl_loss"),
+                    (
+                        "summary_kl_token_fraction",
+                        "train/summary_kl_token_fraction",
+                    ),
                     ("rollout_logprob_abs_diff", "train/train_rollout_logprob_abs_diff"),
                     ("grad_norm", "train/grad_norm"),
                     ("lr", "train/lr-pg_0"),
@@ -200,6 +204,20 @@ def summarize_log(
             "mean_pg_clipfrac": _mean(actor_updates, "pg_clipfrac"),
             "mean_kl_loss": _mean(actor_updates, "kl_loss"),
             "max_kl_loss": _max(actor_updates, "kl_loss"),
+            "mean_summary_kl_token_fraction": _mean(
+                actor_updates, "summary_kl_token_fraction"
+            ),
+            "min_summary_kl_token_fraction": min(
+                (
+                    record["summary_kl_token_fraction"]
+                    for record in actor_updates
+                    if "summary_kl_token_fraction" in record
+                ),
+                default=None,
+            ),
+            "max_summary_kl_token_fraction": _max(
+                actor_updates, "summary_kl_token_fraction"
+            ),
             "objective_parity": (
                 {
                     "checked_updates": len(objective_residuals),

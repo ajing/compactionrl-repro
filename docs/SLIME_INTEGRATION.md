@@ -400,6 +400,30 @@ a low-quota warning because Pair 1 had already closed the locked test. The
 complete gate and budget disposition is in
 [`reports/modal_phase10_fidelity_admission_results_20260720.md`](../reports/modal_phase10_fidelity_admission_results_20260720.md).
 
+The cost-gated Phase-11 integration adds one optional custom-config field:
+
+```yaml
+compactionrl_summary_only_kl_loss: true
+```
+
+This requires slime's existing `--use-kl-loss` and this integration's required
+`--calculate-per-token-loss`. The rollout manager builds a separate KL mask
+from the chronological `Sample.index`: even segment orders are execution and
+receive zero KL mask; odd orders are sampled summaries and copy the normal
+actor mask. The policy loss uses that mask only for the KL numerator and keeps
+the original `rollout_mask_sums` denominator. It reports
+`train/summary_kl_token_fraction`. PPO masks, GAE, returns, and all critic
+fields are untouched.
+The frozen reference forward still covers the full actor batch; summary-only
+masking changes the objective, not the reference-forward compute cost.
+
+The full frozen settings, historical-control reuse, fresh confirmation data,
+and staged GPU-minute caps are in
+[`configs/phase11_summary_only_kl.json`](../configs/phase11_summary_only_kl.json)
+and
+[`reports/modal_phase11_summary_only_kl_protocol_20260720.md`](../reports/modal_phase11_summary_only_kl_protocol_20260720.md).
+No Phase-11 Modal run is authorized by that protocol yet.
+
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result
 artifacts persist in the `compactionrl-models` and `compactionrl-results`

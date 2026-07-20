@@ -24,6 +24,7 @@ from compactionrl.advantages import (
     cross_trajectory_gae,
     stitched_trajectory_gae,
 )
+from compactionrl.adapters.slime import SEGMENT_INDEX_STRIDE
 from integrations.slime.rollout import deterministic_sampling_seed
 
 
@@ -134,6 +135,7 @@ def audit_payloads(
     expect_actor_skipped: bool = False,
     actor_positive_reward_advantages_only: bool = False,
     actor_reward_threshold: float = 0.0,
+    summary_only_kl_loss: bool = False,
 ) -> dict[str, Any]:
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError("unknown value_target_mode")
@@ -347,8 +349,101 @@ def audit_payloads(
     }
     if actor_positive_reward_advantages_only:
         required.add("raw_reward")
+    if summary_only_kl_loss:
+        required.update({"compactionrl_kl_loss_masks", "rollout_mask_sums"})
     missing = sorted(required - set(rollout_data))
     _check(checks, "train_dump_has_advantage_inputs_and_outputs", not missing, {"missing": missing})
+
+    summary_kl_tokens = 0
+    actor_kl_denominator_tokens = 0
+    summary_kl_segments = 0
+    execution_kl_segments = 0
+    if summary_only_kl_loss and not missing:
+        kl_mask_errors: list[str] = []
+        denominator_errors: list[str] = []
+        rollout_ids_for_kl = rollout_data["rollout_ids"]
+        sample_indices_for_kl = rollout_data["sample_indices"]
+        actor_masks_for_kl = rollout_data["loss_masks"]
+        kl_masks = rollout_data["compactionrl_kl_loss_masks"]
+        rollout_mask_sums = rollout_data["rollout_mask_sums"]
+        expected_length = len(rollout_ids_for_kl)
+        if not all(
+            len(field) == expected_length
+            for field in (
+                sample_indices_for_kl,
+                actor_masks_for_kl,
+                kl_masks,
+                rollout_mask_sums,
+            )
+        ):
+            kl_mask_errors.append("summary-KL train fields are sample-misaligned")
+        else:
+            for positions in _group_positions(
+                rollout_ids_for_kl, sample_indices_for_kl
+            ):
+                expected_group_denom = sum(
+                    sum(int(value) for value in _vector(actor_masks_for_kl[position]))
+                    for position in positions
+                )
+                for position in positions:
+                    actor_mask = [
+                        int(value) for value in _vector(actor_masks_for_kl[position])
+                    ]
+                    kl_mask = [int(value) for value in _vector(kl_masks[position])]
+                    if len(actor_mask) != len(kl_mask):
+                        kl_mask_errors.append(
+                            f"sample {sample_indices_for_kl[position]} KL mask length mismatch"
+                        )
+                        continue
+                    order = _integer(sample_indices_for_kl[position]) % SEGMENT_INDEX_STRIDE
+                    is_summary = order % 2 == 1
+                    expected_mask = actor_mask if is_summary else [0] * len(actor_mask)
+                    if kl_mask != expected_mask:
+                        kl_mask_errors.append(
+                            f"sample {sample_indices_for_kl[position]} has incorrect summary-only KL mask"
+                        )
+                    summary_kl_segments += int(is_summary)
+                    execution_kl_segments += int(not is_summary)
+                    summary_kl_tokens += sum(kl_mask)
+                    actor_kl_denominator_tokens += sum(actor_mask)
+                    denom_values = _vector(rollout_mask_sums[position])
+                    if len(denom_values) != 1 or abs(
+                        denom_values[0] - expected_group_denom
+                    ) > 1e-9:
+                        denominator_errors.append(
+                            f"sample {sample_indices_for_kl[position]} denominator "
+                            f"{denom_values!r} != {expected_group_denom}"
+                        )
+        _check(
+            checks,
+            "summary_only_kl_mask_matches_segment_kind",
+            summary_kl_segments > 0
+            and execution_kl_segments > 0
+            and summary_kl_tokens > 0
+            and not kl_mask_errors,
+            {
+                "summary_segments": summary_kl_segments,
+                "execution_segments": execution_kl_segments,
+                "summary_kl_tokens": summary_kl_tokens,
+                "errors": kl_mask_errors[:20],
+            },
+        )
+        _check(
+            checks,
+            "summary_only_kl_keeps_original_actor_denominator",
+            actor_kl_denominator_tokens >= summary_kl_tokens > 0
+            and not denominator_errors,
+            {
+                "summary_kl_tokens": summary_kl_tokens,
+                "actor_denominator_tokens": actor_kl_denominator_tokens,
+                "summary_kl_token_fraction": (
+                    summary_kl_tokens / actor_kl_denominator_tokens
+                    if actor_kl_denominator_tokens
+                    else None
+                ),
+                "errors": denominator_errors[:20],
+            },
+        )
 
     parity_errors: list[str] = []
     max_advantage_error = 0.0
@@ -632,6 +727,7 @@ def audit_payloads(
         "expect_actor_skipped": expect_actor_skipped,
         "actor_positive_reward_advantages_only": actor_positive_reward_advantages_only,
         "actor_reward_threshold": actor_reward_threshold,
+        "summary_only_kl_loss": summary_only_kl_loss,
         "passed": not failed,
         "failed_checks": failed,
         "checks": checks,
@@ -643,6 +739,8 @@ def audit_payloads(
             "audited_train_groups": audited_groups,
             "actor_advantage_masked_logical_rollouts": actor_masked_groups,
             "actor_advantage_enabled_logical_rollouts": actor_enabled_groups,
+            "summary_kl_tokens": summary_kl_tokens,
+            "actor_kl_denominator_tokens": actor_kl_denominator_tokens,
             "max_advantage_error": max_advantage_error,
             "max_return_error": max_return_error,
             "actor_grad_norms": actor_grad_norms,
@@ -696,6 +794,7 @@ def main() -> None:
         action="store_true",
     )
     parser.add_argument("--actor-reward-threshold", type=float, default=0.0)
+    parser.add_argument("--summary-only-kl-loss", action="store_true")
     parser.add_argument(
         "--value-target-mode",
         choices=("reported_local", "stitched_bootstrap"),
@@ -729,6 +828,7 @@ def main() -> None:
             args.actor_positive_reward_advantages_only
         ),
         actor_reward_threshold=args.actor_reward_threshold,
+        summary_only_kl_loss=args.summary_only_kl_loss,
     )
     critic_metrics = []
     if args.train_log:

@@ -247,6 +247,40 @@ class SlimeE2EAuditTests(unittest.TestCase):
         self.assertEqual(report["summary"]["positive_reward_samples"], 3)
         self.assertEqual(report["summary"]["reward_sample_count"], 3)
 
+    def test_summary_only_kl_mask_and_original_denominator_are_audited(self) -> None:
+        rollout_dump, train_dump = fixture_payloads()
+        rollout_data = train_dump["rollout_data"]
+        rollout_data["compactionrl_kl_loss_masks"] = [
+            [0, 0, 0],
+            [1, 1],
+            [0, 0, 0],
+        ]
+        rollout_data["rollout_mask_sums"] = [6, 6, 6]
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            summary_only_kl_loss=True,
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertEqual(report["summary"]["summary_kl_tokens"], 2)
+        self.assertEqual(report["summary"]["actor_kl_denominator_tokens"], 6)
+
+        rollout_data["rollout_mask_sums"][1] = 2
+        broken = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            summary_only_kl_loss=True,
+        )
+        self.assertFalse(broken["passed"])
+        self.assertIn(
+            "summary_only_kl_keeps_original_actor_denominator",
+            broken["failed_checks"],
+        )
+
     def test_expected_actor_skip_requires_zero_positive_reward_and_no_grad(self) -> None:
         rollout_dump, train_dump = zero_reward_payloads()
         report = audit_payloads(

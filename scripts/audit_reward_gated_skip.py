@@ -152,6 +152,7 @@ def audit_skip(
         "ordered_plan_phase9_dense_positive_advantages",
         "ordered_plan_phase10_any_success",
         "ordered_plan_phase10_perfect_fidelity",
+        "ordered_plan_phase11_summary_kl",
     }
     check(
         "reward_gate_enabled_in_run_manifest",

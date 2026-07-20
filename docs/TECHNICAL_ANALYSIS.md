@@ -641,3 +641,17 @@ Pair 2 was retained as a training and causal replication; its two 2xA10 dev
 jobs were not launched after a low-quota warning because Pair 1 had already
 closed the locked test. The complete result and claim boundary are in
 [`reports/modal_phase10_fidelity_admission_results_20260720.md`](../reports/modal_phase10_fidelity_admission_results_20260720.md).
+
+Phase 11 therefore targets the remaining summary-policy drift without changing
+the value function. A separate mask restricts reference `k3` KL to tokens
+sampled in summary segments, but its denominator stays the original count of
+all actor-enabled tokens. This is important: normalizing by summary tokens
+would amplify the effective coefficient whenever summaries are short. The
+critic still sees dense execution and summary masks, dense GAE/returns, every
+failed or actor-ineligible trajectory, and two updates per rollout batch.
+Reference KL never becomes a reward or a value target.
+
+The candidate reuses the exact Phase-10 Pair-2 task stream and completed
+perfect-fidelity checkpoint as its historical control, eliminating one
+redundant 36-update Modal run. Its implementation and cost ladder are frozen in
+[`reports/modal_phase11_summary_only_kl_protocol_20260720.md`](../reports/modal_phase11_summary_only_kl_protocol_20260720.md).

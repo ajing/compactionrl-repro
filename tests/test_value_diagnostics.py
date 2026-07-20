@@ -33,6 +33,7 @@ class ValueDiagnosticsTests(unittest.TestCase):
             "model.py:909 - step 2: {'train/loss': -0.0985, "
             "'train/pg_loss': -0.1, 'train/pg_clipfrac': 0.0, "
             "'train/kl_loss': 0.03, "
+            "'train/summary_kl_token_fraction': 0.2, "
             "'train/train_rollout_logprob_abs_diff': 0.02, "
             "'train/grad_norm': 2.5, 'train/lr-pg_0': 2e-06}"
         )
@@ -58,6 +59,12 @@ class ValueDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["actor_training"]["learning_rates"], [2e-6])
         self.assertEqual(result["actor_training"]["mean_kl_loss"], 0.03)
         self.assertEqual(result["actor_training"]["max_kl_loss"], 0.03)
+        self.assertEqual(
+            result["actor_training"]["mean_summary_kl_token_fraction"], 0.2
+        )
+        self.assertEqual(
+            result["actor_training"]["min_summary_kl_token_fraction"], 0.2
+        )
         self.assertEqual(
             result["actor_training"]["objective_parity"]["checked_updates"], 1
         )

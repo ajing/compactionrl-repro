@@ -1,8 +1,170 @@
+diff --git a/slime/backends/megatron_utils/data.py b/slime/backends/megatron_utils/data.py
+index 51b008d1..e037a66e 100644
+--- a/slime/backends/megatron_utils/data.py
++++ b/slime/backends/megatron_utils/data.py
+@@ -281,6 +281,7 @@ def log_rollout_data(
+                 "tokens",
+                 "multimodal_train_inputs",
+                 "loss_masks",
++                "compactionrl_kl_loss_masks",
+                 "sample_indices",
+                 "rollout_ids",
+                 "rollout_mask_sums",
+diff --git a/slime/backends/megatron_utils/loss.py b/slime/backends/megatron_utils/loss.py
+index adfa5d67..a3cc77ba 100644
+--- a/slime/backends/megatron_utils/loss.py
++++ b/slime/backends/megatron_utils/loss.py
+@@ -1062,7 +1062,30 @@ def policy_loss_function(
+             kl_loss_type=args.kl_loss_type,
+             importance_ratio=importance_ratio,
+         )
+-        kl_loss = sum_of_sample_mean(kl)
++        kl_loss_reducer = sum_of_sample_mean
++        summary_kl_token_fraction = None
++        if getattr(args, "compactionrl_summary_only_kl_loss", False):
++            summary_kl_masks = batch.get("compactionrl_kl_loss_masks")
++            if summary_kl_masks is None:
++                raise KeyError(
++                    "compactionrl_summary_only_kl_loss requires compactionrl_kl_loss_masks"
++                )
++            # Mask only the KL numerator. Keep the original per-rollout actor
++            # token denominator, so the configured coefficient is not amplified
++            # merely because summary segments are shorter than execution.
++            kl_loss_reducer = get_sum_of_sample_mean(
++                total_lengths,
++                response_lengths,
++                summary_kl_masks,
++                batch["rollout_mask_sums"],
++                args.calculate_per_token_loss,
++            )
++            summary_tokens = sum(mask.sum() for mask in summary_kl_masks)
++            # Training-step metric reduction divides every reported numerator
++            # by the original actor token count. Report the summary-token count
++            # here so the final logged value is the desired global fraction.
++            summary_kl_token_fraction = summary_tokens.to(dtype=kl.dtype)
++        kl_loss = kl_loss_reducer(kl)
+ 
+         loss = loss + args.kl_loss_coef * kl_loss
+ 
+@@ -1089,6 +1112,8 @@ def policy_loss_function(
+ 
+     if args.use_kl_loss:
+         reported_loss["kl_loss"] = kl_loss.clone().detach()
++        if summary_kl_token_fraction is not None:
++            reported_loss["summary_kl_token_fraction"] = summary_kl_token_fraction.clone().detach()
+ 
+     if args.get_mismatch_metrics or args.use_tis:
+         # Aggregate mismatch/TIS/RS related metrics with the *pre-RS* masks.
+diff --git a/slime/backends/megatron_utils/model.py b/slime/backends/megatron_utils/model.py
+index 1ad6cd79..ee0d6772 100644
+--- a/slime/backends/megatron_utils/model.py
++++ b/slime/backends/megatron_utils/model.py
+@@ -174,7 +174,10 @@ def _reinitialize_critic_output_layer(args: Namespace, model: Sequence[DDP]) ->
+     if init_method_std is None:
+         init_method_std = 0.02
+     for _chunk_id, output_layer in _iter_critic_output_layers(model):
+-        output_layer.weight.data.normal_(mean=0.0, std=init_method_std)
++        if getattr(args, "compactionrl_zero_init_critic_head", False):
++            output_layer.weight.data.zero_()
++        else:
++            output_layer.weight.data.normal_(mean=0.0, std=init_method_std)
+         if output_layer.bias is not None:
+             output_layer.bias.data.zero_()
+ 
+@@ -585,6 +588,7 @@ def train_one_step(
+                     "total_lengths",
+                     "response_lengths",
+                     "loss_masks",
++                    "compactionrl_kl_loss_masks",
+                     "log_probs",
+                     "ref_log_probs",
+                     "values",
+diff --git a/slime/ray/rollout.py b/slime/ray/rollout.py
+index badeb8dc..b70237c2 100644
+--- a/slime/ray/rollout.py
++++ b/slime/ray/rollout.py
+@@ -40,6 +40,7 @@ logger = logging.getLogger(__name__)
+ _ROLLOUT_DATA_TENSOR_DTYPES = {
+     "tokens": torch.long,
+     "loss_masks": torch.int,
++    "compactionrl_kl_loss_masks": torch.int,
+     "rollout_log_probs": torch.float32,
+     "rollout_top_p_token_ids": torch.int32,
+     "rollout_top_p_token_offsets": torch.int32,
+@@ -738,6 +739,14 @@ class RolloutManager:
+             loss_masks.append(sample.loss_mask)
+         train_data["loss_masks"] = loss_masks
+ 
++        if getattr(self.args, "compactionrl_summary_only_kl_loss", False):
++            from compactionrl.adapters.slime import build_summary_only_kl_masks
++
++            train_data["compactionrl_kl_loss_masks"] = build_summary_only_kl_masks(
++                loss_masks,
++                train_data["sample_indices"],
++            )
++
+         # Per-rollout aggregate, precomputed at the step level (where we can
+         # see every sample of every rollout) and broadcast per-sample so the
+         # per-mb loss reducer uses the correct whole-rollout denominator even
+@@ -841,8 +850,10 @@ class RolloutManager:
+                 "multimodal_train_inputs",
+                 "response_lengths",
+                 "rewards",
++                "raw_reward",
+                 "truncated",
+                 "loss_masks",
++                "compactionrl_kl_loss_masks",
+                 "round_number",
+                 "sample_indices",
+                 "rollout_ids",
+@@ -859,7 +870,7 @@ class RolloutManager:
+                     continue
+                 rollout_data[key] = [data[key][j] for j in partition]
+             # keys that need to be splited at train side
+-            for key in ["raw_reward", "total_lengths"]:
++            for key in ["total_lengths"]:
+                 if key not in data:
+                     continue
+                 rollout_data[key] = data[key]
+diff --git a/slime/utils/arguments.py b/slime/utils/arguments.py
+index 0a79b99d..68a9e577 100644
+--- a/slime/utils/arguments.py
++++ b/slime/utils/arguments.py
+@@ -1618,7 +1618,11 @@ def _apply_megatron_role_overrides(base_args, overrides, role):
+         # Critic-specific: disable features that only apply to actors.
+         role_args.kl_coef = 0
+         role_args.use_opd = False
+-        role_args.custom_advantage_function_path = None
++        # CompactionRL needs identical cross-segment targets on critic and
++        # actor. Preserve its explicit opt-in hook; retain slime's default for
++        # every other integration.
++        if not getattr(role_args, "compactionrl_custom_critic_advantages", False):
++            role_args.custom_advantage_function_path = None
+         role_args.untie_embeddings_and_output_weights = True
+         if "disable_param_buffers_cpu_backup" not in overrides:
+             role_args.disable_param_buffers_cpu_backup = False
+@@ -1963,6 +1967,16 @@ def slime_validate_args(args):
+                 logger.info(f"Warning: Argument {k} is already set to {getattr(args, k)}, will override with {v}.")
+             setattr(args, k, v)
+ 
++    if getattr(args, "compactionrl_summary_only_kl_loss", False):
++        if not args.use_kl_loss:
++            raise ValueError(
++                "compactionrl_summary_only_kl_loss requires --use-kl-loss"
++            )
++        if not args.calculate_per_token_loss:
++            raise ValueError(
++                "compactionrl_summary_only_kl_loss requires --calculate-per-token-loss"
++            )
++
+     if args.eval_max_context_len is None:
+         logger.info(
+             f"args.eval_max_context_len is not set. Use args.rollout_max_context_len {args.rollout_max_context_len} as default value."
 diff --git a/train.py b/train.py
-index 420d8bb..68e9982 100644
+index 9cb29688..3feaa7c3 100644
 --- a/train.py
 +++ b/train.py
-@@ -59,12 +59,36 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
+@@ -59,8 +59,32 @@ def train(args):
              actor_model.create()
  
          actor_trains = (not args.use_critic) or rollout_id >= args.num_critic_only_steps
@@ -36,11 +198,7 @@ index 420d8bb..68e9982 100644
              if actor_trains:
                  ray.get(actor_model.async_train(rollout_id, rollout_data_ref, external_data=value_refs))
              else:
-                 ray.get(value_refs)
-         else:
-             ray.get(actor_model.async_train(rollout_id, rollout_data_ref))
- 
-@@ -72,7 +96,7 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
+@@ -72,7 +96,7 @@ def train(args):
              rollout_id, args.save_interval, num_rollout_per_epoch, args.num_rollout
          ):
              force_sync = release_train or rollout_id == args.num_rollout - 1
@@ -49,56 +207,3 @@ index 420d8bb..68e9982 100644
                  actor_model.save_model(rollout_id, force_sync=force_sync)
              if args.use_critic:
                  critic_model.save_model(rollout_id, force_sync=force_sync)
-diff --git a/slime/utils/arguments.py b/slime/utils/arguments.py
-index 26705fe..e2000e2 100644
---- a/slime/utils/arguments.py
-+++ b/slime/utils/arguments.py
-@@ -1618,7 +1618,11 @@ def _apply_megatron_role_overrides(base_args, overrides, role):
-         # Critic-specific: disable features that only apply to actors.
-         role_args.kl_coef = 0
-         role_args.use_opd = False
--        role_args.custom_advantage_function_path = None
-+        # CompactionRL needs identical cross-segment targets on critic and
-+        # actor. Preserve its explicit opt-in hook; retain slime's default for
-+        # every other integration.
-+        if not getattr(role_args, "compactionrl_custom_critic_advantages", False):
-+            role_args.custom_advantage_function_path = None
-         role_args.untie_embeddings_and_output_weights = True
-         if "disable_param_buffers_cpu_backup" not in overrides:
-             role_args.disable_param_buffers_cpu_backup = False
-diff --git a/slime/backends/megatron_utils/model.py b/slime/backends/megatron_utils/model.py
-index c82f728..abc4189 100644
---- a/slime/backends/megatron_utils/model.py
-+++ b/slime/backends/megatron_utils/model.py
-@@ -174,6 +174,9 @@ def _reinitialize_critic_output_layer(args: Namespace, model: Sequence[DDP]) ->
-     if init_method_std is None:
-         init_method_std = 0.02
-     for _chunk_id, output_layer in _iter_critic_output_layers(model):
--        output_layer.weight.data.normal_(mean=0.0, std=init_method_std)
-+        if getattr(args, "compactionrl_zero_init_critic_head", False):
-+            output_layer.weight.data.zero_()
-+        else:
-+            output_layer.weight.data.normal_(mean=0.0, std=init_method_std)
-         if output_layer.bias is not None:
-             output_layer.bias.data.zero_()
-diff --git a/slime/ray/rollout.py b/slime/ray/rollout.py
-index 9d9f7f2..7b7a8e1 100644
---- a/slime/ray/rollout.py
-+++ b/slime/ray/rollout.py
-@@ -841,6 +841,7 @@ class RolloutManager:
-                 "multimodal_train_inputs",
-                 "response_lengths",
-                 "rewards",
-+                "raw_reward",
-                 "truncated",
-                 "loss_masks",
-                 "round_number",
-@@ -859,7 +860,7 @@ class RolloutManager:
-                     continue
-                 rollout_data[key] = [data[key][j] for j in partition]
-             # keys that need to be splited at train side
--            for key in ["raw_reward", "total_lengths"]:
-+            for key in ["total_lengths"]:
-                 if key not in data:
-                     continue
-                 rollout_data[key] = data[key]

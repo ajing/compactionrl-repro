@@ -171,6 +171,55 @@ def _group_segment_kinds(indices, sample_indices=None) -> list[str]:
     return ["summary" if order % 2 else "execution" for order in orders]
 
 
+def build_summary_only_kl_masks(loss_masks, sample_indices) -> list[list[int]]:
+    """Keep reference-KL only on sampled summary tokens.
+
+    The returned mask is deliberately a *numerator mask* only.  The pinned
+    slime loss patch continues to normalize it with the original actor
+    ``rollout_mask_sums``.  Consequently this option removes execution-token
+    KL without increasing the effective coefficient when summaries are short.
+
+    ``Sample.index`` is the integration's stable segment-order channel.  Its
+    order modulo :data:`SEGMENT_INDEX_STRIDE` is even for execution segments
+    and odd for summary segments, including after dynamic packing reorders the
+    samples.
+    """
+
+    if sample_indices is None:
+        raise KeyError("summary-only KL requires slime sample_indices")
+    if len(loss_masks) != len(sample_indices):
+        raise ValueError("slime loss_masks and sample_indices are misaligned")
+
+    output = []
+    for loss_mask, sample_index in zip(loss_masks, sample_indices, strict=True):
+        try:
+            mask_values = list(loss_mask)
+        except TypeError as error:
+            raise TypeError("every slime loss mask must be a token sequence") from error
+
+        normalized = []
+        for value in mask_values:
+            scalar = value.item() if hasattr(value, "item") else value
+            if isinstance(scalar, bool):
+                scalar = int(scalar)
+            if not isinstance(scalar, int) or scalar not in {0, 1}:
+                raise ValueError("summary-only KL requires binary actor loss masks")
+            normalized.append(scalar)
+
+        scalar_index = sample_index.item() if hasattr(sample_index, "item") else sample_index
+        try:
+            integer_index = int(scalar_index)
+        except (TypeError, ValueError) as error:
+            raise TypeError("summary-only KL requires integer sample_indices") from error
+        if integer_index != scalar_index:
+            raise ValueError("summary-only KL requires integer sample_indices")
+
+        is_summary = (integer_index % SEGMENT_INDEX_STRIDE) % 2 == 1
+        output.append(normalized if is_summary else [0] * len(normalized))
+
+    return output
+
+
 def _positive_reward_group_flags(
     groups,
     raw_rewards,

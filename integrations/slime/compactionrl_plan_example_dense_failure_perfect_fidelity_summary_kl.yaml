@@ -1,0 +1,34 @@
+# Phase-11 cost-aware candidate. This is identical to the phase-10
+# perfect-fidelity actor-routing arm except that reference KL is applied only
+# to sampled summary tokens. The original actor-token denominator is retained.
+compactionrl_context_budget: 1024
+compactionrl_trigger_threshold: 256
+compactionrl_keep_recent_steps: 2
+compactionrl_max_compactions: 3
+compactionrl_max_turns: 40
+compactionrl_action_max_new_tokens: 48
+compactionrl_summary_max_new_tokens: 128
+compactionrl_train_summaries: true
+compactionrl_value_train_summaries: true
+compactionrl_value_target_mode: reported_local
+compactionrl_cross_correction_mode: source_lambda
+compactionrl_critic_updates_per_actor_update: 2
+compactionrl_custom_critic_advantages: true
+compactionrl_actor_requires_positive_reward: true
+compactionrl_actor_positive_reward_advantages_only: true
+compactionrl_actor_reward_threshold: 0.999
+compactionrl_summary_only_kl_loss: true
+compactionrl_length_adaptive_lambda: true
+compactionrl_alpha: 1.5
+compactionrl_plan_example_hint: true
+compactionrl_summary_reward_mode: ordered_plan_dense_failure_fidelity
+compactionrl_summary_reward_aggregation: minimum
+compactionrl_summary_instruction: >-
+  Create a compact continuation summary. Preserve the requested output keys,
+  the latest authoritative values, ordered milestones, completed reads, and
+  whether END has been observed. Do not invent values. Return only the summary.
+  This is a summary request, not a console action: do not reply with next.
+compactionrl_resume_template: >-
+  Continue the original sequential-records task from this compacted state.
+  The compacted state is: {summary}
+  Follow the next action_instruction exactly and output only one command line.
