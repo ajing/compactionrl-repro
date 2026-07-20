@@ -317,6 +317,7 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("compactionrl_summary_only_kl_loss: true", config)
         self.assertIn('batch["rollout_mask_sums"]', patch)
         self.assertIn('"compactionrl_kl_loss_masks"', patch)
+        self.assertIn("mask.to(device=kl.device, non_blocking=True)", patch)
         self.assertIn("summary_kl_token_fraction", patch)
         self.assertIn(
             "summary_kl_token_fraction = summary_tokens.to(dtype=kl.dtype)",

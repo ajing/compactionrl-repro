@@ -109,8 +109,18 @@ At 2026-07-20 22:05:53 UTC, the user authorized **only stage 1**: two rollout
 batches on `4xA10`, capped at 1,200 training-subprocess seconds and 80 A10
 GPU-minutes, with no full training and no evaluation. The machine-readable
 authorization is stage-scoped: opening the preflight gate cannot admit the
-36-update run. This amendment records authorization only; it does not claim
-that the preflight has started or completed.
+36-update run.
+
+Attempt 1 (`20260720T220814Z_9227fdf6b6c4_full_planphase11summarykl_s223`)
+stopped with return code 1 after 385.1367 training-subprocess seconds, an upper
+bound of 25.6758 A10 GPU-minutes. It did not time out and launched no
+evaluation. The frozen stream behaved as preregistered: batch 0 skipped the
+actor and batch 1 admitted the expected single actor update. That update failed
+on its first microbatch before completion because the custom summary-KL mask
+was on CPU while the KL tensor was on `cuda:0`. The authorization field was
+immediately returned to false while the device-placement fix is tested. The
+unspent training allowance is at most 54.3242 A10 GPU-minutes; it is not an
+authorization for full training or evaluation.
 
 ## Gates
 

@@ -14,7 +14,7 @@ diff --git a/slime/backends/megatron_utils/loss.py b/slime/backends/megatron_uti
 index adfa5d67..a3cc77ba 100644
 --- a/slime/backends/megatron_utils/loss.py
 +++ b/slime/backends/megatron_utils/loss.py
-@@ -1062,7 +1062,30 @@ def policy_loss_function(
+@@ -1062,7 +1062,38 @@ def policy_loss_function(
              kl_loss_type=args.kl_loss_type,
              importance_ratio=importance_ratio,
          )
@@ -27,6 +27,14 @@ index adfa5d67..a3cc77ba 100644
 +                raise KeyError(
 +                    "compactionrl_summary_only_kl_loss requires compactionrl_kl_loss_masks"
 +                )
++            # Custom rollout tensors are materialized on CPU by slime's data
++            # iterator.  The KL tensor is produced on the actor device, so
++            # explicitly colocate the independent numerator masks before the
++            # context-parallel reducer multiplies them.
++            summary_kl_masks = [
++                mask.to(device=kl.device, non_blocking=True)
++                for mask in summary_kl_masks
++            ]
 +            # Mask only the KL numerator. Keep the original per-rollout actor
 +            # token denominator, so the configured coefficient is not amplified
 +            # merely because summary segments are shorter than execution.
