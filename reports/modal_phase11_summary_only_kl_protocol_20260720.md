@@ -105,9 +105,12 @@ Each stage stops unless every earlier gate passes:
 5. Only after that screen passes, evaluate SFT, the historical control, and
    the candidate on the 60 fresh Phase-11 ordered-plan dev tasks.
 
-The maximum authorized amount before fresh confirmation would be 600 A10
-GPU-minutes. It is currently **zero**, because the Modal authorization field in
-`configs/phase11_summary_only_kl.json` is false.
+At 2026-07-20 22:05:53 UTC, the user authorized **only stage 1**: two rollout
+batches on `4xA10`, capped at 1,200 training-subprocess seconds and 80 A10
+GPU-minutes, with no full training and no evaluation. The machine-readable
+authorization is stage-scoped: opening the preflight gate cannot admit the
+36-update run. This amendment records authorization only; it does not claim
+that the preflight has started or completed.
 
 ## Gates
 

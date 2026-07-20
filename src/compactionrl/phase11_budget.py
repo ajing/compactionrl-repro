@@ -22,8 +22,40 @@ def validate_phase11_training_budget(
 ) -> None:
     """Refuse Phase-11 training outside the recorded schedule and time caps."""
 
-    if not protocol["cost_gate"]["modal_run_authorized"]:
+    cost_gate = protocol["cost_gate"]
+    if not cost_gate["modal_run_authorized"]:
         raise RuntimeError("Phase-11 Modal training is on hold: modal_run_authorized=false")
+
+    authorized_stage = cost_gate.get("authorized_stage")
+    authorization_scope = cost_gate.get("authorization_scope", {})
+    if authorized_stage != "single_actor_update_preflight":
+        raise RuntimeError(
+            "Phase-11 authorization is not scoped to single_actor_update_preflight"
+        )
+    authorized_schedule = {
+        "num_rollout": num_rollout,
+        "critic_only_steps": critic_only_steps,
+        "rollout_batch_size": rollout_batch_size,
+        "training_subprocess_cap_seconds": max_run_seconds,
+    }
+    for name, actual in authorized_schedule.items():
+        authorized = authorization_scope.get(name)
+        if name == "training_subprocess_cap_seconds":
+            if authorized is None or actual > authorized:
+                raise ValueError(
+                    "Phase-11 preflight exceeds its authorized training time cap"
+                )
+        elif actual != authorized:
+            raise ValueError(
+                f"Phase-11 preflight {name}={actual!r} differs from "
+                f"authorized value {authorized!r}"
+            )
+    if authorization_scope.get("maximum_training_gpu_minutes") != 80:
+        raise ValueError("Phase-11 preflight must retain the 80 A10 GPU-minute cap")
+    if authorization_scope.get("full_training_authorized") is not False:
+        raise ValueError("Phase-11 full training must remain unauthorized")
+    if authorization_scope.get("evaluation_authorized") is not False:
+        raise ValueError("Phase-11 evaluation must remain unauthorized")
 
     shared = protocol["shared_training"]
     candidate = protocol["candidate"]
@@ -51,11 +83,8 @@ def validate_phase11_training_budget(
     if num_rollout == 2:
         expected_critic_only_steps = 0
         maximum_seconds = 1200
-    elif num_rollout == shared["total_updates"]:
-        expected_critic_only_steps = shared["critic_only_updates"]
-        maximum_seconds = 6000
     else:
-        raise ValueError("Phase-11 permits only the 2-batch preflight or 36-update run")
+        raise ValueError("Current Phase-11 authorization permits only the 2-batch preflight")
     if critic_only_steps != expected_critic_only_steps:
         raise ValueError(
             f"Phase-11 critic_only_steps must be {expected_critic_only_steps} "

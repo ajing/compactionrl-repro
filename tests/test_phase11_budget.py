@@ -11,7 +11,7 @@ from compactionrl.phase11_budget import validate_phase11_training_budget
 ROOT = Path(__file__).parents[1]
 
 
-def protocol(*, authorized: bool) -> dict:
+def protocol(*, authorized: bool, stage: str = "single_actor_update_preflight") -> dict:
     payload = json.loads(
         (ROOT / "configs" / "phase11_summary_only_kl.json").read_text(
             encoding="utf-8"
@@ -19,6 +19,7 @@ def protocol(*, authorized: bool) -> dict:
     )
     payload = copy.deepcopy(payload)
     payload["cost_gate"]["modal_run_authorized"] = authorized
+    payload["cost_gate"]["authorized_stage"] = stage
     return payload
 
 
@@ -45,25 +46,33 @@ class Phase11BudgetTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "on hold"):
             validate_phase11_training_budget(protocol(authorized=False), **settings())
 
-    def test_exact_preflight_and_full_schedules_pass(self) -> None:
+    def test_exact_preflight_passes_but_full_schedule_remains_refused(self) -> None:
         validate_phase11_training_budget(protocol(authorized=True), **settings())
-        validate_phase11_training_budget(
-            protocol(authorized=True),
-            **settings(num_rollout=36, critic_only_steps=12, max_run_seconds=6000),
-        )
+        with self.assertRaisesRegex(ValueError, "num_rollout"):
+            validate_phase11_training_budget(
+                protocol(authorized=True),
+                **settings(num_rollout=36, critic_only_steps=12, max_run_seconds=6000),
+            )
+
+    def test_wrong_authorized_stage_is_refused(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "not scoped"):
+            validate_phase11_training_budget(
+                protocol(authorized=True, stage="one_candidate_full_training"),
+                **settings(),
+            )
 
     def test_time_cap_and_frozen_settings_are_enforced(self) -> None:
-        with self.assertRaisesRegex(ValueError, "cannot exceed 1200"):
+        with self.assertRaisesRegex(ValueError, "time cap"):
             validate_phase11_training_budget(
                 protocol(authorized=True),
                 **settings(max_run_seconds=1201),
             )
-        with self.assertRaisesRegex(ValueError, "frozen training settings"):
+        with self.assertRaisesRegex(ValueError, "authorized value 48"):
             validate_phase11_training_budget(
                 protocol(authorized=True),
                 **settings(rollout_batch_size=8),
             )
-        with self.assertRaisesRegex(ValueError, "permits only"):
+        with self.assertRaisesRegex(ValueError, "num_rollout"):
             validate_phase11_training_budget(
                 protocol(authorized=True),
                 **settings(num_rollout=3),

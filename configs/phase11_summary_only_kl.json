@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "preregistered_local_ready_modal_hold",
+  "status": "preflight_authorized_not_started",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -72,7 +72,20 @@
     "locked_test_sha256": "2cc1eab78edd9668f5e53f3e53f78ab23c78b3704802948714799e853eb29c50"
   },
   "cost_gate": {
-    "modal_run_authorized": false,
+    "modal_run_authorized": true,
+    "authorized_stage": "single_actor_update_preflight",
+    "authorized_at_utc": "2026-07-20T22:05:53Z",
+    "authorized_by": "user_in_current_codex_task",
+    "authorization_scope": {
+      "num_rollout": 2,
+      "critic_only_steps": 0,
+      "rollout_batch_size": 48,
+      "hardware": "4x NVIDIA A10",
+      "training_subprocess_cap_seconds": 1200,
+      "maximum_training_gpu_minutes": 80,
+      "full_training_authorized": false,
+      "evaluation_authorized": false
+    },
     "rule": "No Modal call starts until an explicit hard-cap authorization is recorded.",
     "stages": [
       {
