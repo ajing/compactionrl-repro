@@ -1,0 +1,69 @@
+{
+  "arms": {
+    "run": {
+      "actor_diagnostic_count": 0,
+      "actor_diagnostics": {
+        "first": null,
+        "last": null,
+        "means": {
+          "advantages": null,
+          "compactionrl_boundary_value_gap_max": null,
+          "compactionrl_boundary_value_gap_mean": null,
+          "compactionrl_value_explained_variance": null,
+          "compactionrl_value_mask_sums": null,
+          "raw_reward": null,
+          "returns": null,
+          "rewards": null,
+          "values": null
+        }
+      },
+      "actor_training": {
+        "first": null,
+        "last": null,
+        "learning_rates": [],
+        "max_grad_norm": null,
+        "max_kl_loss": null,
+        "max_rollout_logprob_abs_diff": null,
+        "mean_grad_norm": null,
+        "mean_kl_loss": null,
+        "mean_pg_clipfrac": null,
+        "mean_rollout_logprob_abs_diff": null,
+        "objective_parity": null
+      },
+      "actor_update_count": 0,
+      "critic": {
+        "first": {
+          "grad_norm": 110.32851335613564,
+          "lr": 3e-06,
+          "step": 0,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.30230472023916427
+        },
+        "joint_last_10_mean_value_loss": 0.30066053602430554,
+        "joint_max_grad_norm": 110.32851335613564,
+        "joint_mean_grad_norm": 109.95798386524227,
+        "joint_mean_value_loss": 0.30066053602430554,
+        "last": {
+          "grad_norm": 109.5874543743489,
+          "lr": 3e-06,
+          "step": 0,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.29901635180944686
+        },
+        "learning_rates": [
+          3e-06
+        ],
+        "max_grad_norm": 110.32851335613564,
+        "mean_grad_norm": 109.95798386524227,
+        "phase_split": "train_step",
+        "warmup_last_10_mean_value_loss": null,
+        "warmup_max_grad_norm": null,
+        "warmup_mean_grad_norm": null,
+        "warmup_mean_value_loss": null
+      },
+      "critic_update_count": 2,
+      "train_log": "/results/runs/20260720T040518Z_2b40dfa8cae0_full_planphase10perfect_s199/train.log"
+    }
+  },
+  "schema_version": 1
+}
