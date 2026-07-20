@@ -422,7 +422,11 @@ and staged GPU-minute caps are in
 [`configs/phase11_summary_only_kl.json`](../configs/phase11_summary_only_kl.json)
 and
 [`reports/modal_phase11_summary_only_kl_protocol_20260720.md`](../reports/modal_phase11_summary_only_kl_protocol_20260720.md).
-No Phase-11 Modal run is authorized by that protocol yet.
+The bounded Phase-11 preflight passed with one actor update, four critic
+updates, exact two-update trajectory identity against the historical control,
+and all candidate-side mask, denominator, objective, GAE, return, and gradient
+audits green. Its cumulative training upper bound was 59.0131 A10 GPU-minutes.
+The protocol is back on hold: full training and evaluation are not authorized.
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result

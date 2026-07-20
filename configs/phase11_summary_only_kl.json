@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "preflight_runtime_passed_strict_control_audit_pending",
+  "status": "preflight_passed_full_training_hold",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -181,6 +181,15 @@
     "require_critic_masks_and_targets_unchanged": true,
     "minimum_actor_optimizer_updates": 6,
     "critic_optimizer_updates": 72
+  },
+  "preflight_result": {
+    "status": "passed",
+    "summary": "results/modal/phase11_summary_kl_preflight.json",
+    "candidate_run_id": "20260720T222005Z_ff82d11f1823_full_planphase11summarykl_s223",
+    "historical_control_prefix_trajectories_match": true,
+    "strict_train_tensor_audit": "Deferred to matched update 12 because the historical control has no actor train dump during its critic-only updates 0 through 11.",
+    "full_training_authorized": false,
+    "evaluation_authorized": false
   },
   "exploratory_phase10_dev_gate": {
     "tasks": 60,

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "run_id": "20260720T222005Z_ff82d11f1823_full_planphase11summarykl_s223",
+  "source_commit": "ff82d11f182308c38a3d68399b5833330280487b",
+  "source_dirty": false,
+  "modal_app_id": "ap-uTZZTWAgxZt9cse7ISCUuN",
+  "modal_task_id": "ta-01KY0STJDBX8J039XGNS5BN1DR",
+  "schedule": {
+    "rollout_updates": 2,
+    "rollout_batch_size": 48,
+    "actor_updates": 1,
+    "critic_updates": 4,
+    "hardware": "4x NVIDIA A10"
+  },
+  "cost": {
+    "failed_attempt_training_seconds": 385.13669437,
+    "passing_attempt_training_seconds": 500.059252636,
+    "cumulative_training_gpu_minutes_upper_bound": 59.01306313373334,
+    "authorized_training_gpu_minutes": 80,
+    "full_training_authorized": false,
+    "evaluation_authorized": false
+  },
+  "runtime_audit": {
+    "passed": true,
+    "failed_checks": [],
+    "actor_enabled_logical_rollouts": 1,
+    "actor_masked_logical_rollouts": 47,
+    "summary_kl_tokens": 3239,
+    "actor_denominator_tokens": 5281,
+    "summary_kl_token_fraction": 0.613330808558985,
+    "objective_parity_max_abs_residual": 4.045124920790122e-10,
+    "actor_grad_norm": 0.38773422622447223,
+    "critic_final_grad_norm": 110.90289513099962,
+    "max_advantage_error": 3.258701071207071e-7,
+    "max_return_error": 1.353593084507665e-6
+  },
+  "historical_control_prefix_audit": {
+    "control_run_id": "20260720T163925Z_57c732fb7c2a_full_planphase10perfect_s223",
+    "passed": true,
+    "updates_compared": 2,
+    "logical_trajectories_compared": 96,
+    "matching_outcome_updates": 2,
+    "matching_trajectory_updates": 2,
+    "all_task_streams_match": true,
+    "all_trajectories_match": true
+  },
+  "strict_train_tensor_audit": {
+    "status": "deferred_to_matched_update_12_if_full_training_is_separately_authorized",
+    "reason": "The preflight deliberately sets critic_only_steps=0 to force one actor update, while the historical control has no actor train dump before update 12. Control train_1_rank_0.pt therefore does not exist.",
+    "claim_boundary": "The preflight proves deterministic trajectory identity and candidate-side value/GAE/return parity, but does not claim unavailable cross-control actor-train tensor equality at update 1."
+  },
+  "remote_evidence_sha256": {
+    "run_manifest.json": "caa7c91ae8911ec28ebf1a5480dd5de6243a69ee8a1b67767a39e9705ccef863",
+    "e2e_audit_1.json": "099e6a27648d89d2f5f114ddabfce4b8db677fdffcfe8c14548a4aaab862e393",
+    "value_diagnostics.json": "b64aa6a4cff1c9c31b87ec219876e6063a85179ee57b29bf4ee49a8722e1acd5",
+    "rollout_stream_comparison.json": "bd36d353ef663929190dd729fb71c30d1dadca508d14fbcbd7b761bf5bfdf8f8"
+  }
+}

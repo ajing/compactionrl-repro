@@ -304,6 +304,22 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(retry["returncode"], 0)
         self.assertEqual(retry["completed_actor_updates"], 1)
         self.assertTrue(retry["runtime_e2e_audit_passed"])
+        self.assertEqual(protocol["status"], "preflight_passed_full_training_hold")
+        self.assertEqual(protocol["preflight_result"]["status"], "passed")
+        self.assertFalse(protocol["preflight_result"]["full_training_authorized"])
+        evidence = json.loads(
+            (ROOT / protocol["preflight_result"]["summary"]).read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(evidence["status"], "passed")
+        self.assertLess(
+            evidence["cost"]["cumulative_training_gpu_minutes_upper_bound"],
+            evidence["cost"]["authorized_training_gpu_minutes"],
+        )
+        self.assertTrue(
+            evidence["historical_control_prefix_audit"]["all_trajectories_match"]
+        )
         preflight = protocol["cost_gate"]["stages"][1]
         self.assertEqual(preflight["training_subprocess_cap_seconds"], 1200)
         self.assertIn("batch size 48", preflight["schedule"])

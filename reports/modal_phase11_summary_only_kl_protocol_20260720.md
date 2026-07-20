@@ -4,10 +4,11 @@ Date: 2026-07-20
 
 ## Decision
 
-Phase 11 is locally implemented and preregistered, but **no Modal run is
-authorized yet**. The experiment reuses the completed Phase-10 Pair-2
-perfect-fidelity run as its matched no-KL control and trains at most one new
-candidate. This avoids paying for a redundant second 36-update arm.
+Phase 11 passed its bounded two-batch Modal preflight. **Full training and all
+evaluation remain unauthorized.** The experiment reuses the completed
+Phase-10 Pair-2 perfect-fidelity run as its matched no-KL control and would
+train at most one new candidate after separate authorization. This avoids
+paying for a redundant second 36-update arm.
 
 This is a slime-compatible engineering ablation. Summary-only KL is not a
 setting disclosed by the GLM-5 CompactRL report.
@@ -138,8 +139,20 @@ completed one actor update and four critic updates. Its saved update-1 tensors
 showed 3,239 summary-KL numerator tokens over the unchanged 5,281 actor-token
 denominator, objective residual `4.05e-10`, actor grad norm `0.3877`, critic
 grad norm `110.9029`, GAE max advantage error `3.26e-7`, and max return error
-`1.35e-6`. Every built-in E2E check passed. A strict historical-control
-comparison remains a CPU-only postflight requirement.
+`1.35e-6`. Every built-in E2E check passed.
+
+The CPU postflight proved exact equality for the complete two-update prefix:
+96/96 logical trajectories matched, including task IDs, outcomes, tokens,
+responses, masks, rewards, termination metadata, and deterministic sampling
+seeds. A proposed train-tensor comparison at update 1 correctly failed closed
+because the historical control used `critic_only_steps=12` and therefore never
+wrote `train_1_rank_0.pt`; the preflight deliberately used
+`critic_only_steps=0` to exercise one actor update. Cross-control actor-train
+tensor equality is consequently not claimed at update 1. The preregistered
+strict audit remains at matched update 12 if full training is separately
+authorized. Candidate-side GAE, return, value-mask, objective, and gradient
+audits all passed. The compact evidence record is
+`results/modal/phase11_summary_kl_preflight.json`.
 
 ## Gates
 
