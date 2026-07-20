@@ -1534,6 +1534,57 @@ def compare_rollout_streams(
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def audit_actor_routing_intervention(
+    control_run_dir: str,
+    candidate_run_dir: str,
+    rollout_id: int,
+) -> dict:
+    """Prove that paired dense runs differ only in actor advantage routing."""
+    import json
+    import os
+    import subprocess
+
+    run_dirs = [os.path.normpath(control_run_dir), os.path.normpath(candidate_run_dir)]
+    if any(not path.startswith("/results/runs/") for path in run_dirs):
+        raise ValueError("actor-routing comparison run dirs must be under /results/runs")
+    if rollout_id < 0:
+        raise ValueError("actor-routing comparison rollout_id cannot be negative")
+    output_path = (
+        f"{run_dirs[1]}/actor_routing_intervention_audit_{rollout_id}.json"
+    )
+    command = [
+        NATIVE_PYTHON,
+        "/workspace/compactionrl-repro/scripts/audit_actor_routing_intervention.py",
+        "--control-rollout-dump",
+        f"{run_dirs[0]}/checkpoints/rollout_{rollout_id}.pt",
+        "--candidate-rollout-dump",
+        f"{run_dirs[1]}/checkpoints/rollout_{rollout_id}.pt",
+        "--control-train-dump",
+        f"{run_dirs[0]}/checkpoints/train_{rollout_id}_rank_0.pt",
+        "--candidate-train-dump",
+        f"{run_dirs[1]}/checkpoints/train_{rollout_id}_rank_0.pt",
+        "--output",
+        output_path,
+    ]
+    completed = subprocess.run(
+        command,
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+        },
+    )
+    results.commit()
+    if not os.path.exists(output_path):
+        raise RuntimeError("actor-routing intervention audit produced no report")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    if completed.returncode != 0 or not payload.get("passed"):
+        raise RuntimeError(f"actor-routing intervention audit failed: {output_path}")
+    return payload
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
 def summarize_actor_advantages(run_dir: str) -> dict:
     """Partition actor advantage mass by positive versus zero raw reward."""
     import json
@@ -1680,6 +1731,15 @@ def main(
                 base_run_dir,
                 run_dir,
                 require_trajectory_match=True,
+            )
+        )
+        return
+    if mode == "compare-actor-routing":
+        print(
+            audit_actor_routing_intervention.remote(
+                base_run_dir,
+                run_dir,
+                audit_rollout_id,
             )
         )
         return

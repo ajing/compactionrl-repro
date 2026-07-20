@@ -148,5 +148,15 @@
       "semantic_boundary": "No rollout, reward, actor, critic, GAE, mask, optimizer, data, seed, gate threshold, or checkpoint behavior changes. No phase-9 dev or test evaluation was opened."
     }
   ],
+  "analysis_hardening": [
+    {
+      "order": 1,
+      "time": "2026-07-20T01:54:53Z",
+      "timing": "Added while pair-1 training was still running and before any trained phase-9 dev or test evaluation.",
+      "change": "Add a read-only, cross-arm tensor audit on the first trajectory-matched mixed-reward actor batch.",
+      "requirements": "The paired rollout trajectories, raw rewards, shaped rewards, value predictions, returns, and actor loss masks must match. Positive-trajectory advantages must match; only candidate nonpositive-trajectory actor advantages may become zero, while their critic-enabled returns remain present.",
+      "semantic_boundary": "No training code, data, seed, schedule, reward, threshold, selection rule, or locked-split policy changes. This is stricter evidence for the already preregistered actor-only intervention invariant."
+    }
+  ],
   "claim_boundary": "Dense actor-only positive-return advantage routing is a slime-compatible engineering ablation. It is not a disclosed GLM-5 CompactRL setting."
 }

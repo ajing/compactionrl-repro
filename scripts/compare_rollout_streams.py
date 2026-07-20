@@ -17,8 +17,9 @@ def _update(path: str | Path) -> int:
     return int(Path(path).stem.split("_")[-1])
 
 
-def logical_task_rows(path: str | Path) -> list[dict[str, object]]:
-    artifact = load_artifact(path)
+def logical_task_rows_from_artifact(
+    artifact: dict[str, object], *, source: str = "<artifact>"
+) -> list[dict[str, object]]:
     grouped: dict[int, list[dict[str, object]]] = defaultdict(list)
     for sample in artifact.get("samples", []):
         if sample.get("status") not in {"completed", "truncated"}:
@@ -26,7 +27,7 @@ def logical_task_rows(path: str | Path) -> list[dict[str, object]]:
         metadata = sample.get("metadata") or {}
         task_id = metadata.get("task_id")
         if task_id is None:
-            raise ValueError(f"sample in {path} is missing metadata.task_id")
+            raise ValueError(f"sample in {source} is missing metadata.task_id")
         grouped[int(sample["rollout_id"])].append(sample)
     rows = []
     for rollout_id, samples in sorted(grouped.items()):
@@ -36,7 +37,7 @@ def logical_task_rows(path: str | Path) -> list[dict[str, object]]:
         }
         if len(task_ids) != 1:
             raise ValueError(
-                f"logical rollout {rollout_id} in {path} has task IDs {sorted(task_ids)}"
+                f"logical rollout {rollout_id} in {source} has task IDs {sorted(task_ids)}"
             )
         trajectory = [
             {
@@ -82,6 +83,10 @@ def logical_task_rows(path: str | Path) -> list[dict[str, object]]:
             }
         )
     return rows
+
+
+def logical_task_rows(path: str | Path) -> list[dict[str, object]]:
+    return logical_task_rows_from_artifact(load_artifact(path), source=str(path))
 
 
 def logical_task_ids(path: str | Path) -> list[str]:

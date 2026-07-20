@@ -12,6 +12,15 @@ phase-7, phase-8, and phase-9 profiles. No training semantics, data, seeds,
 thresholds, or dev/test access changed; both affected preflight runs are
 recorded in the machine-readable protocol.
 
+Pre-dev evidence hardening: while Pair 1 training was still running, a
+read-only cross-arm tensor audit was added for the first trajectory-matched
+mixed-reward actor batch. It requires identical raw/shaped rewards, value
+predictions, returns, and actor loss masks across arms; identical advantages
+on positive trajectories; zero candidate actor advantages only on nonpositive
+trajectories; and preserved critic-enabled returns on those trajectories. This
+does not change training or any gate and is recorded with its timestamp in the
+machine-readable protocol.
+
 ## Question
 
 Phase 8 established that the dense signed reward `R = y + q - 1` is correctly
