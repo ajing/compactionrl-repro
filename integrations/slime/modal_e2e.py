@@ -68,6 +68,45 @@ def local_source_identity() -> dict[str, object]:
         "source_file_count": len(files),
     }
 
+
+def validate_phase11_training_budget(
+    *,
+    seed: int,
+    rollout_seed: int,
+    num_rollout: int,
+    critic_only_steps: int,
+    rollout_batch_size: int,
+    max_run_seconds: int,
+    actor_lr: float,
+    critic_lr: float,
+    kl_loss_coef: float,
+    kl_loss_type: str,
+    max_tokens_per_gpu: int,
+) -> None:
+    """Refuse Phase-11 GPU allocation outside its recorded cost envelope."""
+
+    import json
+    from compactionrl.phase11_budget import (
+        validate_phase11_training_budget as validate_budget,
+    )
+
+    protocol_path = REPRO_ROOT / "configs" / "phase11_summary_only_kl.json"
+    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    validate_budget(
+        protocol,
+        seed=seed,
+        rollout_seed=rollout_seed,
+        num_rollout=num_rollout,
+        critic_only_steps=critic_only_steps,
+        rollout_batch_size=rollout_batch_size,
+        max_run_seconds=max_run_seconds,
+        actor_lr=actor_lr,
+        critic_lr=critic_lr,
+        kl_loss_coef=kl_loss_coef,
+        kl_loss_type=kl_loss_type,
+        max_tokens_per_gpu=max_tokens_per_gpu,
+    )
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -1910,6 +1949,25 @@ def main(
     if mode == "reward-audit":
         print(audit_fidelity_rewards.remote(run_dir))
         return
+    if (
+        training_profile == "ordered_plan_phase11_summary_kl"
+        and mode in {"experiment", "experiment-run-only"}
+    ):
+        # This executes in the local entrypoint before `.remote()`, so a hold
+        # fails before Modal can allocate the 4xA10 function.
+        validate_phase11_training_budget(
+            seed=seed,
+            rollout_seed=rollout_seed,
+            num_rollout=num_rollout,
+            critic_only_steps=critic_only_steps,
+            rollout_batch_size=rollout_batch_size,
+            max_run_seconds=max_run_seconds,
+            actor_lr=actor_lr,
+            critic_lr=critic_lr,
+            kl_loss_coef=kl_loss_coef,
+            kl_loss_type=kl_loss_type,
+            max_tokens_per_gpu=max_tokens_per_gpu,
+        )
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
             f"GPU mode requires --confirm {GPU_CONFIRMATION}; requested mode={mode!r}"

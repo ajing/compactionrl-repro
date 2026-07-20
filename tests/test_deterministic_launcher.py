@@ -332,6 +332,11 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn(
             'scripts/audit_summary_kl_intervention.py', modal_runner
         )
+        self.assertIn("def validate_phase11_training_budget(", modal_runner)
+        self.assertIn("from compactionrl.phase11_budget import (", modal_runner)
+        self.assertIn(
+            "before Modal can allocate the 4xA10 function", modal_runner
+        )
 
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
