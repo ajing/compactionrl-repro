@@ -2,7 +2,7 @@ diff --git a/train.py b/train.py
 index 420d8bb..68e9982 100644
 --- a/train.py
 +++ b/train.py
-@@ -59,12 +59,33 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
+@@ -59,12 +59,36 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
              actor_model.create()
  
          actor_trains = (not args.use_critic) or rollout_id >= args.num_critic_only_steps
@@ -40,7 +40,7 @@ index 420d8bb..68e9982 100644
          else:
              ray.get(actor_model.async_train(rollout_id, rollout_data_ref))
  
-@@ -72,7 +93,7 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
+@@ -72,7 +96,7 @@ def train(args, actor_model, critic_model, rollout_manager, data_buffer):
              rollout_id, args.save_interval, num_rollout_per_epoch, args.num_rollout
          ):
              force_sync = release_train or rollout_id == args.num_rollout - 1

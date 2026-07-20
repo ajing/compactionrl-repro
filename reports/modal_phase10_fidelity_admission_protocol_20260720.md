@@ -84,3 +84,18 @@ closed.
 This is a slime-compatible small-model engineering ablation. The public GLM-5
 report does not disclose this actor threshold, reward shaping, or reference
 implementation, so the experiment cannot establish that GLM used it.
+
+## Pretraining infrastructure amendment
+
+The first any-success one-update preflight
+`20260720T035325Z_24203debbadf_full_planphase10any_s199` exited before Ray,
+rollout generation, or any optimizer step. A stale unified-diff hunk count in
+the pinned-slime patch made `git apply` report `corrupt patch at line 43`.
+
+At `2026-07-20T03:55:30Z`, before any phase-10 training or trained-checkpoint
+dev result existed, the hunk metadata was corrected and a parser regression
+test was added. The corrected patch applies forward and reverse-checks against
+the pinned slime commit. This changes no applied source line, data, reward,
+actor threshold, value target, seed, schedule, gate, checkpoint, or split
+policy. The failed preflight manifest, status, and log are retained under
+`results/modal/phase10_fidelity_admission_20260720/preflight_any_failed_24203de`.

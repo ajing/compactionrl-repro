@@ -127,6 +127,14 @@
       "change": "Generalize the existing cross-arm actor-only tensor audit to accept explicit control and candidate reward thresholds.",
       "requirements": "At a trajectory-matched batch containing both candidate-eligible and control-only eligible logical rollouts, raw and shaped rewards, values, returns, and actor loss masks must match. Above-threshold actor advantages must match; only the candidate at-or-below-threshold actor advantages may become zero, and their critic targets must remain present.",
       "semantic_boundary": "No data, reward, training, threshold, seed, gate, checkpoint, or split policy changes. This only makes the already preregistered actor-threshold invariant directly auditable."
+    },
+    {
+      "order": 2,
+      "time": "2026-07-20T03:55:30Z",
+      "timing": "Added after the first any-success one-update preflight exited before Ray or training started, and before any phase-10 rollout, model update, trained-checkpoint dev evaluation, or locked-test access.",
+      "change": "Correct stale unified-diff hunk counts in the pinned-slime patch after the actor-threshold argument had added lines to the patch, and add a regression test that parses the patch with git apply --numstat.",
+      "evidence": "Run 20260720T035325Z_24203debbadf_full_planphase10any_s199 exited in 5.42 seconds with return code 2 and train.log containing only 'error: corrupt patch at line 43'. The corrected patch passes forward apply and reverse-check against slime fb42ae456fac8166afb604f13b30d22bb3c75053.",
+      "semantic_boundary": "Only unified-diff metadata and its parser regression test changed. The applied slime source, data, reward, actor thresholds, value function, seeds, schedule, gates, checkpoint, and split policy are unchanged."
     }
   ],
   "claim_boundary": "Fidelity-thresholded actor routing is a slime-compatible engineering ablation motivated by local small-model evidence. It is not a disclosed GLM-5 CompactRL setting."

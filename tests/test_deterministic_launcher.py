@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import subprocess
 import unittest
 
 
@@ -8,6 +9,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DeterministicLauncherTests(unittest.TestCase):
+    def test_pinned_slime_patch_has_valid_unified_diff_hunks(self) -> None:
+        patch = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "patches"
+            / "compactionrl_critic.patch"
+        )
+        completed = subprocess.run(
+            ["git", "apply", "--numstat", str(patch)],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+
     def test_source_identity_excludes_generated_install_metadata(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"
