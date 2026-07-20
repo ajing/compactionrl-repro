@@ -369,8 +369,11 @@ and locked-test rule are in
 [`configs/phase9_dense_actor_routing.json`](../configs/phase9_dense_actor_routing.json)
 and
 [`reports/modal_phase9_dense_actor_routing_protocol_20260720.md`](../reports/modal_phase9_dense_actor_routing_protocol_20260720.md).
-Pair-1 any-success routing rescues exact match from 5/60 to 51/60 but fails the
-invention and repetition guardrails. The next frozen engineering ablation uses
+Both Phase-9 pairs replicate the rescue: exact match changes from 5/60 to
+51/60 and from 0/60 to 55/60, but both candidates fail the invention and
+repetition guardrails. The complete result is in
+[`reports/modal_phase9_dense_actor_routing_results_20260720.md`](../reports/modal_phase9_dense_actor_routing_results_20260720.md).
+The next frozen engineering ablation uses
 the same critic and exposes one additional custom-config field:
 
 ```yaml

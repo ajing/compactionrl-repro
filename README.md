@@ -361,11 +361,14 @@ SFT-relative quality gates, matched rescue gates, and the locked-test policy
 are frozen in the
 [phase-9 protocol](reports/modal_phase9_dense_actor_routing_protocol_20260720.md).
 
-Phase-9 Pair 1 validates the mechanism but fails the full quality gate. The
-signed control collapses to 5/60 dev while actor-only any-success routing
-reaches 51/60 and passes every reward, value, GAE, return, mask, schedule, and
-cross-arm tensor check. Its summaries nevertheless reach 18.5% invention and
-98.9% repetition, so the locked test remains closed while Pair 2 replicates.
+Phase 9 is complete and replicates the mechanism in both fixed seed pairs.
+The signed controls collapse to 5/60 and 0/60 dev, while actor-only any-success
+routing reaches 51/60 and 55/60. Every reward, value, GAE, return, mask,
+schedule, checkpoint, matched-stream, and cross-arm tensor audit passes. The
+two candidates nevertheless reach 18.5%/40.2% invention and 98.9%/94.6%
+repetition, failing the same two frozen quality guardrails. The locked test
+remains closed. See the
+[phase-9 result](reports/modal_phase9_dense_actor_routing_results_20260720.md).
 
 Phase 10 is preregistered on another fresh namespace to isolate the remaining
 actor-admission issue. Both arms keep Phase 9's dense critic and post-GAE actor

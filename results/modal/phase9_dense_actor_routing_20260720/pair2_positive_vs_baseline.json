@@ -1,0 +1,96 @@
+{
+  "base_checkpoint_run_id": "20260719T055604Z_b57793840f73_plan_grammar_sft_s23_iter0000009",
+  "by_task_type": {
+    "ordered_plan": {
+      "improved": 32,
+      "regressed": 2,
+      "unchanged_correct": 23,
+      "unchanged_incorrect": 3
+    }
+  },
+  "candidate_checkpoint_run_id": "20260720T024830Z_394f400d64fb_full_planphase9positive_s193_iter0000035",
+  "improved_task_ids": [
+    "sim-phase9-dev-00002-ordered_plan",
+    "sim-phase9-dev-00005-ordered_plan",
+    "sim-phase9-dev-00008-ordered_plan",
+    "sim-phase9-dev-00014-ordered_plan",
+    "sim-phase9-dev-00026-ordered_plan",
+    "sim-phase9-dev-00032-ordered_plan",
+    "sim-phase9-dev-00041-ordered_plan",
+    "sim-phase9-dev-00047-ordered_plan",
+    "sim-phase9-dev-00068-ordered_plan",
+    "sim-phase9-dev-00077-ordered_plan",
+    "sim-phase9-dev-00083-ordered_plan",
+    "sim-phase9-dev-00089-ordered_plan",
+    "sim-phase9-dev-00092-ordered_plan",
+    "sim-phase9-dev-00095-ordered_plan",
+    "sim-phase9-dev-00098-ordered_plan",
+    "sim-phase9-dev-00110-ordered_plan",
+    "sim-phase9-dev-00116-ordered_plan",
+    "sim-phase9-dev-00119-ordered_plan",
+    "sim-phase9-dev-00131-ordered_plan",
+    "sim-phase9-dev-00134-ordered_plan",
+    "sim-phase9-dev-00137-ordered_plan",
+    "sim-phase9-dev-00140-ordered_plan",
+    "sim-phase9-dev-00143-ordered_plan",
+    "sim-phase9-dev-00152-ordered_plan",
+    "sim-phase9-dev-00155-ordered_plan",
+    "sim-phase9-dev-00158-ordered_plan",
+    "sim-phase9-dev-00161-ordered_plan",
+    "sim-phase9-dev-00164-ordered_plan",
+    "sim-phase9-dev-00167-ordered_plan",
+    "sim-phase9-dev-00173-ordered_plan",
+    "sim-phase9-dev-00176-ordered_plan",
+    "sim-phase9-dev-00179-ordered_plan"
+  ],
+  "metric_deltas": {
+    "accuracy_conditioned_on_compaction": {
+      "base": 0.4166666666666667,
+      "candidate": 0.9166666666666666,
+      "delta": 0.49999999999999994
+    },
+    "early_submit_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "exact_match_rate": {
+      "base": 0.4166666666666667,
+      "candidate": 0.9166666666666666,
+      "delta": 0.49999999999999994
+    },
+    "invalid_command_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    },
+    "mean_compactions": {
+      "base": 1.5166666666666666,
+      "candidate": 1.5333333333333334,
+      "delta": 0.01666666666666683
+    },
+    "mean_summary_tokens": {
+      "base": 79.18333333333334,
+      "candidate": 138.75,
+      "delta": 59.56666666666666
+    },
+    "truncated_rate": {
+      "base": 0.0,
+      "candidate": 0.0,
+      "delta": 0.0
+    }
+  },
+  "paired_exact_match": {
+    "improved": 32,
+    "mcnemar_exact_two_sided_p": 6.938353180885315e-08,
+    "regressed": 2,
+    "unchanged_correct": 23,
+    "unchanged_incorrect": 3
+  },
+  "regressed_task_ids": [
+    "sim-phase9-dev-00020-ordered_plan",
+    "sim-phase9-dev-00104-ordered_plan"
+  ],
+  "schema_version": 1,
+  "tasks": 60
+}
