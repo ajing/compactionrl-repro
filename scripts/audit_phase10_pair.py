@@ -285,8 +285,21 @@ def audit_pair(
                 {"within": gate["required_reward_range"]},
             ),
         )
+        requirement_observations = {
+            "audited_compacted_logical_rollouts": observed[
+                "compacted_logical_rollouts"
+            ],
+            "shaped_reward_range": observed["reward_range"],
+        }
         for name, passed, required in requirements:
-            check("training", arm, name, passed, observed.get(name), required)
+            check(
+                "training",
+                arm,
+                name,
+                passed,
+                requirement_observations.get(name, observed.get(name)),
+                required,
+            )
 
     successful_distribution = perfect_reward_audit.get(
         "summary_fidelity_multiplier_distribution", {}

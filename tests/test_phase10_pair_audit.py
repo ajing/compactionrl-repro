@@ -164,6 +164,18 @@ class Phase10PairAuditTests(unittest.TestCase):
         self.assertEqual(
             report["perfect_fidelity_successful_training_trajectories"], 96
         )
+        checks = {
+            (item["arm"], item["name"]): item for item in report["checks"]
+        }
+        for arm in ("any_success", "perfect_fidelity"):
+            self.assertEqual(
+                checks[(arm, "audited_compacted_logical_rollouts")]["observed"],
+                1728,
+            )
+            self.assertEqual(
+                checks[(arm, "shaped_reward_range")]["observed"],
+                [-1.0, 1.0],
+            )
 
     def test_rejects_threshold_mismatch(self) -> None:
         values = inputs()
