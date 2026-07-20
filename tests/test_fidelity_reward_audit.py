@@ -66,6 +66,11 @@ class FidelityRewardAuditTests(unittest.TestCase):
         self.assertEqual(result["logical_rollouts"], 1)
         self.assertEqual(result["compacted_logical_rollouts"], 1)
         self.assertEqual(result["nontrivially_shaped_rewards"], 1)
+        successful = result["summary_fidelity_multiplier_distribution"]["successful"]
+        self.assertEqual(successful["count"], 1)
+        self.assertAlmostEqual(successful["quantiles"]["q50"], 2 / 3)
+        self.assertEqual(successful["counts_at_or_above"]["0.50"], 1)
+        self.assertEqual(successful["counts_at_or_above"]["0.75"], 0)
 
     def test_rejects_tampered_reward(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -92,6 +97,10 @@ class FidelityRewardAuditTests(unittest.TestCase):
         self.assertTrue(result["passed"])
         self.assertEqual(result["negative_shaped_rewards"], 1)
         self.assertEqual(result["positive_shaped_rewards"], 0)
+        self.assertEqual(
+            result["summary_fidelity_multiplier_distribution"]["failed"]["count"],
+            1,
+        )
         self.assertEqual(
             result["reward_modes"],
             ["ordered_plan_dense_failure_fidelity"],

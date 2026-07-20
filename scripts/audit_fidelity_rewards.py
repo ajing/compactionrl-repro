@@ -9,6 +9,7 @@ import glob
 import json
 import math
 from pathlib import Path
+from statistics import mean
 from typing import Any, Mapping, Sequence
 
 from compactionrl.rewards import (
@@ -30,6 +31,41 @@ def _reward(sample: Mapping[str, Any]) -> float:
     return float(0.0 if value is None else value)
 
 
+def _distribution(values: Sequence[float]) -> dict[str, Any]:
+    """Return compact threshold and quantile evidence for fidelity routing."""
+    ordered = sorted(float(value) for value in values)
+
+    def quantile(fraction: float) -> float | None:
+        if not ordered:
+            return None
+        position = (len(ordered) - 1) * fraction
+        lower = int(math.floor(position))
+        upper = int(math.ceil(position))
+        if lower == upper:
+            return ordered[lower]
+        weight = position - lower
+        return ordered[lower] * (1.0 - weight) + ordered[upper] * weight
+
+    return {
+        "count": len(ordered),
+        "mean": mean(ordered) if ordered else None,
+        "quantiles": {
+            "q0": quantile(0.0),
+            "q25": quantile(0.25),
+            "q50": quantile(0.5),
+            "q75": quantile(0.75),
+            "q90": quantile(0.9),
+            "q100": quantile(1.0),
+        },
+        "counts_at_or_above": {
+            "0.50": sum(value >= 0.50 for value in ordered),
+            "0.75": sum(value >= 0.75 for value in ordered),
+            "0.90": sum(value >= 0.90 for value in ordered),
+            "1.00": sum(value >= 1.00 for value in ordered),
+        },
+    }
+
+
 def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
     errors: list[dict[str, Any]] = []
     logical_rollouts = 0
@@ -42,6 +78,8 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
     nontrivially_shaped_rewards = 0
     reward_modes: set[str] = set()
     observed_rewards: list[float] = []
+    successful_multipliers: list[float] = []
+    failed_multipliers: list[float] = []
 
     for path in sorted(paths):
         artifact = load_artifact(path)
@@ -102,6 +140,10 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
             observed_reward = next(iter(sibling_rewards))
             observed_multiplier = next(iter(multipliers))
             task_successes += int(task_reward > 0)
+            if task_reward > 0:
+                successful_multipliers.append(observed_multiplier)
+            else:
+                failed_multipliers.append(observed_multiplier)
             positive_shaped_rewards += int(observed_reward > 0)
             zero_shaped_rewards += int(_close(observed_reward, 0.0))
             negative_shaped_rewards += int(observed_reward < 0)
@@ -201,6 +243,10 @@ def audit_paths(paths: Sequence[str]) -> dict[str, Any]:
         "reward_modes": sorted(reward_modes),
         "minimum_shaped_reward": min(observed_rewards) if observed_rewards else None,
         "maximum_shaped_reward": max(observed_rewards) if observed_rewards else None,
+        "summary_fidelity_multiplier_distribution": {
+            "successful": _distribution(successful_multipliers),
+            "failed": _distribution(failed_multipliers),
+        },
         "errors": errors[:100],
     }
 

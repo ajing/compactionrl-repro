@@ -13,6 +13,44 @@
     "ordered_plan_dense_failure_fidelity"
   ],
   "schema_version": 1,
+  "summary_fidelity_multiplier_distribution": {
+    "failed": {
+      "count": 1449,
+      "counts_at_or_above": {
+        "0.50": 211,
+        "0.75": 41,
+        "0.90": 1,
+        "1.00": 1
+      },
+      "mean": 0.11929252157011454,
+      "quantiles": {
+        "q0": 0.0,
+        "q100": 1.0,
+        "q25": 0.0,
+        "q50": 0.0,
+        "q75": 0.14285714285714288,
+        "q90": 0.5
+      }
+    },
+    "successful": {
+      "count": 279,
+      "counts_at_or_above": {
+        "0.50": 260,
+        "0.75": 154,
+        "0.90": 96,
+        "1.00": 96
+      },
+      "mean": 0.7906398261236971,
+      "quantiles": {
+        "q0": 0.0,
+        "q100": 1.0,
+        "q25": 0.6666666666666666,
+        "q50": 0.8571428571428571,
+        "q75": 1.0,
+        "q90": 1.0
+      }
+    }
+  },
   "summary_segments": 2734,
   "task_successes": 279,
   "zero_shaped_rewards": 6
