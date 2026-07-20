@@ -286,7 +286,7 @@ class ConfigTests(unittest.TestCase):
             protocol["fresh_confirmation_dataset"]["locked_test_sha256"],
             phase11_manifest["splits"]["test"]["sha256"],
         )
-        self.assertTrue(protocol["cost_gate"]["modal_run_authorized"])
+        self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
         self.assertEqual(
             protocol["cost_gate"]["authorized_stage"],
             "single_actor_update_preflight",
@@ -300,6 +300,10 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(attempt["returncode"], 1)
         self.assertEqual(attempt["completed_actor_updates"], 0)
         self.assertLess(attempt["training_gpu_minutes_upper_bound"], 80)
+        retry = protocol["cost_gate"]["attempt_history"][1]
+        self.assertEqual(retry["returncode"], 0)
+        self.assertEqual(retry["completed_actor_updates"], 1)
+        self.assertTrue(retry["runtime_e2e_audit_passed"])
         preflight = protocol["cost_gate"]["stages"][1]
         self.assertEqual(preflight["training_subprocess_cap_seconds"], 1200)
         self.assertIn("batch size 48", preflight["schedule"])

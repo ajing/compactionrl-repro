@@ -25,7 +25,11 @@ def protocol(
     payload = copy.deepcopy(payload)
     payload["cost_gate"]["modal_run_authorized"] = authorized
     payload["cost_gate"]["authorized_stage"] = stage
-    if not include_history:
+    if include_history:
+        payload["cost_gate"]["attempt_history"] = payload["cost_gate"][
+            "attempt_history"
+        ][:1]
+    else:
         payload["cost_gate"]["attempt_history"] = []
     return payload
 

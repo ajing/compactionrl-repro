@@ -93,16 +93,32 @@ def logical_task_ids(path: str | Path) -> list[str]:
     return [str(row["task_id"]) for row in logical_task_rows(path)]
 
 
-def compare_streams(base_paths: list[str], candidate_paths: list[str]) -> dict:
+def compare_streams(
+    base_paths: list[str],
+    candidate_paths: list[str],
+    *,
+    allow_base_superset: bool = False,
+) -> dict:
     base = {_update(path): logical_task_rows(path) for path in base_paths}
     candidate = {_update(path): logical_task_rows(path) for path in candidate_paths}
-    if set(base) != set(candidate):
+    base_updates = sorted(base)
+    candidate_updates = sorted(candidate)
+    if allow_base_superset:
+        if not candidate_updates or candidate_updates != base_updates[: len(candidate_updates)]:
+            raise ValueError(
+                "candidate rollout updates are not a non-empty prefix of base: "
+                f"base={base_updates}, candidate={candidate_updates}"
+            )
+        compared_updates = candidate_updates
+    elif set(base) != set(candidate):
         raise ValueError(
             "rollout update sets differ: "
-            f"base={sorted(base)}, candidate={sorted(candidate)}"
+            f"base={base_updates}, candidate={candidate_updates}"
         )
+    else:
+        compared_updates = base_updates
     updates = []
-    for update in sorted(base):
+    for update in compared_updates:
         base_task_ids = [str(row["task_id"]) for row in base[update]]
         candidate_task_ids = [str(row["task_id"]) for row in candidate[update]]
         base_rewards = [float(row["reward"]) for row in base[update]]
@@ -135,6 +151,11 @@ def compare_streams(base_paths: list[str], candidate_paths: list[str]) -> dict:
         )
     return {
         "schema_version": 1,
+        "comparison_scope": (
+            "candidate_prefix_of_base" if allow_base_superset else "equal_update_sets"
+        ),
+        "base_updates_available": len(base_updates),
+        "candidate_updates_compared": len(candidate_updates),
         "updates": len(updates),
         "logical_tasks": sum(len(row["base_task_ids"]) for row in updates),
         "all_task_streams_match": all(row["task_ids_match"] for row in updates),
@@ -153,10 +174,12 @@ def main() -> None:
     parser.add_argument("--candidate-rollout-glob", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--require-trajectory-match", action="store_true")
+    parser.add_argument("--allow-base-superset", action="store_true")
     args = parser.parse_args()
     payload = compare_streams(
         glob.glob(args.base_rollout_glob),
         glob.glob(args.candidate_rollout_glob),
+        allow_base_superset=args.allow_base_superset,
     )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

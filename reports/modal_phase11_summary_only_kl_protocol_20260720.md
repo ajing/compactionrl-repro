@@ -130,6 +130,17 @@ cap. Its projected cumulative ceiling is 79.6758 A10 GPU-minutes. The cost fuse
 sums prior attempts before allocation, rejects any third attempt, and continues
 to reject full training and evaluation.
 
+Attempt 2 (`20260720T222005Z_ff82d11f1823_full_planphase11summarykl_s223`)
+passed training and the built-in E2E audit after 500.0593 seconds. Across both
+attempts the training-subprocess upper bound was 59.0131 A10 GPU-minutes. The
+authorization is closed again; no evaluation ran. The successful retry
+completed one actor update and four critic updates. Its saved update-1 tensors
+showed 3,239 summary-KL numerator tokens over the unchanged 5,281 actor-token
+denominator, objective residual `4.05e-10`, actor grad norm `0.3877`, critic
+grad norm `110.9029`, GAE max advantage error `3.26e-7`, and max return error
+`1.35e-6`. Every built-in E2E check passed. A strict historical-control
+comparison remains a CPU-only postflight requirement.
+
 ## Gates
 
 The preflight must prove mask parity, original-denominator parity, objective

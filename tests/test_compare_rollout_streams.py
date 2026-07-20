@@ -114,6 +114,32 @@ class CompareRolloutStreamsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.compare_streams([str(base)], [str(candidate)])
 
+    def test_candidate_prefix_can_be_compared_to_longer_base(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base_paths = []
+            candidate_paths = []
+            for update in range(3):
+                base = root / f"base_{update}.json"
+                base.write_text(json.dumps(artifact([f"task-{update}"])), encoding="utf-8")
+                base_paths.append(str(base))
+                if update < 2:
+                    candidate = root / f"candidate_{update}.json"
+                    candidate.write_text(
+                        json.dumps(artifact([f"task-{update}"])), encoding="utf-8"
+                    )
+                    candidate_paths.append(str(candidate))
+            result = MODULE.compare_streams(
+                base_paths,
+                candidate_paths,
+                allow_base_superset=True,
+            )
+
+        self.assertTrue(result["all_trajectories_match"])
+        self.assertEqual(result["comparison_scope"], "candidate_prefix_of_base")
+        self.assertEqual(result["base_updates_available"], 3)
+        self.assertEqual(result["candidate_updates_compared"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1619,6 +1619,7 @@ def compare_rollout_streams(
     base_run_dir: str,
     candidate_run_dir: str,
     require_trajectory_match: bool = False,
+    allow_base_superset: bool = False,
 ) -> dict:
     """Compare sampled tasks and, optionally, exact saved trajectories."""
     import json
@@ -1645,6 +1646,8 @@ def compare_rollout_streams(
         ]
     if require_trajectory_match:
         command.append("--require-trajectory-match")
+    if allow_base_superset:
+        command.append("--allow-base-superset")
     completed = subprocess.run(
         command,
         text=True,
@@ -1927,6 +1930,7 @@ def main(
                 base_run_dir,
                 run_dir,
                 require_trajectory_match=True,
+                allow_base_superset=True,
             )
         )
         return
