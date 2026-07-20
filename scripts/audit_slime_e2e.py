@@ -133,9 +133,13 @@ def audit_payloads(
     deterministic_sampling: bool = False,
     expect_actor_skipped: bool = False,
     actor_positive_reward_advantages_only: bool = False,
+    actor_reward_threshold: float = 0.0,
 ) -> dict[str, Any]:
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError("unknown value_target_mode")
+    actor_reward_threshold = float(actor_reward_threshold)
+    if not math.isfinite(actor_reward_threshold):
+        raise ValueError("actor_reward_threshold must be finite")
     checks: list[dict[str, Any]] = []
     trainable_samples = [
         sample
@@ -390,7 +394,8 @@ def audit_payloads(
                         # actor mask. This supports both repeated and sparse
                         # terminal raw-reward transports.
                         actor_advantages_enabled = any(
-                            reward > 0 for reward in group_raw_rewards
+                            reward > actor_reward_threshold
+                            for reward in group_raw_rewards
                         )
                         if actor_advantages_enabled:
                             actor_enabled_groups += 1
@@ -477,7 +482,8 @@ def audit_payloads(
                     and len(joined_rollout_rewards) == len(positions)
                 ):
                     rollout_reward_enabled = any(
-                        reward > 0 for reward in joined_rollout_rewards
+                        reward > actor_reward_threshold
+                        for reward in joined_rollout_rewards
                     )
                     if rollout_reward_enabled != actor_advantages_enabled:
                         actor_reward_alignment_errors.append(
@@ -553,6 +559,7 @@ def audit_payloads(
         actor_mask_detail = {
             "masked_logical_rollouts": actor_masked_groups,
             "enabled_logical_rollouts": actor_enabled_groups,
+            "actor_reward_threshold": actor_reward_threshold,
         }
         actor_mask_passed = (
             actor_masked_groups > 0 and actor_enabled_groups > 0 and not parity_errors
@@ -571,6 +578,12 @@ def audit_payloads(
             actor_mask_passed,
             actor_mask_detail,
         )
+        _check(
+            checks,
+            "below_threshold_actor_advantages_masked_after_gae",
+            actor_mask_passed,
+            actor_mask_detail,
+        )
 
     actor_grad_norms = [
         float(value) for name, value in grad_norms.items() if "actor" in name.lower()
@@ -586,7 +599,7 @@ def audit_payloads(
             checks,
             "actor_optimizer_skipped_zero_positive_reward_batch",
             bool(reward_values)
-            and not any(value > 0 for value in reward_values)
+            and not any(value > actor_reward_threshold for value in reward_values)
             and not actor_grad_norms,
             {"actor_grad_norms": actor_grad_norms, "rewards": reward_values},
         )
@@ -618,6 +631,7 @@ def audit_payloads(
         "correction_mode": correction_mode,
         "expect_actor_skipped": expect_actor_skipped,
         "actor_positive_reward_advantages_only": actor_positive_reward_advantages_only,
+        "actor_reward_threshold": actor_reward_threshold,
         "passed": not failed,
         "failed_checks": failed,
         "checks": checks,
@@ -681,6 +695,7 @@ def main() -> None:
         "--actor-positive-reward-advantages-only",
         action="store_true",
     )
+    parser.add_argument("--actor-reward-threshold", type=float, default=0.0)
     parser.add_argument(
         "--value-target-mode",
         choices=("reported_local", "stitched_bootstrap"),
@@ -713,6 +728,7 @@ def main() -> None:
         actor_positive_reward_advantages_only=(
             args.actor_positive_reward_advantages_only
         ),
+        actor_reward_threshold=args.actor_reward_threshold,
     )
     critic_metrics = []
     if args.train_log:

@@ -331,6 +331,23 @@ class SlimeE2EAuditTests(unittest.TestCase):
             "cross_trajectory_gae_numerical_parity", report["failed_checks"]
         )
 
+    def test_actor_reward_threshold_is_audited(self) -> None:
+        rollout_dump, train_dump = positive_trajectory_actor_mask_payloads()
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            actor_positive_reward_advantages_only=True,
+            actor_reward_threshold=0.5,
+        )
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertEqual(report["actor_reward_threshold"], 0.5)
+        self.assertIn(
+            "below_threshold_actor_advantages_masked_after_gae",
+            {check["name"] for check in report["checks"] if check["passed"]},
+        )
+
     def test_positive_trajectory_actor_mask_detects_raw_reward_reordering(self) -> None:
         rollout_dump, train_dump = positive_trajectory_actor_mask_payloads()
         # Move the only positive raw reward from the saved positive logical

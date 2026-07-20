@@ -1263,6 +1263,12 @@ def audit_one_batch(
             command.append("--expected-deterministic-training")
         if manifest.get("actor_positive_reward_advantages_only"):
             command.append("--actor-positive-reward-advantages-only")
+            command.extend(
+                [
+                    "--actor-reward-threshold",
+                    str(manifest.get("actor_reward_threshold", 0.0)),
+                ]
+            )
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
