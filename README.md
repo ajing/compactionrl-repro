@@ -378,6 +378,18 @@ only a task success whose minimum sampled-summary F1 is exactly one
 and every below-threshold trajectory remains critic data. See the
 [phase-10 protocol](reports/modal_phase10_fidelity_admission_protocol_20260720.md).
 
+Phase 10 is complete and the locked test remains closed. Pair 1's
+perfect-fidelity arm keeps 54/60 dev exact versus 57/60 for any-success while
+cutting repetition from 93.75% to 37.89%, but it still fails the frozen
+SFT-relative invention and repetition limits. Pair 2 supplies the missing
+strict causal opportunity: at an identical update-12 tensor batch, the
+candidate masks exactly one additional imperfect-success actor trajectory
+while retaining 5,474 critic tokens and all return targets. Both Pair 2 arms
+complete 72 critic updates and reach final value explained variance above
+0.73. Pair 2 dev was not run after a low-Modal-balance warning because Pair 1
+had already made the locked-test decision irreversible. See the
+[phase-10 result](reports/modal_phase10_fidelity_admission_results_20260720.md).
+
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
 the causal idea: a summary decision and a post-compaction execution decision
 share one terminal reward, so updating the summary policy can beat freezing it.

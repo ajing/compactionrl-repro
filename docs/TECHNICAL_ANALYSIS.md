@@ -623,3 +623,21 @@ to `R > 0.999`. A generalized cross-arm audit must show that trajectories with
 remain present. The complete replicated result is in
 [`reports/modal_phase9_dense_actor_routing_results_20260720.md`](../reports/modal_phase9_dense_actor_routing_results_20260720.md).
 This is an engineering ablation, not a reported GLM-5 setting.
+
+Phase 10 now supplies that generalized audit. In Pair 2 update 12, tasks,
+trajectories, raw and shaped rewards, values, returns, and loss masks are
+identical before routing. The candidate masks exactly one additional
+imperfect-success trajectory from the actor while retaining 5,474 critic
+tokens and `3537.65681` absolute return mass from its at-or-below-threshold
+set. Both arms complete 72 critic steps; despite 291 versus 98 actor-eligible
+trajectories, their final value explained variance is 0.7319 and 0.7379. This
+confirms that actor admission should be applied after dense return/GAE
+construction and must not become critic-data admission.
+
+The quality result is narrower. Pair 1's perfect-fidelity policy scores 54/60
+dev versus 57/60 for any-success, and reduces repetition from 93.75% to 37.89%,
+but remains above the frozen SFT-relative invention and repetition limits.
+Pair 2 was retained as a training and causal replication; its two 2xA10 dev
+jobs were not launched after a low-quota warning because Pair 1 had already
+closed the locked test. The complete result and claim boundary are in
+[`reports/modal_phase10_fidelity_admission_results_20260720.md`](../reports/modal_phase10_fidelity_admission_results_20260720.md).

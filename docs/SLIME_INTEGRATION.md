@@ -389,6 +389,16 @@ training-opportunity gate, and locked-test rule are in
 [`configs/phase10_fidelity_admission.json`](../configs/phase10_fidelity_admission.json)
 and
 [`reports/modal_phase10_fidelity_admission_protocol_20260720.md`](../reports/modal_phase10_fidelity_admission_protocol_20260720.md).
+Pair 1 shows that the threshold preserves 54/60 dev exact versus 57/60 for
+any-success and sharply reduces repetition, but it still fails the frozen
+SFT-relative invention and repetition limits. Pair 2 passes the strict
+trajectory-identical threshold audit: one control-only imperfect success loses
+only its actor advantage, while 5,474 critic-enabled tokens and all candidate
+return targets remain. Both Pair 2 critics complete 72 updates and reach final
+explained variance above 0.73. The Pair 2 dev evaluation was not launched after
+a low-quota warning because Pair 1 had already closed the locked test. The
+complete gate and budget disposition is in
+[`reports/modal_phase10_fidelity_admission_results_20260720.md`](../reports/modal_phase10_fidelity_admission_results_20260720.md).
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result

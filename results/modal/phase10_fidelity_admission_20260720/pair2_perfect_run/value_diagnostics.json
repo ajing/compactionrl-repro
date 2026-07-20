@@ -1,0 +1,113 @@
+{
+  "arms": {
+    "run": {
+      "actor_diagnostic_count": 21,
+      "actor_diagnostics": {
+        "first": {
+          "advantages": 0.031085026760896046,
+          "compactionrl_boundary_value_gap_max": 0.0546875,
+          "compactionrl_boundary_value_gap_mean": 0.010016025975346565,
+          "compactionrl_value_explained_variance": 0.014677584171295166,
+          "compactionrl_value_mask_sums": 27.82843137254902,
+          "raw_reward": -0.863702147525677,
+          "returns": -0.5925547281901041,
+          "rewards": -0.863702147525677,
+          "update": 12,
+          "values": -0.3990564743677775
+        },
+        "last": {
+          "advantages": 0.04525370399157206,
+          "compactionrl_boundary_value_gap_max": 0.81640625,
+          "compactionrl_boundary_value_gap_mean": 0.4210468530654907,
+          "compactionrl_value_explained_variance": 0.7378767728805542,
+          "compactionrl_value_mask_sums": 41.65979381443299,
+          "raw_reward": -0.17657810176800953,
+          "returns": -0.006173598890503247,
+          "rewards": -0.17657810176800953,
+          "update": 35,
+          "values": -0.00700125719110171
+        },
+        "means": {
+          "advantages": 0.04681961942050192,
+          "compactionrl_boundary_value_gap_max": 0.4193543933686756,
+          "compactionrl_boundary_value_gap_mean": 0.20065044398818696,
+          "compactionrl_value_explained_variance": 0.3264157090868269,
+          "compactionrl_value_mask_sums": 36.257000863924404,
+          "raw_reward": -0.5976312381005626,
+          "returns": -0.49855652348034907,
+          "rewards": -0.5976312381005626,
+          "values": -0.49071594298122423
+        }
+      },
+      "actor_training": {
+        "first": {
+          "entropy_loss": 1.2480129868878809,
+          "grad_norm": 0.6805195155516117,
+          "loss": -0.026679878443169807,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.026679878443169807,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.023846627457662223,
+          "step": 12
+        },
+        "last": {
+          "entropy_loss": 0.7430701762017446,
+          "grad_norm": 0.5247883233719423,
+          "loss": -0.03044792048797192,
+          "lr": 1e-06,
+          "pg_clipfrac": 0.0,
+          "pg_loss": -0.03044792048797192,
+          "ppo_kl": 0.0,
+          "rollout_logprob_abs_diff": 0.020847193116865604,
+          "step": 35
+        },
+        "learning_rates": [
+          1e-06
+        ],
+        "max_grad_norm": 1.3835598063168935,
+        "max_kl_loss": null,
+        "max_rollout_logprob_abs_diff": 0.027215541123820405,
+        "mean_grad_norm": 0.8142764935966198,
+        "mean_kl_loss": null,
+        "mean_pg_clipfrac": 0.0,
+        "mean_rollout_logprob_abs_diff": 0.024274954048939118,
+        "objective_parity": null
+      },
+      "actor_update_count": 21,
+      "critic": {
+        "first": {
+          "grad_norm": 103.76702138233756,
+          "lr": 3e-06,
+          "step": 0,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.27064889651119933
+        },
+        "joint_last_10_mean_value_loss": 0.08949562078086998,
+        "joint_max_grad_norm": 112.0560380526748,
+        "joint_mean_grad_norm": 33.8717465259142,
+        "joint_mean_value_loss": 0.0898289727119279,
+        "last": {
+          "grad_norm": 24.237962389623046,
+          "lr": 3e-06,
+          "step": 35,
+          "value_clipfrac": 0.0,
+          "value_loss": 0.07942815571544018
+        },
+        "learning_rates": [
+          3e-06
+        ],
+        "max_grad_norm": 164.57977382754237,
+        "mean_grad_norm": 66.10946029754855,
+        "phase_split": "train_step",
+        "warmup_last_10_mean_value_loss": 0.16645814863639014,
+        "warmup_max_grad_norm": 164.57977382754237,
+        "warmup_mean_grad_norm": 130.5848878408173,
+        "warmup_mean_value_loss": 0.21324249572868062
+      },
+      "critic_update_count": 72,
+      "train_log": "results/modal/phase10_fidelity_admission_20260720/pair2_perfect_run/train.log"
+    }
+  },
+  "schema_version": 1
+}
