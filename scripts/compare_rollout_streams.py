@@ -98,7 +98,10 @@ def compare_streams(
     candidate_paths: list[str],
     *,
     allow_base_superset: bool = False,
+    allow_base_contiguous_subset: bool = False,
 ) -> dict:
+    if allow_base_superset and allow_base_contiguous_subset:
+        raise ValueError("choose at most one base-superset comparison scope")
     base = {_update(path): logical_task_rows(path) for path in base_paths}
     candidate = {_update(path): logical_task_rows(path) for path in candidate_paths}
     base_updates = sorted(base)
@@ -110,6 +113,22 @@ def compare_streams(
                 f"base={base_updates}, candidate={candidate_updates}"
             )
         compared_updates = candidate_updates
+        comparison_scope = "candidate_prefix_of_base"
+    elif allow_base_contiguous_subset:
+        if not candidate_updates:
+            raise ValueError("candidate rollout updates are empty")
+        expected_candidate_updates = list(
+            range(candidate_updates[0], candidate_updates[-1] + 1)
+        )
+        if candidate_updates != expected_candidate_updates or not set(
+            candidate_updates
+        ).issubset(base):
+            raise ValueError(
+                "candidate rollout updates are not a non-empty contiguous subset "
+                f"of base: base={base_updates}, candidate={candidate_updates}"
+            )
+        compared_updates = candidate_updates
+        comparison_scope = "candidate_contiguous_subset_of_base"
     elif set(base) != set(candidate):
         raise ValueError(
             "rollout update sets differ: "
@@ -117,6 +136,7 @@ def compare_streams(
         )
     else:
         compared_updates = base_updates
+        comparison_scope = "equal_update_sets"
     updates = []
     for update in compared_updates:
         base_task_ids = [str(row["task_id"]) for row in base[update]]
@@ -151,9 +171,7 @@ def compare_streams(
         )
     return {
         "schema_version": 1,
-        "comparison_scope": (
-            "candidate_prefix_of_base" if allow_base_superset else "equal_update_sets"
-        ),
+        "comparison_scope": comparison_scope,
         "base_updates_available": len(base_updates),
         "candidate_updates_compared": len(candidate_updates),
         "updates": len(updates),
@@ -175,11 +193,13 @@ def main() -> None:
     parser.add_argument("--output", required=True)
     parser.add_argument("--require-trajectory-match", action="store_true")
     parser.add_argument("--allow-base-superset", action="store_true")
+    parser.add_argument("--allow-base-contiguous-subset", action="store_true")
     args = parser.parse_args()
     payload = compare_streams(
         glob.glob(args.base_rollout_glob),
         glob.glob(args.candidate_rollout_glob),
         allow_base_superset=args.allow_base_superset,
+        allow_base_contiguous_subset=args.allow_base_contiguous_subset,
     )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

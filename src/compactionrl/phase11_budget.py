@@ -19,67 +19,13 @@ def validate_phase11_training_budget(
     kl_loss_coef: float,
     kl_loss_type: str,
     max_tokens_per_gpu: int,
+    resume_run_dir: str = "",
 ) -> None:
-    """Refuse Phase-11 training outside the recorded schedule and time caps."""
+    """Refuse Phase-11 training outside an explicitly authorized stage."""
 
     cost_gate = protocol["cost_gate"]
     if not cost_gate["modal_run_authorized"]:
         raise RuntimeError("Phase-11 Modal training is on hold: modal_run_authorized=false")
-
-    authorized_stage = cost_gate.get("authorized_stage")
-    authorization_scope = cost_gate.get("authorization_scope", {})
-    if authorized_stage != "single_actor_update_preflight":
-        raise RuntimeError(
-            "Phase-11 authorization is not scoped to single_actor_update_preflight"
-        )
-    authorized_schedule = {
-        "num_rollout": num_rollout,
-        "critic_only_steps": critic_only_steps,
-        "rollout_batch_size": rollout_batch_size,
-        "training_subprocess_cap_seconds": max_run_seconds,
-    }
-    for name, actual in authorized_schedule.items():
-        authorized = authorization_scope.get(name)
-        if name == "training_subprocess_cap_seconds":
-            if authorized is None or actual > authorized:
-                raise ValueError(
-                    "Phase-11 preflight exceeds its authorized training time cap"
-                )
-        elif actual != authorized:
-            raise ValueError(
-                f"Phase-11 preflight {name}={actual!r} differs from "
-                f"authorized value {authorized!r}"
-            )
-    if authorization_scope.get("maximum_training_gpu_minutes") != 80:
-        raise ValueError("Phase-11 preflight must retain the 80 A10 GPU-minute cap")
-    if authorization_scope.get("full_training_authorized") is not False:
-        raise ValueError("Phase-11 full training must remain unauthorized")
-    if authorization_scope.get("evaluation_authorized") is not False:
-        raise ValueError("Phase-11 evaluation must remain unauthorized")
-
-    attempts = cost_gate.get("attempt_history", [])
-    maximum_attempts = authorization_scope.get("maximum_preflight_attempts", 1)
-    if len(attempts) >= maximum_attempts:
-        raise RuntimeError("Phase-11 preflight has exhausted its authorized attempts")
-    consumed_gpu_minutes = sum(
-        float(attempt["training_gpu_minutes_upper_bound"])
-        for attempt in attempts
-    )
-    projected_gpu_minutes = consumed_gpu_minutes + max_run_seconds * 4 / 60
-    maximum_gpu_minutes = float(
-        authorization_scope["maximum_training_gpu_minutes"]
-    )
-    if projected_gpu_minutes > maximum_gpu_minutes:
-        raise ValueError(
-            "Phase-11 preflight would exceed its cumulative 80 A10 GPU-minute cap: "
-            f"projected={projected_gpu_minutes:.6f}"
-        )
-    if attempts:
-        retry_cap = authorization_scope.get("retry_training_subprocess_cap_seconds")
-        if retry_cap is None or max_run_seconds > retry_cap:
-            raise ValueError(
-                f"Phase-11 retry max_run_seconds cannot exceed {retry_cap}"
-            )
 
     shared = protocol["shared_training"]
     candidate = protocol["candidate"]
@@ -91,10 +37,7 @@ def validate_phase11_training_budget(
         "critic_lr": (critic_lr, shared["critic_lr"]),
         "kl_loss_coef": (kl_loss_coef, candidate["kl_loss_coefficient"]),
         "kl_loss_type": (kl_loss_type, candidate["kl_loss_type"]),
-        "max_tokens_per_gpu": (
-            max_tokens_per_gpu,
-            shared["max_tokens_per_gpu"],
-        ),
+        "max_tokens_per_gpu": (max_tokens_per_gpu, shared["max_tokens_per_gpu"]),
     }
     mismatches = {
         name: {"actual": actual, "expected": expected}
@@ -104,18 +47,115 @@ def validate_phase11_training_budget(
     if mismatches:
         raise ValueError(f"Phase-11 frozen training settings differ: {mismatches}")
 
-    if num_rollout == 2:
-        expected_critic_only_steps = 0
-        maximum_seconds = 1200
+    stage = cost_gate.get("authorized_stage")
+    scope = cost_gate.get("authorization_scope", {})
+    if scope.get("stage") != stage:
+        raise RuntimeError(
+            "Phase-11 authorization scope does not name the authorized stage"
+        )
+    if scope.get("evaluation_authorized") is not False:
+        raise ValueError("Phase-11 evaluation must remain unauthorized during training")
+
+    if stage == "single_actor_update_preflight":
+        expected = {
+            "num_rollout": 2,
+            "critic_only_steps": 0,
+            "rollout_batch_size": 48,
+        }
+        maximum_seconds = int(scope.get("training_subprocess_cap_seconds", -1))
+        maximum_gpu_minutes = float(scope.get("maximum_training_gpu_minutes", -1))
+        if maximum_seconds != 1200 or maximum_gpu_minutes != 80:
+            raise ValueError("Phase-11 preflight must retain its 1200-second/80-minute cap")
+        if resume_run_dir:
+            raise ValueError("Phase-11 preflight cannot resume a prior run")
+        if scope.get("full_training_authorized") is not False:
+            raise ValueError("Phase-11 full training must remain unauthorized")
+        attempts = cost_gate.get("attempt_history", [])
+        maximum_attempts = int(scope.get("maximum_preflight_attempts", 1))
+        if len(attempts) >= maximum_attempts:
+            raise RuntimeError("Phase-11 preflight has exhausted its authorized attempts")
+        consumed = sum(
+            float(attempt["training_gpu_minutes_upper_bound"])
+            for attempt in attempts
+        )
+        if attempts:
+            retry_cap = int(scope.get("retry_training_subprocess_cap_seconds", -1))
+            if max_run_seconds > retry_cap:
+                raise ValueError(
+                    f"Phase-11 retry max_run_seconds cannot exceed {retry_cap}"
+                )
+        if consumed + max_run_seconds * 4 / 60 > maximum_gpu_minutes:
+            raise ValueError(
+                "Phase-11 preflight would exceed its cumulative 80 A10 GPU-minute cap"
+            )
+    elif stage == "matched_update12_gate":
+        expected = {
+            "num_rollout": 13,
+            "critic_only_steps": 12,
+            "rollout_batch_size": 48,
+        }
+        maximum_seconds = int(scope.get("training_subprocess_cap_seconds", -1))
+        maximum_gpu_minutes = float(scope.get("maximum_training_gpu_minutes", -1))
+        if maximum_seconds != 2400 or maximum_gpu_minutes != 160:
+            raise ValueError("Phase-11 update-12 gate must retain its 2400-second/160-minute cap")
+        if resume_run_dir:
+            raise ValueError("Phase-11 update-12 gate must start from the frozen warm start")
+        if protocol.get("preflight_result", {}).get("status") != "passed":
+            raise RuntimeError("Phase-11 update-12 gate requires a passing preflight")
+        if scope.get("continuation_authorized") is not False:
+            raise ValueError("Phase-11 continuation must remain unauthorized at update-12 gate")
+    elif stage == "resume_candidate_to_update35":
+        expected = {
+            "num_rollout": 36,
+            "critic_only_steps": 12,
+            "rollout_batch_size": 48,
+        }
+        maximum_seconds = int(scope.get("training_subprocess_cap_seconds", -1))
+        maximum_gpu_minutes = float(scope.get("maximum_training_gpu_minutes", -1))
+        if maximum_seconds != 3600 or maximum_gpu_minutes != 240:
+            raise ValueError("Phase-11 continuation must retain its 3600-second/240-minute cap")
+        stage2a = protocol.get("stage2a_result", {})
+        if stage2a.get("status") != "passed" or not stage2a.get(
+            "strict_update12_tensor_audit_passed"
+        ):
+            raise RuntimeError("Phase-11 continuation requires the strict update-12 gate")
+        expected_resume = stage2a.get("candidate_run_dir")
+        if not resume_run_dir or resume_run_dir != expected_resume:
+            raise ValueError(
+                "Phase-11 continuation must resume the audited stage-2a candidate"
+            )
+        if scope.get("continuation_authorized") is not True:
+            raise ValueError("Phase-11 continuation authorization is missing")
     else:
-        raise ValueError("Current Phase-11 authorization permits only the 2-batch preflight")
-    if critic_only_steps != expected_critic_only_steps:
+        raise RuntimeError(f"Phase-11 authorized stage is unsupported: {stage!r}")
+
+    actual_schedule = {
+        "num_rollout": num_rollout,
+        "critic_only_steps": critic_only_steps,
+        "rollout_batch_size": rollout_batch_size,
+    }
+    schedule_mismatches = {
+        name: {"actual": actual_schedule[name], "expected": expected[name]}
+        for name in expected
+        if actual_schedule[name] != expected[name]
+    }
+    if schedule_mismatches:
         raise ValueError(
-            f"Phase-11 critic_only_steps must be {expected_critic_only_steps} "
-            f"for num_rollout={num_rollout}"
+            f"Phase-11 {stage} schedule differs from authorization: {schedule_mismatches}"
+        )
+    scope_schedule_mismatches = {
+        name: {"authorized": scope.get(name), "expected": expected[name]}
+        for name in expected
+        if scope.get(name) != expected[name]
+    }
+    if scope_schedule_mismatches:
+        raise ValueError(
+            "Phase-11 authorization scope has the wrong schedule: "
+            f"{scope_schedule_mismatches}"
         )
     if max_run_seconds > maximum_seconds:
         raise ValueError(
-            f"Phase-11 max_run_seconds cannot exceed {maximum_seconds} "
-            f"for num_rollout={num_rollout}"
+            f"Phase-11 {stage} max_run_seconds cannot exceed {maximum_seconds}"
         )
+    if max_run_seconds * 4 / 60 > maximum_gpu_minutes:
+        raise ValueError(f"Phase-11 {stage} exceeds its A10 GPU-minute cap")

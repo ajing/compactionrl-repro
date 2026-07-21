@@ -287,10 +287,7 @@ class ConfigTests(unittest.TestCase):
             phase11_manifest["splits"]["test"]["sha256"],
         )
         self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
-        self.assertEqual(
-            protocol["cost_gate"]["authorized_stage"],
-            "single_actor_update_preflight",
-        )
+        self.assertIsNone(protocol["cost_gate"]["authorized_stage"])
         authorization = protocol["cost_gate"]["authorization_scope"]
         self.assertEqual(authorization["maximum_training_gpu_minutes"], 80)
         self.assertFalse(authorization["full_training_authorized"])
@@ -304,7 +301,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(retry["returncode"], 0)
         self.assertEqual(retry["completed_actor_updates"], 1)
         self.assertTrue(retry["runtime_e2e_audit_passed"])
-        self.assertEqual(protocol["status"], "preflight_passed_full_training_hold")
+        self.assertEqual(protocol["status"], "stage2a_local_ready_modal_hold")
         self.assertEqual(protocol["preflight_result"]["status"], "passed")
         self.assertFalse(protocol["preflight_result"]["full_training_authorized"])
         evidence = json.loads(
@@ -319,6 +316,22 @@ class ConfigTests(unittest.TestCase):
         )
         self.assertTrue(
             evidence["historical_control_prefix_audit"]["all_trajectories_match"]
+        )
+        next_request = protocol["cost_gate"]["next_authorization_request"]
+        self.assertEqual(next_request["stage"], "matched_update12_gate")
+        self.assertEqual(next_request["num_rollout"], 13)
+        self.assertEqual(next_request["critic_only_steps"], 12)
+        self.assertEqual(next_request["training_subprocess_cap_seconds"], 2400)
+        self.assertEqual(next_request["maximum_training_gpu_minutes"], 160)
+        self.assertFalse(next_request["continuation_authorized"])
+        stages = {
+            stage["name"]: stage for stage in protocol["cost_gate"]["stages"]
+        }
+        self.assertEqual(
+            stages["resume_candidate_to_update35"][
+                "training_subprocess_cap_seconds"
+            ],
+            3600,
         )
         preflight = protocol["cost_gate"]["stages"][1]
         self.assertEqual(preflight["training_subprocess_cap_seconds"], 1200)

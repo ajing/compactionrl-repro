@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "preflight_passed_full_training_hold",
+  "status": "stage2a_local_ready_modal_hold",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -73,10 +73,11 @@
   },
   "cost_gate": {
     "modal_run_authorized": false,
-    "authorized_stage": "single_actor_update_preflight",
+    "authorized_stage": null,
     "authorized_at_utc": "2026-07-20T22:05:53Z",
     "authorized_by": "user_in_current_codex_task",
     "authorization_scope": {
+      "stage": "single_actor_update_preflight",
       "num_rollout": 2,
       "critic_only_steps": 0,
       "rollout_batch_size": 48,
@@ -125,6 +126,18 @@
     "authorization_closed_at_utc": "2026-07-20T22:31:39Z",
     "cumulative_training_gpu_minutes_upper_bound": 59.01306313373334,
     "remaining_authorized_training_gpu_minutes": 20.98693686626666,
+    "next_authorization_request": {
+      "stage": "matched_update12_gate",
+      "num_rollout": 13,
+      "critic_only_steps": 12,
+      "rollout_batch_size": 48,
+      "hardware": "4x NVIDIA A10",
+      "training_subprocess_cap_seconds": 2400,
+      "maximum_training_gpu_minutes": 160,
+      "resume_run_dir": null,
+      "continuation_authorized": false,
+      "evaluation_authorized": false
+    },
     "rule": "No Modal call starts until an explicit hard-cap authorization is recorded.",
     "stages": [
       {
@@ -144,23 +157,32 @@
       },
       {
         "order": 2,
-        "name": "one_candidate_full_training",
-        "condition": "Only if stage 1 passes every gate; do not retrain the historical control.",
-        "schedule": "36 updates, 12 critic-only, batch size 48, 4xA10",
-        "training_subprocess_cap_seconds": 6000,
-        "maximum_training_gpu_minutes": 400,
-        "stop_unless": "At least 6 actor optimizer updates occur, all 72 critic updates complete, final E2E and fidelity audits pass, and summary-KL token fraction is finite and nonzero on every actor update."
+        "name": "matched_update12_gate",
+        "condition": "Only after separate explicit authorization; start from the frozen SFT warm start and do not resume the preflight checkpoint.",
+        "schedule": "13 updates total, 12 critic-only, batch size 48, 4xA10; update 12 is the first actor update and has a historical-control train dump.",
+        "training_subprocess_cap_seconds": 2400,
+        "maximum_training_gpu_minutes": 160,
+        "stop_unless": "The first 13 rollout trajectories match the historical control, the update-12 strict tensor audit passes, summary-only KL is the only actor-loss intervention, 26 critic updates complete, and actor/critic gradients are finite and nonzero."
       },
       {
         "order": 3,
+        "name": "resume_candidate_to_update35",
+        "condition": "Only after the matched-update-12 gate is recorded as passed and a new explicit continuation authorization names that exact candidate run directory.",
+        "schedule": "Resume the stage-2a actor, critic, optimizer, RNG, and rollout state at update 13; stop at update 35 for 36 total updates.",
+        "training_subprocess_cap_seconds": 3600,
+        "maximum_training_gpu_minutes": 240,
+        "stop_unless": "Across both stages at least 6 actor optimizer updates occur, all 72 critic updates complete, final E2E and fidelity audits pass, and summary-KL token fraction is finite and nonzero on every actor update."
+      },
+      {
+        "order": 4,
         "name": "reused_phase10_dev_screen",
-        "condition": "Only if stage 2 passes; evaluate only the new candidate because SFT and historical control metrics already exist.",
+        "condition": "Only if both candidate-training stages pass; evaluate only the new candidate because SFT and historical control metrics already exist.",
         "evaluation_subprocess_cap_seconds": 3600,
         "maximum_evaluation_gpu_minutes": 120,
         "interpretation": "Exploratory screen only because this dev split informed the hypothesis."
       },
       {
-        "order": 4,
+        "order": 5,
         "name": "fresh_phase11_dev_confirmation",
         "condition": "Only if the candidate passes the exploratory screen.",
         "evaluations": "SFT, historical control, and candidate on the same 60 fresh ordered-plan tasks.",
@@ -168,7 +190,8 @@
         "maximum_total_evaluation_gpu_minutes": 360
       }
     ],
-    "maximum_gpu_minutes_before_fresh_confirmation": 600,
+    "maximum_additional_gpu_minutes_before_fresh_confirmation": 520,
+    "maximum_cumulative_gpu_minutes_before_fresh_confirmation_including_preflight": 579.0130631337333,
     "note": "Subprocess caps exclude a small amount of container startup and cleanup time; the Modal function timeout remains an outer safety limit."
   },
   "training_gate": {

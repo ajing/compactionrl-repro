@@ -140,6 +140,64 @@ class CompareRolloutStreamsTests(unittest.TestCase):
         self.assertEqual(result["base_updates_available"], 3)
         self.assertEqual(result["candidate_updates_compared"], 2)
 
+    def test_continuation_can_be_compared_to_matching_base_interval(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base_paths = []
+            candidate_paths = []
+            for update in range(6):
+                base = root / f"base_{update}.json"
+                base.write_text(json.dumps(artifact([f"task-{update}"])), encoding="utf-8")
+                base_paths.append(str(base))
+                if update >= 3:
+                    candidate = root / f"candidate_{update}.json"
+                    candidate.write_text(
+                        json.dumps(artifact([f"task-{update}"])), encoding="utf-8"
+                    )
+                    candidate_paths.append(str(candidate))
+            result = MODULE.compare_streams(
+                base_paths,
+                candidate_paths,
+                allow_base_contiguous_subset=True,
+            )
+
+        self.assertTrue(result["all_trajectories_match"])
+        self.assertEqual(
+            result["comparison_scope"], "candidate_contiguous_subset_of_base"
+        )
+        self.assertEqual([row["update"] for row in result["by_update"]], [3, 4, 5])
+
+    def test_noncontiguous_candidate_interval_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base_paths = []
+            candidate_paths = []
+            for update in range(4):
+                base = root / f"base_{update}.json"
+                base.write_text(json.dumps(artifact([f"task-{update}"])), encoding="utf-8")
+                base_paths.append(str(base))
+                if update in {1, 3}:
+                    candidate = root / f"candidate_{update}.json"
+                    candidate.write_text(
+                        json.dumps(artifact([f"task-{update}"])), encoding="utf-8"
+                    )
+                    candidate_paths.append(str(candidate))
+            with self.assertRaises(ValueError):
+                MODULE.compare_streams(
+                    base_paths,
+                    candidate_paths,
+                    allow_base_contiguous_subset=True,
+                )
+
+    def test_comparison_scope_flags_are_mutually_exclusive(self) -> None:
+        with self.assertRaises(ValueError):
+            MODULE.compare_streams(
+                ["base_0.json"],
+                ["candidate_0.json"],
+                allow_base_superset=True,
+                allow_base_contiguous_subset=True,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -426,7 +426,34 @@ The bounded Phase-11 preflight passed with one actor update, four critic
 updates, exact two-update trajectory identity against the historical control,
 and all candidate-side mask, denominator, objective, GAE, return, and gradient
 audits green. Its cumulative training upper bound was 59.0131 A10 GPU-minutes.
-The protocol is back on hold: full training and evaluation are not authorized.
+The protocol is back on hold: Stage 2a, continuation, and evaluation are not
+authorized. The local launcher is prepared for two fail-closed candidate
+stages. `phase11-stage2a` starts from the frozen SFT checkpoint, stops after
+update 12, and writes `phase11_stage2a_gate.json`. It requires all 624 prefix
+trajectories and the standard PPO/value tensors at update 12 to match the
+historical control, with only the new summary-KL numerator mask permitted.
+`phase11-stage2b` resumes only the exact Stage-2a checkpoint recorded in the
+protocol, covers updates 13--35, verifies the frozen task stream over that
+continuous interval, and writes `phase11_stage2b_gate.json`. Neither report
+authorizes evaluation.
+
+The held Stage-2a invocation is shown below for reproducibility. It fails in
+the local entrypoint before `.remote()` while
+`cost_gate.modal_run_authorized=false`; do not change that field without a new
+explicit hard-cap authorization.
+
+```bash
+uvx --from modal modal run integrations/slime/modal_e2e.py \
+  --mode phase11-stage2a --confirm spend_modal_credits --arm full \
+  --training-profile ordered_plan_phase11_summary_kl \
+  --seed 223 --rollout-seed 227 --num-rollout 13 \
+  --critic-only-steps 12 --rollout-batch-size 48 \
+  --warmstart-run-dir /results/runs/20260719T055604Z_b57793840f73_plan_grammar_sft_s23 \
+  --warmstart-iteration 9 --max-run-seconds 2400 \
+  --actor-lr 1e-6 --critic-lr 3e-6 --kl-loss-coef 0.01 \
+  --kl-loss-type k3 --max-tokens-per-gpu 2048 \
+  --deterministic-rollout --deterministic-training
+```
 
 The first command downloads and converts Qwen2.5-0.5B-Instruct on one A10;
 the second runs actor 1 GPU + critic 1 GPU + rollout 2 GPUs on four A10s. Model and result

@@ -339,6 +339,24 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn(
             "before Modal can allocate the 4xA10 function", modal_runner
         )
+        self.assertIn('mode == "phase11-stage2a"', modal_runner)
+        self.assertIn("PHASE11_HISTORICAL_CONTROL_RUN_DIR", modal_runner)
+        self.assertIn("audit_summary_kl_intervention.remote(", modal_runner)
+        self.assertIn("finalize_phase11_stage2a_gate.remote(", modal_runner)
+        self.assertIn("phase11_stage2a_gate.json", modal_runner)
+        self.assertIn('mode == "phase11-stage2b"', modal_runner)
+        self.assertIn("allow_base_contiguous_subset=True", modal_runner)
+        self.assertIn("finalize_phase11_stage2b_gate.remote(", modal_runner)
+        self.assertIn("phase11_stage2b_gate.json", modal_runner)
+        self.assertIn("validate_phase11_stage2b_resume.remote(resume_run_dir)", modal_runner)
+        self.assertIn('iterations == {"actor": 12, "critic": 12}', modal_runner)
+        self.assertIn(
+            '0 if mode == "phase11-stage2b" else critic_only_steps', modal_runner
+        )
+        gate_script = (
+            ROOT / "scripts" / "audit_phase11_training_gate.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"next_stage_authorized": False', gate_script)
 
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
@@ -417,7 +435,9 @@ class DeterministicLauncherTests(unittest.TestCase):
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"
         ).read_text(encoding="utf-8")
-        self.assertIn('mode in {"experiment", "experiment-run-only"}', modal_runner)
+        self.assertIn('"experiment-run-only",', modal_runner)
+        self.assertIn('"phase11-stage2a",', modal_runner)
+        self.assertIn('"phase11-stage2b",', modal_runner)
         self.assertIn("trace_one_batch.remote(run_dir=run_dir)", modal_runner)
         self.assertIn("rollout_id=audit_rollout_id", modal_runner)
         self.assertIn("final_actor_was_reward_gated", modal_runner)

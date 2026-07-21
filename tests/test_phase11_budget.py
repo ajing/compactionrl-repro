@@ -23,14 +23,35 @@ def protocol(
         )
     )
     payload = copy.deepcopy(payload)
-    payload["cost_gate"]["modal_run_authorized"] = authorized
-    payload["cost_gate"]["authorized_stage"] = stage
-    if include_history:
-        payload["cost_gate"]["attempt_history"] = payload["cost_gate"][
-            "attempt_history"
-        ][:1]
-    else:
-        payload["cost_gate"]["attempt_history"] = []
+    gate = payload["cost_gate"]
+    gate["modal_run_authorized"] = authorized
+    gate["authorized_stage"] = stage
+    if stage == "single_actor_update_preflight":
+        gate["authorization_scope"]["stage"] = stage
+        gate["attempt_history"] = (
+            gate["attempt_history"][:1] if include_history else []
+        )
+    elif stage == "matched_update12_gate":
+        gate["authorization_scope"] = copy.deepcopy(
+            gate["next_authorization_request"]
+        )
+    elif stage == "resume_candidate_to_update35":
+        run_dir = "/results/runs/stage2a-passed"
+        gate["authorization_scope"] = {
+            "stage": stage,
+            "num_rollout": 36,
+            "critic_only_steps": 12,
+            "rollout_batch_size": 48,
+            "training_subprocess_cap_seconds": 3600,
+            "maximum_training_gpu_minutes": 240,
+            "continuation_authorized": True,
+            "evaluation_authorized": False,
+        }
+        payload["stage2a_result"] = {
+            "status": "passed",
+            "strict_update12_tensor_audit_passed": True,
+            "candidate_run_dir": run_dir,
+        }
     return payload
 
 
@@ -47,6 +68,7 @@ def settings(**overrides) -> dict:
         "kl_loss_coef": 0.01,
         "kl_loss_type": "k3",
         "max_tokens_per_gpu": 2048,
+        "resume_run_dir": "",
     }
     payload.update(overrides)
     return payload
@@ -57,47 +79,101 @@ class Phase11BudgetTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "on hold"):
             validate_phase11_training_budget(protocol(authorized=False), **settings())
 
-    def test_exact_preflight_passes_but_full_schedule_remains_refused(self) -> None:
+    def test_exact_preflight_passes_but_full_schedule_is_refused(self) -> None:
         validate_phase11_training_budget(protocol(authorized=True), **settings())
         with self.assertRaisesRegex(ValueError, "num_rollout"):
             validate_phase11_training_budget(
                 protocol(authorized=True),
-                **settings(num_rollout=36, critic_only_steps=12, max_run_seconds=6000),
+                **settings(num_rollout=36, critic_only_steps=12),
             )
 
-    def test_wrong_authorized_stage_is_refused(self) -> None:
-        with self.assertRaisesRegex(RuntimeError, "not scoped"):
-            validate_phase11_training_budget(
-                protocol(authorized=True, stage="one_candidate_full_training"),
-                **settings(),
-            )
-
-    def test_retry_is_bounded_by_cumulative_gpu_minutes(self) -> None:
+    def test_preflight_retry_cap_is_cumulative_and_attempt_bounded(self) -> None:
         validate_phase11_training_budget(
             protocol(authorized=True, include_history=True),
             **settings(max_run_seconds=810),
         )
-        with self.assertRaisesRegex(ValueError, "cumulative 80"):
+        with self.assertRaisesRegex(ValueError, "retry max_run_seconds"):
             validate_phase11_training_budget(
                 protocol(authorized=True, include_history=True),
-                **settings(max_run_seconds=815),
+                **settings(max_run_seconds=811),
             )
 
-    def test_time_cap_and_frozen_settings_are_enforced(self) -> None:
-        with self.assertRaisesRegex(ValueError, "time cap"):
+    def test_matched_update12_gate_is_exact_and_cannot_resume(self) -> None:
+        stage2a = protocol(authorized=True, stage="matched_update12_gate")
+        validate_phase11_training_budget(
+            stage2a,
+            **settings(
+                num_rollout=13,
+                critic_only_steps=12,
+                max_run_seconds=2400,
+            ),
+        )
+        with self.assertRaisesRegex(ValueError, "frozen warm start"):
             validate_phase11_training_budget(
-                protocol(authorized=True),
-                **settings(max_run_seconds=1201),
+                stage2a,
+                **settings(
+                    num_rollout=13,
+                    critic_only_steps=12,
+                    max_run_seconds=2400,
+                    resume_run_dir="/results/runs/preflight",
+                ),
             )
-        with self.assertRaisesRegex(ValueError, "authorized value 48"):
+        with self.assertRaisesRegex(ValueError, "cannot exceed 2400"):
+            validate_phase11_training_budget(
+                stage2a,
+                **settings(
+                    num_rollout=13,
+                    critic_only_steps=12,
+                    max_run_seconds=2401,
+                ),
+            )
+
+    def test_continuation_requires_passed_gate_and_exact_resume(self) -> None:
+        continuation = protocol(
+            authorized=True,
+            stage="resume_candidate_to_update35",
+        )
+        validate_phase11_training_budget(
+            continuation,
+            **settings(
+                num_rollout=36,
+                critic_only_steps=12,
+                max_run_seconds=3600,
+                resume_run_dir="/results/runs/stage2a-passed",
+            ),
+        )
+        with self.assertRaisesRegex(ValueError, "audited stage-2a"):
+            validate_phase11_training_budget(
+                continuation,
+                **settings(
+                    num_rollout=36,
+                    critic_only_steps=12,
+                    max_run_seconds=3600,
+                    resume_run_dir="/results/runs/different",
+                ),
+            )
+        continuation["stage2a_result"]["strict_update12_tensor_audit_passed"] = False
+        with self.assertRaisesRegex(RuntimeError, "strict update-12"):
+            validate_phase11_training_budget(
+                continuation,
+                **settings(
+                    num_rollout=36,
+                    critic_only_steps=12,
+                    max_run_seconds=3600,
+                    resume_run_dir="/results/runs/stage2a-passed",
+                ),
+            )
+
+    def test_scope_and_frozen_settings_are_enforced(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "scope"):
+            validate_phase11_training_budget(
+                protocol(authorized=True, stage="unsupported"),
+                **settings(),
+            )
+        with self.assertRaisesRegex(ValueError, "frozen training settings"):
             validate_phase11_training_budget(
                 protocol(authorized=True),
                 **settings(rollout_batch_size=8),
-            )
-        with self.assertRaisesRegex(ValueError, "num_rollout"):
-            validate_phase11_training_budget(
-                protocol(authorized=True),
-                **settings(num_rollout=3),
             )
 
 

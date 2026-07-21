@@ -4,8 +4,9 @@ Date: 2026-07-20
 
 ## Decision
 
-Phase 11 passed its bounded two-batch Modal preflight. **Full training and all
-evaluation remain unauthorized.** The experiment reuses the completed
+Phase 11 passed its bounded two-batch Modal preflight. **Stage 2a candidate
+training, continuation, and all evaluation remain unauthorized.** The
+experiment reuses the completed
 Phase-10 Pair-2 perfect-fidelity run as its matched no-KL control and would
 train at most one new candidate after separate authorization. This avoids
 paying for a redundant second 36-update arm.
@@ -98,12 +99,21 @@ Each stage stops unless every earlier gate passes:
    so this deterministically produces exactly one actor update instead of
    risking a wasted small-batch preflight. The cap is 80 A10 GPU-minutes plus
    small startup/cleanup overhead.
-3. One 36-update candidate on `4xA10`, capped at 6,000 training seconds: at
-   most 400 A10 GPU-minutes plus overhead. Do not retrain the control.
-4. Evaluate only the candidate on the already-open Phase-10 dev split, capped
+3. Stage 2a starts again from the frozen SFT warm start and runs 13 total
+   updates with 12 critic-only updates. Update 12 is the first actor update and
+   is strictly comparable to the historical control's saved train tensor.
+   Its 2,400-second subprocess cap is at most 160 A10 GPU-minutes plus
+   overhead. It writes `phase11_stage2a_gate.json` and does not authorize its
+   own continuation.
+4. Only after a passing Stage-2a artifact and a separate authorization naming
+   that exact run directory, Stage 2b resumes actor, critic, optimizer, RNG,
+   and rollout state at update 13 and stops after update 35. Its 3,600-second
+   subprocess cap is at most 240 A10 GPU-minutes plus overhead. It writes
+   `phase11_stage2b_gate.json`. Do not retrain the control.
+5. Evaluate only the candidate on the already-open Phase-10 dev split, capped
    at 3,600 seconds on `2xA10`: at most 120 A10 GPU-minutes. This is an
    exploratory screen, not fresh evidence.
-5. Only after that screen passes, evaluate SFT, the historical control, and
+6. Only after that screen passes, evaluate SFT, the historical control, and
    the candidate on the 60 fresh Phase-11 ordered-plan dev tasks.
 
 At 2026-07-20 22:05:53 UTC, the user authorized **only stage 1**: two rollout
@@ -156,10 +166,15 @@ audits all passed. The compact evidence record is
 
 ## Gates
 
-The preflight must prove mask parity, original-denominator parity, objective
+The preflight proved mask parity, original-denominator parity, objective
 parity, deterministic sampling, dense GAE/return parity, and finite nonzero
-actor/critic gradients. Full training must complete all 72 critic steps and at
-least six actor updates. The candidate then must retain at least 52/60 exact on
+actor/critic gradients. Stage 2a must additionally prove 13 exact historical-
+control trajectories, one actor update, 26 critic updates, and the strict
+update-12 tensor intervention boundary. Stage 2b must begin at update 13 from
+that exact audited checkpoint, preserve the frozen task stream through update
+35, and bring the aggregate totals to all 72 critic steps and at least six
+actor updates. Every actor update must report finite, nonzero summary-KL token
+coverage and objective parity. The candidate then must retain at least 52/60 exact on
 the reused Phase-10 dev screen while satisfying the fixed invention,
 repetition, invalid-command, and truncation limits.
 

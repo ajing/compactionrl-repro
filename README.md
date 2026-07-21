@@ -396,11 +396,16 @@ reference KL only to sampled summary tokens while retaining the original full
 actor-token denominator; PPO advantages, returns, actor admission, and the
 dense critic path are unchanged. To conserve quota, the completed Phase-10
 Pair-2 perfect-fidelity run is the matched no-KL control, so only one candidate
-would be trained. A one-update preflight, one full candidate, and staged evals
-have explicit subprocess caps. The preflight completed one actor update and
+would be trained. To avoid paying the full candidate cost before the first
+strictly comparable actor update is known-good, candidate training is split:
+Stage 2a runs updates 0--12 from the frozen SFT warm start and performs the
+strict update-12 tensor audit; only a separately authorized Stage 2b may resume
+that exact checkpoint for updates 13--35. Both stages emit a persistent,
+fail-closed gate artifact. The preflight completed one actor update and
 four critic updates with every built-in audit passing; cumulative training
 usage across the failed device-placement attempt and passing retry was at most
-59.0131 A10 GPU-minutes. Full training and evaluation are not authorized. See the
+59.0131 A10 GPU-minutes. Stage 2a, continuation, and evaluation are not
+authorized. See the
 [phase-11 protocol](reports/modal_phase11_summary_only_kl_protocol_20260720.md).
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks

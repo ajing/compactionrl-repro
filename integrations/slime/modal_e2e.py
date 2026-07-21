@@ -18,6 +18,9 @@ SLIME_IMAGE = (
     "slimerl/slime@sha256:"
     "a7317182c71d35712ee4edc86a5d1c313dc969efdf0026d339673299c186ea75"
 )
+PHASE11_HISTORICAL_CONTROL_RUN_DIR = (
+    "/results/runs/20260720T163925Z_57c732fb7c2a_full_planphase10perfect_s223"
+)
 NATIVE_PYTHON = "/usr/bin/python3"
 NATIVE_RAY = "/usr/local/bin/ray"
 _entry_path = Path(__file__).resolve()
@@ -82,6 +85,7 @@ def validate_phase11_training_budget(
     kl_loss_coef: float,
     kl_loss_type: str,
     max_tokens_per_gpu: int,
+    resume_run_dir: str = "",
 ) -> None:
     """Refuse Phase-11 GPU allocation outside its recorded cost envelope."""
 
@@ -110,6 +114,7 @@ def validate_phase11_training_budget(
         kl_loss_coef=kl_loss_coef,
         kl_loss_type=kl_loss_type,
         max_tokens_per_gpu=max_tokens_per_gpu,
+        resume_run_dir=resume_run_dir,
     )
 
 app = modal.App(APP_NAME)
@@ -1620,6 +1625,7 @@ def compare_rollout_streams(
     candidate_run_dir: str,
     require_trajectory_match: bool = False,
     allow_base_superset: bool = False,
+    allow_base_contiguous_subset: bool = False,
 ) -> dict:
     """Compare sampled tasks and, optionally, exact saved trajectories."""
     import json
@@ -1648,6 +1654,8 @@ def compare_rollout_streams(
         command.append("--require-trajectory-match")
     if allow_base_superset:
         command.append("--allow-base-superset")
+    if allow_base_contiguous_subset:
+        command.append("--allow-base-contiguous-subset")
     completed = subprocess.run(
         command,
         text=True,
@@ -1850,6 +1858,118 @@ def audit_fidelity_rewards(run_dir: str) -> dict:
     return payload
 
 
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def finalize_phase11_stage2a_gate(
+    run_result: dict,
+    curve: dict,
+    value: dict,
+    fidelity: dict,
+    e2e: dict,
+    trajectories: dict,
+    strict_intervention: dict,
+) -> dict:
+    """Persist one fail-closed Stage-2a decision next to the candidate run."""
+    import json
+    import os
+
+    from scripts.audit_phase11_training_gate import audit_stage2a_gate
+
+    run_dir = os.path.normpath(str(run_result.get("run_dir", "")))
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("Phase-11 Stage-2a run must be under /results/runs")
+    report = audit_stage2a_gate(
+        run_result,
+        curve,
+        value,
+        fidelity,
+        e2e,
+        trajectories,
+        strict_intervention,
+    )
+    output_path = f"{run_dir}/phase11_stage2a_gate.json"
+    with open(output_path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    results.commit()
+    if not report["passed"]:
+        raise RuntimeError(f"Phase-11 Stage-2a gate failed; inspect {output_path}")
+    return report
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def finalize_phase11_stage2b_gate(
+    run_result: dict,
+    curve: dict,
+    value: dict,
+    fidelity: dict,
+    e2e: dict,
+    task_stream: dict,
+) -> dict:
+    """Persist the fail-closed exact-resume decision through update 35."""
+    import json
+    import os
+
+    from scripts.audit_phase11_training_gate import audit_stage2b_gate
+
+    run_dir = os.path.normpath(str(run_result.get("run_dir", "")))
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("Phase-11 Stage-2b run must be under /results/runs")
+    report = audit_stage2b_gate(
+        run_result,
+        curve,
+        value,
+        fidelity,
+        e2e,
+        task_stream,
+    )
+    output_path = f"{run_dir}/phase11_stage2b_gate.json"
+    with open(output_path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    results.commit()
+    if not report["passed"]:
+        raise RuntimeError(f"Phase-11 Stage-2b gate failed; inspect {output_path}")
+    return report
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def validate_phase11_stage2b_resume(run_dir: str) -> dict:
+    """Check the audited update-12 checkpoint on CPU before allocating GPUs."""
+    import json
+    import os
+
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("Phase-11 Stage-2b resume run must be under /results/runs")
+    gate_path = f"{run_dir}/phase11_stage2a_gate.json"
+    with open(gate_path, "r", encoding="utf-8") as handle:
+        gate = json.load(handle)
+    tracker_paths = {
+        "actor": f"{run_dir}/checkpoints/latest_checkpointed_iteration.txt",
+        "critic": f"{run_dir}/checkpoints/critic/latest_checkpointed_iteration.txt",
+    }
+    iterations = {}
+    for role, path in tracker_paths.items():
+        with open(path, "r", encoding="utf-8") as handle:
+            iterations[role] = int(handle.read().strip())
+    passed = (
+        gate.get("passed") is True
+        and gate.get("status") == "passed"
+        and gate.get("candidate_run_dir") == run_dir
+        and gate.get("strict_update12_tensor_audit_passed") is True
+        and iterations == {"actor": 12, "critic": 12}
+    )
+    report = {
+        "passed": passed,
+        "run_dir": run_dir,
+        "gate_path": gate_path,
+        "checkpoint_iterations": iterations,
+    }
+    if not passed:
+        raise RuntimeError(f"Phase-11 Stage-2b resume precheck failed: {report}")
+    return report
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "inspect",
@@ -1960,7 +2080,13 @@ def main(
         return
     if (
         training_profile == "ordered_plan_phase11_summary_kl"
-        and mode in {"experiment", "experiment-run-only"}
+        and mode
+        in {
+            "experiment",
+            "experiment-run-only",
+            "phase11-stage2a",
+            "phase11-stage2b",
+        }
     ):
         # This executes in the local entrypoint before `.remote()`, so a hold
         # fails before Modal can allocate the 4xA10 function.
@@ -1976,6 +2102,7 @@ def main(
             kl_loss_coef=kl_loss_coef,
             kl_loss_type=kl_loss_type,
             max_tokens_per_gpu=max_tokens_per_gpu,
+            resume_run_dir=resume_run_dir,
         )
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(
@@ -2017,8 +2144,15 @@ def main(
         )
         print(run_result)
         print(audit_one_batch.remote(run_result["run_dir"], rollout_id=0, arm=arm))
-    elif mode in {"experiment", "experiment-run-only"}:
+    elif mode in {
+        "experiment",
+        "experiment-run-only",
+        "phase11-stage2a",
+        "phase11-stage2b",
+    }:
         identity = local_source_identity()
+        if mode == "phase11-stage2b":
+            print(validate_phase11_stage2b_resume.remote(resume_run_dir))
         run_result = run_one_batch.remote(
             str(identity["commit"]),
             str(identity["source_tree_sha256"]),
@@ -2045,12 +2179,15 @@ def main(
         print(run_result)
         curve_result = summarize_curve.remote(run_result["run_dir"], arm=arm)
         print(curve_result)
-        print(
-            summarize_value.remote(
-                run_result["run_dir"],
-                critic_only_steps=critic_only_steps,
-            )
+        diagnostic_critic_only_steps = (
+            0 if mode == "phase11-stage2b" else critic_only_steps
         )
+        value_result = summarize_value.remote(
+            run_result["run_dir"],
+            critic_only_steps=diagnostic_critic_only_steps,
+        )
+        print(value_result)
+        fidelity_result = None
         if training_profile in {
             "ordered_plan_phase7_fidelity_reward",
             "ordered_plan_phase8_dense_failure_fidelity",
@@ -2060,8 +2197,9 @@ def main(
             "ordered_plan_phase10_perfect_fidelity",
             "ordered_plan_phase11_summary_kl",
         }:
-            print(audit_fidelity_rewards.remote(run_result["run_dir"]))
-        if mode == "experiment":
+            fidelity_result = audit_fidelity_rewards.remote(run_result["run_dir"])
+            print(fidelity_result)
+        if mode in {"experiment", "phase11-stage2a", "phase11-stage2b"}:
             final_curve_row = next(
                 (
                     row
@@ -2099,14 +2237,67 @@ def main(
                 )
                 == 0
             )
-            print(
-                audit_one_batch.remote(
-                    run_result["run_dir"],
-                    rollout_id=num_rollout - 1,
-                    arm=arm,
-                    expect_actor_skipped=final_actor_was_reward_gated,
-                )
+            e2e_result = audit_one_batch.remote(
+                run_result["run_dir"],
+                rollout_id=num_rollout - 1,
+                arm=arm,
+                expect_actor_skipped=final_actor_was_reward_gated,
             )
+            print(e2e_result)
+            if mode == "phase11-stage2a":
+                if num_rollout != 13 or critic_only_steps != 12:
+                    raise RuntimeError(
+                        "phase11-stage2a requires num_rollout=13 and critic_only_steps=12"
+                    )
+                trajectory_audit = compare_rollout_streams.remote(
+                    PHASE11_HISTORICAL_CONTROL_RUN_DIR,
+                    run_result["run_dir"],
+                    require_trajectory_match=True,
+                    allow_base_superset=True,
+                )
+                print(trajectory_audit)
+                strict_audit = audit_summary_kl_intervention.remote(
+                    PHASE11_HISTORICAL_CONTROL_RUN_DIR,
+                    run_result["run_dir"],
+                    12,
+                )
+                print(strict_audit)
+                if fidelity_result is None:
+                    raise RuntimeError("Phase-11 Stage-2a fidelity audit is missing")
+                print(
+                    finalize_phase11_stage2a_gate.remote(
+                        run_result,
+                        curve_result,
+                        value_result,
+                        fidelity_result,
+                        e2e_result,
+                        trajectory_audit,
+                        strict_audit,
+                    )
+                )
+            elif mode == "phase11-stage2b":
+                if num_rollout != 36 or critic_only_steps != 12:
+                    raise RuntimeError(
+                        "phase11-stage2b requires num_rollout=36 and critic_only_steps=12"
+                    )
+                task_stream_audit = compare_rollout_streams.remote(
+                    PHASE11_HISTORICAL_CONTROL_RUN_DIR,
+                    run_result["run_dir"],
+                    allow_base_contiguous_subset=True,
+                )
+                print(task_stream_audit)
+                if fidelity_result is None:
+                    raise RuntimeError("Phase-11 Stage-2b fidelity audit is missing")
+                print(
+                    finalize_phase11_stage2b_gate.remote(
+                        run_result,
+                        curve_result,
+                        value_result,
+                        fidelity_result,
+                        e2e_result,
+                        task_stream_audit,
+                    )
+                )
     elif mode == "evaluate":
         identity = local_source_identity()
         print(
