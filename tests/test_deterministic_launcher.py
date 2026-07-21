@@ -344,6 +344,12 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("audit_summary_kl_intervention.remote(", modal_runner)
         self.assertIn("finalize_phase11_stage2a_gate.remote(", modal_runner)
         self.assertIn("phase11_stage2a_gate.json", modal_runner)
+        self.assertIn('if mode == "phase11-finalize-stage2a":', modal_runner)
+        self.assertIn(
+            "finalize_phase11_stage2a_gate_from_artifacts.remote(run_dir)",
+            modal_runner,
+        )
+        self.assertIn('load("summary_kl_intervention_audit_12.json")', modal_runner)
         self.assertIn('mode == "phase11-stage2b"', modal_runner)
         self.assertIn("allow_base_contiguous_subset=True", modal_runner)
         self.assertIn("finalize_phase11_stage2b_gate.remote(", modal_runner)

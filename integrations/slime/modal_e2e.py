@@ -1871,7 +1871,12 @@ def finalize_phase11_stage2a_gate(
     """Persist one fail-closed Stage-2a decision next to the candidate run."""
     import json
     import os
+    import sys
 
+    sys.path[:0] = [
+        "/workspace/compactionrl-repro",
+        "/workspace/compactionrl-repro/src",
+    ]
     from scripts.audit_phase11_training_gate import audit_stage2a_gate
 
     run_dir = os.path.normpath(str(run_result.get("run_dir", "")))
@@ -1908,7 +1913,12 @@ def finalize_phase11_stage2b_gate(
     """Persist the fail-closed exact-resume decision through update 35."""
     import json
     import os
+    import sys
 
+    sys.path[:0] = [
+        "/workspace/compactionrl-repro",
+        "/workspace/compactionrl-repro/src",
+    ]
     from scripts.audit_phase11_training_gate import audit_stage2b_gate
 
     run_dir = os.path.normpath(str(run_result.get("run_dir", "")))
@@ -1929,6 +1939,46 @@ def finalize_phase11_stage2b_gate(
     results.commit()
     if not report["passed"]:
         raise RuntimeError(f"Phase-11 Stage-2b gate failed; inspect {output_path}")
+    return report
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def finalize_phase11_stage2a_gate_from_artifacts(run_dir: str) -> dict:
+    """Recompose a Stage-2a gate from already-persisted CPU audit artifacts."""
+    import json
+    import os
+    import sys
+
+    sys.path[:0] = [
+        "/workspace/compactionrl-repro",
+        "/workspace/compactionrl-repro/src",
+    ]
+    from scripts.audit_phase11_training_gate import audit_stage2a_gate
+
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("Phase-11 Stage-2a run must be under /results/runs")
+
+    def load(name: str) -> dict:
+        with open(f"{run_dir}/{name}", "r", encoding="utf-8") as handle:
+            return json.load(handle)
+
+    report = audit_stage2a_gate(
+        load("status.json"),
+        load("training_curve.json"),
+        load("value_diagnostics.json"),
+        load("fidelity_reward_audit.json"),
+        load("e2e_audit_12.json"),
+        load("rollout_stream_comparison.json"),
+        load("summary_kl_intervention_audit_12.json"),
+    )
+    output_path = f"{run_dir}/phase11_stage2a_gate.json"
+    with open(output_path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    results.commit()
+    if not report["passed"]:
+        raise RuntimeError(f"Phase-11 Stage-2a gate failed; inspect {output_path}")
     return report
 
 
@@ -2077,6 +2127,9 @@ def main(
         return
     if mode == "reward-audit":
         print(audit_fidelity_rewards.remote(run_dir))
+        return
+    if mode == "phase11-finalize-stage2a":
+        print(finalize_phase11_stage2a_gate_from_artifacts.remote(run_dir))
         return
     if (
         training_profile == "ordered_plan_phase11_summary_kl"
