@@ -4,8 +4,10 @@ Date: 2026-07-20
 
 ## Decision
 
-Phase 11 passed its bounded two-batch Modal preflight. **Stage 2a candidate
-training, continuation, and all evaluation remain unauthorized.** The
+Phase 11 passed its bounded two-batch Modal preflight. At 2026-07-21 02:48:11
+UTC, the user separately authorized **only one Stage 2a attempt**, capped at
+2,400 training-subprocess seconds and 160 A10 GPU-minutes. Continuation and all
+evaluation remain unauthorized. The
 experiment reuses the completed
 Phase-10 Pair-2 perfect-fidelity run as its matched no-KL control and would
 train at most one new candidate after separate authorization. This avoids

@@ -84,7 +84,10 @@ def validate_phase11_training_budget(
                 raise ValueError(
                     f"Phase-11 retry max_run_seconds cannot exceed {retry_cap}"
                 )
-        if consumed + max_run_seconds * 4 / 60 > maximum_gpu_minutes:
+        if (
+            max_run_seconds <= maximum_seconds
+            and consumed + max_run_seconds * 4 / 60 > maximum_gpu_minutes
+        ):
             raise ValueError(
                 "Phase-11 preflight would exceed its cumulative 80 A10 GPU-minute cap"
             )
@@ -104,6 +107,21 @@ def validate_phase11_training_budget(
             raise RuntimeError("Phase-11 update-12 gate requires a passing preflight")
         if scope.get("continuation_authorized") is not False:
             raise ValueError("Phase-11 continuation must remain unauthorized at update-12 gate")
+        attempts = cost_gate.get("stage2a_attempt_history", [])
+        maximum_attempts = int(scope.get("maximum_stage_attempts", -1))
+        if maximum_attempts != 1 or len(attempts) >= maximum_attempts:
+            raise RuntimeError("Phase-11 update-12 gate has no authorized attempt remaining")
+        consumed = sum(
+            float(attempt["training_gpu_minutes_upper_bound"])
+            for attempt in attempts
+        )
+        if (
+            max_run_seconds <= maximum_seconds
+            and consumed + max_run_seconds * 4 / 60 > maximum_gpu_minutes
+        ):
+            raise ValueError(
+                "Phase-11 update-12 gate would exceed its cumulative GPU-minute cap"
+            )
     elif stage == "resume_candidate_to_update35":
         expected = {
             "num_rollout": 36,

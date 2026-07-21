@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "stage2a_local_ready_modal_hold",
+  "status": "stage2a_authorized_not_started",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -72,11 +72,11 @@
     "locked_test_sha256": "2cc1eab78edd9668f5e53f3e53f78ab23c78b3704802948714799e853eb29c50"
   },
   "cost_gate": {
-    "modal_run_authorized": false,
-    "authorized_stage": null,
-    "authorized_at_utc": "2026-07-20T22:05:53Z",
+    "modal_run_authorized": true,
+    "authorized_stage": "matched_update12_gate",
+    "authorized_at_utc": "2026-07-21T02:48:11Z",
     "authorized_by": "user_in_current_codex_task",
-    "authorization_scope": {
+    "preflight_authorization_scope": {
       "stage": "single_actor_update_preflight",
       "num_rollout": 2,
       "critic_only_steps": 0,
@@ -87,6 +87,19 @@
       "maximum_preflight_attempts": 2,
       "retry_training_subprocess_cap_seconds": 810,
       "full_training_authorized": false,
+      "evaluation_authorized": false
+    },
+    "authorization_scope": {
+      "stage": "matched_update12_gate",
+      "num_rollout": 13,
+      "critic_only_steps": 12,
+      "rollout_batch_size": 48,
+      "hardware": "4x NVIDIA A10",
+      "training_subprocess_cap_seconds": 2400,
+      "maximum_training_gpu_minutes": 160,
+      "maximum_stage_attempts": 1,
+      "resume_run_dir": null,
+      "continuation_authorized": false,
       "evaluation_authorized": false
     },
     "authorization_paused_at_utc": "2026-07-20T22:15:51Z",
@@ -123,6 +136,7 @@
         "evaluation_started": false
       }
     ],
+    "stage2a_attempt_history": [],
     "authorization_closed_at_utc": "2026-07-20T22:31:39Z",
     "cumulative_training_gpu_minutes_upper_bound": 59.01306313373334,
     "remaining_authorized_training_gpu_minutes": 20.98693686626666,
@@ -134,6 +148,7 @@
       "hardware": "4x NVIDIA A10",
       "training_subprocess_cap_seconds": 2400,
       "maximum_training_gpu_minutes": 160,
+      "maximum_stage_attempts": 1,
       "resume_run_dir": null,
       "continuation_authorized": false,
       "evaluation_authorized": false

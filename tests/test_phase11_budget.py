@@ -27,7 +27,9 @@ def protocol(
     gate["modal_run_authorized"] = authorized
     gate["authorized_stage"] = stage
     if stage == "single_actor_update_preflight":
-        gate["authorization_scope"]["stage"] = stage
+        gate["authorization_scope"] = copy.deepcopy(
+            gate["preflight_authorization_scope"]
+        )
         gate["attempt_history"] = (
             gate["attempt_history"][:1] if include_history else []
         )
@@ -125,6 +127,18 @@ class Phase11BudgetTests(unittest.TestCase):
                     num_rollout=13,
                     critic_only_steps=12,
                     max_run_seconds=2401,
+                ),
+            )
+        stage2a["cost_gate"]["stage2a_attempt_history"] = [
+            {"training_gpu_minutes_upper_bound": 10}
+        ]
+        with self.assertRaisesRegex(RuntimeError, "no authorized attempt"):
+            validate_phase11_training_budget(
+                stage2a,
+                **settings(
+                    num_rollout=13,
+                    critic_only_steps=12,
+                    max_run_seconds=2400,
                 ),
             )
 
