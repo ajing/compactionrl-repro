@@ -1,0 +1,169 @@
+{
+  "candidate_run_dir": "/results/runs/20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223",
+  "candidate_run_id": "20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223",
+  "checks": [
+    {
+      "detail": {
+        "reported_updates": 13,
+        "updates": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "name": "exact_updates_0_through_12_completed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actor": 1,
+        "critic": 26
+      },
+      "name": "exact_optimizer_update_counts",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actor_mean_grad_norm": 0.7377299112049369,
+        "critic_mean_grad_norm": 127.95920800921559
+      },
+      "name": "actor_and_critic_gradients_finite_and_nonzero",
+      "passed": true
+    },
+    {
+      "detail": {
+        "checked_updates": 1,
+        "expected_entropy_loss_coefficient": 0.0,
+        "expected_kl_loss_coefficient": 0.01,
+        "max_abs_residual": 4.89184359339645e-09,
+        "mean_abs_residual": 4.89184359339645e-09,
+        "passed": true,
+        "tolerance": 1e-06
+      },
+      "name": "summary_kl_objective_parity",
+      "passed": true
+    },
+    {
+      "detail": {
+        "minimum": 0.6360753919323586
+      },
+      "name": "summary_kl_fraction_finite_and_nonzero",
+      "passed": true
+    },
+    {
+      "detail": {
+        "artifacts": 13,
+        "compacted_logical_rollouts": 624,
+        "errors": [],
+        "logical_rollouts": 624,
+        "maximum_shaped_reward": 1.0,
+        "minimum_shaped_reward": -1.0,
+        "negative_shaped_rewards": 593,
+        "nontrivially_shaped_rewards": 603,
+        "passed": true,
+        "positive_shaped_rewards": 29,
+        "reward_modes": [
+          "ordered_plan_dense_failure_fidelity"
+        ],
+        "schema_version": 1,
+        "summary_fidelity_multiplier_distribution": {
+          "failed": {
+            "count": 594,
+            "counts_at_or_above": {
+              "0.50": 37,
+              "0.75": 6,
+              "0.90": 1,
+              "1.00": 1
+            },
+            "mean": 0.0472864175814734,
+            "quantiles": {
+              "q0": 0.0,
+              "q100": 1.0,
+              "q25": 0.0,
+              "q50": 0.0,
+              "q75": 0.0,
+              "q90": 0.14285714285714285
+            }
+          },
+          "successful": {
+            "count": 30,
+            "counts_at_or_above": {
+              "0.50": 29,
+              "0.75": 25,
+              "0.90": 20,
+              "1.00": 20
+            },
+            "mean": 0.8918253968253969,
+            "quantiles": {
+              "q0": 0.0,
+              "q100": 1.0,
+              "q25": 0.8571428571428571,
+              "q50": 1.0,
+              "q75": 1.0,
+              "q90": 1.0
+            }
+          }
+        },
+        "summary_segments": 995,
+        "task_successes": 30,
+        "zero_shaped_rewards": 2
+      },
+      "name": "fidelity_reward_audit_passed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "failed_checks": [],
+        "passed": true
+      },
+      "name": "runtime_e2e_audit_passed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "all_task_streams_match": true,
+        "all_trajectories_match": true,
+        "comparison_scope": "candidate_prefix_of_base",
+        "logical_tasks": 624,
+        "updates": 13
+      },
+      "name": "historical_control_prefix_trajectories_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "failed_checks": [],
+        "passed": true,
+        "summary": {
+          "actor_denominator_tokens": 5677,
+          "execution_segments": 126,
+          "logical_rollouts": 48,
+          "summary_kl_token_fraction": 0.6360753919323586,
+          "summary_kl_tokens": 3611,
+          "summary_segments": 78,
+          "train_samples": 204
+        }
+      },
+      "name": "strict_update12_tensor_intervention_audit_passed",
+      "passed": true
+    }
+  ],
+  "evaluation_authorized": false,
+  "failed_checks": [],
+  "next_stage_authorized": false,
+  "passed": true,
+  "schema_version": 1,
+  "stage": "matched_update12_gate",
+  "status": "passed",
+  "strict_update12_tensor_audit_passed": true
+}

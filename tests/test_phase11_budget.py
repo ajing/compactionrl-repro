@@ -35,8 +35,9 @@ def protocol(
         )
     elif stage == "matched_update12_gate":
         gate["authorization_scope"] = copy.deepcopy(
-            gate["next_authorization_request"]
+            gate["stage2a_authorization_scope"]
         )
+        gate["stage2a_attempt_history"] = []
     elif stage == "resume_candidate_to_update35":
         run_dir = "/results/runs/stage2a-passed"
         gate["authorization_scope"] = {

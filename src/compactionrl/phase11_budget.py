@@ -48,7 +48,7 @@ def validate_phase11_training_budget(
         raise ValueError(f"Phase-11 frozen training settings differ: {mismatches}")
 
     stage = cost_gate.get("authorized_stage")
-    scope = cost_gate.get("authorization_scope", {})
+    scope = cost_gate.get("authorization_scope") or {}
     if scope.get("stage") != stage:
         raise RuntimeError(
             "Phase-11 authorization scope does not name the authorized stage"

@@ -1,0 +1,135 @@
+{
+  "audit_kind": "summary_only_reference_kl_intervention",
+  "checks": [
+    {
+      "detail": {
+        "logical_rollouts": 48
+      },
+      "name": "rollout_trajectories_identical_before_kl_intervention",
+      "passed": true
+    },
+    {
+      "detail": {
+        "candidate_samples": 204,
+        "control_samples": 204
+      },
+      "name": "train_sample_keys_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "mismatched_sample_keys": []
+      },
+      "name": "raw_reward_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "mismatched_sample_keys": []
+      },
+      "name": "rewards_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "mismatched_sample_keys": []
+      },
+      "name": "values_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "mismatched_sample_keys": []
+      },
+      "name": "returns_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "mismatched_sample_keys": []
+      },
+      "name": "advantages_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "mismatched_sample_keys": []
+      },
+      "name": "loss_masks_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "mismatched_sample_keys": []
+      },
+      "name": "rollout_mask_sums_identical",
+      "passed": true
+    },
+    {
+      "detail": {
+        "execution_segments": 126,
+        "mismatched_sample_keys": [],
+        "summary_segments": 78,
+        "summary_tokens": 3611
+      },
+      "name": "candidate_kl_mask_is_summary_only",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actor_tokens": 5677,
+        "mismatched_sample_keys": [],
+        "summary_token_fraction": 0.6360753919323586,
+        "summary_tokens": 3611
+      },
+      "name": "candidate_kl_uses_original_actor_denominator",
+      "passed": true
+    },
+    {
+      "detail": {
+        "control_fields": [
+          "advantages",
+          "compactionrl_actor_advantage_sample_enabled",
+          "compactionrl_boundary_value_gap_max",
+          "compactionrl_boundary_value_gap_mean",
+          "compactionrl_value_explained_variance",
+          "compactionrl_value_mask_sums",
+          "global_batch_sizes",
+          "kl",
+          "log_probs",
+          "loss_masks",
+          "micro_batch_indices",
+          "num_microbatches",
+          "raw_reward",
+          "response_lengths",
+          "returns",
+          "rewards",
+          "rollout_ids",
+          "rollout_log_probs",
+          "rollout_mask_sums",
+          "sample_indices",
+          "source_names",
+          "tokens",
+          "total_lengths",
+          "truncated",
+          "values"
+        ]
+      },
+      "name": "control_has_no_summary_only_kl_mask",
+      "passed": true
+    }
+  ],
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_denominator_tokens": 5677,
+    "execution_segments": 126,
+    "logical_rollouts": 48,
+    "summary_kl_token_fraction": 0.6360753919323586,
+    "summary_kl_tokens": 3611,
+    "summary_segments": 78,
+    "train_samples": 204
+  },
+  "tolerance": 5e-05
+}

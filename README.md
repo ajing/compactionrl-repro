@@ -390,10 +390,10 @@ complete 72 critic updates and reach final value explained variance above
 had already made the locked-test decision irreversible. See the
 [phase-10 result](reports/modal_phase10_fidelity_admission_results_20260720.md).
 
-Phase 11 passed a bounded two-batch Modal preflight. At 2026-07-21 02:48:11
-UTC, the user separately authorized only the 13-update Stage 2a gate under a
-2,400-second/160-A10-GPU-minute cap. Stage 2b and every evaluation remain
-unauthorized. It applies `k3`
+Phase 11 passed both its bounded preflight and the 13-update Stage 2a gate.
+Stage 2a completed in 1,556.24 seconds, used at most 103.75 A10 GPU-minutes,
+and passed all runtime, fidelity, historical-trajectory, and strict update-12
+tensor audits. Stage 2b and every evaluation remain unauthorized. It applies `k3`
 reference KL only to sampled summary tokens while retaining the original full
 actor-token denominator; PPO advantages, returns, actor admission, and the
 dense critic path are unchanged. To conserve quota, the completed Phase-10

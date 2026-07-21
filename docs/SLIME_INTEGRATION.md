@@ -426,9 +426,11 @@ The bounded Phase-11 preflight passed with one actor update, four critic
 updates, exact two-update trajectory identity against the historical control,
 and all candidate-side mask, denominator, objective, GAE, return, and gradient
 audits green. Its cumulative training upper bound was 59.0131 A10 GPU-minutes.
-At 2026-07-21 02:48:11 UTC, the user separately authorized only Stage 2a under
-the recorded 2,400-second/160-A10-GPU-minute cap. Continuation and evaluation
-remain unauthorized. The local launcher is prepared for two fail-closed candidate
+Stage 2a passed in 1,556.24 seconds, with an upper bound of 103.75 A10
+GPU-minutes. It completed one actor and 26 critic updates, matched all 624
+historical-control prefix trajectories, and passed the strict update-12 tensor
+intervention audit. Continuation and evaluation remain unauthorized. The local
+launcher is prepared for two fail-closed candidate
 stages. `phase11-stage2a` starts from the frozen SFT checkpoint, stops after
 update 12, and writes `phase11_stage2a_gate.json`. It requires all 624 prefix
 trajectories and the standard PPO/value tensors at update 12 to match the
@@ -438,9 +440,8 @@ protocol, covers updates 13--35, verifies the frozen task stream over that
 continuous interval, and writes `phase11_stage2b_gate.json`. Neither report
 authorizes evaluation.
 
-The authorized one-attempt Stage-2a invocation is shown below for
-reproducibility. The stage authorization is consumed after that attempt;
-Stage 2b still requires a new explicit hard-cap authorization.
+The consumed one-attempt Stage-2a invocation is shown below for
+reproducibility. Stage 2b still requires a new explicit hard-cap authorization.
 
 ```bash
 uvx --from modal modal run integrations/slime/modal_e2e.py \

@@ -286,11 +286,10 @@ class ConfigTests(unittest.TestCase):
             protocol["fresh_confirmation_dataset"]["locked_test_sha256"],
             phase11_manifest["splits"]["test"]["sha256"],
         )
-        self.assertTrue(protocol["cost_gate"]["modal_run_authorized"])
-        self.assertEqual(
-            protocol["cost_gate"]["authorized_stage"], "matched_update12_gate"
-        )
-        authorization = protocol["cost_gate"]["authorization_scope"]
+        self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
+        self.assertIsNone(protocol["cost_gate"]["authorized_stage"])
+        self.assertIsNone(protocol["cost_gate"]["authorization_scope"])
+        authorization = protocol["cost_gate"]["stage2a_authorization_scope"]
         self.assertEqual(authorization["maximum_training_gpu_minutes"], 160)
         self.assertEqual(authorization["maximum_stage_attempts"], 1)
         self.assertFalse(authorization["continuation_authorized"])
@@ -311,7 +310,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(retry["returncode"], 0)
         self.assertEqual(retry["completed_actor_updates"], 1)
         self.assertTrue(retry["runtime_e2e_audit_passed"])
-        self.assertEqual(protocol["status"], "stage2a_authorized_not_started")
+        self.assertEqual(protocol["status"], "stage2a_passed_continuation_hold")
         self.assertEqual(protocol["preflight_result"]["status"], "passed")
         self.assertFalse(protocol["preflight_result"]["full_training_authorized"])
         evidence = json.loads(
@@ -328,12 +327,16 @@ class ConfigTests(unittest.TestCase):
             evidence["historical_control_prefix_audit"]["all_trajectories_match"]
         )
         next_request = protocol["cost_gate"]["next_authorization_request"]
-        self.assertEqual(next_request["stage"], "matched_update12_gate")
-        self.assertEqual(next_request["num_rollout"], 13)
+        self.assertEqual(next_request["stage"], "resume_candidate_to_update35")
+        self.assertEqual(next_request["num_rollout"], 36)
         self.assertEqual(next_request["critic_only_steps"], 12)
-        self.assertEqual(next_request["training_subprocess_cap_seconds"], 2400)
-        self.assertEqual(next_request["maximum_training_gpu_minutes"], 160)
+        self.assertEqual(next_request["training_subprocess_cap_seconds"], 3600)
+        self.assertEqual(next_request["maximum_training_gpu_minutes"], 240)
         self.assertFalse(next_request["continuation_authorized"])
+        self.assertEqual(protocol["stage2a_result"]["status"], "passed")
+        self.assertTrue(
+            protocol["stage2a_result"]["strict_update12_tensor_audit_passed"]
+        )
         stages = {
             stage["name"]: stage for stage in protocol["cost_gate"]["stages"]
         }

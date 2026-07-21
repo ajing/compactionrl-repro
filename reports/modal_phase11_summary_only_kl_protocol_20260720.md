@@ -4,10 +4,9 @@ Date: 2026-07-20
 
 ## Decision
 
-Phase 11 passed its bounded two-batch Modal preflight. At 2026-07-21 02:48:11
-UTC, the user separately authorized **only one Stage 2a attempt**, capped at
-2,400 training-subprocess seconds and 160 A10 GPU-minutes. Continuation and all
-evaluation remain unauthorized. The
+Phase 11 passed its bounded two-batch Modal preflight and its separately
+authorized Stage 2a attempt. Stage 2a completed in 1,556.24 seconds, at most
+103.75 A10 GPU-minutes. Continuation and all evaluation remain unauthorized. The
 experiment reuses the completed
 Phase-10 Pair-2 perfect-fidelity run as its matched no-KL control and would
 train at most one new candidate after separate authorization. This avoids
@@ -165,6 +164,27 @@ strict audit remains at matched update 12 if full training is separately
 authorized. Candidate-side GAE, return, value-mask, objective, and gradient
 audits all passed. The compact evidence record is
 `results/modal/phase11_summary_kl_preflight.json`.
+
+## Stage 2a result
+
+Run `20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223` completed
+all 13 updates without timeout. It performed exactly one actor update at update
+12 and 26 critic updates. The actor mean grad norm was `0.73773`, the critic
+mean grad norm was `127.95921`, the summary-KL token fraction was `0.636075`,
+and the actor objective residual was `4.89e-9`.
+
+All 624 logical trajectories in updates 0 through 12 matched the historical
+control exactly. At update 12, all 204 train samples had identical raw reward,
+reward, value, return, advantage, actor mask, and original actor denominator
+tensors. The candidate's only permitted addition was 3,611 summary-KL tokens
+over the unchanged 5,677 actor-token denominator. The runtime E2E, fidelity,
+deterministic-sampling, GAE, return, gradient, checkpoint, and strict tensor
+audits all passed. The fail-closed aggregate report has no failed checks:
+`results/modal/phase11_stage2a_20260721/20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223/phase11_stage2a_gate.json`.
+
+The Stage 2a authorization is consumed and closed. Stage 2b may only resume
+this exact update-12 actor/critic checkpoint after a new explicit authorization;
+no evaluation ran.
 
 ## Gates
 
