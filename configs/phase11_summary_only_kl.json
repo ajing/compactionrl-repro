@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "stage2b_passed_evaluation_hold",
+  "status": "reused_phase10_dev_screen_authorized_not_started",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -75,9 +75,36 @@
     "modal_run_authorized": false,
     "authorized_stage": null,
     "authorization_scope": null,
-    "modal_evaluation_authorized": false,
-    "authorized_evaluation_stage": null,
-    "evaluation_authorization_scope": null,
+    "modal_evaluation_authorized": true,
+    "authorized_evaluation_stage": "reused_phase10_dev_screen",
+    "evaluation_authorization_scope": {
+      "stage": "reused_phase10_dev_screen",
+      "tasks": 60,
+      "hardware": "2x NVIDIA A10",
+      "checkpoint_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
+      "checkpoint_iteration": 35,
+      "arm": "full",
+      "split": "dev",
+      "num_tasks": 60,
+      "deterministic_rollout": true,
+      "rollout_seed": 42,
+      "full_context": false,
+      "plan_schema_hint": false,
+      "plan_example_hint": true,
+      "task_type": "ordered_plan",
+      "dataset_name": "synthetic_phase10",
+      "evaluation_subprocess_cap_seconds": 600,
+      "maximum_evaluation_gpu_minutes": 20,
+      "maximum_stage_attempts": 1,
+      "evaluation_authorized": true
+    },
+    "evaluation_authorized_at_utc": "2026-07-22T16:56:30Z",
+    "standing_small_spend_authorization": {
+      "authorized_at_utc": "2026-07-22T16:56:30Z",
+      "authorized_by": "user_in_current_codex_task",
+      "maximum_cost_usd_exclusive": 1.0,
+      "condition": "Both the estimated cost and fail-closed hard-cap cost for one experiment must be below USD 1.00; locked-test access and any broader scope remain subject to their existing gates."
+    },
     "authorized_at_utc": "2026-07-22T00:56:53Z",
     "authorized_by": "user_in_current_codex_task",
     "preflight_authorization_scope": {

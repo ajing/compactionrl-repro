@@ -289,9 +289,18 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
         self.assertIsNone(protocol["cost_gate"]["authorized_stage"])
         self.assertIsNone(protocol["cost_gate"]["authorization_scope"])
-        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
-        self.assertIsNone(protocol["cost_gate"]["authorized_evaluation_stage"])
-        self.assertIsNone(protocol["cost_gate"]["evaluation_authorization_scope"])
+        self.assertTrue(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertEqual(
+            protocol["cost_gate"]["authorized_evaluation_stage"],
+            "reused_phase10_dev_screen",
+        )
+        evaluation_authorization = protocol["cost_gate"][
+            "evaluation_authorization_scope"
+        ]
+        self.assertTrue(evaluation_authorization["evaluation_authorized"])
+        self.assertEqual(
+            evaluation_authorization["maximum_evaluation_gpu_minutes"], 20
+        )
         consumed_authorization = protocol["cost_gate"][
             "stage2b_authorization_scope"
         ]
@@ -319,7 +328,10 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(retry["returncode"], 0)
         self.assertEqual(retry["completed_actor_updates"], 1)
         self.assertTrue(retry["runtime_e2e_audit_passed"])
-        self.assertEqual(protocol["status"], "stage2b_passed_evaluation_hold")
+        self.assertEqual(
+            protocol["status"],
+            "reused_phase10_dev_screen_authorized_not_started",
+        )
         self.assertEqual(protocol["preflight_result"]["status"], "passed")
         self.assertFalse(protocol["preflight_result"]["full_training_authorized"])
         evidence = json.loads(
