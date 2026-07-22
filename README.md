@@ -393,7 +393,9 @@ had already made the locked-test decision irreversible. See the
 Phase 11 passed both its bounded preflight and the 13-update Stage 2a gate.
 Stage 2a completed in 1,556.24 seconds, used at most 103.75 A10 GPU-minutes,
 and passed all runtime, fidelity, historical-trajectory, and strict update-12
-tensor audits. Stage 2b and every evaluation remain unauthorized. It applies `k3`
+tensor audits. At 2026-07-22 00:56:53 UTC, the user authorized only one exact
+Stage 2b continuation attempt under a 3,600-second/240-A10-GPU-minute cap.
+Every evaluation remains unauthorized. It applies `k3`
 reference KL only to sampled summary tokens while retaining the original full
 actor-token denominator; PPO advantages, returns, actor admission, and the
 dense critic path are unchanged. To conserve quota, the completed Phase-10

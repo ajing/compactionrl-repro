@@ -6,7 +6,10 @@ Date: 2026-07-20
 
 Phase 11 passed its bounded two-batch Modal preflight and its separately
 authorized Stage 2a attempt. Stage 2a completed in 1,556.24 seconds, at most
-103.75 A10 GPU-minutes. Continuation and all evaluation remain unauthorized. The
+103.75 A10 GPU-minutes. At 2026-07-22 00:56:53 UTC, the user separately
+authorized only one exact Stage 2b continuation attempt, capped at 3,600
+training-subprocess seconds and 240 A10 GPU-minutes. All evaluation remains
+unauthorized. The
 experiment reuses the completed
 Phase-10 Pair-2 perfect-fidelity run as its matched no-KL control and would
 train at most one new candidate after separate authorization. This avoids
@@ -182,9 +185,9 @@ deterministic-sampling, GAE, return, gradient, checkpoint, and strict tensor
 audits all passed. The fail-closed aggregate report has no failed checks:
 `results/modal/phase11_stage2a_20260721/20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223/phase11_stage2a_gate.json`.
 
-The Stage 2a authorization is consumed and closed. Stage 2b may only resume
-this exact update-12 actor/critic checkpoint after a new explicit authorization;
-no evaluation ran.
+The Stage 2a authorization is consumed and closed. The separately authorized
+Stage 2b may only resume this exact update-12 actor/critic checkpoint; no
+evaluation is authorized.
 
 ## Gates
 

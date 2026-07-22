@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "stage2a_passed_continuation_hold",
+  "status": "stage2b_authorized_not_started",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -72,9 +72,9 @@
     "locked_test_sha256": "2cc1eab78edd9668f5e53f3e53f78ab23c78b3704802948714799e853eb29c50"
   },
   "cost_gate": {
-    "modal_run_authorized": false,
-    "authorized_stage": null,
-    "authorized_at_utc": "2026-07-21T02:48:11Z",
+    "modal_run_authorized": true,
+    "authorized_stage": "resume_candidate_to_update35",
+    "authorized_at_utc": "2026-07-22T00:56:53Z",
     "authorized_by": "user_in_current_codex_task",
     "preflight_authorization_scope": {
       "stage": "single_actor_update_preflight",
@@ -102,7 +102,19 @@
       "continuation_authorized": false,
       "evaluation_authorized": false
     },
-    "authorization_scope": null,
+    "authorization_scope": {
+      "stage": "resume_candidate_to_update35",
+      "num_rollout": 36,
+      "critic_only_steps": 12,
+      "rollout_batch_size": 48,
+      "hardware": "4x NVIDIA A10",
+      "training_subprocess_cap_seconds": 3600,
+      "maximum_training_gpu_minutes": 240,
+      "maximum_stage_attempts": 1,
+      "resume_run_dir": "/results/runs/20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223",
+      "continuation_authorized": true,
+      "evaluation_authorized": false
+    },
     "authorization_paused_at_utc": "2026-07-20T22:15:51Z",
     "authorization_resumed_for_retry_at_utc": "2026-07-20T22:18:12Z",
     "retry_fix_source_commit": "b19e18709c67e4797ecc4d7ed727dfc0e8c83f35",
@@ -159,6 +171,7 @@
       }
     ],
     "stage2a_authorization_closed_at_utc": "2026-07-21T03:21:26Z",
+    "stage2b_attempt_history": [],
     "authorization_closed_at_utc": "2026-07-20T22:31:39Z",
     "cumulative_training_gpu_minutes_upper_bound": 59.01306313373334,
     "remaining_authorized_training_gpu_minutes": 20.98693686626666,

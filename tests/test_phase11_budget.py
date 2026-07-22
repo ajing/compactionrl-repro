@@ -47,6 +47,7 @@ def protocol(
             "rollout_batch_size": 48,
             "training_subprocess_cap_seconds": 3600,
             "maximum_training_gpu_minutes": 240,
+            "maximum_stage_attempts": 1,
             "continuation_authorized": True,
             "evaluation_authorized": False,
         }
@@ -55,6 +56,7 @@ def protocol(
             "strict_update12_tensor_audit_passed": True,
             "candidate_run_dir": run_dir,
         }
+        gate["stage2b_attempt_history"] = []
     return payload
 
 
@@ -169,6 +171,23 @@ class Phase11BudgetTests(unittest.TestCase):
             )
         continuation["stage2a_result"]["strict_update12_tensor_audit_passed"] = False
         with self.assertRaisesRegex(RuntimeError, "strict update-12"):
+            validate_phase11_training_budget(
+                continuation,
+                **settings(
+                    num_rollout=36,
+                    critic_only_steps=12,
+                    max_run_seconds=3600,
+                    resume_run_dir="/results/runs/stage2a-passed",
+                ),
+            )
+        continuation = protocol(
+            authorized=True,
+            stage="resume_candidate_to_update35",
+        )
+        continuation["cost_gate"]["stage2b_attempt_history"] = [
+            {"training_gpu_minutes_upper_bound": 10}
+        ]
+        with self.assertRaisesRegex(RuntimeError, "no authorized attempt"):
             validate_phase11_training_budget(
                 continuation,
                 **settings(

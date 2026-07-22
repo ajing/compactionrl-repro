@@ -144,6 +144,21 @@ def validate_phase11_training_budget(
             )
         if scope.get("continuation_authorized") is not True:
             raise ValueError("Phase-11 continuation authorization is missing")
+        attempts = cost_gate.get("stage2b_attempt_history", [])
+        maximum_attempts = int(scope.get("maximum_stage_attempts", -1))
+        if maximum_attempts != 1 or len(attempts) >= maximum_attempts:
+            raise RuntimeError("Phase-11 continuation has no authorized attempt remaining")
+        consumed = sum(
+            float(attempt["training_gpu_minutes_upper_bound"])
+            for attempt in attempts
+        )
+        if (
+            max_run_seconds <= maximum_seconds
+            and consumed + max_run_seconds * 4 / 60 > maximum_gpu_minutes
+        ):
+            raise ValueError(
+                "Phase-11 continuation would exceed its cumulative GPU-minute cap"
+            )
     else:
         raise RuntimeError(f"Phase-11 authorized stage is unsupported: {stage!r}")
 
