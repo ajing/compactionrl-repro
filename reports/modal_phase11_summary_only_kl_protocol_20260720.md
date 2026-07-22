@@ -4,12 +4,11 @@ Date: 2026-07-20
 
 ## Decision
 
-Phase 11 passed its bounded two-batch Modal preflight and its separately
-authorized Stage 2a attempt. Stage 2a completed in 1,556.24 seconds, at most
-103.75 A10 GPU-minutes. At 2026-07-22 00:56:53 UTC, the user separately
-authorized only one exact Stage 2b continuation attempt, capped at 3,600
-training-subprocess seconds and 240 A10 GPU-minutes. All evaluation remains
-unauthorized. The
+Phase 11 passed its bounded two-batch Modal preflight and both separately
+authorized training stages. Stage 2a completed in 1,556.24 seconds, at most
+103.75 A10 GPU-minutes. Stage 2b resumed the exact audited checkpoint and
+completed updates 13 through 35 in 2,673.45 seconds, at most 178.23 A10
+GPU-minutes. All evaluation remains unauthorized. The
 experiment reuses the completed
 Phase-10 Pair-2 perfect-fidelity run as its matched no-KL control and would
 train at most one new candidate after separate authorization. This avoids
@@ -185,9 +184,35 @@ deterministic-sampling, GAE, return, gradient, checkpoint, and strict tensor
 audits all passed. The fail-closed aggregate report has no failed checks:
 `results/modal/phase11_stage2a_20260721/20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223/phase11_stage2a_gate.json`.
 
-The Stage 2a authorization is consumed and closed. The separately authorized
-Stage 2b may only resume this exact update-12 actor/critic checkpoint; no
-evaluation is authorized.
+The Stage 2a authorization is consumed and closed.
+
+## Stage 2b result
+
+Run `20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223` resumed the
+exact Stage 2a state at update 13 and completed the contiguous interval through
+update 35 without timeout. The continuation made 18 actor and 46 critic
+optimizer updates, giving aggregate totals of 19 actor and all 72 critic
+updates. Mean continuation gradient norms were `0.88684` for the actor and
+`28.84813` for the critic.
+
+All 18 actor updates satisfied the registered objective identity with maximum
+absolute residual `1.08e-8`, below the `1e-6` tolerance. Every actor update had
+nonzero summary-only KL coverage; the minimum reported summary-KL token
+fraction was `0.591824`. The fidelity audit covered 1,104 compacted logical
+rollouts over updates 13 through 35, and the historical control comparison
+confirmed the same 1,104 task IDs in the same update order. Trajectories were
+expected to diverge after training and were not required to match. The final
+runtime E2E and fidelity audits passed.
+
+The run took 2,673.4464 training-subprocess seconds: an upper bound of 178.2298
+A10 GPU-minutes and an estimated `$3.2723` at the recorded `$0.01836` per A10
+GPU-minute rate. Including the two preflight attempts and both training stages,
+the recorded upper bound is 340.9919 A10 GPU-minutes, about `$6.2606`. The
+Stage 2b authorization is consumed and closed. No evaluation ran; a reused
+Phase-10 dev screen would require a new, explicit authorization.
+
+The fail-closed aggregate artifact is
+`results/modal/phase11_stage2b_20260722/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223/phase11_stage2b_gate.json`.
 
 ## Gates
 

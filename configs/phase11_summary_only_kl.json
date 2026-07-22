@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "stage2b_authorized_not_started",
+  "status": "stage2b_passed_evaluation_hold",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -72,8 +72,9 @@
     "locked_test_sha256": "2cc1eab78edd9668f5e53f3e53f78ab23c78b3704802948714799e853eb29c50"
   },
   "cost_gate": {
-    "modal_run_authorized": true,
-    "authorized_stage": "resume_candidate_to_update35",
+    "modal_run_authorized": false,
+    "authorized_stage": null,
+    "authorization_scope": null,
     "authorized_at_utc": "2026-07-22T00:56:53Z",
     "authorized_by": "user_in_current_codex_task",
     "preflight_authorization_scope": {
@@ -102,7 +103,7 @@
       "continuation_authorized": false,
       "evaluation_authorized": false
     },
-    "authorization_scope": {
+    "stage2b_authorization_scope": {
       "stage": "resume_candidate_to_update35",
       "num_rollout": 36,
       "critic_only_steps": 12,
@@ -171,21 +172,42 @@
       }
     ],
     "stage2a_authorization_closed_at_utc": "2026-07-21T03:21:26Z",
-    "stage2b_attempt_history": [],
+    "stage2b_attempt_history": [
+      {
+        "attempt": 1,
+        "modal_app_id": "ap-ocUa5RclDMkHx1nNu1yvn0",
+        "modal_task_id": "ta-01KY3NA6FX1VMV35PA5XPY9RTR",
+        "run_id": "20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
+        "source_commit": "fb0d3c3a2b8465a53a727f15352425c635541787",
+        "elapsed_training_subprocess_seconds": 2673.4463932119997,
+        "training_gpu_minutes_upper_bound": 178.22975954746664,
+        "estimated_a10_gpu_cost_usd": 3.2722983852914878,
+        "returncode": 0,
+        "timed_out": false,
+        "completed_actor_updates": 18,
+        "completed_critic_updates": 46,
+        "total_actor_updates_including_stage2a": 19,
+        "total_critic_updates_including_stage2a": 72,
+        "runtime_e2e_audit_passed": true,
+        "fidelity_reward_audit_passed": true,
+        "historical_control_task_stream_matches": true,
+        "stage2b_gate_passed": true,
+        "evaluation_started": false
+      }
+    ],
+    "stage2b_authorization_closed_at_utc": "2026-07-22T01:43:31Z",
     "authorization_closed_at_utc": "2026-07-20T22:31:39Z",
-    "cumulative_training_gpu_minutes_upper_bound": 59.01306313373334,
-    "remaining_authorized_training_gpu_minutes": 20.98693686626666,
+    "cumulative_training_gpu_minutes_upper_bound": 340.9918829357333,
+    "cumulative_estimated_a10_gpu_cost_usd": 6.260610970700064,
+    "remaining_authorized_training_gpu_minutes": 0,
     "next_authorization_request": {
-      "stage": "resume_candidate_to_update35",
-      "num_rollout": 36,
-      "critic_only_steps": 12,
-      "rollout_batch_size": 48,
-      "hardware": "4x NVIDIA A10",
-      "training_subprocess_cap_seconds": 3600,
-      "maximum_training_gpu_minutes": 240,
+      "stage": "reused_phase10_dev_screen",
+      "tasks": 60,
+      "hardware": "2x NVIDIA A10",
+      "evaluation_subprocess_cap_seconds": 3600,
+      "maximum_evaluation_gpu_minutes": 120,
       "maximum_stage_attempts": 1,
-      "resume_run_dir": "/results/runs/20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223",
-      "continuation_authorized": false,
+      "candidate_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
       "evaluation_authorized": false
     },
     "rule": "No Modal call starts until an explicit hard-cap authorization is recorded.",
@@ -240,8 +262,8 @@
         "maximum_total_evaluation_gpu_minutes": 360
       }
     ],
-    "maximum_additional_gpu_minutes_before_fresh_confirmation": 360,
-    "maximum_cumulative_gpu_minutes_before_fresh_confirmation_including_completed_training": 522.7621233882667,
+    "maximum_additional_gpu_minutes_before_fresh_confirmation": 120,
+    "maximum_cumulative_gpu_minutes_before_fresh_confirmation_including_completed_training": 460.9918829357333,
     "note": "Subprocess caps exclude a small amount of container startup and cleanup time; the Modal function timeout remains an outer safety limit."
   },
   "training_gate": {
@@ -276,6 +298,22 @@
     "critic_optimizer_updates": 26,
     "summary_kl_token_fraction": 0.6360753919323586,
     "continuation_authorized": false,
+    "evaluation_authorized": false
+  },
+  "stage2b_result": {
+    "status": "passed",
+    "candidate_run_id": "20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
+    "candidate_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
+    "stage2a_run_dir": "/results/runs/20260721T025135Z_0305aaa66c19_full_planphase11summarykl_s223",
+    "source_commit": "fb0d3c3a2b8465a53a727f15352425c635541787",
+    "gate_artifact": "results/modal/phase11_stage2b_20260722/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223/phase11_stage2b_gate.json",
+    "continuation_actor_optimizer_updates": 18,
+    "continuation_critic_optimizer_updates": 46,
+    "total_actor_optimizer_updates": 19,
+    "total_critic_optimizer_updates": 72,
+    "historical_control_task_stream_matches": true,
+    "runtime_e2e_audit_passed": true,
+    "fidelity_reward_audit_passed": true,
     "evaluation_authorized": false
   },
   "exploratory_phase10_dev_gate": {

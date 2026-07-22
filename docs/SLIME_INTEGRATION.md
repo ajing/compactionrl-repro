@@ -429,10 +429,13 @@ audits green. Its cumulative training upper bound was 59.0131 A10 GPU-minutes.
 Stage 2a passed in 1,556.24 seconds, with an upper bound of 103.75 A10
 GPU-minutes. It completed one actor and 26 critic updates, matched all 624
 historical-control prefix trajectories, and passed the strict update-12 tensor
-intervention audit. At 2026-07-22 00:56:53 UTC, the user authorized one exact
-Stage 2b continuation attempt under the recorded 3,600-second/240-A10-GPU-minute
-cap. Evaluation remains unauthorized. The local launcher is prepared for two fail-closed candidate
-stages. `phase11-stage2a` starts from the frozen SFT checkpoint, stops after
+intervention audit. Stage 2b then resumed the exact audited checkpoint and
+passed in 2,673.45 seconds, with an upper bound of 178.23 A10 GPU-minutes. It
+completed updates 13 through 35, adding 18 actor and 46 critic updates for
+aggregate totals of 19 and 72. All runtime, fidelity, task-stream,
+summary-only-KL, and objective-parity checks passed. Its authorization is
+consumed and closed; evaluation remains unauthorized. The local launcher uses
+two fail-closed candidate stages. `phase11-stage2a` starts from the frozen SFT checkpoint, stops after
 update 12, and writes `phase11_stage2a_gate.json`. It requires all 624 prefix
 trajectories and the standard PPO/value tensors at update 12 to match the
 historical control, with only the new summary-KL numerator mask permitted.
@@ -442,8 +445,8 @@ continuous interval, and writes `phase11_stage2b_gate.json`. Neither report
 authorizes evaluation.
 
 The consumed one-attempt Stage-2a invocation is shown below for
-reproducibility. The separately authorized Stage 2b may resume only the exact
-audited run directory; it cannot open evaluation.
+reproducibility. Stage 2b resumed only the exact audited run directory and did
+not open evaluation.
 
 ```bash
 uvx --from modal modal run integrations/slime/modal_e2e.py \

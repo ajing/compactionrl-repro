@@ -390,12 +390,15 @@ complete 72 critic updates and reach final value explained variance above
 had already made the locked-test decision irreversible. See the
 [phase-10 result](reports/modal_phase10_fidelity_admission_results_20260720.md).
 
-Phase 11 passed both its bounded preflight and the 13-update Stage 2a gate.
-Stage 2a completed in 1,556.24 seconds, used at most 103.75 A10 GPU-minutes,
-and passed all runtime, fidelity, historical-trajectory, and strict update-12
-tensor audits. At 2026-07-22 00:56:53 UTC, the user authorized only one exact
-Stage 2b continuation attempt under a 3,600-second/240-A10-GPU-minute cap.
-Every evaluation remains unauthorized. It applies `k3`
+Phase 11 passed its bounded preflight and both training gates. Stage 2a
+completed in 1,556.24 seconds and used at most 103.75 A10 GPU-minutes. Stage
+2b resumed that exact checkpoint at update 13, completed through update 35 in
+2,673.45 seconds, and used at most 178.23 A10 GPU-minutes (about $3.27 at the
+recorded A10 rate). Across the two stages the candidate made 19 actor and all
+72 critic optimizer updates. Runtime, fidelity, matched task-stream,
+strict-update-12, summary-KL coverage, and objective-parity audits all passed.
+The training authorization is consumed and closed; every evaluation remains
+unauthorized. It applies `k3`
 reference KL only to sampled summary tokens while retaining the original full
 actor-token denominator; PPO advantages, returns, actor admission, and the
 dense critic path are unchanged. To conserve quota, the completed Phase-10
@@ -405,10 +408,11 @@ strictly comparable actor update is known-good, candidate training is split:
 Stage 2a runs updates 0--12 from the frozen SFT warm start and performs the
 strict update-12 tensor audit; only a separately authorized Stage 2b may resume
 that exact checkpoint for updates 13--35. Both stages emit a persistent,
-fail-closed gate artifact. The preflight completed one actor update and
-four critic updates with every built-in audit passing; cumulative training
-usage across the failed device-placement attempt and passing retry was at most
-59.0131 A10 GPU-minutes. See the
+fail-closed gate artifact. The preflight completed one actor update and four
+critic updates with every built-in audit passing; cumulative training usage
+across the failed device-placement attempt, passing retry, Stage 2a, and Stage
+2b was at most 340.99 A10 GPU-minutes (about $6.26 at the recorded A10 rate).
+See the
 [phase-11 protocol](reports/modal_phase11_summary_only_kl_protocol_20260720.md).
 
 The toy is a behavioral smoke test, not evidence of LLM improvement. It checks
