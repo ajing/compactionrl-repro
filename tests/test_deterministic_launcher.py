@@ -334,10 +334,15 @@ class DeterministicLauncherTests(unittest.TestCase):
             'scripts/audit_summary_kl_intervention.py', modal_runner
         )
         self.assertIn("def validate_phase11_training_budget(", modal_runner)
+        self.assertIn("def validate_phase11_evaluation_budget(", modal_runner)
+        self.assertIn("def is_phase11_candidate_evaluation(", modal_runner)
         self.assertIn("from compactionrl.phase11_budget import (", modal_runner)
         self.assertIn('source_root = str(REPRO_ROOT / "src")', modal_runner)
         self.assertIn(
             "before Modal can allocate the 4xA10 function", modal_runner
+        )
+        self.assertIn(
+            "before the 2xA10 function is allocated", modal_runner
         )
         self.assertIn('mode == "phase11-stage2a"', modal_runner)
         self.assertIn("PHASE11_HISTORICAL_CONTROL_RUN_DIR", modal_runner)

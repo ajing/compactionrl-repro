@@ -117,6 +117,69 @@ def validate_phase11_training_budget(
         resume_run_dir=resume_run_dir,
     )
 
+
+def validate_phase11_evaluation_budget(
+    *,
+    checkpoint_run_dir: str,
+    checkpoint_iteration: int,
+    arm: str,
+    split: str,
+    num_tasks: int,
+    deterministic_rollout: bool,
+    rollout_seed: int,
+    full_context: bool,
+    plan_schema_hint: bool,
+    plan_example_hint: bool,
+    task_type: str,
+    dataset_name: str,
+    max_eval_seconds: int,
+) -> None:
+    """Refuse Phase-11 evaluation before the 2xA10 function is allocated."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase11_budget import (
+        validate_phase11_evaluation_budget as validate_budget,
+    )
+
+    protocol_path = REPRO_ROOT / "configs" / "phase11_summary_only_kl.json"
+    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    validate_budget(
+        protocol,
+        checkpoint_run_dir=checkpoint_run_dir,
+        checkpoint_iteration=checkpoint_iteration,
+        arm=arm,
+        split=split,
+        num_tasks=num_tasks,
+        deterministic_rollout=deterministic_rollout,
+        rollout_seed=rollout_seed,
+        full_context=full_context,
+        plan_schema_hint=plan_schema_hint,
+        plan_example_hint=plan_example_hint,
+        task_type=task_type,
+        dataset_name=dataset_name,
+        max_eval_seconds=max_eval_seconds,
+    )
+
+
+def is_phase11_candidate_evaluation(
+    *, training_profile: str, checkpoint_run_dir: str
+) -> bool:
+    """Identify the Phase-11 profile or its exact persisted candidate."""
+
+    import json
+
+    if training_profile == "ordered_plan_phase11_summary_kl":
+        return True
+    protocol_path = REPRO_ROOT / "configs" / "phase11_summary_only_kl.json"
+    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    candidate = protocol.get("stage2b_result", {}).get("candidate_run_dir")
+    return bool(candidate and checkpoint_run_dir == candidate)
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -2156,6 +2219,25 @@ def main(
             kl_loss_type=kl_loss_type,
             max_tokens_per_gpu=max_tokens_per_gpu,
             resume_run_dir=resume_run_dir,
+        )
+    if mode == "evaluate" and is_phase11_candidate_evaluation(
+        training_profile=training_profile,
+        checkpoint_run_dir=checkpoint_run_dir,
+    ):
+        validate_phase11_evaluation_budget(
+            checkpoint_run_dir=checkpoint_run_dir,
+            checkpoint_iteration=checkpoint_iteration,
+            arm=arm,
+            split=split,
+            num_tasks=num_tasks,
+            deterministic_rollout=deterministic_rollout,
+            rollout_seed=rollout_seed,
+            full_context=full_context,
+            plan_schema_hint=plan_schema_hint,
+            plan_example_hint=plan_example_hint,
+            task_type=task_type,
+            dataset_name=dataset_name,
+            max_eval_seconds=max_eval_seconds,
         )
     if confirm != GPU_CONFIRMATION:
         raise SystemExit(

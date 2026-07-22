@@ -75,6 +75,9 @@
     "modal_run_authorized": false,
     "authorized_stage": null,
     "authorization_scope": null,
+    "modal_evaluation_authorized": false,
+    "authorized_evaluation_stage": null,
+    "evaluation_authorization_scope": null,
     "authorized_at_utc": "2026-07-22T00:56:53Z",
     "authorized_by": "user_in_current_codex_task",
     "preflight_authorization_scope": {
@@ -196,6 +199,7 @@
       }
     ],
     "stage2b_authorization_closed_at_utc": "2026-07-22T01:43:31Z",
+    "evaluation_attempt_history": [],
     "authorization_closed_at_utc": "2026-07-20T22:31:39Z",
     "cumulative_training_gpu_minutes_upper_bound": 340.9918829357333,
     "cumulative_estimated_a10_gpu_cost_usd": 6.260610970700064,
@@ -204,10 +208,21 @@
       "stage": "reused_phase10_dev_screen",
       "tasks": 60,
       "hardware": "2x NVIDIA A10",
-      "evaluation_subprocess_cap_seconds": 3600,
-      "maximum_evaluation_gpu_minutes": 120,
+      "checkpoint_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
+      "checkpoint_iteration": 35,
+      "arm": "full",
+      "split": "dev",
+      "num_tasks": 60,
+      "deterministic_rollout": true,
+      "rollout_seed": 42,
+      "full_context": false,
+      "plan_schema_hint": false,
+      "plan_example_hint": true,
+      "task_type": "ordered_plan",
+      "dataset_name": "synthetic_phase10",
+      "evaluation_subprocess_cap_seconds": 600,
+      "maximum_evaluation_gpu_minutes": 20,
       "maximum_stage_attempts": 1,
-      "candidate_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
       "evaluation_authorized": false
     },
     "rule": "No Modal call starts until an explicit hard-cap authorization is recorded.",
@@ -249,8 +264,9 @@
         "order": 4,
         "name": "reused_phase10_dev_screen",
         "condition": "Only if both candidate-training stages pass; evaluate only the new candidate because SFT and historical control metrics already exist.",
-        "evaluation_subprocess_cap_seconds": 3600,
-        "maximum_evaluation_gpu_minutes": 120,
+        "evaluation_subprocess_cap_seconds": 600,
+        "maximum_evaluation_gpu_minutes": 20,
+        "cap_basis": "The matching Phase-10 60-task candidate dev evaluation completed in 226.97 seconds; 600 seconds retains more than 2.6x runtime margin while limiting one 2xA10 attempt to 20 GPU-minutes.",
         "interpretation": "Exploratory screen only because this dev split informed the hypothesis."
       },
       {
@@ -262,8 +278,8 @@
         "maximum_total_evaluation_gpu_minutes": 360
       }
     ],
-    "maximum_additional_gpu_minutes_before_fresh_confirmation": 120,
-    "maximum_cumulative_gpu_minutes_before_fresh_confirmation_including_completed_training": 460.9918829357333,
+    "maximum_additional_gpu_minutes_before_fresh_confirmation": 20,
+    "maximum_cumulative_gpu_minutes_before_fresh_confirmation_including_completed_training": 360.9918829357333,
     "note": "Subprocess caps exclude a small amount of container startup and cleanup time; the Modal function timeout remains an outer safety limit."
   },
   "training_gate": {

@@ -113,9 +113,11 @@ Each stage stops unless every earlier gate passes:
    and rollout state at update 13 and stops after update 35. Its 3,600-second
    subprocess cap is at most 240 A10 GPU-minutes plus overhead. It writes
    `phase11_stage2b_gate.json`. Do not retrain the control.
-5. Evaluate only the candidate on the already-open Phase-10 dev split, capped
-   at 3,600 seconds on `2xA10`: at most 120 A10 GPU-minutes. This is an
-   exploratory screen, not fresh evidence.
+5. Evaluate only the candidate on the already-open Phase-10 dev split. After
+   training completed, this prospective cap was tightened to 600 seconds on
+   `2xA10`, at most 20 A10 GPU-minutes: the matching Phase-10 60-task dev run
+   took 226.97 seconds, so this retains more than 2.6x runtime margin. This is
+   an exploratory screen, not fresh evidence.
 6. Only after that screen passes, evaluate SFT, the historical control, and
    the candidate on the 60 fresh Phase-11 ordered-plan dev tasks.
 
@@ -209,7 +211,10 @@ A10 GPU-minutes and an estimated `$3.2723` at the recorded `$0.01836` per A10
 GPU-minute rate. Including the two preflight attempts and both training stages,
 the recorded upper bound is 340.9919 A10 GPU-minutes, about `$6.2606`. The
 Stage 2b authorization is consumed and closed. No evaluation ran; a reused
-Phase-10 dev screen would require a new, explicit authorization.
+Phase-10 dev screen would require a new, explicit authorization. A local
+pre-allocation fuse now enforces the exact checkpoint, iteration 35, 60-task
+Phase-10 dev split, deterministic seed 42, plan-example profile, one-attempt
+limit, and 600-second/20-A10-GPU-minute cap.
 
 The fail-closed aggregate artifact is
 `results/modal/phase11_stage2b_20260722/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223/phase11_stage2b_gate.json`.

@@ -5,7 +5,10 @@ import json
 from pathlib import Path
 import unittest
 
-from compactionrl.phase11_budget import validate_phase11_training_budget
+from compactionrl.phase11_budget import (
+    validate_phase11_evaluation_budget,
+    validate_phase11_training_budget,
+)
 
 
 ROOT = Path(__file__).parents[1]
@@ -79,7 +82,68 @@ def settings(**overrides) -> dict:
     return payload
 
 
+def evaluation_protocol(*, authorized: bool) -> dict:
+    payload = protocol(authorized=False)
+    gate = payload["cost_gate"]
+    gate["modal_evaluation_authorized"] = authorized
+    gate["authorized_evaluation_stage"] = "reused_phase10_dev_screen"
+    scope = copy.deepcopy(gate["next_authorization_request"])
+    scope["stage"] = "reused_phase10_dev_screen"
+    scope["evaluation_authorized"] = True
+    gate["evaluation_authorization_scope"] = scope
+    gate["evaluation_attempt_history"] = []
+    return payload
+
+
+def evaluation_settings(**overrides) -> dict:
+    payload = {
+        "checkpoint_run_dir": (
+            "/results/runs/"
+            "20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
+        ),
+        "checkpoint_iteration": 35,
+        "arm": "full",
+        "split": "dev",
+        "num_tasks": 60,
+        "deterministic_rollout": True,
+        "rollout_seed": 42,
+        "full_context": False,
+        "plan_schema_hint": False,
+        "plan_example_hint": True,
+        "task_type": "ordered_plan",
+        "dataset_name": "synthetic_phase10",
+        "max_eval_seconds": 600,
+    }
+    payload.update(overrides)
+    return payload
+
+
 class Phase11BudgetTests(unittest.TestCase):
+    def test_evaluation_hold_refuses_before_gpu_allocation(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "evaluation is on hold"):
+            validate_phase11_evaluation_budget(
+                evaluation_protocol(authorized=False), **evaluation_settings()
+            )
+
+    def test_exact_dev_screen_is_bounded_and_attempt_limited(self) -> None:
+        evaluation = evaluation_protocol(authorized=True)
+        validate_phase11_evaluation_budget(evaluation, **evaluation_settings())
+        with self.assertRaisesRegex(ValueError, "frozen evaluation settings"):
+            validate_phase11_evaluation_budget(
+                evaluation, **evaluation_settings(dataset_name="synthetic_phase11")
+            )
+        with self.assertRaisesRegex(ValueError, "cannot exceed 600"):
+            validate_phase11_evaluation_budget(
+                evaluation, **evaluation_settings(max_eval_seconds=601)
+            )
+        evaluation["cost_gate"]["evaluation_attempt_history"] = [
+            {"evaluation_gpu_minutes_upper_bound": 1}
+        ]
+        with self.assertRaisesRegex(RuntimeError, "no authorized attempt"):
+            validate_phase11_evaluation_budget(
+                evaluation, **evaluation_settings()
+            )
+
     def test_hold_refuses_before_schedule_validation(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "on hold"):
             validate_phase11_training_budget(protocol(authorized=False), **settings())

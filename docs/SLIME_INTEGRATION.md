@@ -434,7 +434,10 @@ passed in 2,673.45 seconds, with an upper bound of 178.23 A10 GPU-minutes. It
 completed updates 13 through 35, adding 18 actor and 46 critic updates for
 aggregate totals of 19 and 72. All runtime, fidelity, task-stream,
 summary-only-KL, and objective-parity checks passed. Its authorization is
-consumed and closed; evaluation remains unauthorized. The local launcher uses
+consumed and closed; evaluation remains unauthorized. The prospective reused
+Phase-10 dev screen is protected by a separate pre-allocation fuse with exact
+checkpoint/settings validation, one attempt, and a tightened 600-second/
+20-A10-GPU-minute cap. The local launcher uses
 two fail-closed candidate stages. `phase11-stage2a` starts from the frozen SFT checkpoint, stops after
 update 12, and writes `phase11_stage2a_gate.json`. It requires all 624 prefix
 trajectories and the standard PPO/value tensors at update 12 to match the

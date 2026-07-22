@@ -5,6 +5,101 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 
+def validate_phase11_evaluation_budget(
+    protocol: Mapping[str, Any],
+    *,
+    checkpoint_run_dir: str,
+    checkpoint_iteration: int,
+    arm: str,
+    split: str,
+    num_tasks: int,
+    deterministic_rollout: bool,
+    rollout_seed: int,
+    full_context: bool,
+    plan_schema_hint: bool,
+    plan_example_hint: bool,
+    task_type: str,
+    dataset_name: str,
+    max_eval_seconds: int,
+) -> None:
+    """Refuse the Phase-11 dev screen unless its exact bounded scope is open."""
+
+    cost_gate = protocol["cost_gate"]
+    if not cost_gate.get("modal_evaluation_authorized", False):
+        raise RuntimeError(
+            "Phase-11 Modal evaluation is on hold: "
+            "modal_evaluation_authorized=false"
+        )
+    stage = cost_gate.get("authorized_evaluation_stage")
+    scope = cost_gate.get("evaluation_authorization_scope") or {}
+    if stage != "reused_phase10_dev_screen" or scope.get("stage") != stage:
+        raise RuntimeError("Phase-11 evaluation authorization scope is invalid")
+    stage2b = protocol.get("stage2b_result", {})
+    if stage2b.get("status") != "passed":
+        raise RuntimeError("Phase-11 dev screen requires a passing Stage 2b gate")
+
+    expected = {
+        "checkpoint_run_dir": stage2b.get("candidate_run_dir"),
+        "checkpoint_iteration": 35,
+        "arm": "full",
+        "split": "dev",
+        "num_tasks": 60,
+        "deterministic_rollout": True,
+        "rollout_seed": 42,
+        "full_context": False,
+        "plan_schema_hint": False,
+        "plan_example_hint": True,
+        "task_type": "ordered_plan",
+        "dataset_name": "synthetic_phase10",
+    }
+    actual = {
+        "checkpoint_run_dir": checkpoint_run_dir,
+        "checkpoint_iteration": checkpoint_iteration,
+        "arm": arm,
+        "split": split,
+        "num_tasks": num_tasks,
+        "deterministic_rollout": deterministic_rollout,
+        "rollout_seed": rollout_seed,
+        "full_context": full_context,
+        "plan_schema_hint": plan_schema_hint,
+        "plan_example_hint": plan_example_hint,
+        "task_type": task_type,
+        "dataset_name": dataset_name,
+    }
+    mismatches = {
+        name: {"actual": actual[name], "expected": expected[name]}
+        for name in expected
+        if actual[name] != expected[name]
+    }
+    if mismatches:
+        raise ValueError(f"Phase-11 frozen evaluation settings differ: {mismatches}")
+    scope_mismatches = {
+        name: {"authorized": scope.get(name), "expected": expected[name]}
+        for name in expected
+        if scope.get(name) != expected[name]
+    }
+    if scope_mismatches:
+        raise ValueError(
+            "Phase-11 evaluation authorization has the wrong settings: "
+            f"{scope_mismatches}"
+        )
+
+    maximum_seconds = int(scope.get("evaluation_subprocess_cap_seconds", -1))
+    maximum_gpu_minutes = float(scope.get("maximum_evaluation_gpu_minutes", -1))
+    if maximum_seconds != 600 or maximum_gpu_minutes != 20:
+        raise ValueError("Phase-11 dev screen must retain its 600-second/20-minute cap")
+    if max_eval_seconds > maximum_seconds:
+        raise ValueError(
+            f"Phase-11 dev screen max_eval_seconds cannot exceed {maximum_seconds}"
+        )
+    if max_eval_seconds * 2 / 60 > maximum_gpu_minutes:
+        raise ValueError("Phase-11 dev screen exceeds its A10 GPU-minute cap")
+    attempts = cost_gate.get("evaluation_attempt_history", [])
+    maximum_attempts = int(scope.get("maximum_stage_attempts", -1))
+    if maximum_attempts != 1 or len(attempts) >= maximum_attempts:
+        raise RuntimeError("Phase-11 dev screen has no authorized attempt remaining")
+
+
 def validate_phase11_training_budget(
     protocol: Mapping[str, Any],
     *,

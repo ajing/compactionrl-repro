@@ -289,6 +289,9 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
         self.assertIsNone(protocol["cost_gate"]["authorized_stage"])
         self.assertIsNone(protocol["cost_gate"]["authorization_scope"])
+        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertIsNone(protocol["cost_gate"]["authorized_evaluation_stage"])
+        self.assertIsNone(protocol["cost_gate"]["evaluation_authorization_scope"])
         consumed_authorization = protocol["cost_gate"][
             "stage2b_authorization_scope"
         ]
@@ -336,8 +339,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(next_request["stage"], "reused_phase10_dev_screen")
         self.assertEqual(next_request["tasks"], 60)
         self.assertEqual(next_request["hardware"], "2x NVIDIA A10")
-        self.assertEqual(next_request["evaluation_subprocess_cap_seconds"], 3600)
-        self.assertEqual(next_request["maximum_evaluation_gpu_minutes"], 120)
+        self.assertEqual(next_request["evaluation_subprocess_cap_seconds"], 600)
+        self.assertEqual(next_request["maximum_evaluation_gpu_minutes"], 20)
         self.assertFalse(next_request["evaluation_authorized"])
         self.assertEqual(protocol["stage2a_result"]["status"], "passed")
         self.assertTrue(

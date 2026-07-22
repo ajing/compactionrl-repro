@@ -398,7 +398,9 @@ recorded A10 rate). Across the two stages the candidate made 19 actor and all
 72 critic optimizer updates. Runtime, fidelity, matched task-stream,
 strict-update-12, summary-KL coverage, and objective-parity audits all passed.
 The training authorization is consumed and closed; every evaluation remains
-unauthorized. It applies `k3`
+unauthorized. The next possible candidate-only dev screen is also fail-closed
+before GPU allocation and has a tightened prospective cap of 600 seconds on
+`2xA10` (20 A10 GPU-minutes). It applies `k3`
 reference KL only to sampled summary tokens while retaining the original full
 actor-token denominator; PPO advantages, returns, actor admission, and the
 dense critic path are unchanged. To conserve quota, the completed Phase-10
