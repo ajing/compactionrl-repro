@@ -139,6 +139,20 @@ class Phase11BudgetTests(unittest.TestCase):
         evaluation["cost_gate"]["evaluation_attempt_history"] = [
             {"evaluation_gpu_minutes_upper_bound": 1}
         ]
+        validate_phase11_evaluation_budget(
+            evaluation, **evaluation_settings()
+        )
+        evaluation["cost_gate"]["evaluation_attempt_history"] = [
+            {"evaluation_gpu_minutes_upper_bound": 6.2}
+        ]
+        with self.assertRaisesRegex(ValueError, "cumulative"):
+            validate_phase11_evaluation_budget(
+                evaluation, **evaluation_settings()
+            )
+        evaluation["cost_gate"]["evaluation_attempt_history"] = [
+            {"evaluation_gpu_minutes_upper_bound": 1},
+            {"evaluation_gpu_minutes_upper_bound": 1},
+        ]
         with self.assertRaisesRegex(RuntimeError, "no authorized attempt"):
             validate_phase11_evaluation_budget(
                 evaluation, **evaluation_settings()

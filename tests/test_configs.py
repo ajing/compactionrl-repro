@@ -330,7 +330,7 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(retry["runtime_e2e_audit_passed"])
         self.assertEqual(
             protocol["status"],
-            "reused_phase10_dev_screen_authorized_not_started",
+            "reused_phase10_dev_screen_retry_authorized_not_started",
         )
         self.assertEqual(protocol["preflight_result"]["status"], "passed")
         self.assertFalse(protocol["preflight_result"]["full_training_authorized"])
@@ -353,6 +353,9 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(next_request["hardware"], "2x NVIDIA A10")
         self.assertEqual(next_request["evaluation_subprocess_cap_seconds"], 600)
         self.assertEqual(next_request["maximum_evaluation_gpu_minutes"], 20)
+        self.assertEqual(
+            next_request["maximum_cumulative_evaluation_gpu_minutes"], 26.1
+        )
         self.assertFalse(next_request["evaluation_authorized"])
         self.assertEqual(protocol["stage2a_result"]["status"], "passed")
         self.assertTrue(

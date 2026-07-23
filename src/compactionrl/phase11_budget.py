@@ -96,8 +96,19 @@ def validate_phase11_evaluation_budget(
         raise ValueError("Phase-11 dev screen exceeds its A10 GPU-minute cap")
     attempts = cost_gate.get("evaluation_attempt_history", [])
     maximum_attempts = int(scope.get("maximum_stage_attempts", -1))
-    if maximum_attempts != 1 or len(attempts) >= maximum_attempts:
+    if maximum_attempts not in {1, 2} or len(attempts) >= maximum_attempts:
         raise RuntimeError("Phase-11 dev screen has no authorized attempt remaining")
+    consumed_gpu_minutes = sum(
+        float(attempt["evaluation_gpu_minutes_upper_bound"])
+        for attempt in attempts
+    )
+    maximum_cumulative_gpu_minutes = float(
+        scope.get("maximum_cumulative_evaluation_gpu_minutes", maximum_gpu_minutes)
+    )
+    if consumed_gpu_minutes + max_eval_seconds * 2 / 60 > maximum_cumulative_gpu_minutes:
+        raise ValueError(
+            "Phase-11 dev screen would exceed its cumulative A10 GPU-minute cap"
+        )
 
 
 def validate_phase11_training_budget(
