@@ -289,13 +289,11 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
         self.assertIsNone(protocol["cost_gate"]["authorized_stage"])
         self.assertIsNone(protocol["cost_gate"]["authorization_scope"])
-        self.assertTrue(protocol["cost_gate"]["modal_evaluation_authorized"])
-        self.assertEqual(
-            protocol["cost_gate"]["authorized_evaluation_stage"],
-            "reused_phase10_dev_screen",
-        )
+        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertIsNone(protocol["cost_gate"]["authorized_evaluation_stage"])
+        self.assertIsNone(protocol["cost_gate"]["evaluation_authorization_scope"])
         evaluation_authorization = protocol["cost_gate"][
-            "evaluation_authorization_scope"
+            "dev_screen_authorization_scope"
         ]
         self.assertTrue(evaluation_authorization["evaluation_authorized"])
         self.assertEqual(
@@ -330,7 +328,7 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(retry["runtime_e2e_audit_passed"])
         self.assertEqual(
             protocol["status"],
-            "reused_phase10_dev_screen_retry_authorized_not_started",
+            "complete_exploratory_dev_gate_failed",
         )
         self.assertEqual(protocol["preflight_result"]["status"], "passed")
         self.assertFalse(protocol["preflight_result"]["full_training_authorized"])
@@ -347,16 +345,12 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(
             evidence["historical_control_prefix_audit"]["all_trajectories_match"]
         )
-        next_request = protocol["cost_gate"]["next_authorization_request"]
-        self.assertEqual(next_request["stage"], "reused_phase10_dev_screen")
-        self.assertEqual(next_request["tasks"], 60)
-        self.assertEqual(next_request["hardware"], "2x NVIDIA A10")
-        self.assertEqual(next_request["evaluation_subprocess_cap_seconds"], 600)
-        self.assertEqual(next_request["maximum_evaluation_gpu_minutes"], 20)
-        self.assertEqual(
-            next_request["maximum_cumulative_evaluation_gpu_minutes"], 26.1
-        )
-        self.assertFalse(next_request["evaluation_authorized"])
+        self.assertIsNone(protocol["cost_gate"]["next_authorization_request"])
+        evaluation_attempts = protocol["cost_gate"]["evaluation_attempt_history"]
+        self.assertEqual(len(evaluation_attempts), 2)
+        self.assertFalse(evaluation_attempts[0]["completed"])
+        self.assertTrue(evaluation_attempts[1]["completed"])
+        self.assertFalse(evaluation_attempts[1]["dev_gate_passed"])
         self.assertEqual(protocol["stage2a_result"]["status"], "passed")
         self.assertTrue(
             protocol["stage2a_result"]["strict_update12_tensor_audit_passed"]
@@ -369,6 +363,21 @@ class ConfigTests(unittest.TestCase):
             protocol["stage2b_result"]["total_critic_optimizer_updates"], 72
         )
         self.assertFalse(protocol["stage2b_result"]["evaluation_authorized"])
+        dev_result = protocol["exploratory_phase10_dev_result"]
+        self.assertEqual(dev_result["status"], "failed")
+        self.assertEqual(dev_result["exact_matches"], 54)
+        self.assertFalse(dev_result["fresh_phase11_dev_authorized"])
+        self.assertFalse(dev_result["locked_test_authorized"])
+        dev_gate = json.loads(
+            (ROOT / dev_result["gate_artifact"]).read_text(encoding="utf-8")
+        )
+        self.assertFalse(dev_gate["passed"])
+        self.assertIn(
+            "maximum_invented_plan_token_rate", dev_gate["failed_checks"]
+        )
+        self.assertIn(
+            "maximum_repeated_plan_token_rate", dev_gate["failed_checks"]
+        )
         stage2b_attempts = protocol["cost_gate"]["stage2b_attempt_history"]
         self.assertEqual(len(stage2b_attempts), 1)
         self.assertTrue(stage2b_attempts[0]["stage2b_gate_passed"])

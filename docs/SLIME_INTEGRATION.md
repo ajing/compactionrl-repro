@@ -436,8 +436,12 @@ aggregate totals of 19 and 72. All runtime, fidelity, task-stream,
 summary-only-KL, and objective-parity checks passed. Its authorization is
 consumed and closed; evaluation remains unauthorized. The prospective reused
 Phase-10 dev screen is protected by a separate pre-allocation fuse with exact
-checkpoint/settings validation, one attempt, and a tightened 600-second/
-20-A10-GPU-minute cap. The local launcher uses
+checkpoint/settings validation and a tightened 600-second/
+20-A10-GPU-minute per-attempt cap. A detached retry was admitted only after the
+first attempt was canceled by a local DNS failure and the cumulative hard
+ceiling remained below `$1`. The completed screen retained 54/60 exact and `99.19%`
+summary recall but failed the frozen invention (`7.53%`) and repetition
+(`65.59%`) limits, so fresh dev and locked test remain closed. The local launcher uses
 two fail-closed candidate stages. `phase11-stage2a` starts from the frozen SFT checkpoint, stops after
 update 12, and writes `phase11_stage2a_gate.json`. It requires all 624 prefix
 trajectories and the standard PPO/value tensors at update 12 to match the

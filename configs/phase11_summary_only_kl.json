@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "reused_phase10_dev_screen_retry_authorized_not_started",
+  "status": "complete_exploratory_dev_gate_failed",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -75,9 +75,10 @@
     "modal_run_authorized": false,
     "authorized_stage": null,
     "authorization_scope": null,
-    "modal_evaluation_authorized": true,
-    "authorized_evaluation_stage": "reused_phase10_dev_screen",
-    "evaluation_authorization_scope": {
+    "modal_evaluation_authorized": false,
+    "authorized_evaluation_stage": null,
+    "evaluation_authorization_scope": null,
+    "dev_screen_authorization_scope": {
       "stage": "reused_phase10_dev_screen",
       "tasks": 60,
       "hardware": "2x NVIDIA A10",
@@ -100,6 +101,7 @@
       "evaluation_authorized": true
     },
     "evaluation_authorized_at_utc": "2026-07-23T05:49:20Z",
+    "evaluation_authorization_closed_at_utc": "2026-07-23T06:00:08Z",
     "standing_small_spend_authorization": {
       "authorized_at_utc": "2026-07-22T16:56:30Z",
       "authorized_by": "user_in_current_codex_task",
@@ -240,34 +242,32 @@
         "completed": false,
         "failure": "The local Modal client lost DNS connectivity, its heartbeat exited, and Modal canceled the remote input. The evaluation wrote only its manifest and no result status.",
         "retry_uses_detach": true
+      },
+      {
+        "attempt": 2,
+        "modal_app_id": "ap-UOL1FHy3a7GLFyAMibjWXr",
+        "modal_task_id": "ta-01KY6RD6NJVMESFTJ60T1Q1C1R",
+        "eval_id": "20260723T055051Z_cbfd608ed2d9_full_ckpt8c562df5e1_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000035_dev_n60",
+        "source_commit": "cbfd608ed2d95c45c5891ff7dc48f9b926c349d5",
+        "elapsed_evaluation_subprocess_seconds": 370.431982861,
+        "evaluation_gpu_minutes_upper_bound": 12.347732762033333,
+        "estimated_a10_gpu_cost_usd": 0.226704373510932,
+        "returncode": 0,
+        "summary_returncode": 0,
+        "timed_out": false,
+        "completed": true,
+        "exact_matches": 54,
+        "tasks": 60,
+        "dev_gate_passed": false
       }
     ],
+    "cumulative_evaluation_gpu_minutes_upper_bound": 18.447732762033333,
+    "cumulative_estimated_evaluation_cost_usd": 0.338700373510932,
     "authorization_closed_at_utc": "2026-07-20T22:31:39Z",
     "cumulative_training_gpu_minutes_upper_bound": 340.9918829357333,
     "cumulative_estimated_a10_gpu_cost_usd": 6.260610970700064,
     "remaining_authorized_training_gpu_minutes": 0,
-    "next_authorization_request": {
-      "stage": "reused_phase10_dev_screen",
-      "tasks": 60,
-      "hardware": "2x NVIDIA A10",
-      "checkpoint_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
-      "checkpoint_iteration": 35,
-      "arm": "full",
-      "split": "dev",
-      "num_tasks": 60,
-      "deterministic_rollout": true,
-      "rollout_seed": 42,
-      "full_context": false,
-      "plan_schema_hint": false,
-      "plan_example_hint": true,
-      "task_type": "ordered_plan",
-      "dataset_name": "synthetic_phase10",
-      "evaluation_subprocess_cap_seconds": 600,
-      "maximum_evaluation_gpu_minutes": 20,
-      "maximum_stage_attempts": 2,
-      "maximum_cumulative_evaluation_gpu_minutes": 26.1,
-      "evaluation_authorized": false
-    },
+    "next_authorization_request": null,
     "rule": "No Modal call starts until an explicit hard-cap authorization is recorded.",
     "stages": [
       {
@@ -374,6 +374,24 @@
     "runtime_e2e_audit_passed": true,
     "fidelity_reward_audit_passed": true,
     "evaluation_authorized": false
+  },
+  "exploratory_phase10_dev_result": {
+    "status": "failed",
+    "candidate_eval_id": "20260723T055051Z_cbfd608ed2d9_full_ckpt8c562df5e1_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000035_dev_n60",
+    "gate_artifact": "results/modal/phase11_dev_screen_20260723/phase11_exploratory_dev_gate.json",
+    "exact_matches": 54,
+    "tasks": 60,
+    "exact_match_rate": 0.9,
+    "micro_milestone_recall": 0.991869918699187,
+    "invented_plan_token_rate": 0.07526881720430108,
+    "repeated_plan_token_rate": 0.6559139784946236,
+    "failed_checks": [
+      "matched_no_kl_control_dev_evaluation_available",
+      "maximum_invented_plan_token_rate",
+      "maximum_repeated_plan_token_rate"
+    ],
+    "fresh_phase11_dev_authorized": false,
+    "locked_test_authorized": false
   },
   "exploratory_phase10_dev_gate": {
     "tasks": 60,

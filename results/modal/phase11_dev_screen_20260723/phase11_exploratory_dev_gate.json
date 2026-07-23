@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "stage": "reused_phase10_dev_screen",
+  "status": "failed",
+  "passed": false,
+  "candidate_eval_id": "20260723T055051Z_cbfd608ed2d9_full_ckpt8c562df5e1_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000035_dev_n60",
+  "candidate_checkpoint_run_id": "20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223_iter0000035",
+  "failed_checks": [
+    "matched_no_kl_control_dev_evaluation_available",
+    "maximum_invented_plan_token_rate",
+    "maximum_repeated_plan_token_rate"
+  ],
+  "checks": [
+    {
+      "name": "evaluation_runtime_passed",
+      "passed": true,
+      "detail": {
+        "returncode": 0,
+        "summary_returncode": 0,
+        "timed_out": false,
+        "elapsed_seconds": 370.431982861
+      }
+    },
+    {
+      "name": "frozen_evaluation_scope",
+      "passed": true,
+      "detail": {
+        "tasks": 60,
+        "split": "dev",
+        "dataset": "synthetic_phase10",
+        "task_type": "ordered_plan",
+        "rollout_seed": 42,
+        "checkpoint_iteration": 35,
+        "deterministic_rollout": true,
+        "plan_example_hint": true
+      }
+    },
+    {
+      "name": "minimum_exact_matches",
+      "passed": true,
+      "detail": {
+        "observed": 54,
+        "required": 52
+      }
+    },
+    {
+      "name": "matched_no_kl_control_dev_evaluation_available",
+      "passed": false,
+      "detail": {
+        "matched_control_run_id": "20260720T163925Z_57c732fb7c2a_full_planphase10perfect_s223",
+        "reason": "The matched seed-223 no-KL control was trained but never evaluated after the Phase-10 low-balance stop. Therefore the preregistered exact-match regression check cannot be claimed against the matched control."
+      }
+    },
+    {
+      "name": "available_phase10_pair1_perfect_reference",
+      "passed": true,
+      "detail": {
+        "reference_checkpoint_run_id": "20260720T043317Z_51b000c24f4c_full_planphase10perfect_s199_iter0000035",
+        "reference_exact_matches": 54,
+        "candidate_exact_matches": 54,
+        "paired_improved": 6,
+        "paired_regressed": 6,
+        "interpretation": "This is a same-dataset historical reference, not the matched seed-223 control."
+      }
+    },
+    {
+      "name": "maximum_summary_micro_recall_regression",
+      "passed": true,
+      "detail": {
+        "phase10_pair1_perfect_reference": 0.9841269841269841,
+        "candidate": 0.991869918699187,
+        "regression": -0.0077429345722029,
+        "maximum": 0.05
+      }
+    },
+    {
+      "name": "maximum_invented_plan_token_rate",
+      "passed": false,
+      "detail": {
+        "observed": 0.07526881720430108,
+        "maximum": 0.05,
+        "phase10_pair1_perfect_reference": 0.06315789473684211
+      }
+    },
+    {
+      "name": "maximum_repeated_plan_token_rate",
+      "passed": false,
+      "detail": {
+        "observed": 0.6559139784946236,
+        "maximum": 0.2,
+        "phase10_pair1_perfect_reference": 0.37894736842105264
+      }
+    },
+    {
+      "name": "maximum_invalid_command_rate",
+      "passed": true,
+      "detail": {
+        "observed": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "name": "maximum_truncated_rate",
+      "passed": true,
+      "detail": {
+        "observed": 0.0,
+        "maximum": 0.0
+      }
+    }
+  ],
+  "reference_metrics": {
+    "sft": {
+      "exact_matches": 16,
+      "exact_match_rate": 0.26666666666666666,
+      "micro_milestone_recall": 0.3950617283950617,
+      "invented_plan_token_rate": 0.0,
+      "repeated_plan_token_rate": 0.07608695652173914
+    },
+    "phase10_pair1_perfect": {
+      "exact_matches": 54,
+      "exact_match_rate": 0.9,
+      "micro_milestone_recall": 0.9841269841269841,
+      "invented_plan_token_rate": 0.06315789473684211,
+      "repeated_plan_token_rate": 0.37894736842105264
+    },
+    "phase11_candidate": {
+      "exact_matches": 54,
+      "exact_match_rate": 0.9,
+      "micro_milestone_recall": 0.991869918699187,
+      "invented_plan_token_rate": 0.07526881720430108,
+      "repeated_plan_token_rate": 0.6559139784946236,
+      "invalid_command_rate": 0.0,
+      "truncated_rate": 0.0
+    }
+  },
+  "cost": {
+    "canceled_attempt_gpu_minutes_upper_bound": 6.1,
+    "passing_attempt_gpu_minutes_upper_bound": 12.347732762033333,
+    "total_gpu_minutes_upper_bound": 18.447732762033333,
+    "estimated_total_a10_gpu_cost_usd": 0.338700373510932
+  },
+  "fresh_phase11_dev_authorized": false,
+  "locked_test_authorized": false
+}

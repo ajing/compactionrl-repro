@@ -8,7 +8,9 @@ Phase 11 passed its bounded two-batch Modal preflight and both separately
 authorized training stages. Stage 2a completed in 1,556.24 seconds, at most
 103.75 A10 GPU-minutes. Stage 2b resumed the exact audited checkpoint and
 completed updates 13 through 35 in 2,673.45 seconds, at most 178.23 A10
-GPU-minutes. All evaluation remains unauthorized. The
+GPU-minutes. The candidate-only exploratory dev screen subsequently retained
+54/60 exact but failed the invention and repetition gates. Fresh dev and locked
+test remain closed. The
 experiment reuses the completed
 Phase-10 Pair-2 perfect-fidelity run as its matched no-KL control and would
 train at most one new candidate after separate authorization. This avoids
@@ -214,10 +216,44 @@ Stage 2b authorization is consumed and closed. No evaluation ran; a reused
 Phase-10 dev screen would require a new, explicit authorization. A local
 pre-allocation fuse now enforces the exact checkpoint, iteration 35, 60-task
 Phase-10 dev split, deterministic seed 42, plan-example profile, one-attempt
-limit, and 600-second/20-A10-GPU-minute cap.
+initial authorization, and 600-second/20-A10-GPU-minute per-attempt cap. The
+later detached retry remained under the user's standing sub-dollar ceiling.
 
 The fail-closed aggregate artifact is
 `results/modal/phase11_stage2b_20260722/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223/phase11_stage2b_gate.json`.
+
+## Exploratory Phase-10 dev result
+
+The first evaluation attempt was canceled after at most 183 GPU seconds when
+the local Modal client's DNS failure stopped its heartbeat. It produced no
+result. A detached retry completed all 60 deterministic ordered-plan tasks in
+370.432 seconds without timeout. Across both attempts the upper bound was
+18.4477 A10 GPU-minutes, about `$0.3387`.
+
+The candidate reached 54/60 exact (`90%`), versus 16/60 for SFT and 54/60 for
+the available Phase-10 Pair-1 perfect-fidelity historical reference. In the
+paired task comparison against that reference, six tasks improved and six
+regressed. Summary micro milestone recall was `99.19%`; invalid-command and
+truncation rates were both zero.
+
+The quality hypothesis nevertheless failed:
+
+- invented-plan-token rate was `7.53%`, above the frozen `5%` limit;
+- repeated-plan-token rate was `65.59%`, above the frozen `20%` limit;
+- repetition was also worse than the available Phase-10 Pair-1
+  perfect-fidelity reference (`37.89%`).
+
+There is an additional preregistration caveat: the exact matched seed-223 no-KL
+control was trained in Phase 10 but its dev evaluation was intentionally
+skipped after the low-balance warning. Therefore the matched-control
+exact-regression check is unavailable and is marked failed closed. This does
+not change the decision because the candidate independently fails both
+absolute summary-quality limits.
+
+The aggregate decision artifact is
+`results/modal/phase11_dev_screen_20260723/phase11_exploratory_dev_gate.json`.
+Phase 11 ends here; neither fresh Phase-11 dev nor any locked test is
+authorized.
 
 ## Gates
 

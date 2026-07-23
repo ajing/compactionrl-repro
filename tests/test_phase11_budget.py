@@ -87,7 +87,7 @@ def evaluation_protocol(*, authorized: bool) -> dict:
     gate = payload["cost_gate"]
     gate["modal_evaluation_authorized"] = authorized
     gate["authorized_evaluation_stage"] = "reused_phase10_dev_screen"
-    scope = copy.deepcopy(gate["next_authorization_request"])
+    scope = copy.deepcopy(gate["dev_screen_authorization_scope"])
     scope["stage"] = "reused_phase10_dev_screen"
     scope["evaluation_authorized"] = True
     gate["evaluation_authorization_scope"] = scope
