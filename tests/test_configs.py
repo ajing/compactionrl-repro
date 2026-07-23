@@ -289,13 +289,11 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
         self.assertIsNone(protocol["cost_gate"]["authorized_stage"])
         self.assertIsNone(protocol["cost_gate"]["authorization_scope"])
-        self.assertTrue(protocol["cost_gate"]["modal_evaluation_authorized"])
-        self.assertEqual(
-            protocol["cost_gate"]["authorized_evaluation_stage"],
-            "matched_no_kl_control_postmortem",
-        )
+        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertIsNone(protocol["cost_gate"]["authorized_evaluation_stage"])
+        self.assertIsNone(protocol["cost_gate"]["evaluation_authorization_scope"])
         current_evaluation_authorization = protocol["cost_gate"][
-            "evaluation_authorization_scope"
+            "matched_control_evaluation_authorization_scope"
         ]
         self.assertEqual(
             current_evaluation_authorization["checkpoint_run_dir"],
@@ -338,7 +336,7 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(retry["runtime_e2e_audit_passed"])
         self.assertEqual(
             protocol["status"],
-            "matched_no_kl_control_postmortem_authorized_not_started",
+            "complete_exploratory_dev_gate_failed",
         )
         self.assertEqual(protocol["preflight_result"]["status"], "passed")
         self.assertFalse(protocol["preflight_result"]["full_training_authorized"])
@@ -378,6 +376,18 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(dev_result["exact_matches"], 54)
         self.assertFalse(dev_result["fresh_phase11_dev_authorized"])
         self.assertFalse(dev_result["locked_test_authorized"])
+        matched_result = protocol["matched_no_kl_control_postmortem_result"]
+        self.assertEqual(matched_result["status"], "completed")
+        self.assertEqual(matched_result["control_exact_matches"], 50)
+        self.assertEqual(matched_result["candidate_exact_matches"], 54)
+        self.assertLess(
+            matched_result["candidate_invented_plan_token_rate"],
+            matched_result["control_invented_plan_token_rate"],
+        )
+        self.assertLess(
+            matched_result["candidate_repeated_plan_token_rate"],
+            matched_result["control_repeated_plan_token_rate"],
+        )
         dev_gate = json.loads(
             (ROOT / dev_result["gate_artifact"]).read_text(encoding="utf-8")
         )

@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase11-summary-only-kl-v1",
-  "status": "matched_no_kl_control_postmortem_authorized_not_started",
+  "status": "complete_exploratory_dev_gate_failed",
   "objective": "Test whether a small reference KL restricted to sampled summary tokens reduces the repetition and invention of perfect-fidelity actor routing without repeating the capability loss caused by all-token KL.",
   "claim_boundary": "Summary-only reference KL is a slime-compatible engineering ablation motivated by local results. It is not a disclosed GLM-5 CompactRL setting.",
   "empirical_basis": {
@@ -75,9 +75,10 @@
     "modal_run_authorized": false,
     "authorized_stage": null,
     "authorization_scope": null,
-    "modal_evaluation_authorized": true,
-    "authorized_evaluation_stage": "matched_no_kl_control_postmortem",
-    "evaluation_authorization_scope": {
+    "modal_evaluation_authorized": false,
+    "authorized_evaluation_stage": null,
+    "evaluation_authorization_scope": null,
+    "matched_control_evaluation_authorization_scope": {
       "stage": "matched_no_kl_control_postmortem",
       "hardware": "2x NVIDIA A10",
       "checkpoint_run_dir": "/results/runs/20260720T163925Z_57c732fb7c2a_full_planphase10perfect_s223",
@@ -100,7 +101,25 @@
       "gate_opening_effect": "none; this is a postmortem causal comparator only"
     },
     "matched_control_evaluation_authorized_at_utc": "2026-07-23T06:04:16Z",
-    "matched_control_evaluation_attempt_history": [],
+    "matched_control_evaluation_authorization_closed_at_utc": "2026-07-23T06:29:31Z",
+    "matched_control_evaluation_attempt_history": [
+      {
+        "attempt": 1,
+        "modal_app_id": "ap-aUQiD1EjxOohmI5EJNI0SS",
+        "modal_task_id": "ta-01KY6SBXHQNQ5GFPFRX1FDYWXR",
+        "eval_id": "20260723T060731Z_4412c8775c42_full_ckpt7c2263bbd8_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000035_dev_n60",
+        "source_commit": "4412c8775c422965a3f21c9746c9a8b7ccd28de4",
+        "elapsed_evaluation_subprocess_seconds": 252.364937822,
+        "evaluation_gpu_minutes_upper_bound": 8.412164594066667,
+        "estimated_a10_gpu_cost_usd": 0.154447341947064,
+        "returncode": 0,
+        "summary_returncode": 0,
+        "timed_out": false,
+        "completed": true,
+        "exact_matches": 50,
+        "tasks": 60
+      }
+    ],
     "dev_screen_authorization_scope": {
       "stage": "reused_phase10_dev_screen",
       "tasks": 60,
@@ -286,6 +305,8 @@
     ],
     "cumulative_evaluation_gpu_minutes_upper_bound": 18.447732762033333,
     "cumulative_estimated_evaluation_cost_usd": 0.338700373510932,
+    "cumulative_all_phase11_evaluation_gpu_minutes_upper_bound": 26.8598973561,
+    "cumulative_all_phase11_estimated_evaluation_cost_usd": 0.493147715457996,
     "authorization_closed_at_utc": "2026-07-20T22:31:39Z",
     "cumulative_training_gpu_minutes_upper_bound": 340.9918829357333,
     "cumulative_estimated_a10_gpu_cost_usd": 6.260610970700064,
@@ -409,10 +430,27 @@
     "invented_plan_token_rate": 0.07526881720430108,
     "repeated_plan_token_rate": 0.6559139784946236,
     "failed_checks": [
-      "matched_no_kl_control_dev_evaluation_available",
       "maximum_invented_plan_token_rate",
       "maximum_repeated_plan_token_rate"
     ],
+    "fresh_phase11_dev_authorized": false,
+    "locked_test_authorized": false
+  },
+  "matched_no_kl_control_postmortem_result": {
+    "status": "completed",
+    "control_eval_id": "20260723T060731Z_4412c8775c42_full_ckpt7c2263bbd8_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000035_dev_n60",
+    "comparison_artifact": "results/modal/phase11_matched_control_postmortem_20260723/candidate_vs_matched_no_kl.json",
+    "control_exact_matches": 50,
+    "candidate_exact_matches": 54,
+    "control_micro_milestone_recall": 0.9552845528455285,
+    "candidate_micro_milestone_recall": 0.991869918699187,
+    "control_invented_plan_token_rate": 0.26881720430107525,
+    "candidate_invented_plan_token_rate": 0.07526881720430108,
+    "control_repeated_plan_token_rate": 0.8817204301075269,
+    "candidate_repeated_plan_token_rate": 0.6559139784946236,
+    "control_mean_summary_tokens": 138.93333333333334,
+    "candidate_mean_summary_tokens": 107.58333333333333,
+    "interpretation": "Summary-only KL improved every registered matched-control metric, but the candidate still failed the absolute invention and repetition gates.",
     "fresh_phase11_dev_authorized": false,
     "locked_test_authorized": false
   },

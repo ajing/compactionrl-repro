@@ -6,7 +6,6 @@
   "candidate_eval_id": "20260723T055051Z_cbfd608ed2d9_full_ckpt8c562df5e1_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000035_dev_n60",
   "candidate_checkpoint_run_id": "20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223_iter0000035",
   "failed_checks": [
-    "matched_no_kl_control_dev_evaluation_available",
     "maximum_invented_plan_token_rate",
     "maximum_repeated_plan_token_rate"
   ],
@@ -45,10 +44,25 @@
     },
     {
       "name": "matched_no_kl_control_dev_evaluation_available",
-      "passed": false,
+      "passed": true,
       "detail": {
         "matched_control_run_id": "20260720T163925Z_57c732fb7c2a_full_planphase10perfect_s223",
-        "reason": "The matched seed-223 no-KL control was trained but never evaluated after the Phase-10 low-balance stop. Therefore the preregistered exact-match regression check cannot be claimed against the matched control."
+        "matched_control_eval_id": "20260723T060731Z_4412c8775c42_full_ckpt7c2263bbd8_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000035_dev_n60",
+        "matched_control_exact_matches": 50,
+        "candidate_exact_matches": 54,
+        "paired_improved": 7,
+        "paired_regressed": 3,
+        "mcnemar_exact_two_sided_p": 0.34375
+      }
+    },
+    {
+      "name": "maximum_exact_match_regression_vs_matched_control",
+      "passed": true,
+      "detail": {
+        "matched_control": 0.8333333333333334,
+        "candidate": 0.9,
+        "regression": -0.06666666666666665,
+        "maximum": 0.0334
       }
     },
     {
@@ -123,6 +137,14 @@
       "invented_plan_token_rate": 0.06315789473684211,
       "repeated_plan_token_rate": 0.37894736842105264
     },
+    "matched_seed223_no_kl": {
+      "exact_matches": 50,
+      "exact_match_rate": 0.8333333333333334,
+      "micro_milestone_recall": 0.9552845528455285,
+      "invented_plan_token_rate": 0.26881720430107525,
+      "repeated_plan_token_rate": 0.8817204301075269,
+      "mean_summary_tokens": 138.93333333333334
+    },
     "phase11_candidate": {
       "exact_matches": 54,
       "exact_match_rate": 0.9,
@@ -137,7 +159,11 @@
     "canceled_attempt_gpu_minutes_upper_bound": 6.1,
     "passing_attempt_gpu_minutes_upper_bound": 12.347732762033333,
     "total_gpu_minutes_upper_bound": 18.447732762033333,
-    "estimated_total_a10_gpu_cost_usd": 0.338700373510932
+    "estimated_total_a10_gpu_cost_usd": 0.338700373510932,
+    "matched_control_postmortem_gpu_minutes_upper_bound": 8.412164594066667,
+    "matched_control_postmortem_cost_usd": 0.154447341947064,
+    "all_phase11_evaluation_gpu_minutes_upper_bound": 26.8598973561,
+    "all_phase11_evaluation_cost_usd": 0.493147715457996
   },
   "fresh_phase11_dev_authorized": false,
   "locked_test_authorized": false

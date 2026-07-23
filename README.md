@@ -402,7 +402,10 @@ screen was fail-closed before GPU allocation and capped at 600 seconds on
 `2xA10` (20 A10 GPU-minutes per attempt). It is now complete: the candidate kept
 54/60 exact and `99.19%` summary recall, but failed invention (`7.53% > 5%`)
 and repetition (`65.59% > 20%`). Fresh dev and locked test remain closed. It
-applies `k3`
+nevertheless improved the exact matched no-KL control from 50 to 54 exact,
+`26.88%` to `7.53%` invention, and `88.17%` to `65.59%` repetition. The
+direction works; coefficient `0.01` with the full actor-token denominator is
+not strong enough. It applies `k3`
 reference KL only to sampled summary tokens while retaining the original full
 actor-token denominator; PPO advantages, returns, actor admission, and the
 dense critic path are unchanged. To conserve quota, the completed Phase-10

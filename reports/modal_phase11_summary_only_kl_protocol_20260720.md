@@ -243,15 +243,22 @@ The quality hypothesis nevertheless failed:
 - repetition was also worse than the available Phase-10 Pair-1
   perfect-fidelity reference (`37.89%`).
 
-There is an additional preregistration caveat: the exact matched seed-223 no-KL
-control was trained in Phase 10 but its dev evaluation was intentionally
-skipped after the low-balance warning. Therefore the matched-control
-exact-regression check is unavailable and is marked failed closed. This does
-not change the decision because the candidate independently fails both
-absolute summary-quality limits.
+The initially missing exact matched seed-223 no-KL comparison was then filled
+as a postmortem diagnostic on the same tasks and settings. The no-KL control
+reached 50/60 exact, `95.53%` recall, `26.88%` invention, `88.17%` repetition,
+and 138.93 mean summary tokens. Summary-only KL improved these to 54/60,
+`99.19%`, `7.53%`, `65.59%`, and 107.58 respectively. Paired exact outcomes
+showed seven improvements and three regressions (`p=0.34375`, two-sided exact
+McNemar). Thus the intervention has a favorable matched causal signal across
+all registered metrics, but its strength is insufficient to meet the absolute
+quality gates. The postmortem used 8.4122 A10 GPU-minutes, about `$0.1544`;
+all Phase-11 evaluation attempts together used at most 26.8599 A10 GPU-minutes,
+about `$0.4931`.
 
 The aggregate decision artifact is
 `results/modal/phase11_dev_screen_20260723/phase11_exploratory_dev_gate.json`.
+The matched comparison is
+`results/modal/phase11_matched_control_postmortem_20260723/candidate_vs_matched_no_kl.json`.
 Phase 11 ends here; neither fresh Phase-11 dev nor any locked test is
 authorized.
 

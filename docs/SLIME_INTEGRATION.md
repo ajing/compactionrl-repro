@@ -441,7 +441,10 @@ checkpoint/settings validation and a tightened 600-second/
 first attempt was canceled by a local DNS failure and the cumulative hard
 ceiling remained below `$1`. The completed screen retained 54/60 exact and `99.19%`
 summary recall but failed the frozen invention (`7.53%`) and repetition
-(`65.59%`) limits, so fresh dev and locked test remain closed. The local launcher uses
+(`65.59%`) limits, so fresh dev and locked test remain closed. Against the
+exact matched no-KL control, however, it improved exact from 50/60 to 54/60,
+invention from `26.88%` to `7.53%`, and repetition from `88.17%` to `65.59%`.
+The local launcher uses
 two fail-closed candidate stages. `phase11-stage2a` starts from the frozen SFT checkpoint, stops after
 update 12, and writes `phase11_stage2a_gate.json`. It requires all 624 prefix
 trajectories and the standard PPO/value tensors at update 12 to match the
