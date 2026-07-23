@@ -289,9 +289,19 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(protocol["cost_gate"]["modal_run_authorized"])
         self.assertIsNone(protocol["cost_gate"]["authorized_stage"])
         self.assertIsNone(protocol["cost_gate"]["authorization_scope"])
-        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
-        self.assertIsNone(protocol["cost_gate"]["authorized_evaluation_stage"])
-        self.assertIsNone(protocol["cost_gate"]["evaluation_authorization_scope"])
+        self.assertTrue(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertEqual(
+            protocol["cost_gate"]["authorized_evaluation_stage"],
+            "matched_no_kl_control_postmortem",
+        )
+        current_evaluation_authorization = protocol["cost_gate"][
+            "evaluation_authorization_scope"
+        ]
+        self.assertEqual(
+            current_evaluation_authorization["checkpoint_run_dir"],
+            protocol["historical_matched_control"]["run_dir"],
+        )
+        self.assertTrue(current_evaluation_authorization["evaluation_authorized"])
         evaluation_authorization = protocol["cost_gate"][
             "dev_screen_authorization_scope"
         ]
@@ -328,7 +338,7 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(retry["runtime_e2e_audit_passed"])
         self.assertEqual(
             protocol["status"],
-            "complete_exploratory_dev_gate_failed",
+            "matched_no_kl_control_postmortem_authorized_not_started",
         )
         self.assertEqual(protocol["preflight_result"]["status"], "passed")
         self.assertFalse(protocol["preflight_result"]["full_training_authorized"])

@@ -119,6 +119,34 @@ def evaluation_settings(**overrides) -> dict:
 
 
 class Phase11BudgetTests(unittest.TestCase):
+    def test_matched_control_postmortem_uses_exact_control_checkpoint(self) -> None:
+        evaluation = evaluation_protocol(authorized=True)
+        gate = evaluation["cost_gate"]
+        gate["authorized_evaluation_stage"] = "matched_no_kl_control_postmortem"
+        gate["evaluation_authorization_scope"]["stage"] = (
+            "matched_no_kl_control_postmortem"
+        )
+        control_run = evaluation["historical_matched_control"]["run_dir"]
+        gate["evaluation_authorization_scope"]["checkpoint_run_dir"] = control_run
+        gate["evaluation_authorization_scope"]["maximum_stage_attempts"] = 1
+        gate["evaluation_authorization_scope"][
+            "maximum_cumulative_evaluation_gpu_minutes"
+        ] = 20
+        gate["matched_control_evaluation_attempt_history"] = []
+        validate_phase11_evaluation_budget(
+            evaluation,
+            **evaluation_settings(checkpoint_run_dir=control_run),
+        )
+        with self.assertRaisesRegex(ValueError, "frozen evaluation settings"):
+            validate_phase11_evaluation_budget(
+                evaluation,
+                **evaluation_settings(
+                    checkpoint_run_dir=evaluation["stage2b_result"][
+                        "candidate_run_dir"
+                    ]
+                ),
+            )
+
     def test_evaluation_hold_refuses_before_gpu_allocation(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "evaluation is on hold"):
             validate_phase11_evaluation_budget(

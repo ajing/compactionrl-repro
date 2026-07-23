@@ -32,14 +32,24 @@ def validate_phase11_evaluation_budget(
         )
     stage = cost_gate.get("authorized_evaluation_stage")
     scope = cost_gate.get("evaluation_authorization_scope") or {}
-    if stage != "reused_phase10_dev_screen" or scope.get("stage") != stage:
+    if stage not in {
+        "reused_phase10_dev_screen",
+        "matched_no_kl_control_postmortem",
+    } or scope.get("stage") != stage:
         raise RuntimeError("Phase-11 evaluation authorization scope is invalid")
     stage2b = protocol.get("stage2b_result", {})
     if stage2b.get("status") != "passed":
         raise RuntimeError("Phase-11 dev screen requires a passing Stage 2b gate")
 
+    if stage == "reused_phase10_dev_screen":
+        expected_checkpoint = stage2b.get("candidate_run_dir")
+        attempt_history_key = "evaluation_attempt_history"
+    else:
+        expected_checkpoint = protocol["historical_matched_control"]["run_dir"]
+        attempt_history_key = "matched_control_evaluation_attempt_history"
+
     expected = {
-        "checkpoint_run_dir": stage2b.get("candidate_run_dir"),
+        "checkpoint_run_dir": expected_checkpoint,
         "checkpoint_iteration": 35,
         "arm": "full",
         "split": "dev",
@@ -94,7 +104,7 @@ def validate_phase11_evaluation_budget(
         )
     if max_eval_seconds * 2 / 60 > maximum_gpu_minutes:
         raise ValueError("Phase-11 dev screen exceeds its A10 GPU-minute cap")
-    attempts = cost_gate.get("evaluation_attempt_history", [])
+    attempts = cost_gate.get(attempt_history_key, [])
     maximum_attempts = int(scope.get("maximum_stage_attempts", -1))
     if maximum_attempts not in {1, 2} or len(attempts) >= maximum_attempts:
         raise RuntimeError("Phase-11 dev screen has no authorized attempt remaining")
