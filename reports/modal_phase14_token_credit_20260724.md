@@ -117,3 +117,9 @@ reached after `log_rollout_data`, no checkpoint was written, and no quality
 evaluation is justified. The honest result is therefore partial integration
 evidence plus a locally verified logger fix, not a demonstrated learning
 improvement.
+
+The complete integration patch was finally applied to a clean checkout of
+pinned slime commit `fb42ae45`, the patched module passed Python syntax
+compilation, and an executable AST-derived regression confirmed that the
+nested token-credit field is skipped before scalar aggregation. The clean
+checkout was restored afterward.

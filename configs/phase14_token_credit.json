@@ -87,6 +87,12 @@
     "actor_optimizer_completed": false,
     "checkpoint_written": false
   },
+  "logger_fix_verification": {
+    "pinned_slime_commit": "fb42ae456fac8166afb604f13b30d22bb3c75053",
+    "full_patch_applies_cleanly": true,
+    "patched_module_python_syntax_valid": true,
+    "nested_token_credit_diagnostic_is_skipped_before_scalar_aggregation": true
+  },
   "cost_gate": {
     "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T06:18:15Z",
