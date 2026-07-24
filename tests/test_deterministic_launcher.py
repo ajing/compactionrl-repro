@@ -446,6 +446,16 @@ class DeterministicLauncherTests(unittest.TestCase):
             patch,
         )
 
+    def test_phase15_reuses_token_credit_with_a_separate_single_attempt_gate(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            '"ordered_plan_phase15_token_credit_closure"', modal_runner
+        )
+        self.assertIn("def validate_phase15_training_budget(", modal_runner)
+        self.assertIn("phase14_profiles | phase15_profiles", modal_runner)
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

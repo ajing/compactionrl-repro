@@ -1,0 +1,52 @@
+{
+  "name": "ordered-plan-phase15-token-local-credit-mechanism-closure-v1",
+  "status": "implemented_modal_training_on_hold",
+  "objective": "Close the actor/critic/checkpoint mechanism gate for the logger-repaired Phase-14 token-local credit implementation.",
+  "claim_boundary": "Phase 15 changes no algorithm or hyperparameter from Phase 14. It is a separately budgeted integration closure, not a new learning result and not claimed to be specified by the GLM-5 CompactRL report.",
+  "algorithm_source": "configs/phase14_token_credit.json",
+  "value_function_invariant": {
+    "value_target_mode": "reported_local",
+    "cross_trajectory_correction": "source_lambda",
+    "critic_data": "all logical trajectories",
+    "critic_masks": "all generated execution and sampled-summary response tokens",
+    "returns": "original dense GAE return computed before actor admission and before token-local credit",
+    "critic_optimizer_schedule": "two critic steps per rollout batch",
+    "change_from_phase14": "none"
+  },
+  "frozen_training_settings": {
+    "seed": 223,
+    "rollout_seed": 227,
+    "deterministic_rollout": true,
+    "deterministic_training": true,
+    "num_rollout": 37,
+    "critic_only_steps": 12,
+    "rollout_batch_size": 48,
+    "max_run_seconds": 420,
+    "actor_lr": 1e-06,
+    "critic_lr": 3e-06,
+    "kl_loss_coef": 0.0,
+    "kl_loss_type": "k3",
+    "max_tokens_per_gpu": 2048,
+    "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
+  },
+  "mechanism_gate": {
+    "required_final_iteration": 36,
+    "require_positive_and_negative_token_credit": true,
+    "require_token_credit_parity": true,
+    "require_task_gae_parity_after_subtracting_token_credit": true,
+    "require_return_parity": true,
+    "require_finite_actor_and_critic_gradients": true,
+    "require_actor_and_critic_checkpoint": true,
+    "evaluation_if_gate_fails": false
+  },
+  "cost_gate": {
+    "modal_training_authorized": false,
+    "maximum_attempts": 1,
+    "hardware": "4x NVIDIA A10",
+    "maximum_subprocess_seconds": 420,
+    "maximum_gpu_minutes": 28,
+    "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.51408,
+    "training_attempt_history": [],
+    "modal_evaluation_authorized": false
+  }
+}

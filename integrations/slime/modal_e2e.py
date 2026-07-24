@@ -266,6 +266,23 @@ def validate_phase14_training_budget(**settings: object) -> None:
     validate(protocol, **settings)
 
 
+def validate_phase15_training_budget(**settings: object) -> None:
+    """Refuse Phase-15 GPU allocation outside its one-update closure."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase15_budget import validate_phase15_training_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase15_token_credit_closure.json").read_text()
+    )
+    validate(protocol, **settings)
+
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -949,6 +966,7 @@ def run_one_batch(
         "ordered_plan_phase12_summary_kl003",
         "ordered_plan_phase13_summary_aux",
         "ordered_plan_phase14_token_credit",
+        "ordered_plan_phase15_token_credit_closure",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
@@ -997,6 +1015,7 @@ def run_one_batch(
     phase12_profiles = {"ordered_plan_phase12_summary_kl003"}
     phase13_profiles = {"ordered_plan_phase13_summary_aux"}
     phase14_profiles = {"ordered_plan_phase14_token_credit"}
+    phase15_profiles = {"ordered_plan_phase15_token_credit_closure"}
     dense_failure_fidelity_profiles = {
         "ordered_plan_phase8_dense_failure_fidelity",
         *phase9_profiles,
@@ -1005,6 +1024,7 @@ def run_one_batch(
         *phase12_profiles,
         *phase13_profiles,
         *phase14_profiles,
+        *phase15_profiles,
     }
     dense_positive_advantage_profiles = {
         "ordered_plan_phase9_dense_positive_advantages",
@@ -1013,6 +1033,7 @@ def run_one_batch(
         *phase12_profiles,
         *phase13_profiles,
         *phase14_profiles,
+        *phase15_profiles,
     }
     perfect_fidelity_profiles = {
         "ordered_plan_phase10_perfect_fidelity",
@@ -1020,10 +1041,11 @@ def run_one_batch(
         *phase12_profiles,
         *phase13_profiles,
         *phase14_profiles,
+        *phase15_profiles,
     }
     summary_only_kl_profiles = phase11_profiles | phase12_profiles
     summary_auxiliary_profiles = phase13_profiles
-    summary_token_credit_profiles = phase14_profiles
+    summary_token_credit_profiles = phase14_profiles | phase15_profiles
     fidelity_reward_profiles = {
         "ordered_plan_phase7_fidelity_reward",
         *dense_failure_fidelity_profiles,
@@ -1034,6 +1056,7 @@ def run_one_batch(
         *dense_positive_advantage_profiles,
         *phase13_profiles,
         *phase14_profiles,
+        *phase15_profiles,
     }
     if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
@@ -1132,6 +1155,7 @@ def run_one_batch(
         "ordered_plan_phase12_summary_kl003": "planphase12summarykl003",
         "ordered_plan_phase13_summary_aux": "planphase13summaryaux",
         "ordered_plan_phase14_token_credit": "planphase14tokencredit",
+        "ordered_plan_phase15_token_credit_closure": "planphase15tokencredit",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -1230,6 +1254,7 @@ def run_one_batch(
                 or training_profile in phase12_profiles
                 or training_profile in phase13_profiles
                 or training_profile in phase14_profiles
+                or training_profile in phase15_profiles
                 else (
                     "/workspace/compactionrl-repro/data/synthetic_phase9/ordered_plan_train.jsonl"
                     if training_profile in phase9_profiles
@@ -2520,6 +2545,26 @@ def main(
             max_tokens_per_gpu=max_tokens_per_gpu,
             resume_run_dir=resume_run_dir,
         )
+    if (
+        training_profile == "ordered_plan_phase15_token_credit_closure"
+        and mode in {"experiment", "experiment-run-only"}
+    ):
+        validate_phase15_training_budget(
+            seed=seed,
+            rollout_seed=rollout_seed,
+            deterministic_rollout=deterministic_rollout,
+            deterministic_training=deterministic_training,
+            num_rollout=num_rollout,
+            critic_only_steps=critic_only_steps,
+            rollout_batch_size=rollout_batch_size,
+            max_run_seconds=max_run_seconds,
+            actor_lr=actor_lr,
+            critic_lr=critic_lr,
+            kl_loss_coef=kl_loss_coef,
+            kl_loss_type=kl_loss_type,
+            max_tokens_per_gpu=max_tokens_per_gpu,
+            resume_run_dir=resume_run_dir,
+        )
     if mode == "evaluate" and is_phase11_candidate_evaluation(
         training_profile=training_profile,
         checkpoint_run_dir=checkpoint_run_dir,
@@ -2668,6 +2713,7 @@ def main(
             "ordered_plan_phase12_summary_kl003",
             "ordered_plan_phase13_summary_aux",
             "ordered_plan_phase14_token_credit",
+            "ordered_plan_phase15_token_credit_closure",
         }:
             fidelity_result = audit_fidelity_rewards.remote(run_result["run_dir"])
             print(fidelity_result)
@@ -2717,6 +2763,16 @@ def main(
                 expect_actor_skipped=final_actor_was_reward_gated,
             )
             print(e2e_result)
+            if training_profile in {
+                "ordered_plan_phase14_token_credit",
+                "ordered_plan_phase15_token_credit_closure",
+            }:
+                print(
+                    audit_token_credit_rollout.remote(
+                        run_result["run_dir"],
+                        rollout_id=num_rollout - 1,
+                    )
+                )
             if mode == "phase11-stage2a":
                 if num_rollout != 13 or critic_only_steps != 12:
                     raise RuntimeError(
