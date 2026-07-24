@@ -708,6 +708,45 @@ CompactRL report. The pinned patch explicitly transports `metadata` through
 the DP split because upstream slime does not currently expose it to custom
 advantage hooks.
 
+### Actor-only token credit and causal support
+
+The framework-neutral adapter also accepts an exact response-shaped
+`compactionrl_summary_token_credit` vector. slime transports it in
+`train_metadata`; the actor hook validates it against the loss mask, multiplies
+it by `compactionrl_summary_token_credit_coefficient`, and adds it after task
+GAE. Execution offsets and critic targets remain zero/unchanged.
+
+The ordered-plan implementation assigns length-normalized occurrence credit:
+the first supported milestone is `+1`, while repeated or unsupported
+occurrences are `-1`. Optional coverage-stop credit applies a bounded
+non-positive value to otherwise-uncredited tokens after all observed
+milestones have appeared. Phase 16 showed why this must remain actor-only:
+the heuristic is useful for local policy shaping but is not the task return the
+critic should estimate.
+
+Phase 17 adds optional marker-gated causal support without changing event mass:
+
+```yaml
+compactionrl_negative_event_prefix_fraction: 0.75
+compactionrl_maximum_negative_event_prefix_tokens: 8
+compactionrl_negative_event_prefix_markers: "MILESTONES:|MILESTONE|ORDERED PLAN:|PLAN:"
+```
+
+For a negative occurrence, the rollout considers only zero-credit sampled
+tokens after the preceding plan occurrence and before the current one. It
+relocates 75% of the event's `-1` mass only when the exact decoded candidate
+contains a declared structural marker. Otherwise the full `-1` stays on the
+occurrence. This prevents generic punctuation or JSON values from receiving
+causal credit. The feature is task-specific and opt-in; downstream frameworks
+can supply different marker vocabularies or leave it disabled.
+
+Use
+`compactionrl_plan_example_dense_failure_perfect_fidelity_causal_prefix.yaml`
+as the integrated example. The saved-rollout audit records exact token
+positions, token IDs, decoded candidates, marker decisions, and mass
+conservation. The critic contract is unchanged: task returns and
+cross-trajectory GAE remain the only value targets.
+
 ## 7. Validation and pre-flight audit
 
 Run the pinned source and real-`Sample` compatibility probe:

@@ -37,6 +37,9 @@ several infrastructure details are not public.
 - Optional common-random-number SGLang sampling with stable per-task and
   per-action/summary seeds, auditable seed metadata, and exact saved-trajectory
   comparison gates for paired training arms.
+- Optional actor-only occurrence credit, bounded post-coverage stopping
+  pressure, and marker-gated causal-prefix redistribution. These preserve task
+  GAE/critic targets and include exact sampled-token mass audits.
 - Versioned reported-paper, eight-GPU debug, and causal-ablation settings.
 - An out-of-tree integration for pinned public `slime`: native compact
   `list[Sample]` rollout generation, exact token provenance, verifier rewards,
@@ -518,6 +521,8 @@ reports/modal_phase2_seed_sensitivity_reward_gate_20260719.md current phase-2 co
 reports/modal_phase3_preregistered_protocol_20260719.md fresh-data scale-up gate
 reports/modal_plan_schema_hint_20260719.md non-leaking plan-schema calibration
 reports/modal_plan_example_gate_20260719.md fixed-example gate and SFT decision
+reports/phase16_offline_credit_redesign_20260724.md coverage-stop live result
+reports/phase17_causal_prefix_postmortem_20260724.md causal-credit offline gates
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```
