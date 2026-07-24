@@ -2465,6 +2465,8 @@ def main(
         validate_phase14_training_budget(
             seed=seed,
             rollout_seed=rollout_seed,
+            deterministic_rollout=deterministic_rollout,
+            deterministic_training=deterministic_training,
             num_rollout=num_rollout,
             critic_only_steps=critic_only_steps,
             rollout_batch_size=rollout_batch_size,

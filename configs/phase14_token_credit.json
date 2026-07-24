@@ -30,6 +30,8 @@
   "frozen_training_settings": {
     "seed": 223,
     "rollout_seed": 227,
+    "deterministic_rollout": true,
+    "deterministic_training": true,
     "num_rollout": 37,
     "critic_only_steps": 12,
     "rollout_batch_size": 48,

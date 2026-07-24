@@ -40,6 +40,11 @@ class Phase14BudgetTest(unittest.TestCase):
                 authorized_protocol(),
                 **settings(kl_loss_coef=0.01),
             )
+        with self.assertRaisesRegex(ValueError, "deterministic_training"):
+            validate_phase14_training_budget(
+                authorized_protocol(),
+                **settings(deterministic_training=False),
+            )
 
     def test_hold_and_consumed_attempt_fail_before_allocation(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "on hold"):

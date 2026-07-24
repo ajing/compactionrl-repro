@@ -10,6 +10,8 @@ def validate_phase14_training_budget(
     *,
     seed: int,
     rollout_seed: int,
+    deterministic_rollout: bool,
+    deterministic_training: bool,
     num_rollout: int,
     critic_only_steps: int,
     rollout_batch_size: int,
@@ -33,6 +35,8 @@ def validate_phase14_training_budget(
     actual = {
         "seed": seed,
         "rollout_seed": rollout_seed,
+        "deterministic_rollout": deterministic_rollout,
+        "deterministic_training": deterministic_training,
         "num_rollout": num_rollout,
         "critic_only_steps": critic_only_steps,
         "rollout_batch_size": rollout_batch_size,
