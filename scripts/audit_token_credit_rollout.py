@@ -33,6 +33,7 @@ def audit_payload(
     historical_tail_eligible_tokens = 0
     bounded_phase16_tail_tokens = 0
     phase17_negative_events = 0
+    phase17_gap_eligible_events = 0
     phase17_prefix_eligible_events = 0
     phase17_prefix_tokens = 0
     phase17_structural_prefix_events = 0
@@ -127,8 +128,7 @@ def audit_payload(
                     if position not in covered and abs(raw_credit[position]) <= tolerance
                 ][-8:]
                 if prefix_positions:
-                    phase17_prefix_eligible_events += 1
-                    phase17_prefix_tokens += len(prefix_positions)
+                    phase17_gap_eligible_events += 1
                 prefix_token_ids = (
                     [response_tokens[position] for position in prefix_positions]
                     if response_tokens
@@ -147,22 +147,32 @@ def audit_payload(
                     prefix_text
                     and any(
                         marker in prefix_text.upper()
-                        for marker in ("MILESTONES", "ORDERED PLAN", "PLAN:")
+                        for marker in (
+                            "MILESTONES",
+                            "MILESTONE",
+                            "ORDERED PLAN",
+                            "PLAN:",
+                        )
                     )
                 )
                 phase17_structural_prefix_events += int(structural)
+                selected_prefix_positions = prefix_positions if structural else []
+                if selected_prefix_positions:
+                    phase17_prefix_eligible_events += 1
+                    phase17_prefix_tokens += len(selected_prefix_positions)
                 phase17_rows.append(
                     {
                         "sample_index": sample_index,
                         "kind": kind,
                         "token": record.get("token"),
                         "occurrence_token_positions": positions,
-                        "causal_prefix_token_positions": prefix_positions,
-                        "causal_prefix_token_ids": prefix_token_ids,
+                        "candidate_prefix_token_positions": prefix_positions,
+                        "candidate_prefix_token_ids": prefix_token_ids,
+                        "causal_prefix_token_positions": selected_prefix_positions,
                         "causal_prefix_text": prefix_text,
                         "structural_prefix": structural,
-                        "prefix_raw_mass": -0.75 if prefix_positions else 0.0,
-                        "occurrence_raw_mass": -0.25 if prefix_positions else -1.0,
+                        "prefix_raw_mass": -0.75 if structural else 0.0,
+                        "occurrence_raw_mass": -0.25 if structural else -1.0,
                         "event_raw_mass": -1.0,
                     }
                 )
@@ -239,6 +249,7 @@ def audit_payload(
         },
         "phase17_counterfactual": {
             "negative_events": phase17_negative_events,
+            "gap_eligible_events": phase17_gap_eligible_events,
             "prefix_eligible_events": phase17_prefix_eligible_events,
             "prefix_eligible_event_fraction": (
                 phase17_prefix_eligible_events / phase17_negative_events
@@ -248,8 +259,8 @@ def audit_payload(
             "causal_prefix_tokens": phase17_prefix_tokens,
             "structural_prefix_events": phase17_structural_prefix_events,
             "structural_prefix_event_fraction": (
-                phase17_structural_prefix_events / phase17_prefix_eligible_events
-                if phase17_prefix_eligible_events
+                phase17_structural_prefix_events / phase17_gap_eligible_events
+                if phase17_gap_eligible_events
                 else None
             ),
             "prefix_raw_mass": -0.75 * phase17_prefix_eligible_events,

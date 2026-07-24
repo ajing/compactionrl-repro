@@ -219,6 +219,7 @@ def build_plan_token_credit_vector(
     maximum_post_coverage_tail_mass: float = 0.0,
     negative_event_prefix_fraction: float = 0.0,
     maximum_negative_event_prefix_tokens: int = 0,
+    negative_event_prefix_markers: Sequence[str] = (),
 ) -> tuple[list[float], list[dict[str, Any]]]:
     """Map occurrence-local plan credit onto the sampled BPE tokens.
 
@@ -289,6 +290,15 @@ def build_plan_token_credit_vector(
         raise ValueError(
             "negative-event prefix redistribution requires a positive token cap"
         )
+    prefix_markers = tuple(
+        str(marker).strip().upper()
+        for marker in negative_event_prefix_markers
+        if str(marker).strip()
+    )
+    if prefix_fraction > 0.0 and not prefix_markers:
+        raise ValueError(
+            "negative-event prefix redistribution requires structural markers"
+        )
 
     previous_occurrence_end = 0
     for occurrence in decoded_occurrences:
@@ -304,7 +314,7 @@ def build_plan_token_credit_vector(
         prefix_positions = []
         applied_prefix_fraction = 0.0
         if occurrence.kind in {"repeated", "unsupported"} and prefix_fraction > 0.0:
-            prefix_positions = [
+            candidate_prefix_positions = [
                 index
                 for index, (start, end) in enumerate(offsets)
                 if (
@@ -313,8 +323,26 @@ def build_plan_token_credit_vector(
                     and credits[index] == 0.0
                 )
             ][-prefix_token_cap:]
-            if prefix_positions:
+            candidate_prefix_text = (
+                decoded_text[
+                    offsets[candidate_prefix_positions[0]][0] : occurrence.start
+                ]
+                if candidate_prefix_positions
+                else ""
+            )
+            structural_marker = next(
+                (
+                    marker
+                    for marker in prefix_markers
+                    if marker in candidate_prefix_text.upper()
+                ),
+                None,
+            )
+            if structural_marker:
+                prefix_positions = candidate_prefix_positions
                 applied_prefix_fraction = prefix_fraction
+        else:
+            structural_marker = None
 
         occurrence_mass = sign[occurrence.kind] * (1.0 - applied_prefix_fraction)
         token_credit = occurrence_mass / len(token_positions)
@@ -342,6 +370,7 @@ def build_plan_token_credit_vector(
                 "occurrence_token_positions": token_positions,
                 "causal_prefix_token_positions": prefix_positions,
                 "negative_event_prefix_fraction": applied_prefix_fraction,
+                "causal_prefix_structural_marker": structural_marker,
                 "total_raw_credit": sign[occurrence.kind],
             }
         )

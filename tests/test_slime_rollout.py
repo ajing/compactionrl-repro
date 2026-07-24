@@ -212,6 +212,7 @@ class SlimeRolloutTests(unittest.TestCase):
             ("prepare-111",),
             negative_event_prefix_fraction=0.75,
             maximum_negative_event_prefix_tokens=8,
+            negative_event_prefix_markers=("PLAN:",),
         )
         supported, repeated = records
         self.assertEqual(supported["kind"], "supported")
@@ -269,7 +270,28 @@ class SlimeRolloutTests(unittest.TestCase):
                 tokenizer.encode("prepare-111 then prepare-111"),
                 ("prepare-111",),
                 negative_event_prefix_fraction=0.5,
+                negative_event_prefix_markers=("PLAN:",),
             )
+
+    def test_negative_event_prefix_does_not_move_mass_without_marker(self) -> None:
+        tokenizer = CharacterTokenizer()
+        summary = "prepare-111, prepare-111"
+        credits, records = build_plan_token_credit_vector(
+            tokenizer,
+            summary,
+            tokenizer.encode(summary),
+            ("prepare-111",),
+            negative_event_prefix_fraction=0.75,
+            maximum_negative_event_prefix_tokens=8,
+            negative_event_prefix_markers=("ORDERED PLAN:", "MILESTONES:"),
+        )
+        repeated = records[-1]
+        self.assertEqual(repeated["causal_prefix_token_positions"], [])
+        self.assertEqual(repeated["causal_prefix_structural_marker"], None)
+        self.assertAlmostEqual(
+            sum(credits[position] for position in repeated["token_positions"]),
+            -1.0,
+        )
 
     def test_plan_token_credit_does_not_penalize_tail_before_full_coverage(self) -> None:
         tokenizer = CharacterTokenizer()

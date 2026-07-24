@@ -71,6 +71,10 @@ class TokenCreditRolloutAuditTest(unittest.TestCase):
         self.assertEqual(phase17["total_negative_event_raw_mass"], -2.0)
 
     def test_phase17_counterfactual_moves_mass_to_exact_gap_tokens(self) -> None:
+        class StructuralTokenizer:
+            def decode(self, token_ids, **_kwargs):
+                return "ORDERED PLAN:"
+
         payload = {
             "samples": [
                 {
@@ -115,13 +119,14 @@ class TokenCreditRolloutAuditTest(unittest.TestCase):
                 },
             ]
         }
-        report = audit_payload(payload)
+        report = audit_payload(payload, tokenizer=StructuralTokenizer())
         phase17 = report["phase17_counterfactual"]
         self.assertEqual(phase17["prefix_eligible_events"], 1)
         self.assertEqual(phase17["causal_prefix_tokens"], 4)
         row = phase17["rows"][0]
+        self.assertEqual(row["candidate_prefix_token_positions"], [2, 3, 4, 5])
+        self.assertEqual(row["candidate_prefix_token_ids"], [102, 103, 104, 105])
         self.assertEqual(row["causal_prefix_token_positions"], [2, 3, 4, 5])
-        self.assertEqual(row["causal_prefix_token_ids"], [102, 103, 104, 105])
         self.assertEqual(row["prefix_raw_mass"], -0.75)
         self.assertEqual(row["occurrence_raw_mass"], -0.25)
         self.assertEqual(row["event_raw_mass"], -1.0)

@@ -57,6 +57,11 @@ def main() -> None:
             maximum_negative_event_prefix_tokens=(
                 8 if causal_prefix_case else 0
             ),
+            negative_event_prefix_markers=(
+                ("MILESTONES:", "ORDERED PLAN:", "MILESTONE", "PLAN:")
+                if causal_prefix_case
+                else ()
+            ),
         )
         tail_records = [
             record
