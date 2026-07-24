@@ -962,6 +962,25 @@ def audit_payloads(
         bool(tracker_files),
         {"tracker_files": tracker_files, "file_count": len(checkpoint_files)},
     )
+    if summary_token_credit_coefficient > 0:
+        normalized_trackers = [
+            path.replace("\\", "/") for path in tracker_files
+        ]
+        actor_trackers = [
+            path for path in normalized_trackers if "/critic/" not in f"/{path}"
+        ]
+        critic_trackers = [
+            path for path in normalized_trackers if "/critic/" in f"/{path}"
+        ]
+        _check(
+            checks,
+            "actor_and_critic_checkpoint_trackers_present",
+            bool(actor_trackers) and bool(critic_trackers),
+            {
+                "actor_trackers": actor_trackers,
+                "critic_trackers": critic_trackers,
+            },
+        )
 
     failed = [check["name"] for check in checks if not check["passed"]]
     return {

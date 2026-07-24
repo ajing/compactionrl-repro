@@ -357,7 +357,10 @@ class SlimeE2EAuditTests(unittest.TestCase):
             rollout_dump,
             train_dump,
             grad_norms={"actor": 0.8, "critic": 0.4},
-            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            checkpoint_files=[
+                "checkpoints/latest_checkpointed_iteration.txt",
+                "checkpoints/critic/latest_checkpointed_iteration.txt",
+            ],
             actor_positive_reward_advantages_only=True,
             actor_reward_threshold=0.0,
             summary_token_credit_coefficient=coefficient,
@@ -380,6 +383,21 @@ class SlimeE2EAuditTests(unittest.TestCase):
             if check["name"] == "actor_summary_token_credit_parity"
         )
         self.assertTrue(check["passed"])
+
+        missing_critic_tracker = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["checkpoints/latest_checkpointed_iteration.txt"],
+            actor_positive_reward_advantages_only=True,
+            actor_reward_threshold=0.0,
+            summary_token_credit_coefficient=coefficient,
+        )
+        self.assertFalse(missing_critic_tracker["passed"])
+        self.assertIn(
+            "actor_and_critic_checkpoint_trackers_present",
+            missing_critic_tracker["failed_checks"],
+        )
 
     def test_expected_actor_skip_requires_zero_positive_reward_and_no_grad(self) -> None:
         rollout_dump, train_dump = zero_reward_payloads()

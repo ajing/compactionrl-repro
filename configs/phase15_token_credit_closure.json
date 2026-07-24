@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase15-token-local-credit-mechanism-closure-v1",
-  "status": "modal_training_authorized",
+  "status": "closed_attempt_consumed_critic_checkpoint_incomplete",
   "objective": "Close the actor/critic/checkpoint mechanism gate for the logger-repaired Phase-14 token-local credit implementation.",
   "claim_boundary": "Phase 15 changes no algorithm or hyperparameter from Phase 14. It is a separately budgeted integration closure, not a new learning result and not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm_source": "configs/phase14_token_credit.json",
@@ -39,8 +39,51 @@
     "require_actor_and_critic_checkpoint": true,
     "evaluation_if_gate_fails": false
   },
+  "live_result": {
+    "run_id": "20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223",
+    "modal_app_id": "ap-Fh8EAX9SRrO9HVNmE44uRj",
+    "modal_task_id": "ta-01KYADB2F7NBKGSGRCYCV0KKPR",
+    "returncode": 124,
+    "timed_out": true,
+    "failure_stage": "critic_checkpoint_save_after_completed_actor_update_and_actor_checkpoint",
+    "actor_update": {
+      "completed": true,
+      "loss": -0.03860916217584261,
+      "grad_norm": 0.9865105186497124
+    },
+    "critic_updates": {
+      "completed": 2,
+      "first_value_loss": 0.09181166244426947,
+      "first_grad_norm": 26.58726671669812,
+      "final_value_loss": 0.07884927320230693,
+      "final_grad_norm": 21.654645587889664
+    },
+    "numerical_audit": {
+      "passed_except_checkpoint_completeness": true,
+      "audited_groups": 48,
+      "max_advantage_error": 8.852291191185913e-07,
+      "max_return_error": 2.1746884267814792e-06,
+      "positive_credit_tokens": 413,
+      "negative_credit_tokens": 367,
+      "actor_and_critic_checkpoint_trackers_present": false
+    },
+    "occurrence_audit": {
+      "passed": true,
+      "execution_segments": 121,
+      "summary_segments": 73,
+      "supported_occurrences": 59,
+      "repeated_occurrences": 39,
+      "unsupported_occurrences": 14,
+      "absolute_raw_credit_mass": 112.0
+    },
+    "actor_checkpoint_iteration": 36,
+    "actor_checkpoint_complete": true,
+    "critic_checkpoint_iteration": null,
+    "critic_checkpoint_complete": false,
+    "quality_evaluation_allowed": false
+  },
   "cost_gate": {
-    "modal_training_authorized": true,
+    "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T15:52:50Z",
     "authorized_by": "user_in_current_codex_task",
     "authorized_source_commit": "9cd9e41cd3b5f3f4a78049666d6cfc8507b606b2",
@@ -49,7 +92,27 @@
     "maximum_subprocess_seconds": 420,
     "maximum_gpu_minutes": 28,
     "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.51408,
-    "training_attempt_history": [],
+    "training_attempt_history": [
+      {
+        "attempt": 1,
+        "source_commit": "3a24cf8235f18ef232792d65019dffd8aa0ce693",
+        "modal_app_id": "ap-Fh8EAX9SRrO9HVNmE44uRj",
+        "modal_task_id": "ta-01KYADB2F7NBKGSGRCYCV0KKPR",
+        "run_id": "20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223",
+        "training_subprocess_seconds": 420,
+        "function_elapsed_seconds": 465.237154735,
+        "subprocess_gpu_minutes": 28.0,
+        "function_elapsed_gpu_minutes_upper_bound": 31.015810315666666,
+        "estimated_a10_gpu_cost_usd_upper_bound": 0.56945027739564,
+        "returncode": 124,
+        "timed_out": true,
+        "actor_optimizer_completed": true,
+        "actor_checkpoint_complete": true,
+        "critic_checkpoint_complete": false
+      }
+    ],
+    "actual_function_elapsed_gpu_minutes_upper_bound": 31.015810315666666,
+    "estimated_cost_usd_upper_bound": 0.56945027739564,
     "modal_evaluation_authorized": false
   }
 }

@@ -19,3 +19,39 @@ token credit, task-GAE parity after removing that credit, original-return
 parity, finite actor and critic gradients, both scheduled critic steps, and
 actor plus critic checkpoints at iteration 36. Evaluation remains closed
 unless every item passes.
+
+## Live result
+
+The single attempt reached and completed the actor optimizer, so the logger
+repair is live-validated. Actor loss was `-0.0386092` and its finite gradient
+norm was `0.986511`. Both critic updates also completed, with value
+losses/gradient norms `0.0918117`/`26.5873` and
+`0.0788493`/`21.6546`.
+
+The independent E2E audit passed token-credit reconstruction, task-GAE parity,
+return parity, reward alignment, both optimizer-gradient checks, and the
+two-critic-update check on all 48 logical groups. Maximum advantage and return
+errors were `8.85e-7` and `2.17e-6`. The occurrence-level audit independently
+found 59 supported, 39 repeated, and 14 unsupported occurrences; 413 tokens
+received positive credit and 367 negative credit, with raw absolute occurrence
+mass exactly 112.
+
+The process hit its 420-second subprocess guard during critic checkpoint
+saving. The actor iteration-36 checkpoint had completed, but the critic
+checkpoint lacked both completion metadata and
+`latest_checkpointed_iteration.txt`. Therefore the strict dual-checkpoint gate
+fails and no quality evaluation is allowed. The one-attempt budget is
+consumed; no retry is authorized.
+
+The subprocess used its full 28 GPU-minute allowance. Including function
+overhead, the conservative 4xA10 elapsed-time upper bound is 31.0158
+GPU-minutes, approximately `$0.56945`. CPU-only postmortem audits are not
+included in that GPU estimate.
+
+## Auditor correction
+
+The first postmortem audit exposed a false-positive in the generic checkpoint
+check: it accepted any one checkpoint tracker. Token-credit runs now require
+both an actor tracker and a tracker under `checkpoints/critic/`. The corrected
+audit fails exactly `actor_and_critic_checkpoint_trackers_present` for this
+run while preserving all the passed numerical mechanism evidence above.
