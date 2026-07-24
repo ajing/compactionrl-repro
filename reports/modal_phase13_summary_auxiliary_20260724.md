@@ -76,3 +76,8 @@ The training subprocess took 406.798 seconds. At 4xA10 this is an upper bound
 of 27.1198 GPU-minutes, approximately $0.49792 at the observed rate. The
 single-attempt training authorization is now closed.
 
+Because the mechanism, optimizer, and value gates all passed, a separate
+single-attempt continuation is authorized: updates 37 and 38 from the
+iteration-36 checkpoint, capped at 600 seconds / 40 GPU-minutes / $0.7344.
+Only after that continuation passes may the frozen Phase-10 dev screen be
+considered.

@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase13-summary-auxiliary-v1",
-  "status": "mechanism_passed_quality_not_evaluated",
+  "status": "mechanism_passed_continuation_authorized",
   "objective": "Verify in one live slime update that actor-only leave-one-out summary fidelity advantages reach sampled summary tokens after task admission while critic returns remain unchanged.",
   "claim_boundary": "This actor-only auxiliary is an engineering ablation motivated by the Phase-12 failure; it is not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm": {
@@ -32,6 +32,20 @@
     "kl_loss_type": "k3",
     "max_tokens_per_gpu": 2048,
     "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
+  },
+  "continuation_training_settings": {
+    "seed": 223,
+    "rollout_seed": 227,
+    "num_rollout": 39,
+    "critic_only_steps": 12,
+    "rollout_batch_size": 48,
+    "max_run_seconds": 600,
+    "actor_lr": 1e-06,
+    "critic_lr": 3e-06,
+    "kl_loss_coef": 0.0,
+    "kl_loss_type": "k3",
+    "max_tokens_per_gpu": 2048,
+    "resume_run_dir": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223"
   },
   "mechanism_gate": {
     "required_final_iteration": 36,
@@ -65,10 +79,10 @@
     "quality_evaluation_completed": false
   },
   "cost_gate": {
-    "modal_training_authorized": false,
+    "modal_training_authorized": true,
     "authorized_at_utc": "2026-07-24T03:14:17Z",
     "authorized_by": "user_in_current_codex_task",
-    "training_authorization_scope": {
+    "completed_probe_scope": {
       "stage": "single_update_live_mechanism_probe",
       "effective_updates": 1,
       "hardware": "4x NVIDIA A10",
@@ -76,6 +90,16 @@
       "maximum_gpu_minutes": 28,
       "maximum_attempts": 1,
       "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.51408
+    },
+    "continuation_authorized_at_utc": "2026-07-24T05:38:24Z",
+    "training_authorization_scope": {
+      "stage": "two_update_quality_pilot",
+      "effective_updates": 2,
+      "hardware": "4x NVIDIA A10",
+      "maximum_subprocess_seconds": 600,
+      "maximum_gpu_minutes": 40,
+      "maximum_attempts": 1,
+      "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.7344
     },
     "training_attempt_history": [
       {

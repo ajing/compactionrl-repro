@@ -16,7 +16,7 @@ def protocol() -> dict:
 
 
 def settings(**overrides) -> dict:
-    values = dict(protocol()["frozen_training_settings"])
+    values = dict(protocol()["continuation_training_settings"])
     values.update(overrides)
     return values
 
@@ -24,31 +24,32 @@ def settings(**overrides) -> dict:
 def authorized_protocol() -> dict:
     frozen = deepcopy(protocol())
     frozen["cost_gate"]["modal_training_authorized"] = True
-    frozen["cost_gate"]["training_attempt_history"] = []
     return frozen
 
 
 class Phase13BudgetTest(unittest.TestCase):
-    def test_accepts_only_frozen_single_update_probe(self) -> None:
+    def test_accepts_only_frozen_two_update_continuation(self) -> None:
         validate_phase13_training_budget(authorized_protocol(), **settings())
         with self.assertRaisesRegex(ValueError, "num_rollout"):
             validate_phase13_training_budget(
-                authorized_protocol(), **settings(num_rollout=38)
+                authorized_protocol(), **settings(num_rollout=40)
             )
         with self.assertRaisesRegex(ValueError, "kl_loss_coef"):
             validate_phase13_training_budget(
                 authorized_protocol(), **settings(kl_loss_coef=0.01)
             )
 
-    def test_closes_after_one_attempt(self) -> None:
+    def test_requires_one_passing_mechanism_probe(self) -> None:
         frozen = authorized_protocol()
-        frozen["cost_gate"]["training_attempt_history"] = [{"attempt": 1}]
-        with self.assertRaisesRegex(RuntimeError, "no attempt"):
+        frozen["cost_gate"]["training_attempt_history"] = []
+        with self.assertRaisesRegex(RuntimeError, "passing mechanism"):
             validate_phase13_training_budget(frozen, **settings())
 
-    def test_committed_protocol_is_closed(self) -> None:
+    def test_explicit_hold_closes_before_allocation(self) -> None:
+        frozen = authorized_protocol()
+        frozen["cost_gate"]["modal_training_authorized"] = False
         with self.assertRaisesRegex(RuntimeError, "on hold"):
-            validate_phase13_training_budget(protocol(), **settings())
+            validate_phase13_training_budget(frozen, **settings())
 
 
 if __name__ == "__main__":

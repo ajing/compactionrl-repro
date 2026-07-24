@@ -21,15 +21,18 @@ def validate_phase13_training_budget(
     max_tokens_per_gpu: int,
     resume_run_dir: str,
 ) -> None:
-    """Allow one update from the frozen Phase-11 update-35 checkpoint."""
+    """Allow only the frozen two-update continuation after the live probe."""
 
     gate = protocol["cost_gate"]
     if not gate.get("modal_training_authorized", False):
         raise RuntimeError("Phase-13 Modal training is on hold")
-    if gate.get("training_attempt_history"):
-        raise RuntimeError("Phase-13 mechanism probe has no attempt remaining")
+    history = gate.get("training_attempt_history") or []
+    if len(history) != 1 or history[0].get("mechanism_audit_passed") is not True:
+        raise RuntimeError(
+            "Phase-13 continuation requires exactly one passing mechanism probe"
+        )
 
-    expected = protocol["frozen_training_settings"]
+    expected = protocol["continuation_training_settings"]
     actual = {
         "seed": seed,
         "rollout_seed": rollout_seed,
@@ -53,10 +56,11 @@ def validate_phase13_training_budget(
         raise ValueError(f"Phase-13 frozen training settings differ: {mismatches}")
 
     scope = gate.get("training_authorization_scope") or {}
-    if scope.get("stage") != "single_update_live_mechanism_probe":
+    if scope.get("stage") != "two_update_quality_pilot":
         raise ValueError("Phase-13 training authorization stage is invalid")
-    if scope.get("effective_updates") != 1:
-        raise ValueError("Phase-13 probe must remain exactly one effective update")
+    if scope.get("effective_updates") != 2:
+        raise ValueError("Phase-13 continuation must remain exactly two effective updates")
+    if int(scope.get("maximum_attempts", -1)) != 1:
+        raise ValueError("Phase-13 continuation must remain single-attempt")
     if max_run_seconds * 4 / 60 > float(scope.get("maximum_gpu_minutes", -1)):
-        raise ValueError("Phase-13 probe exceeds its 4xA10 GPU-minute cap")
-
+        raise ValueError("Phase-13 continuation exceeds its 4xA10 GPU-minute cap")
