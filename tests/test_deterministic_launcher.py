@@ -483,6 +483,15 @@ class DeterministicLauncherTests(unittest.TestCase):
         )
         self.assertFalse(protocol["cost_gate"]["modal_training_authorized"])
         self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase16_coverage_stop"', modal_runner)
+        self.assertIn("def validate_phase16_training_budget(", modal_runner)
+        self.assertIn(
+            "profile_summary_token_credit_coefficient",
+            modal_runner,
+        )
 
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
