@@ -28,8 +28,23 @@ def validate_phase14_training_budget(
     gate = protocol["cost_gate"]
     if not gate.get("modal_training_authorized", False):
         raise RuntimeError("Phase-14 Modal training is on hold")
-    if gate.get("training_attempt_history"):
+    history = gate.get("training_attempt_history") or []
+    maximum_attempts = int(gate.get("maximum_attempts", -1))
+    if len(history) >= maximum_attempts:
         raise RuntimeError("Phase-14 mechanism probe has no attempt remaining")
+    if history:
+        failed = history[-1]
+        clean_pre_optimizer_failure = (
+            len(history) == 1
+            and failed.get("returncode") != 0
+            and failed.get("failure_stage")
+            == "rollout_generation_before_optimizer"
+            and failed.get("checkpoint_written") is False
+        )
+        if not clean_pre_optimizer_failure:
+            raise RuntimeError(
+                "Phase-14 retry requires one documented pre-optimizer failure"
+            )
 
     expected = protocol["frozen_training_settings"]
     actual = {
@@ -55,7 +70,7 @@ def validate_phase14_training_budget(
     }
     if mismatches:
         raise ValueError(f"Phase-14 frozen training settings differ: {mismatches}")
-    if int(gate.get("maximum_attempts", -1)) != 1:
-        raise ValueError("Phase-14 mechanism probe must remain single-attempt")
+    if maximum_attempts not in {1, 2}:
+        raise ValueError("Phase-14 mechanism probe permits at most one repair retry")
     if max_run_seconds * 4 / 60 > float(gate.get("maximum_gpu_minutes", -1)):
         raise ValueError("Phase-14 mechanism probe exceeds its 4xA10 GPU-minute cap")

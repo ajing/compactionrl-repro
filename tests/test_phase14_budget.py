@@ -29,6 +29,9 @@ def authorized_protocol() -> dict:
 
 
 class Phase14BudgetTest(unittest.TestCase):
+    def test_accepts_authorized_repair_retry(self) -> None:
+        validate_phase14_training_budget(protocol(), **settings())
+
     def test_accepts_only_exact_single_update_probe(self) -> None:
         validate_phase14_training_budget(authorized_protocol(), **settings())
         with self.assertRaisesRegex(ValueError, "num_rollout"):
@@ -54,6 +57,22 @@ class Phase14BudgetTest(unittest.TestCase):
             validate_phase14_training_budget(held, **settings())
         frozen = authorized_protocol()
         frozen["cost_gate"]["training_attempt_history"] = [{"attempt": 1}]
+        with self.assertRaisesRegex(RuntimeError, "pre-optimizer"):
+            validate_phase14_training_budget(frozen, **settings())
+        frozen["cost_gate"]["training_attempt_history"] = [
+            {
+                "attempt": 1,
+                "returncode": 1,
+                "failure_stage": "rollout_generation_before_optimizer",
+                "checkpoint_written": False,
+            },
+            {
+                "attempt": 2,
+                "returncode": 1,
+                "failure_stage": "rollout_generation_before_optimizer",
+                "checkpoint_written": False,
+            },
+        ]
         with self.assertRaisesRegex(RuntimeError, "no attempt"):
             validate_phase14_training_budget(frozen, **settings())
 

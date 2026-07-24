@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase14-token-local-credit-v1",
-  "status": "runtime_alignment_failure_fixed_retry_on_hold",
+  "status": "runtime_alignment_failure_fixed_retry_authorized",
   "objective": "Test whether token-local actor credit can suppress repeated and unsupported plan tokens while preserving the Phase-13 execution signal and the unchanged critic path.",
   "claim_boundary": "This is an engineering ablation motivated by the Phase-13 failure. It is not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm": {
@@ -64,11 +64,15 @@
     "occurrence_credit_is_bpe_length_normalized": true
   },
   "cost_gate": {
-    "modal_training_authorized": false,
+    "modal_training_authorized": true,
     "authorized_at_utc": "2026-07-24T06:18:15Z",
     "authorized_by": "user_in_current_codex_task",
     "authorized_source_commit": "c1eb354e7dbc356da7a1c4924e64661fe187358d",
-    "maximum_attempts": 1,
+    "maximum_attempts": 2,
+    "retry_authorized_at_utc": "2026-07-24T06:29:30Z",
+    "retry_authorized_by": "user_in_current_codex_task",
+    "retry_authorized_source_commit": "cbc3752",
+    "retry_scope": "one repaired rerun after a pre-optimizer sampled-token alignment failure",
     "hardware": "4x NVIDIA A10",
     "maximum_subprocess_seconds": 420,
     "maximum_gpu_minutes": 28,

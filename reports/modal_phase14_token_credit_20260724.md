@@ -65,12 +65,12 @@ fail-closed implementation rejected that non-idempotent round trip. No
 checkpoint was written and no retry was automatic.
 
 The failed subprocess ran for 246.825 seconds, at most 16.455 GPU-minutes or
-approximately `$0.30211`. The original authorization is consumed and closed.
+approximately `$0.30211`. The original authorization was consumed and closed.
 
 The repair now derives character boundaries from prefix decodes of the sampled
 token IDs themselves. It separately verifies that API text and sampled-token
 decode contain the same ordered plan-token occurrences. A regression tokenizer
 test explicitly makes re-encoding non-idempotent, and the repaired path still
 maps the sampled tokens correctly. The real Qwen tokenizer preflight and full
-offline suite pass after the repair. A retry remains on hold pending a separate
-bounded authorization.
+offline suite pass after the repair. One final repaired retry is separately
+authorized with the same 420-second / 28-GPU-minute / `$0.51408` hard cap.
