@@ -2127,6 +2127,46 @@ def summarize_actor_advantages(run_dir: str) -> dict:
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def analyze_token_credit_counterfactuals(
+    run_dir: str,
+    rollout_id: int,
+) -> dict:
+    """Decompose saved task advantage and token-local auxiliary mass."""
+    import json
+    import os
+    import subprocess
+
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("token-credit run_dir must be under /results/runs")
+    if rollout_id < 0:
+        raise ValueError("token-credit rollout_id cannot be negative")
+    output_path = f"{run_dir}/token_credit_counterfactuals_{rollout_id}.json"
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/analyze_token_credit_counterfactuals.py",
+            "--train-dump",
+            f"{run_dir}/checkpoints/train_{rollout_id}_rank_0.pt",
+            "--output",
+            output_path,
+            "--current-coefficient",
+            "0.25",
+        ],
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
+        },
+    )
+    results.commit()
+    if completed.returncode != 0 or not os.path.exists(output_path):
+        raise RuntimeError("token-credit counterfactual analysis failed")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
 def audit_fidelity_rewards(run_dir: str) -> dict:
     """Reconstruct every fidelity-shaped reward from sampled summaries."""
     import json
@@ -2470,6 +2510,14 @@ def main(
         return
     if mode == "actor-advantage":
         print(summarize_actor_advantages.remote(run_dir))
+        return
+    if mode == "token-credit-counterfactual":
+        print(
+            analyze_token_credit_counterfactuals.remote(
+                run_dir,
+                audit_rollout_id,
+            )
+        )
         return
     if mode == "reward-audit":
         print(audit_fidelity_rewards.remote(run_dir))

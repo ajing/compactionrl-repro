@@ -183,6 +183,51 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertEqual(credits, [0.5, 0.5])
         self.assertEqual(records[0]["token_positions"], [0, 1])
 
+    def test_plan_token_credit_can_penalize_bounded_tail_after_full_coverage(self) -> None:
+        tokenizer = CharacterTokenizer()
+        summary = "prepare-111 migrate-222 and then verbose tail"
+        credits, records = build_plan_token_credit_vector(
+            tokenizer,
+            summary,
+            tokenizer.encode(summary),
+            ("prepare-111", "migrate-222"),
+            post_coverage_tail_token_credit=-0.02,
+            maximum_post_coverage_tail_mass=0.1,
+        )
+        tail = records[-1]
+        self.assertEqual(tail["kind"], "post_coverage_tail")
+        self.assertEqual(len(tail["token_positions"]), 5)
+        self.assertAlmostEqual(tail["total_raw_credit"], -0.1)
+        self.assertTrue(
+            all(credits[position] == -0.02 for position in tail["token_positions"])
+        )
+
+    def test_plan_token_credit_does_not_penalize_tail_before_full_coverage(self) -> None:
+        tokenizer = CharacterTokenizer()
+        summary = "prepare-111 and unfinished prose"
+        credits, records = build_plan_token_credit_vector(
+            tokenizer,
+            summary,
+            tokenizer.encode(summary),
+            ("prepare-111", "migrate-222"),
+            post_coverage_tail_token_credit=-0.02,
+            maximum_post_coverage_tail_mass=0.1,
+        )
+        self.assertEqual([record["kind"] for record in records], ["supported"])
+        self.assertAlmostEqual(sum(credits), 1.0)
+
+    def test_plan_token_credit_rejects_positive_tail_bonus(self) -> None:
+        tokenizer = CharacterTokenizer()
+        with self.assertRaisesRegex(ValueError, "tail credit"):
+            build_plan_token_credit_vector(
+                tokenizer,
+                "prepare-111",
+                tokenizer.encode("prepare-111"),
+                ("prepare-111",),
+                post_coverage_tail_token_credit=0.01,
+                maximum_post_coverage_tail_mass=0.1,
+            )
+
     def test_request_sampling_seeds_are_stable_and_position_specific(self) -> None:
         params = {"temperature": 1.0, "sampling_seed": 42}
         action, action_record = sampling_params_for_generation(

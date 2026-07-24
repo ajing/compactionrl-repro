@@ -1,0 +1,66 @@
+{
+  "name": "ordered-plan-phase16-coverage-stop-credit-offline-v1",
+  "status": "offline_design_modal_closed",
+  "claim_boundary": "This is a post-Phase-15 engineering redesign, not a GLM-5 report claim and not yet a learning result.",
+  "evidence_source": {
+    "run_id": "20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223",
+    "rollout_id": 36,
+    "task_advantage_abs_sum": 293.47400406131226,
+    "current_auxiliary_abs_sum": 27.999999999999833,
+    "current_auxiliary_to_task_abs_ratio": 0.09540879128139099,
+    "credited_policy_token_fraction": 0.10209424083769633,
+    "summary_segments": 73,
+    "positive_net_credit_summaries": 19,
+    "negative_net_credit_summaries": 11,
+    "zero_net_credit_summaries": 43,
+    "supported_occurrence_mass": 59.0,
+    "negative_occurrence_mass": 53.0,
+    "full_coverage_summaries": 16,
+    "historical_tail_eligible_tokens": 462,
+    "bounded_tail_tokens": 288,
+    "counterfactual_scaled_tail_mass": -0.72,
+    "counterfactual_total_auxiliary_abs_sum": 14.72,
+    "counterfactual_total_auxiliary_to_task_abs_ratio": 0.05015776391003095,
+    "advantage_counterfactual_modal_app_id": "ap-nlvaDoosGi4bzEiMNS2rNA",
+    "saved_rollout_audit_modal_app_id": "ap-d3lEW0Kh0j15mwXeZmJ9lm",
+    "advantage_counterfactual_artifact": "/results/runs/20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223/token_credit_counterfactuals_36.json",
+    "saved_rollout_audit_artifact": "/results/runs/20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223/token_credit_rollout_audit_36.json"
+  },
+  "algorithm": {
+    "supported_occurrence_raw_credit": 1.0,
+    "repeated_occurrence_raw_credit": -1.0,
+    "unsupported_occurrence_raw_credit": -1.0,
+    "actor_coefficient": 0.125,
+    "post_complete_coverage_tail_raw_credit_per_token": -0.02,
+    "maximum_post_complete_coverage_tail_raw_mass": 0.5,
+    "tail_eligibility": "only zero-credit sampled tokens beginning after every observed milestone has appeared once",
+    "critic_change": "none"
+  },
+  "rationale": {
+    "coefficient": "0.125 gives 4.77% auxiliary/task L1 on the saved Phase-15 batch, close to the registered 5% target.",
+    "tail_pressure": "Phase 15 credited only 10.21% of policy tokens and could not discourage redundant connective prose or late stopping.",
+    "boundedness": "At most 25 tail tokens receive -0.02 raw credit, so tail mass cannot exceed half of one repeated-occurrence penalty before the 0.125 actor coefficient."
+  },
+  "offline_gates": {
+    "preserve_phase14_behavior_when_tail_parameters_are_zero": true,
+    "tail_credit_only_after_complete_observed_coverage": true,
+    "tail_credit_never_overlaps_occurrence_credit": true,
+    "tail_raw_mass_bounded": true,
+    "value_function_invariant_unchanged": true,
+    "saved_rollout_counterfactual_audit": "passed",
+    "real_tokenizer_occurrence_preflight": "passed"
+  },
+  "real_tokenizer_preflight": {
+    "status": "passed",
+    "modal_app_id": "ap-2O4HNvIk9TVgSgkXrJFI2X",
+    "tokenizer": "/models/Qwen2.5-0.5B-Instruct",
+    "cases": 4,
+    "explicit_tail_case_tail_tokens": 6,
+    "explicit_tail_case_raw_mass": -0.12,
+    "mass_cap_respected": true
+  },
+  "cost_gate": {
+    "modal_training_authorized": false,
+    "modal_evaluation_authorized": false
+  }
+}

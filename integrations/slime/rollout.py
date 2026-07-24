@@ -15,6 +15,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import zlib
 from typing import Any, Callable, Iterable, Sequence
 
@@ -213,13 +214,17 @@ def build_plan_token_credit_vector(
     summary_text: str,
     summary_tokens: Sequence[int],
     observed_milestones: Sequence[str],
+    *,
+    post_coverage_tail_token_credit: float = 0.0,
+    maximum_post_coverage_tail_mass: float = 0.0,
 ) -> tuple[list[float], list[dict[str, Any]]]:
     """Map occurrence-local plan credit onto the sampled BPE tokens.
 
     Each supported, repeated, or unsupported occurrence has total raw credit
     ``+1``, ``-1``, or ``-1`` respectively. Credit is divided over the BPE
     tokens overlapping that occurrence, so tokenizer fragmentation cannot
-    change an occurrence's total weight.
+    change an occurrence's total weight. An optional bounded per-token penalty
+    can cover otherwise-uncredited prose after all observed milestones appear.
     """
 
     sampled = list(summary_tokens)
@@ -283,6 +288,46 @@ def build_plan_token_credit_vector(
                 "total_raw_credit": sign[occurrence.kind],
             }
         )
+    tail_credit = float(post_coverage_tail_token_credit)
+    tail_mass_cap = float(maximum_post_coverage_tail_mass)
+    if (
+        not math.isfinite(tail_credit)
+        or tail_credit > 0.0
+        or not math.isfinite(tail_mass_cap)
+        or tail_mass_cap < 0.0
+    ):
+        raise ValueError(
+            "post-coverage tail credit must be finite/non-positive and its "
+            "maximum mass must be finite/non-negative"
+        )
+    supported = [
+        occurrence
+        for occurrence in decoded_occurrences
+        if occurrence.kind == "supported"
+    ]
+    complete_coverage = bool(observed_milestones) and len(supported) == len(
+        set(observed_milestones)
+    )
+    if tail_credit < 0.0 and tail_mass_cap > 0.0 and complete_coverage:
+        coverage_end = max(occurrence.end for occurrence in supported)
+        maximum_tokens = int(tail_mass_cap / abs(tail_credit) + 1e-12)
+        tail_positions = [
+            index
+            for index, (start, _end) in enumerate(offsets)
+            if start >= coverage_end and credits[index] == 0.0
+        ][:maximum_tokens]
+        for index in tail_positions:
+            credits[index] = tail_credit
+        if tail_positions:
+            records.append(
+                {
+                    "kind": "post_coverage_tail",
+                    "token_positions": tail_positions,
+                    "per_token_raw_credit": tail_credit,
+                    "total_raw_credit": tail_credit * len(tail_positions),
+                    "coverage_end": coverage_end,
+                }
+            )
     return credits, records
 
 
@@ -511,6 +556,12 @@ async def generate(args, sample, sampling_params, evaluation=False):
     summary_token_credit_coefficient = float(
         getattr(args, "compactionrl_summary_token_credit_coefficient", 0.0)
     )
+    post_coverage_tail_token_credit = float(
+        getattr(args, "compactionrl_post_coverage_tail_token_credit", 0.0)
+    )
+    maximum_post_coverage_tail_mass = float(
+        getattr(args, "compactionrl_maximum_post_coverage_tail_mass", 0.0)
+    )
     if (
         not 0.0 <= summary_token_credit_coefficient
         or summary_token_credit_coefficient == float("inf")
@@ -518,6 +569,26 @@ async def generate(args, sample, sampling_params, evaluation=False):
         raise ValueError(
             "CompactionRL summary token-credit coefficient must be finite "
             "and non-negative"
+        )
+    if (
+        not math.isfinite(post_coverage_tail_token_credit)
+        or post_coverage_tail_token_credit > 0.0
+        or not math.isfinite(maximum_post_coverage_tail_mass)
+        or maximum_post_coverage_tail_mass < 0.0
+    ):
+        raise ValueError(
+            "CompactionRL post-coverage tail credit must be finite/non-positive "
+            "and its maximum mass finite/non-negative"
+        )
+    if (
+        summary_token_credit_coefficient == 0.0
+        and (
+            post_coverage_tail_token_credit != 0.0
+            or maximum_post_coverage_tail_mass != 0.0
+        )
+    ):
+        raise ValueError(
+            "CompactionRL post-coverage tail credit requires token credit"
         )
 
     if not 0 < trigger_threshold < context_budget:
@@ -739,6 +810,12 @@ async def generate(args, sample, sampling_params, evaluation=False):
                     summary_text,
                     summary_tokens,
                     observed_milestones,
+                    post_coverage_tail_token_credit=(
+                        post_coverage_tail_token_credit
+                    ),
+                    maximum_post_coverage_tail_mass=(
+                        maximum_post_coverage_tail_mass
+                    ),
                 )
                 summary_segment.train_metadata[
                     "compactionrl_summary_token_credit"

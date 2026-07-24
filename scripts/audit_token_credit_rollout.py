@@ -16,10 +16,18 @@ def audit_payload(payload: Mapping[str, Any], tolerance: float = 1e-6) -> dict:
     errors = []
     summary_segments = 0
     execution_segments = 0
-    occurrence_counts = {"supported": 0, "repeated": 0, "unsupported": 0}
+    occurrence_counts = {
+        "supported": 0,
+        "repeated": 0,
+        "unsupported": 0,
+        "post_coverage_tail": 0,
+    }
     positive_tokens = 0
     negative_tokens = 0
     absolute_raw_mass = 0.0
+    full_coverage_summaries = 0
+    historical_tail_eligible_tokens = 0
+    bounded_phase16_tail_tokens = 0
 
     for sample in payload.get("samples", []):
         metadata = sample.get("metadata") or {}
@@ -91,6 +99,34 @@ def audit_payload(payload: Mapping[str, Any], tolerance: float = 1e-6) -> dict:
         positive_tokens += sum(value > 0 for value in raw_credit)
         negative_tokens += sum(value < 0 for value in raw_credit)
         absolute_raw_mass += sum(abs(value) for value in raw_credit)
+        fidelity = metadata.get("compactionrl_summary_fidelity") or {}
+        expected_tokens = {
+            str(token) for token in fidelity.get("expected_tokens", [])
+        }
+        supported_records = [
+            record for record in records if record.get("kind") == "supported"
+        ]
+        supported_tokens = {
+            str(record.get("token")) for record in supported_records
+        }
+        if expected_tokens and supported_tokens == expected_tokens:
+            supported_positions = [
+                int(position)
+                for record in supported_records
+                for position in record.get("token_positions", [])
+            ]
+            if supported_positions:
+                full_coverage_summaries += 1
+                coverage_end_position = max(supported_positions)
+                eligible = [
+                    position
+                    for position, value in enumerate(raw_credit)
+                    if position > coverage_end_position
+                    and position not in covered
+                    and abs(value) <= tolerance
+                ]
+                historical_tail_eligible_tokens += len(eligible)
+                bounded_phase16_tail_tokens += min(25, len(eligible))
 
     passed = (
         summary_segments > 0
@@ -111,6 +147,17 @@ def audit_payload(payload: Mapping[str, Any], tolerance: float = 1e-6) -> dict:
         "positive_credit_tokens": positive_tokens,
         "negative_credit_tokens": negative_tokens,
         "absolute_raw_credit_mass": absolute_raw_mass,
+        "phase16_counterfactual": {
+            "full_coverage_summaries": full_coverage_summaries,
+            "historical_tail_eligible_tokens": historical_tail_eligible_tokens,
+            "bounded_tail_tokens_at_25_per_summary": bounded_phase16_tail_tokens,
+            "raw_tail_mass_at_minus_0_02": (
+                -0.02 * bounded_phase16_tail_tokens
+            ),
+            "scaled_tail_mass_at_coefficient_0_125": (
+                -0.0025 * bounded_phase16_tail_tokens
+            ),
+        },
         "errors": errors[:50],
     }
 

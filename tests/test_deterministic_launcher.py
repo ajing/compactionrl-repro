@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import subprocess
 import unittest
@@ -455,6 +456,33 @@ class DeterministicLauncherTests(unittest.TestCase):
         )
         self.assertIn("def validate_phase15_training_budget(", modal_runner)
         self.assertIn("phase14_profiles | phase15_profiles", modal_runner)
+
+    def test_phase16_coverage_stop_design_is_bounded_and_on_hold(self) -> None:
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_dense_failure_perfect_fidelity_coverage_stop.yaml"
+        ).read_text(encoding="utf-8")
+        protocol = json.loads(
+            (
+                ROOT / "configs" / "phase16_coverage_stop_credit.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertIn(
+            "compactionrl_summary_token_credit_coefficient: 0.125",
+            config,
+        )
+        self.assertIn(
+            "compactionrl_post_coverage_tail_token_credit: -0.02",
+            config,
+        )
+        self.assertIn(
+            "compactionrl_maximum_post_coverage_tail_mass: 0.5",
+            config,
+        )
+        self.assertFalse(protocol["cost_gate"]["modal_training_authorized"])
+        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
 
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
