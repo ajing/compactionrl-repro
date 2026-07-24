@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase17-causal-prefix-credit-offline-v1",
-  "status": "offline_preflight_passed_saved_rollout_audit_pending",
+  "status": "offline_mechanism_passed_effect_budget_pending",
   "claim_boundary": "This is a post-Phase-16 engineering hypothesis, not a GLM-5 report claim and not a learning result.",
   "phase16_postmortem": {
     "exact_matches": 52,
@@ -32,8 +32,15 @@
   "algorithm": {
     "negative_event_prefix_fraction": 0.75,
     "maximum_negative_event_prefix_tokens": 8,
+    "negative_event_prefix_markers": [
+      "MILESTONES:",
+      "MILESTONE",
+      "ORDERED PLAN:",
+      "PLAN:"
+    ],
     "event_mass_invariant": "Each repeated or unsupported occurrence remains exactly -1 raw credit.",
-    "prefix_boundary": "Only otherwise-uncredited sampled tokens after the preceding plan-token occurrence and before the current negative occurrence are eligible.",
+    "prefix_boundary": "Only otherwise-uncredited sampled tokens after the preceding plan-token occurrence and before the current negative occurrence are candidates.",
+    "marker_gate": "Mass moves only when the exact decoded candidate prefix contains a declared structural marker; otherwise the complete -1 remains occurrence-local.",
     "supported_occurrence_credit": "unchanged",
     "post_coverage_tail_credit": "unchanged",
     "critic_change": "none"
@@ -51,7 +58,7 @@
     "prefix_cannot_cross_the_previous_plan_occurrence": true,
     "prefix_token_count_is_bounded": true,
     "real_qwen_tokenizer_preflight": "passed",
-    "saved_rollout_counterfactual_audit": "pending"
+    "saved_rollout_counterfactual_audit": "passed"
   },
   "real_tokenizer_preflight": {
     "status": "passed",
@@ -63,6 +70,22 @@
     "prefix_raw_mass": -0.75,
     "occurrence_raw_mass": -0.25,
     "event_raw_mass": -1.0
+  },
+  "saved_rollout_counterfactual": {
+    "status": "passed",
+    "modal_app_id": "ap-FkQ49wsFfgqcfIiM2iYbRc",
+    "artifact": "/results/runs/20260724T215503Z_4dcd16fb086f_full_planphase16coveragestop_s223/token_credit_rollout_audit_36.json",
+    "negative_events": 53,
+    "gap_eligible_events": 34,
+    "marker_selected_events": 7,
+    "marker_selected_event_fraction": 0.1320754716981132,
+    "selected_repeated_events": 4,
+    "selected_unsupported_events": 3,
+    "selected_exact_sampled_tokens": 55,
+    "relocated_raw_mass": -5.25,
+    "relocated_scaled_mass_at_coefficient_0_125": -0.65625,
+    "total_negative_event_raw_mass_before_and_after": -53.0,
+    "interpretation": "The marker gate rejects 27 non-structural gaps and relocates only 13.2% of negative events. The mechanism is exact and conservative, but its intervention budget is too sparse to justify GPU training yet."
   },
   "cost_gate": {
     "modal_training_authorized": false,

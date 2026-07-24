@@ -509,6 +509,34 @@ class DeterministicLauncherTests(unittest.TestCase):
             modal_runner,
         )
 
+    def test_phase17_causal_prefix_is_marker_gated_and_gpu_closed(self) -> None:
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_dense_failure_perfect_fidelity_causal_prefix.yaml"
+        ).read_text(encoding="utf-8")
+        protocol = json.loads(
+            (
+                ROOT / "configs" / "phase17_causal_prefix_credit.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertIn(
+            "compactionrl_negative_event_prefix_fraction: 0.75",
+            config,
+        )
+        self.assertIn(
+            "compactionrl_maximum_negative_event_prefix_tokens: 8",
+            config,
+        )
+        self.assertIn("MILESTONES:|MILESTONE|ORDERED PLAN:|PLAN:", config)
+        self.assertEqual(
+            protocol["saved_rollout_counterfactual"]["marker_selected_events"],
+            7,
+        )
+        self.assertFalse(protocol["cost_gate"]["modal_training_authorized"])
+        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

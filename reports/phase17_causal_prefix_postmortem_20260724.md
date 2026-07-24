@@ -22,13 +22,15 @@ alternatives such as `migrate-18`, `prepare-32487`, and `verify-35`. This is
 consistent with token corruption rather than learning to omit a duplicate
 structure.
 
-Phase 17 therefore prototypes a mass-conserving causal prefix. For each
-negative occurrence, 75% of its existing `-1` mass is redistributed over at
-most eight otherwise-uncredited tokens immediately before the occurrence,
-without crossing the preceding plan occurrence. The remaining 25% stays on
-the occurrence. Supported credit, tail credit, total event mass, task returns,
-task GAE, and the critic are unchanged. With the feature disabled, Phase-16
-behavior is exactly preserved.
+Phase 17 therefore prototypes a mass-conserving, marker-gated causal prefix.
+For each negative occurrence, up to eight otherwise-uncredited tokens
+immediately before the occurrence are considered, without crossing the
+preceding plan occurrence. The mass moves only when that exact decoded prefix
+contains a declared structural marker such as `MILESTONES:`, `MILESTONE`,
+`ORDERED PLAN:`, or `PLAN:`. Then 75% of the existing `-1` mass moves to the
+prefix and 25% stays on the occurrence. Without a marker, the full `-1` remains
+occurrence-local. Supported credit, tail credit, total event mass, task
+returns, task GAE, and the critic are unchanged.
 
 This value-function treatment is deliberate. The critic continues to estimate
 task return across compacted trajectories; it is not asked to predict a
@@ -42,7 +44,21 @@ app `ap-M5St5Mm9EbxIOkV4Xdk4tE`. In the structured duplicate case, five
 available prefix BPE tokens receive exactly `-0.75` total mass and seven
 occurrence BPE tokens receive `-0.25`; the event remains `-1`.
 
-No GPU work is authorized. The next gate is a saved-rollout counterfactual
-audit using exact sampled token IDs. It must show where the prefix mass lands,
-prove that it does not overlap earlier occurrences, and quantify how often it
-touches structural field-start tokens before any new training proposal.
+The first naive saved-rollout audit rejected unconditional prefix movement.
+Although 34/53 negative events had a token gap, only six gaps contained an
+obvious structure marker; most decoded to punctuation, JSON values, or normal
+text. The implementation was therefore tightened to require the marker gate.
+
+The corrected exact sampled-token audit passes in Modal CPU app
+`ap-FkQ49wsFfgqcfIiM2iYbRc`. It selects 7/53 negative events: four repeated and
+three unsupported occurrences. Those seven events cover 55 exact sampled
+tokens and relocate `-5.25` raw mass (`-0.65625` after the `0.125`
+coefficient), while all 46 unselected events retain their complete
+occurrence-local `-1`. Total negative event mass remains exactly `-53`.
+
+This is precise and conservative, but only 13.2% of negative events are
+affected. No GPU work is authorized yet. The remaining gate is an effect-budget
+decision: either demonstrate in a cheap gradient simulation that relocating
+this sparse mass changes the structural-start logits in the intended direction
+without corrupting milestone identity, or redesign the auxiliary before any
+live update.

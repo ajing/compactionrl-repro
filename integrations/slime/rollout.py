@@ -649,6 +649,19 @@ async def generate(args, sample, sampling_params, evaluation=False):
     maximum_post_coverage_tail_mass = float(
         getattr(args, "compactionrl_maximum_post_coverage_tail_mass", 0.0)
     )
+    negative_event_prefix_fraction = float(
+        getattr(args, "compactionrl_negative_event_prefix_fraction", 0.0)
+    )
+    maximum_negative_event_prefix_tokens = int(
+        getattr(args, "compactionrl_maximum_negative_event_prefix_tokens", 0)
+    )
+    negative_event_prefix_markers = tuple(
+        marker.strip()
+        for marker in str(
+            getattr(args, "compactionrl_negative_event_prefix_markers", "")
+        ).split("|")
+        if marker.strip()
+    )
     if (
         not 0.0 <= summary_token_credit_coefficient
         or summary_token_credit_coefficient == float("inf")
@@ -676,6 +689,24 @@ async def generate(args, sample, sampling_params, evaluation=False):
     ):
         raise ValueError(
             "CompactionRL post-coverage tail credit requires token credit"
+        )
+    if (
+        not math.isfinite(negative_event_prefix_fraction)
+        or not 0.0 <= negative_event_prefix_fraction <= 1.0
+        or maximum_negative_event_prefix_tokens < 0
+    ):
+        raise ValueError(
+            "CompactionRL negative-event prefix fraction must be finite/in "
+            "[0, 1] and its token cap non-negative"
+        )
+    if negative_event_prefix_fraction > 0.0 and (
+        summary_token_credit_coefficient == 0.0
+        or maximum_negative_event_prefix_tokens == 0
+        or not negative_event_prefix_markers
+    ):
+        raise ValueError(
+            "CompactionRL negative-event prefix credit requires token credit, "
+            "a positive token cap, and structural markers"
         )
 
     if not 0 < trigger_threshold < context_budget:
@@ -902,6 +933,15 @@ async def generate(args, sample, sampling_params, evaluation=False):
                     ),
                     maximum_post_coverage_tail_mass=(
                         maximum_post_coverage_tail_mass
+                    ),
+                    negative_event_prefix_fraction=(
+                        negative_event_prefix_fraction
+                    ),
+                    maximum_negative_event_prefix_tokens=(
+                        maximum_negative_event_prefix_tokens
+                    ),
+                    negative_event_prefix_markers=(
+                        negative_event_prefix_markers
                     ),
                 )
                 summary_segment.train_metadata[
