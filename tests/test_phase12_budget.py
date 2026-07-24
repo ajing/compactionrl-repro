@@ -24,7 +24,7 @@ def training_settings(**overrides) -> dict:
         "num_rollout": 39,
         "critic_only_steps": 12,
         "rollout_batch_size": 48,
-        "max_run_seconds": 420,
+        "max_run_seconds": 780,
         "actor_lr": 1.0e-6,
         "critic_lr": 3.0e-6,
         "kl_loss_coef": 0.03,
@@ -52,7 +52,7 @@ class Phase12BudgetTest(unittest.TestCase):
             )
         with self.assertRaisesRegex(ValueError, "max_run_seconds"):
             validate_phase12_training_budget(
-                protocol(), **training_settings(max_run_seconds=421)
+                protocol(), **training_settings(max_run_seconds=781)
             )
 
     def test_evaluation_is_closed_before_training_gate(self) -> None:

@@ -1,0 +1,72 @@
+{
+  "actor_reward_threshold": 0.999,
+  "arm": "full",
+  "curve": [
+    {
+      "actor_eligible_logical_rollouts": 4,
+      "actor_reward_threshold": 0.999,
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.20833333333333334,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": -0.5549257455507455,
+      "mean_summary_fidelity_multiplier": 0.23674092111592107,
+      "negative_reward_logical_rollouts": 38,
+      "positive_by_task_type": {
+        "ordered_plan": 9
+      },
+      "positive_compact_logical_rollouts": 9,
+      "positive_logical_rollouts": 9,
+      "summary_training_segments": 73,
+      "task_successes": 10,
+      "task_successes_by_task_type": {
+        "ordered_plan": 10
+      },
+      "update": 36,
+      "zero_reward_logical_rollouts": 1
+    },
+    {
+      "actor_eligible_logical_rollouts": 7,
+      "actor_reward_threshold": 0.999,
+      "compact_logical_rollouts": 48,
+      "exact_match_rate": 0.22916666666666666,
+      "logical_by_task_type": {
+        "ordered_plan": 48
+      },
+      "logical_rollouts": 48,
+      "mean_shaped_reward": -0.4128012034262034,
+      "mean_summary_fidelity_multiplier": 0.3580321299071299,
+      "negative_reward_logical_rollouts": 37,
+      "positive_by_task_type": {
+        "ordered_plan": 11
+      },
+      "positive_compact_logical_rollouts": 11,
+      "positive_logical_rollouts": 11,
+      "summary_training_segments": 72,
+      "task_successes": 11,
+      "task_successes_by_task_type": {
+        "ordered_plan": 11
+      },
+      "update": 37,
+      "zero_reward_logical_rollouts": 0
+    }
+  ],
+  "mean_exact_match": 0.21875,
+  "mean_shaped_reward": -0.48386347448847444,
+  "mean_summary_fidelity_multiplier": 0.2973865255115255,
+  "schema_version": 1,
+  "total_actor_eligible_logical_rollouts": 11,
+  "total_negative_reward_logical_rollouts": 75,
+  "total_positive_by_task_type": {
+    "ordered_plan": 20
+  },
+  "total_positive_logical_rollouts": 20,
+  "total_task_successes": 21,
+  "total_task_successes_by_task_type": {
+    "ordered_plan": 21
+  },
+  "total_zero_reward_logical_rollouts": 1,
+  "updates": 2
+}

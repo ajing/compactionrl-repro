@@ -1059,7 +1059,11 @@ def run_one_batch(
             "DETERMINISTIC_ROLLOUT": "1" if deterministic_rollout else "0",
             "DETERMINISTIC_TRAINING": "1" if deterministic_training else "0",
             "SAVE_DEBUG_ROLLOUTS": "1",
-            "SAVE_INTERVAL": str(num_rollout),
+            "SAVE_INTERVAL": str(
+                2
+                if training_profile == "ordered_plan_phase12_summary_kl003"
+                else num_rollout
+            ),
             "TOTAL_GPUS": "4",
             "ACTOR_GPUS": "1",
             "ROLLOUT_GPUS": "2",

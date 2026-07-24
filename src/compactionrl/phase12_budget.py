@@ -66,18 +66,40 @@ def validate_phase12_training_budget(
         raise ValueError("Phase-12 training authorization stage is invalid")
     if scope.get("effective_updates") != 3:
         raise ValueError("Phase-12 pilot must remain exactly three effective updates")
+    attempts = gate.get("training_attempt_history", [])
+    if len(attempts) >= 2:
+        raise RuntimeError("Phase-12 pilot has no authorized training attempt remaining")
+    expected_seconds = 420 if not attempts else 780
+    expected_gpu_minutes = 28 if not attempts else 52
     maximum_seconds = int(scope.get("training_subprocess_cap_seconds", -1))
     maximum_gpu_minutes = float(scope.get("maximum_training_gpu_minutes", -1))
-    if maximum_seconds != 420 or maximum_gpu_minutes != 28:
-        raise ValueError("Phase-12 pilot must retain its 420-second/28-GPU-minute cap")
+    if (
+        maximum_seconds != expected_seconds
+        or maximum_gpu_minutes != expected_gpu_minutes
+    ):
+        raise ValueError(
+            "Phase-12 pilot does not retain its attempt-specific cost cap"
+        )
     if max_run_seconds > maximum_seconds:
         raise ValueError(
             f"Phase-12 max_run_seconds cannot exceed {maximum_seconds}"
         )
     if max_run_seconds * 4 / 60 > maximum_gpu_minutes:
         raise ValueError("Phase-12 pilot exceeds its 4xA10 GPU-minute cap")
-    if gate.get("training_attempt_history"):
-        raise RuntimeError("Phase-12 pilot has no authorized training attempt remaining")
+    consumed_gpu_minutes = sum(
+        float(attempt["training_gpu_minutes_upper_bound"])
+        for attempt in attempts
+    )
+    maximum_cumulative_gpu_minutes = float(
+        scope.get("maximum_cumulative_training_gpu_minutes", -1)
+    )
+    if maximum_cumulative_gpu_minutes != 80:
+        raise ValueError("Phase-12 pilot must retain its 80-GPU-minute cumulative cap")
+    if (
+        consumed_gpu_minutes + max_run_seconds * 4 / 60
+        > maximum_cumulative_gpu_minutes
+    ):
+        raise ValueError("Phase-12 pilot exceeds its cumulative GPU-minute cap")
     if gate.get("modal_evaluation_authorized", False):
         raise ValueError("Phase-12 evaluation must remain closed during training")
 

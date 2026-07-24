@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase12-kl-strength-pilot-v1",
-  "status": "training_authorized",
+  "status": "training_retry_authorized_after_timeout",
   "objective": "Test whether three additional updates with summary-only KL 0.03 improve summary quality enough to justify a full matched retrain.",
   "claim_boundary": "This is a continuation pilot and a dose-response screen, not a clean from-warm-start causal comparison and not a disclosed GLM-5 CompactRL setting.",
   "decision_basis": {
@@ -50,22 +50,53 @@
   "cost_gate": {
     "modal_training_authorized": true,
     "training_authorized_at_utc": "2026-07-24T02:22:50Z",
+    "training_retry_authorized_at_utc": "2026-07-24T02:38:00Z",
     "authorized_by": "user_in_current_codex_task",
     "training_authorization_scope": {
       "stage": "three_update_kl003_pilot",
       "effective_updates": 3,
       "hardware": "4x NVIDIA A10",
-      "training_subprocess_cap_seconds": 420,
-      "maximum_training_gpu_minutes": 28
+      "training_subprocess_cap_seconds": 780,
+      "maximum_training_gpu_minutes": 52,
+      "maximum_cumulative_training_gpu_minutes": 80,
+      "checkpoint_save_interval_updates": 2,
+      "maximum_stage_attempts": 2
     },
-    "training_attempt_history": [],
+    "training_attempt_history": [
+      {
+        "attempt": 1,
+        "modal_app_id": "ap-nLhNLxcm1Kx0oEJJ21YI5d",
+        "modal_task_id": "ta-01KY8Z137EZCH7KB9BVHBM5T2R",
+        "run_id": "20260724T022456Z_fe94c8d3cb02_full_planphase12summarykl003_s223",
+        "source_commit": "fe94c8d3cb02e5c4bb79ed6446a88ed5c917f390",
+        "elapsed_training_subprocess_seconds": 424.267156811,
+        "training_subprocess_cap_seconds": 420,
+        "training_gpu_minutes_upper_bound": 28,
+        "estimated_a10_gpu_cost_usd": 0.51408,
+        "returncode": 124,
+        "timed_out": true,
+        "completed_actor_updates": 1,
+        "completed_critic_updates": 3,
+        "completed_rollout_artifacts": 2,
+        "final_checkpoint_written": false,
+        "mechanism_audit": {
+          "summary_only_kl_mask_passed": true,
+          "full_actor_denominator_passed": true,
+          "objective_parity_passed": true,
+          "cross_trajectory_gae_numerical_parity_passed": true,
+          "max_advantage_error": 8.852291191185913e-7,
+          "max_return_error": 2.1746884267814792e-6
+        }
+      }
+    ],
     "modal_evaluation_authorized": false,
     "evaluation_authorization_scope": null,
     "evaluation_attempt_history": [],
     "planned_evaluation_cap_seconds": 450,
     "planned_evaluation_gpu_minutes": 15,
-    "combined_training_and_evaluation_gpu_minutes_hard_cap": 43,
-    "combined_hard_cap_cost_usd_at_0_01836_per_gpu_minute": 0.78948,
-    "expected_cost_usd": 0.6535
+    "combined_all_training_attempts_and_evaluation_gpu_minutes_hard_cap": 95,
+    "combined_hard_cap_cost_usd_at_0_01836_per_gpu_minute": 1.7442,
+    "retry_plus_evaluation_hard_cap_cost_usd": 1.23012,
+    "estimated_remaining_cost_usd": 1.05
   }
 }
