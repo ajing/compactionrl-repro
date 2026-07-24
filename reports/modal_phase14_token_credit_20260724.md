@@ -74,3 +74,46 @@ test explicitly makes re-encoding non-idempotent, and the repaired path still
 maps the sampled tokens correctly. The real Qwen tokenizer preflight and full
 offline suite pass after the repair. One final repaired retry is separately
 authorized with the same 420-second / 28-GPU-minute / `$0.51408` hard cap.
+
+## Repaired retry: logger integration failure
+
+The repaired retry passed rollout generation and completed actor forward. It
+then failed in slime's generic `log_rollout_data`: that logger tries to compute
+`sum(val)` for diagnostic fields, but the token-credit audit field is a
+sample-by-token nested list. The model-side token-credit calculation did not
+raise, but the update did not produce a checkpoint.
+
+The retry used at most 24.0696 GPU-minutes, approximately `$0.44192`. Across
+both attempts, Phase 14 used at most 40.5246 GPU-minutes or `$0.74403`.
+
+The pinned slime patch now excludes
+`compactionrl_summary_token_credit_offsets` from scalar aggregate logging, just
+as it already excludes token masks and metadata. The field remains in the
+saved debug train payload for the independent E2E audit. The two-attempt budget
+is exhausted: Modal training and evaluation are closed, and this phase will
+not receive a third GPU attempt.
+
+## Evidence recovered from the failed retry
+
+The saved rollout-36 artifact survived the logger failure. A separate CPU audit
+checked all occurrence positions and raw credit mass:
+
+- 121 execution segments carried no token credit;
+- 73 summary segments carried 59 supported, 39 repeated, and 14 unsupported
+  occurrences;
+- 413 BPE tokens received positive credit and 367 received negative credit;
+- total absolute raw occurrence mass was exactly 112;
+- no credit appeared outside a classified plan-token occurrence, and every
+  occurrence summed back to its expected `+1` or `-1`.
+
+The critic independently completed both scheduled updates before the actor-side
+logger failed. Its losses were 0.09181 and 0.07885, with gradient norms 26.5873
+and 21.6546. These values exactly match the Phase-13 update-36 critic on the
+same frozen task stream, which is direct live evidence that token-local actor
+credit did not alter critic targets or training.
+
+This is still not a successful mechanism gate: the actor optimizer was never
+reached after `log_rollout_data`, no checkpoint was written, and no quality
+evaluation is justified. The honest result is therefore partial integration
+evidence plus a locally verified logger fix, not a demonstrated learning
+improvement.

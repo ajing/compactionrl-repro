@@ -1,0 +1,15 @@
+{
+  "absolute_raw_credit_mass": 112.0,
+  "errors": [],
+  "execution_segments": 121,
+  "negative_credit_tokens": 367,
+  "occurrence_counts": {
+    "repeated": 39,
+    "supported": 59,
+    "unsupported": 14
+  },
+  "passed": true,
+  "positive_credit_tokens": 413,
+  "schema_version": 1,
+  "summary_segments": 73
+}

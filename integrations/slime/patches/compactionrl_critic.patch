@@ -2,11 +2,12 @@ diff --git a/slime/backends/megatron_utils/data.py b/slime/backends/megatron_uti
 index 51b008d1..e037a66e 100644
 --- a/slime/backends/megatron_utils/data.py
 +++ b/slime/backends/megatron_utils/data.py
-@@ -281,6 +281,8 @@ def log_rollout_data(
+@@ -281,6 +281,9 @@ def log_rollout_data(
                  "tokens",
                  "multimodal_train_inputs",
                  "loss_masks",
 +                "compactionrl_kl_loss_masks",
++                "compactionrl_summary_token_credit_offsets",
 +                "metadata",
                  "sample_indices",
                  "rollout_ids",

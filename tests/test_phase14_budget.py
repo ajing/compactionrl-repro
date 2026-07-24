@@ -30,7 +30,12 @@ def authorized_protocol() -> dict:
 
 class Phase14BudgetTest(unittest.TestCase):
     def test_accepts_authorized_repair_retry(self) -> None:
-        validate_phase14_training_budget(protocol(), **settings())
+        retry = deepcopy(protocol())
+        retry["cost_gate"]["modal_training_authorized"] = True
+        retry["cost_gate"]["training_attempt_history"] = retry["cost_gate"][
+            "training_attempt_history"
+        ][:1]
+        validate_phase14_training_budget(retry, **settings())
 
     def test_accepts_only_exact_single_update_probe(self) -> None:
         validate_phase14_training_budget(authorized_protocol(), **settings())

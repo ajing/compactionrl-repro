@@ -434,6 +434,17 @@ class DeterministicLauncherTests(unittest.TestCase):
             '"--summary-token-credit-coefficient"',
             modal_runner,
         )
+        patch = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "patches"
+            / "compactionrl_critic.patch"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            '+                "compactionrl_summary_token_credit_offsets"',
+            patch,
+        )
 
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (

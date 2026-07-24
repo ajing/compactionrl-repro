@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase14-token-local-credit-v1",
-  "status": "runtime_alignment_failure_fixed_retry_authorized",
+  "status": "closed_attempt_budget_exhausted",
   "objective": "Test whether token-local actor credit can suppress repeated and unsupported plan tokens while preserving the Phase-13 execution signal and the unchanged critic path.",
   "claim_boundary": "This is an engineering ablation motivated by the Phase-13 failure. It is not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm": {
@@ -63,8 +63,32 @@
     "unsupported_occurrences_observed": true,
     "occurrence_credit_is_bpe_length_normalized": true
   },
+  "partial_live_evidence": {
+    "status": "rollout_and_critic_passed_actor_optimizer_not_reached",
+    "run_id": "20260724T070235Z_282c6048d56b_full_planphase14tokencredit_s223",
+    "rollout_audit": {
+      "passed": true,
+      "execution_segments": 121,
+      "summary_segments": 73,
+      "supported_occurrences": 59,
+      "repeated_occurrences": 39,
+      "unsupported_occurrences": 14,
+      "positive_credit_tokens": 413,
+      "negative_credit_tokens": 367,
+      "absolute_raw_credit_mass": 112.0,
+      "errors": []
+    },
+    "critic_updates": 2,
+    "critic_first_value_loss": 0.09181166244426947,
+    "critic_first_grad_norm": 26.58726671669812,
+    "critic_final_value_loss": 0.07884927320230693,
+    "critic_final_grad_norm": 21.654645587889664,
+    "critic_matches_phase13_same_stream": true,
+    "actor_optimizer_completed": false,
+    "checkpoint_written": false
+  },
   "cost_gate": {
-    "modal_training_authorized": true,
+    "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T06:18:15Z",
     "authorized_by": "user_in_current_codex_task",
     "authorized_source_commit": "c1eb354e7dbc356da7a1c4924e64661fe187358d",
@@ -92,10 +116,25 @@
         "failure_stage": "rollout_generation_before_optimizer",
         "failure": "retokenized API summary text did not exactly match authoritative sampled token IDs",
         "checkpoint_written": false
+      },
+      {
+        "attempt": 2,
+        "modal_app_id": "ap-7xxnBipApOEZpCJ9tkOwaV",
+        "modal_task_id": "ta-01KY9EXGFPQFKC8MXNQSRDDZFR",
+        "run_id": "20260724T070235Z_282c6048d56b_full_planphase14tokencredit_s223",
+        "source_commit": "282c6048d56b2d39ead893dec14f4360267b5384",
+        "elapsed_training_subprocess_seconds": 361.043889804,
+        "training_gpu_minutes_upper_bound": 24.0695926536,
+        "estimated_a10_gpu_cost_usd": 0.44191772112009603,
+        "returncode": 1,
+        "timed_out": false,
+        "failure_stage": "post_actor_forward_rollout_logger",
+        "failure": "slime log_rollout_data attempted scalar sum over nested token-credit diagnostic vectors",
+        "checkpoint_written": false
       }
     ],
-    "actual_gpu_minutes_upper_bound": 16.455001142866667,
-    "estimated_cost_usd": 0.302113820983032,
+    "actual_gpu_minutes_upper_bound": 40.524593796466664,
+    "estimated_cost_usd": 0.744031542103128,
     "modal_evaluation_authorized": false
   }
 }

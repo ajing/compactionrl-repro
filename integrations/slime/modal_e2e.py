@@ -2121,6 +2121,45 @@ def audit_fidelity_rewards(run_dir: str) -> dict:
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def audit_token_credit_rollout(run_dir: str, rollout_id: int) -> dict:
+    """Audit Phase-14 occurrence credit without requiring a completed update."""
+
+    import json
+    import os
+    import subprocess
+
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("token-credit audit run_dir must be under /results/runs")
+    if rollout_id < 0:
+        raise ValueError("token-credit audit rollout_id cannot be negative")
+    output_path = f"{run_dir}/token_credit_rollout_audit_{rollout_id}.json"
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/audit_token_credit_rollout.py",
+            "--rollout-dump",
+            f"{run_dir}/checkpoints/rollout_{rollout_id}.pt",
+            "--output",
+            output_path,
+        ],
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": (
+                "/workspace/compactionrl-repro/src:"
+                "/workspace/compactionrl-repro"
+            ),
+        },
+    )
+    results.commit()
+    if completed.returncode != 0 or not os.path.exists(output_path):
+        raise RuntimeError("token-credit rollout audit failed")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
 def finalize_phase11_stage2a_gate(
     run_result: dict,
     curve: dict,
@@ -2392,6 +2431,9 @@ def main(
         return
     if mode == "reward-audit":
         print(audit_fidelity_rewards.remote(run_dir))
+        return
+    if mode == "phase14-rollout-audit":
+        print(audit_token_credit_rollout.remote(run_dir, audit_rollout_id))
         return
     if mode == "phase11-finalize-stage2a":
         print(finalize_phase11_stage2a_gate_from_artifacts.remote(run_dir))
