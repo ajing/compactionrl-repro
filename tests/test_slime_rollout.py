@@ -202,6 +202,75 @@ class SlimeRolloutTests(unittest.TestCase):
             all(credits[position] == -0.02 for position in tail["token_positions"])
         )
 
+    def test_negative_event_credit_can_target_its_bounded_causal_prefix(self) -> None:
+        tokenizer = CharacterTokenizer()
+        summary = "prepare-111\nORDERED PLAN: prepare-111"
+        credits, records = build_plan_token_credit_vector(
+            tokenizer,
+            summary,
+            tokenizer.encode(summary),
+            ("prepare-111",),
+            negative_event_prefix_fraction=0.75,
+            maximum_negative_event_prefix_tokens=8,
+        )
+        supported, repeated = records
+        self.assertEqual(supported["kind"], "supported")
+        self.assertEqual(repeated["kind"], "repeated")
+        self.assertEqual(len(repeated["causal_prefix_token_positions"]), 8)
+        self.assertAlmostEqual(
+            sum(
+                credits[position]
+                for position in repeated["causal_prefix_token_positions"]
+            ),
+            -0.75,
+        )
+        self.assertAlmostEqual(
+            sum(
+                credits[position]
+                for position in repeated["occurrence_token_positions"]
+            ),
+            -0.25,
+        )
+        self.assertAlmostEqual(
+            sum(credits[position] for position in repeated["token_positions"]),
+            -1.0,
+        )
+        prefix_text = "".join(
+            summary[position]
+            for position in repeated["causal_prefix_token_positions"]
+        )
+        self.assertIn("PLAN:", prefix_text)
+
+    def test_negative_event_prefix_defaults_preserve_occurrence_local_credit(self) -> None:
+        tokenizer = CharacterTokenizer()
+        summary = "prepare-111 then prepare-111"
+        credits, records = build_plan_token_credit_vector(
+            tokenizer,
+            summary,
+            tokenizer.encode(summary),
+            ("prepare-111",),
+        )
+        repeated = records[-1]
+        self.assertEqual(repeated["causal_prefix_token_positions"], [])
+        self.assertEqual(repeated["token_positions"], repeated["occurrence_token_positions"])
+        self.assertTrue(
+            all(
+                credits[position] == 0.0
+                for position in range(len("prepare-111"), len("prepare-111 then "))
+            )
+        )
+
+    def test_negative_event_prefix_settings_are_bounded(self) -> None:
+        tokenizer = CharacterTokenizer()
+        with self.assertRaisesRegex(ValueError, "positive token cap"):
+            build_plan_token_credit_vector(
+                tokenizer,
+                "prepare-111 then prepare-111",
+                tokenizer.encode("prepare-111 then prepare-111"),
+                ("prepare-111",),
+                negative_event_prefix_fraction=0.5,
+            )
+
     def test_plan_token_credit_does_not_penalize_tail_before_full_coverage(self) -> None:
         tokenizer = CharacterTokenizer()
         summary = "prepare-111 and unfinished prose"

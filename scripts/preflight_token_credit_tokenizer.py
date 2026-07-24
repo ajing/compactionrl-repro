@@ -37,10 +37,15 @@ def main() -> None:
             "prepare-44444 migrate-55555 and then redundant connective prose",
             ("prepare-44444", "migrate-55555"),
         ),
+        (
+            "MILESTONES: prepare-77777\nORDERED PLAN: prepare-77777",
+            ("prepare-77777",),
+        ),
     ]
     records = []
     for text, observed in cases:
         token_ids = tokenizer.encode(text, add_special_tokens=False)
+        causal_prefix_case = "ORDERED PLAN:" in text and text.count("prepare-") == 2
         credit, occurrences = build_plan_token_credit_vector(
             tokenizer,
             text,
@@ -48,6 +53,10 @@ def main() -> None:
             observed,
             post_coverage_tail_token_credit=-0.02,
             maximum_post_coverage_tail_mass=0.5,
+            negative_event_prefix_fraction=0.75 if causal_prefix_case else 0.0,
+            maximum_negative_event_prefix_tokens=(
+                8 if causal_prefix_case else 0
+            ),
         )
         tail_records = [
             record
@@ -59,6 +68,29 @@ def main() -> None:
         )
         if tail_mass < -0.5 - 1e-9:
             raise ValueError("post-coverage tail credit exceeded its raw-mass cap")
+        prefix_records = [
+            record
+            for record in occurrences
+            if record.get("causal_prefix_token_positions")
+        ]
+        if causal_prefix_case:
+            if len(prefix_records) != 1:
+                raise ValueError(
+                    "negative repeated occurrence did not receive one causal prefix"
+                )
+            repeated = prefix_records[0]
+            prefix_mass = sum(
+                credit[position]
+                for position in repeated["causal_prefix_token_positions"]
+            )
+            occurrence_mass = sum(
+                credit[position]
+                for position in repeated["occurrence_token_positions"]
+            )
+            if abs(prefix_mass + 0.75) > 1e-9 or abs(occurrence_mass + 0.25) > 1e-9:
+                raise ValueError(
+                    "negative-event causal-prefix redistribution changed event mass"
+                )
         records.append(
             {
                 "text": text,
@@ -69,6 +101,10 @@ def main() -> None:
                     len(record["token_positions"]) for record in tail_records
                 ),
                 "tail_raw_credit_mass": tail_mass,
+                "causal_prefix_credit_tokens": sum(
+                    len(record.get("causal_prefix_token_positions", []))
+                    for record in occurrences
+                ),
                 "occurrences": occurrences,
             }
         )

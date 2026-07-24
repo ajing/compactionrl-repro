@@ -217,6 +217,8 @@ def build_plan_token_credit_vector(
     *,
     post_coverage_tail_token_credit: float = 0.0,
     maximum_post_coverage_tail_mass: float = 0.0,
+    negative_event_prefix_fraction: float = 0.0,
+    maximum_negative_event_prefix_tokens: int = 0,
 ) -> tuple[list[float], list[dict[str, Any]]]:
     """Map occurrence-local plan credit onto the sampled BPE tokens.
 
@@ -225,6 +227,11 @@ def build_plan_token_credit_vector(
     tokens overlapping that occurrence, so tokenizer fragmentation cannot
     change an occurrence's total weight. An optional bounded per-token penalty
     can cover otherwise-uncredited prose after all observed milestones appear.
+    Negative occurrence mass can optionally be redistributed onto the bounded
+    causal prefix immediately preceding that occurrence. This keeps each
+    event's total credit at ``-1`` while targeting the decision that initiated
+    a repeated or unsupported structure rather than only corrupting its plan
+    token.
     """
 
     sampled = list(summary_tokens)
@@ -266,6 +273,24 @@ def build_plan_token_credit_vector(
     credits = [0.0] * len(sampled)
     records = []
     sign = {"supported": 1.0, "repeated": -1.0, "unsupported": -1.0}
+    prefix_fraction = float(negative_event_prefix_fraction)
+    prefix_token_cap = int(maximum_negative_event_prefix_tokens)
+    if (
+        not math.isfinite(prefix_fraction)
+        or not 0.0 <= prefix_fraction <= 1.0
+        or prefix_token_cap < 0
+        or prefix_token_cap != maximum_negative_event_prefix_tokens
+    ):
+        raise ValueError(
+            "negative-event prefix fraction must be finite/in [0, 1] and "
+            "its token cap must be a non-negative integer"
+        )
+    if prefix_fraction > 0.0 and prefix_token_cap == 0:
+        raise ValueError(
+            "negative-event prefix redistribution requires a positive token cap"
+        )
+
+    previous_occurrence_end = 0
     for occurrence in decoded_occurrences:
         token_positions = [
             index
@@ -276,18 +301,51 @@ def build_plan_token_credit_vector(
             raise ValueError(
                 f"plan-token occurrence has no tokenizer overlap: {occurrence.token!r}"
             )
-        token_credit = sign[occurrence.kind] / len(token_positions)
+        prefix_positions = []
+        applied_prefix_fraction = 0.0
+        if occurrence.kind in {"repeated", "unsupported"} and prefix_fraction > 0.0:
+            prefix_positions = [
+                index
+                for index, (start, end) in enumerate(offsets)
+                if (
+                    start >= previous_occurrence_end
+                    and end <= occurrence.start
+                    and credits[index] == 0.0
+                )
+            ][-prefix_token_cap:]
+            if prefix_positions:
+                applied_prefix_fraction = prefix_fraction
+
+        occurrence_mass = sign[occurrence.kind] * (1.0 - applied_prefix_fraction)
+        token_credit = occurrence_mass / len(token_positions)
         for index in token_positions:
             if credits[index] != 0.0:
                 raise ValueError("plan-token occurrences overlap after tokenization")
             credits[index] = token_credit
+        if prefix_positions:
+            prefix_credit = (
+                sign[occurrence.kind]
+                * applied_prefix_fraction
+                / len(prefix_positions)
+            )
+            for index in prefix_positions:
+                if credits[index] != 0.0:
+                    raise ValueError(
+                        "negative-event causal prefix overlaps prior token credit"
+                    )
+                credits[index] = prefix_credit
+        credited_positions = [*prefix_positions, *token_positions]
         records.append(
             {
                 **occurrence.as_dict(),
-                "token_positions": token_positions,
+                "token_positions": credited_positions,
+                "occurrence_token_positions": token_positions,
+                "causal_prefix_token_positions": prefix_positions,
+                "negative_event_prefix_fraction": applied_prefix_fraction,
                 "total_raw_credit": sign[occurrence.kind],
             }
         )
+        previous_occurrence_end = occurrence.end
     tail_credit = float(post_coverage_tail_token_credit)
     tail_mass_cap = float(maximum_post_coverage_tail_mass)
     if (
