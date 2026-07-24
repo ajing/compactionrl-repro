@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase14-token-local-credit-v1",
-  "status": "mechanism_probe_authorized",
+  "status": "runtime_alignment_failure_fixed_retry_on_hold",
   "objective": "Test whether token-local actor credit can suppress repeated and unsupported plan tokens while preserving the Phase-13 execution signal and the unchanged critic path.",
   "claim_boundary": "This is an engineering ablation motivated by the Phase-13 failure. It is not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm": {
@@ -64,7 +64,7 @@
     "occurrence_credit_is_bpe_length_normalized": true
   },
   "cost_gate": {
-    "modal_training_authorized": true,
+    "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T06:18:15Z",
     "authorized_by": "user_in_current_codex_task",
     "authorized_source_commit": "c1eb354e7dbc356da7a1c4924e64661fe187358d",
@@ -73,7 +73,25 @@
     "maximum_subprocess_seconds": 420,
     "maximum_gpu_minutes": 28,
     "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.51408,
-    "training_attempt_history": [],
+    "training_attempt_history": [
+      {
+        "attempt": 1,
+        "modal_app_id": "ap-swkGS6RfAmmHiOifg302Iy",
+        "modal_task_id": "ta-01KY9CH767GYSF3QKQW7WPFJYR",
+        "run_id": "20260724T062054Z_0e073094805f_full_planphase14tokencredit_s223",
+        "source_commit": "0e073094805fa4edf592779eb6f23d98f14d596a",
+        "elapsed_training_subprocess_seconds": 246.825017143,
+        "training_gpu_minutes_upper_bound": 16.455001142866667,
+        "estimated_a10_gpu_cost_usd": 0.302113820983032,
+        "returncode": 1,
+        "timed_out": false,
+        "failure_stage": "rollout_generation_before_optimizer",
+        "failure": "retokenized API summary text did not exactly match authoritative sampled token IDs",
+        "checkpoint_written": false
+      }
+    ],
+    "actual_gpu_minutes_upper_bound": 16.455001142866667,
+    "estimated_cost_usd": 0.302113820983032,
     "modal_evaluation_authorized": false
   }
 }

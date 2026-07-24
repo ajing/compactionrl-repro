@@ -44,6 +44,14 @@ class CharacterTokenizer:
             ]
         return result
 
+    def decode(
+        self,
+        token_ids,
+        skip_special_tokens=False,
+        clean_up_tokenization_spaces=False,
+    ):
+        return "".join(chr(token) for token in token_ids)
+
 
 class FakeSample:
     class Status(Enum):
@@ -141,15 +149,39 @@ class SlimeRolloutTests(unittest.TestCase):
         }
         self.assertTrue(all(credits[index] == 0.0 for index in non_plan_positions))
 
-    def test_plan_token_credit_rejects_sample_token_mismatch(self) -> None:
+    def test_plan_token_credit_rejects_plan_token_decode_mismatch(self) -> None:
         tokenizer = CharacterTokenizer()
-        with self.assertRaisesRegex(ValueError, "tokenizer IDs"):
+        with self.assertRaisesRegex(ValueError, "same plan-token occurrences"):
             build_plan_token_credit_vector(
                 tokenizer,
                 "prepare-111",
                 [999],
                 ("prepare-111",),
             )
+
+    def test_plan_token_credit_uses_sampled_decode_not_retokenization(self) -> None:
+        class NonIdempotentTokenizer:
+            def encode(self, text, add_special_tokens=False):
+                return [999]
+
+            def decode(
+                self,
+                token_ids,
+                skip_special_tokens=False,
+                clean_up_tokenization_spaces=False,
+            ):
+                return {(): "", (1,): "prepare-", (1, 2): "prepare-111"}[
+                    tuple(token_ids)
+                ]
+
+        credits, records = build_plan_token_credit_vector(
+            NonIdempotentTokenizer(),
+            "prepare-111",
+            [1, 2],
+            ("prepare-111",),
+        )
+        self.assertEqual(credits, [0.5, 0.5])
+        self.assertEqual(records[0]["token_positions"], [0, 1])
 
     def test_request_sampling_seeds_are_stable_and_position_specific(self) -> None:
         params = {"temperature": 1.0, "sampling_seed": 42}

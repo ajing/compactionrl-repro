@@ -222,29 +222,46 @@ def build_plan_token_credit_vector(
     change an occurrence's total weight.
     """
 
-    encoded = tokenizer(
-        str(summary_text),
-        add_special_tokens=False,
-        return_offsets_mapping=True,
-    )
-    input_ids = list(encoded["input_ids"])
-    offsets = [tuple(pair) for pair in encoded["offset_mapping"]]
     sampled = list(summary_tokens)
-    if input_ids != sampled:
+    decode_kwargs = {
+        "skip_special_tokens": False,
+        "clean_up_tokenization_spaces": False,
+    }
+    decoded_text = tokenizer.decode(sampled, **decode_kwargs)
+    api_occurrences = classify_plan_token_occurrences(
+        summary_text,
+        observed_milestones,
+    )
+    decoded_occurrences = classify_plan_token_occurrences(
+        decoded_text,
+        observed_milestones,
+    )
+    if [
+        (occurrence.token, occurrence.kind)
+        for occurrence in api_occurrences
+    ] != [
+        (occurrence.token, occurrence.kind)
+        for occurrence in decoded_occurrences
+    ]:
         raise ValueError(
-            "summary token-credit alignment requires tokenizer IDs to match "
-            "the sampled summary tokens"
+            "summary token-credit alignment requires API text and sampled-token "
+            "decode to contain the same plan-token occurrences"
         )
-    if len(offsets) != len(sampled):
-        raise ValueError("summary token-credit offsets and sampled tokens are misaligned")
+
+    prefix_lengths = [
+        len(tokenizer.decode(sampled[:end], **decode_kwargs))
+        for end in range(len(sampled) + 1)
+    ]
+    if prefix_lengths[0] != 0 or prefix_lengths[-1] != len(decoded_text):
+        raise ValueError("summary sampled-token prefix decoding is inconsistent")
+    if any(right < left for left, right in zip(prefix_lengths, prefix_lengths[1:])):
+        raise ValueError("summary sampled-token decode boundaries are not monotonic")
+    offsets = list(zip(prefix_lengths, prefix_lengths[1:]))
 
     credits = [0.0] * len(sampled)
     records = []
     sign = {"supported": 1.0, "repeated": -1.0, "unsupported": -1.0}
-    for occurrence in classify_plan_token_occurrences(
-        summary_text,
-        observed_milestones,
-    ):
+    for occurrence in decoded_occurrences:
         token_positions = [
             index
             for index, (start, end) in enumerate(offsets)

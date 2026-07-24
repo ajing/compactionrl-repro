@@ -24,6 +24,7 @@ def settings(**overrides) -> dict:
 def authorized_protocol() -> dict:
     frozen = deepcopy(protocol())
     frozen["cost_gate"]["modal_training_authorized"] = True
+    frozen["cost_gate"]["training_attempt_history"] = []
     return frozen
 
 

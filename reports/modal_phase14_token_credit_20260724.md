@@ -55,3 +55,22 @@ The real `/models/Qwen2.5-0.5B-Instruct` tokenizer was exercised in Modal with
 the native slime Python runtime. All three representative cases passed. Each
 plan occurrence spanned seven BPE tokens, and the per-token division summed
 back to exactly `+1` or `-1` per occurrence. The preflight used no GPU.
+
+## First live attempt: runtime alignment failure
+
+The first mechanism-probe attempt stopped during rollout generation before any
+optimizer update. SGLang's authoritative sampled token IDs did not exactly
+equal a fresh tokenization of its returned summary text. The initial
+fail-closed implementation rejected that non-idempotent round trip. No
+checkpoint was written and no retry was automatic.
+
+The failed subprocess ran for 246.825 seconds, at most 16.455 GPU-minutes or
+approximately `$0.30211`. The original authorization is consumed and closed.
+
+The repair now derives character boundaries from prefix decodes of the sampled
+token IDs themselves. It separately verifies that API text and sampled-token
+decode contain the same ordered plan-token occurrences. A regression tokenizer
+test explicitly makes re-encoding non-idempotent, and the repaired path still
+maps the sampled tokens correctly. The real Qwen tokenizer preflight and full
+offline suite pass after the repair. A retry remains on hold pending a separate
+bounded authorization.
