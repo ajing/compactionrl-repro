@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase17-causal-prefix-credit-offline-v1",
-  "status": "offline_mechanism_passed_effect_budget_pending",
+  "status": "offline_mechanism_and_gradient_direction_passed_gpu_hold",
   "claim_boundary": "This is a post-Phase-16 engineering hypothesis, not a GLM-5 report claim and not a learning result.",
   "phase16_postmortem": {
     "exact_matches": 52,
@@ -86,6 +86,20 @@
     "relocated_scaled_mass_at_coefficient_0_125": -0.65625,
     "total_negative_event_raw_mass_before_and_after": -53.0,
     "interpretation": "The marker gate rejects 27 non-structural gaps and relocates only 13.2% of negative events. The mechanism is exact and conservative, but its intervention budget is too sparse to justify GPU training yet."
+  },
+  "gradient_direction_simulation": {
+    "status": "passed",
+    "claim_boundary": "Analytic two-decision policy-gradient check, not an empirical language-model learning result.",
+    "steps": 20,
+    "learning_rate": 0.1,
+    "initial_duplicate_field_probability": 0.8,
+    "initial_correct_milestone_probability": 0.95,
+    "occurrence_local_final_duplicate_probability": 0.8,
+    "occurrence_local_final_correct_milestone_probability": 0.9384281406794427,
+    "causal_prefix_final_duplicate_probability": 0.6461930016308075,
+    "causal_prefix_final_correct_milestone_probability": 0.9475131034495503,
+    "event_mass_equal": true,
+    "intended_gradient_direction_passed": true
   },
   "cost_gate": {
     "modal_training_authorized": false,

@@ -62,3 +62,18 @@ decision: either demonstrate in a cheap gradient simulation that relocating
 this sparse mass changes the structural-start logits in the intended direction
 without corrupting milestone identity, or redesign the auxiliary before any
 live update.
+
+The analytic gradient-direction gate now passes. A two-decision softmax model
+starts with `P(duplicate field)=0.8` and `P(correct milestone)=0.95`. Twenty
+equal learning-rate updates use the same total `-1` event mass. Occurrence-local
+credit leaves duplicate-field probability at `0.8` while lowering correct
+milestone probability to `0.93843`. The 75/25 causal split lowers duplicate
+probability to `0.64619` while retaining `0.94751` correct-milestone
+probability. This verifies the intended gradient routing, not language-model
+effectiveness.
+
+Phase 17 is therefore implementation-ready but remains on GPU hold. Seven
+selected structural fields across the saved batch produce only `-0.65625`
+scaled relocated mass, so a one-update 60-task experiment would again be
+dominated by stochastic variation. A live run should be considered only as a
+mechanism/gradient probe, not as a credible effectiveness test.
