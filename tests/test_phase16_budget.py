@@ -3,7 +3,10 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from compactionrl.phase16_budget import validate_phase16_training_budget
+from compactionrl.phase16_budget import (
+    validate_phase16_evaluation_budget,
+    validate_phase16_training_budget,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +52,36 @@ class Phase16BudgetTest(unittest.TestCase):
         consumed["cost_gate"]["training_attempt_history"] = [{"attempt": 1}]
         with self.assertRaisesRegex(RuntimeError, "no attempt"):
             validate_phase16_training_budget(consumed, **settings())
+
+    def test_actor_only_diagnostic_is_exact_and_single_attempt(self) -> None:
+        frozen = deepcopy(protocol())
+        frozen["cost_gate"]["modal_evaluation_authorized"] = True
+        frozen["cost_gate"]["evaluation_attempt_history"] = []
+        evaluation = dict(frozen["frozen_diagnostic_settings"])
+        validate_phase16_evaluation_budget(frozen, **evaluation)
+        with self.assertRaisesRegex(ValueError, "num_tasks"):
+            validate_phase16_evaluation_budget(
+                frozen, **{**evaluation, "num_tasks": 59}
+            )
+        consumed = deepcopy(frozen)
+        consumed["cost_gate"]["evaluation_attempt_history"] = [{"attempt": 1}]
+        with self.assertRaisesRegex(RuntimeError, "no attempt"):
+            validate_phase16_evaluation_budget(consumed, **evaluation)
+
+    def test_diagnostic_requires_passing_mechanism_and_actor_checkpoint(self) -> None:
+        frozen = deepcopy(protocol())
+        frozen["cost_gate"]["modal_evaluation_authorized"] = True
+        frozen["cost_gate"]["evaluation_attempt_history"] = []
+        evaluation = dict(frozen["frozen_diagnostic_settings"])
+        validate_phase16_evaluation_budget(frozen, **evaluation)
+        broken = deepcopy(frozen)
+        broken["live_result"]["mechanism_status"] = "failed"
+        with self.assertRaisesRegex(RuntimeError, "mechanism"):
+            validate_phase16_evaluation_budget(broken, **evaluation)
+        broken = deepcopy(frozen)
+        broken["live_result"]["actor_checkpoint_complete"] = False
+        with self.assertRaisesRegex(RuntimeError, "actor checkpoint"):
+            validate_phase16_evaluation_budget(broken, **evaluation)
 
 
 if __name__ == "__main__":

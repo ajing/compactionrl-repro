@@ -1,7 +1,7 @@
 {
   "name": "ordered-plan-phase16-coverage-stop-credit-offline-v1",
-  "status": "modal_training_authorized",
-  "claim_boundary": "This is a post-Phase-15 engineering redesign, not a GLM-5 report claim and not yet a learning result.",
+  "status": "modal_training_passed_evaluation_on_hold",
+  "claim_boundary": "This is a post-Phase-15 engineering redesign, not a GLM-5 report claim. The live mechanism passed; behavioral effectiveness remains unevaluated.",
   "evidence_source": {
     "run_id": "20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223",
     "rollout_id": 36,
@@ -75,8 +75,23 @@
     "max_tokens_per_gpu": 2048,
     "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
   },
+  "frozen_diagnostic_settings": {
+    "checkpoint_run_dir": "/results/runs/20260724T215503Z_4dcd16fb086f_full_planphase16coveragestop_s223",
+    "checkpoint_iteration": 36,
+    "arm": "full",
+    "split": "dev",
+    "num_tasks": 60,
+    "deterministic_rollout": true,
+    "rollout_seed": 42,
+    "full_context": false,
+    "plan_schema_hint": false,
+    "plan_example_hint": true,
+    "task_type": "ordered_plan",
+    "dataset_name": "synthetic_phase10",
+    "max_eval_seconds": 450
+  },
   "cost_gate": {
-    "modal_training_authorized": true,
+    "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T21:53:39Z",
     "authorized_by": "user_in_current_codex_task_under_sub_one_dollar_policy",
     "authorized_source_commit": "4e7ae3ae4d0b445068194c5997fb7c848445a8d3",
@@ -85,7 +100,91 @@
     "maximum_subprocess_seconds": 480,
     "maximum_gpu_minutes": 32,
     "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.58752,
-    "training_attempt_history": [],
-    "modal_evaluation_authorized": false
+    "training_attempt_history": [
+      {
+        "attempt": 1,
+        "source_commit": "4dcd16fb086f5c6a76c7eb590f38099146a7d940",
+        "modal_app_id": "ap-mVDh9MX9nX1aejrjqO7OGR",
+        "modal_task_id": "ta-01KYB1ZQBG20ZFCW635SK0NGJR",
+        "run_id": "20260724T215503Z_4dcd16fb086f_full_planphase16coveragestop_s223",
+        "function_elapsed_seconds": 445.451581621,
+        "function_elapsed_gpu_minutes_upper_bound": 29.69677210806667,
+        "estimated_a10_gpu_cost_usd_upper_bound": 0.545233536703304,
+        "returncode": 0,
+        "timed_out": false,
+        "actor_optimizer_completed": true,
+        "actor_checkpoint_complete": true,
+        "critic_checkpoint_complete": true
+      }
+    ],
+    "actual_function_elapsed_gpu_minutes_upper_bound": 29.69677210806667,
+    "estimated_cost_usd_upper_bound": 0.545233536703304,
+    "modal_evaluation_authorized": false,
+    "evaluation_authorization_scope": {
+      "stage": "actor_only_frozen_dev_diagnostic",
+      "hardware": "2x NVIDIA A10",
+      "checkpoint_iteration": 36,
+      "split": "dev",
+      "tasks": 60,
+      "maximum_subprocess_seconds": 450,
+      "maximum_gpu_minutes": 15,
+      "maximum_attempts": 1,
+      "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.2754
+    },
+    "evaluation_attempt_history": []
+  },
+  "live_result": {
+    "run_id": "20260724T215503Z_4dcd16fb086f_full_planphase16coveragestop_s223",
+    "mechanism_status": "passed",
+    "operational_recoverability_status": "passed",
+    "modal_app_id": "ap-mVDh9MX9nX1aejrjqO7OGR",
+    "modal_task_id": "ta-01KYB1ZQBG20ZFCW635SK0NGJR",
+    "returncode": 0,
+    "timed_out": false,
+    "actor_update": {
+      "completed": true,
+      "loss": -0.03841675363910136,
+      "grad_norm": 0.9805555267231919
+    },
+    "critic_updates": {
+      "completed": 2,
+      "first_value_loss": 0.09181166244426947,
+      "first_grad_norm": 26.58726671669812,
+      "final_value_loss": 0.07884927320230693,
+      "final_grad_norm": 21.654645587889664
+    },
+    "value_diagnostics": {
+      "explained_variance": 0.6571565866470337,
+      "boundary_value_gap_mean": 0.17695346474647522,
+      "boundary_value_gap_max": 0.9873046875
+    },
+    "numerical_audit": {
+      "passed": true,
+      "audited_groups": 48,
+      "max_advantage_error": 8.852291191185913e-07,
+      "max_return_error": 2.1746884267814792e-06,
+      "positive_credit_tokens": 413,
+      "negative_credit_tokens": 655,
+      "scaled_absolute_credit_mass": 14.720000267028809,
+      "actor_and_critic_checkpoint_trackers_present": true
+    },
+    "coverage_stop_audit": {
+      "passed": true,
+      "execution_segments": 121,
+      "summary_segments": 73,
+      "supported_occurrences": 59,
+      "repeated_occurrences": 39,
+      "unsupported_occurrences": 14,
+      "full_coverage_summaries": 16,
+      "tail_eligible_tokens": 174,
+      "bounded_tail_tokens": 97,
+      "scaled_tail_mass": -0.2425
+    },
+    "actor_checkpoint_iteration": 36,
+    "actor_checkpoint_complete": true,
+    "critic_checkpoint_iteration": 36,
+    "critic_checkpoint_complete": true,
+    "actor_only_diagnostic_allowed": true,
+    "training_resume_allowed": true
   }
 }
