@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase13-summary-auxiliary-v1",
-  "status": "mechanism_passed_continuation_authorized",
+  "status": "continuation_passed_dev_evaluation_authorized",
   "objective": "Verify in one live slime update that actor-only leave-one-out summary fidelity advantages reach sampled summary tokens after task admission while critic returns remain unchanged.",
   "claim_boundary": "This actor-only auxiliary is an engineering ablation motivated by the Phase-12 failure; it is not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm": {
@@ -78,8 +78,27 @@
     "e2e_audit_passed": true,
     "quality_evaluation_completed": false
   },
+  "continuation_result": {
+    "status": "passed",
+    "run_id": "20260724T054018Z_4dfb5736ad76_full_planphase13summaryaux_s223",
+    "run_dir": "/results/runs/20260724T054018Z_4dfb5736ad76_full_planphase13summaryaux_s223",
+    "final_iteration": 38,
+    "actor_updates": 2,
+    "critic_updates": 4,
+    "logical_rollouts": 96,
+    "summary_segments": 147,
+    "final_summary_auxiliary_tokens": 5951,
+    "final_maximum_absolute_auxiliary_offset": 0.1723324514991182,
+    "mean_actor_grad_norm": 0.9451423613191379,
+    "final_critic_grad_norm": 19.85122890559927,
+    "final_critic_value_loss": 0.06509554898226773,
+    "final_max_advantage_reconstruction_error": 1.100219643612732e-06,
+    "final_max_return_reconstruction_error": 1.1020112050674769e-06,
+    "checkpoint_written": true,
+    "e2e_audit_passed": true
+  },
   "cost_gate": {
-    "modal_training_authorized": true,
+    "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T03:14:17Z",
     "authorized_by": "user_in_current_codex_task",
     "completed_probe_scope": {
@@ -114,8 +133,37 @@
         "returncode": 0,
         "timed_out": false,
         "mechanism_audit_passed": true
+      },
+      {
+        "attempt": 2,
+        "stage": "two_update_quality_pilot",
+        "modal_app_id": "ap-np368WETq5cXbDLkoTbdp8",
+        "modal_task_id": "ta-01KY9A6X7R5ARBBMBRPXX9ZAAR",
+        "run_id": "20260724T054018Z_4dfb5736ad76_full_planphase13summaryaux_s223",
+        "source_commit": "4dfb5736ad76ae2a60aa2a9e438ac52384b62d5a",
+        "elapsed_training_subprocess_seconds": 522.675935958,
+        "training_gpu_minutes_upper_bound": 34.8450623972,
+        "estimated_a10_gpu_cost_usd": 0.639755345612592,
+        "returncode": 0,
+        "timed_out": false,
+        "mechanism_audit_passed": true
       }
     ],
-    "modal_evaluation_authorized": false
+    "actual_training_gpu_minutes_upper_bound": 61.9649039422,
+    "estimated_training_cost_usd": 1.137675636378792,
+    "modal_evaluation_authorized": true,
+    "evaluation_authorized_at_utc": "2026-07-24T05:49:30Z",
+    "evaluation_authorization_scope": {
+      "stage": "frozen_phase10_dev_screen",
+      "hardware": "2x NVIDIA A10",
+      "checkpoint_iteration": 38,
+      "split": "dev",
+      "tasks": 60,
+      "maximum_subprocess_seconds": 450,
+      "maximum_gpu_minutes": 15,
+      "maximum_attempts": 1,
+      "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.2754
+    },
+    "evaluation_attempt_history": []
   }
 }

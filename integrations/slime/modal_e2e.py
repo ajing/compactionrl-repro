@@ -231,6 +231,23 @@ def validate_phase13_training_budget(**settings: object) -> None:
     )
     validate(protocol, **settings)
 
+
+def validate_phase13_evaluation_budget(**settings: object) -> None:
+    """Refuse Phase-13 evaluation outside its frozen one-shot dev screen."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase13_budget import validate_phase13_evaluation_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase13_summary_auxiliary.json").read_text()
+    )
+    validate(protocol, **settings)
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -2378,6 +2395,22 @@ def main(
         )
     if mode == "evaluate" and training_profile == "ordered_plan_phase12_summary_kl003":
         validate_phase12_evaluation_budget(
+            checkpoint_run_dir=checkpoint_run_dir,
+            checkpoint_iteration=checkpoint_iteration,
+            arm=arm,
+            split=split,
+            num_tasks=num_tasks,
+            deterministic_rollout=deterministic_rollout,
+            rollout_seed=rollout_seed,
+            full_context=full_context,
+            plan_schema_hint=plan_schema_hint,
+            plan_example_hint=plan_example_hint,
+            task_type=task_type,
+            dataset_name=dataset_name,
+            max_eval_seconds=max_eval_seconds,
+        )
+    if mode == "evaluate" and training_profile == "ordered_plan_phase13_summary_aux":
+        validate_phase13_evaluation_budget(
             checkpoint_run_dir=checkpoint_run_dir,
             checkpoint_iteration=checkpoint_iteration,
             arm=arm,

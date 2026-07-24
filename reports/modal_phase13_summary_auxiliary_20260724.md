@@ -81,3 +81,22 @@ single-attempt continuation is authorized: updates 37 and 38 from the
 iteration-36 checkpoint, capped at 600 seconds / 40 GPU-minutes / $0.7344.
 Only after that continuation passes may the frozen Phase-10 dev screen be
 considered.
+
+## Continuation result
+
+Updates 37 and 38 completed in
+`20260724T054018Z_4dfb5736ad76_full_planphase13summaryaux_s223`.
+Both actor updates and all four critic updates completed. At update 38:
+
+- 76 summary segments and 5,951 summary tokens received the auxiliary;
+- maximum absolute offset was 0.17233;
+- actor gradient norm was 0.96595 with zero PPO clip fraction;
+- critic value loss ended at 0.06510;
+- task-advantage and return reconstruction errors were both about `1.1e-6`;
+- both actor and critic iteration-38 checkpoints were written.
+
+The continuation took 522.676 seconds, or at most 34.8451 GPU-minutes
+(`$0.63976`). Total Phase-13 training cost is therefore approximately
+`$1.13768`. Training authorization is closed. One frozen 60-task Phase-10 dev
+evaluation is authorized with a 2xA10 cap of 450 seconds / 15 GPU-minutes
+(`$0.2754` hard cap).

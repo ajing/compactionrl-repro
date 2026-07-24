@@ -3,7 +3,10 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from compactionrl.phase13_budget import validate_phase13_training_budget
+from compactionrl.phase13_budget import (
+    validate_phase13_evaluation_budget,
+    validate_phase13_training_budget,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +27,33 @@ def settings(**overrides) -> dict:
 def authorized_protocol() -> dict:
     frozen = deepcopy(protocol())
     frozen["cost_gate"]["modal_training_authorized"] = True
+    frozen["cost_gate"]["training_attempt_history"] = frozen["cost_gate"][
+        "training_attempt_history"
+    ][:1]
     return frozen
+
+
+def evaluation_settings(**overrides) -> dict:
+    values = {
+        "checkpoint_run_dir": (
+            "/results/runs/"
+            "20260724T054018Z_4dfb5736ad76_full_planphase13summaryaux_s223"
+        ),
+        "checkpoint_iteration": 38,
+        "arm": "full",
+        "split": "dev",
+        "num_tasks": 60,
+        "deterministic_rollout": True,
+        "rollout_seed": 42,
+        "full_context": False,
+        "plan_schema_hint": False,
+        "plan_example_hint": True,
+        "task_type": "ordered_plan",
+        "dataset_name": "synthetic_phase10",
+        "max_eval_seconds": 450,
+    }
+    values.update(overrides)
+    return values
 
 
 class Phase13BudgetTest(unittest.TestCase):
@@ -50,6 +79,19 @@ class Phase13BudgetTest(unittest.TestCase):
         frozen["cost_gate"]["modal_training_authorized"] = False
         with self.assertRaisesRegex(RuntimeError, "on hold"):
             validate_phase13_training_budget(frozen, **settings())
+
+    def test_accepts_only_exact_frozen_dev_evaluation(self) -> None:
+        validate_phase13_evaluation_budget(
+            protocol(), **evaluation_settings()
+        )
+        with self.assertRaisesRegex(ValueError, "num_tasks"):
+            validate_phase13_evaluation_budget(
+                protocol(), **evaluation_settings(num_tasks=59)
+            )
+        with self.assertRaisesRegex(ValueError, "max_eval_seconds"):
+            validate_phase13_evaluation_budget(
+                protocol(), **evaluation_settings(max_eval_seconds=451)
+            )
 
 
 if __name__ == "__main__":
