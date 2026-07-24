@@ -1,7 +1,7 @@
 # Phase 13: actor-only summary fidelity advantage
 
-Status: the one-update live mechanism probe passed; no quality evaluation is
-authorized yet.
+Status: the live mechanism and continuation gates passed, but the frozen dev
+summary-quality gate failed. Phase 13 is closed and is not authorized to scale.
 
 ## Why this intervention
 
@@ -97,6 +97,38 @@ Both actor updates and all four critic updates completed. At update 38:
 
 The continuation took 522.676 seconds, or at most 34.8451 GPU-minutes
 (`$0.63976`). Total Phase-13 training cost is therefore approximately
-`$1.13768`. Training authorization is closed. One frozen 60-task Phase-10 dev
-evaluation is authorized with a 2xA10 cap of 450 seconds / 15 GPU-minutes
-(`$0.2754` hard cap).
+`$1.13768`. Training authorization was then closed, and one frozen 60-task
+Phase-10 dev evaluation was authorized with a 2xA10 cap of 450 seconds /
+15 GPU-minutes (`$0.2754` hard cap). That authorization was consumed by the
+evaluation below.
+
+## Frozen dev result
+
+The deterministic 60-task dev evaluation completed in 244.029 seconds:
+
+- exact execution improved to 57/60 (0.95);
+- against Phase 11, six tasks improved and three regressed, with an exact
+  two-sided McNemar p-value of 0.5078;
+- milestone recall was 0.98780;
+- invented-plan-token rate increased to 0.13978;
+- repeated-plan-token rate increased to 0.88172;
+- mean summary length increased to 134.72 tokens.
+
+The execution result is directionally promising but is not significant on this
+screen. More importantly, it does not satisfy the intervention's summary
+quality objective. Relative to Phase 11, exact match rose from 54/60 to 57/60,
+but invention rose from 0.07527 to 0.13978, repetition rose from 0.65591 to
+0.88172, and summaries grew by 27.13 tokens on average. The auxiliary therefore
+appears to favor high-recall trajectories while assigning the same scalar
+credit to useful and redundant tokens within each summary.
+
+The quality gate fails and no locked-test evaluation or Phase-13 scale-up is
+authorized. The next ablation should preserve the critic path and replace the
+single trajectory-level offset with token-local actor credit: reward the first
+supported plan-token occurrence, penalize repeated occurrences, and penalize
+unsupported plan tokens. This directly targets the failure that the scalar F1
+offset cannot localize.
+
+The evaluation used at most 8.1343 GPU-minutes on 2xA10, approximately
+`$0.14935`. Total Phase-13 training plus evaluation cost was approximately
+`$1.28702`. All Modal authorizations for Phase 13 are closed.

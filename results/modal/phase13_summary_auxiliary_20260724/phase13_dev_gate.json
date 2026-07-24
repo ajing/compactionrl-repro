@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "status": "failed_summary_quality",
+  "passed": false,
+  "candidate_run_id": "20260724T054018Z_4dfb5736ad76_full_planphase13summaryaux_s223",
+  "checkpoint_iteration": 38,
+  "evaluation_id": "20260724T055305Z_6f998bbc72e5_full_ckpt7f9520dda9_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000038_dev_n60",
+  "claim_boundary": "This is a three-update continuation from the Phase-11 checkpoint with reference KL disabled and the actor-only trajectory-level summary auxiliary enabled. It is not a clean matched retrain.",
+  "candidate_metrics": {
+    "exact_matches": 57,
+    "tasks": 60,
+    "exact_match_rate": 0.95,
+    "micro_milestone_recall": 0.9878048780487805,
+    "invented_plan_token_rate": 0.13978494623655913,
+    "repeated_plan_token_rate": 0.8817204301075269,
+    "mean_summary_tokens": 134.71666666666667
+  },
+  "phase11_kl001_metrics": {
+    "exact_matches": 54,
+    "tasks": 60,
+    "exact_match_rate": 0.9,
+    "micro_milestone_recall": 0.991869918699187,
+    "invented_plan_token_rate": 0.07526881720430108,
+    "repeated_plan_token_rate": 0.6559139784946236,
+    "mean_summary_tokens": 107.58333333333333
+  },
+  "paired_exact_match_vs_phase11": {
+    "improved": 6,
+    "regressed": 3,
+    "unchanged_correct": 51,
+    "unchanged_incorrect": 0,
+    "mcnemar_exact_two_sided_p": 0.5078125
+  },
+  "checks": [
+    {
+      "name": "exact_match_not_below_phase11",
+      "passed": true,
+      "actual": 0.95,
+      "minimum": 0.9
+    },
+    {
+      "name": "milestone_recall_not_below_phase11",
+      "passed": false,
+      "actual": 0.9878048780487805,
+      "minimum": 0.991869918699187
+    },
+    {
+      "name": "invention_improves_over_phase11",
+      "passed": false,
+      "actual": 0.13978494623655913,
+      "maximum": 0.07526881720430108
+    },
+    {
+      "name": "repetition_improves_over_phase11",
+      "passed": false,
+      "actual": 0.8817204301075269,
+      "maximum": 0.6559139784946236
+    },
+    {
+      "name": "absolute_invention_guardrail",
+      "passed": false,
+      "actual": 0.13978494623655913,
+      "maximum": 0.05
+    },
+    {
+      "name": "absolute_repetition_guardrail",
+      "passed": false,
+      "actual": 0.8817204301075269,
+      "maximum": 0.2
+    }
+  ],
+  "failed_checks": [
+    "milestone_recall_not_below_phase11",
+    "invention_improves_over_phase11",
+    "repetition_improves_over_phase11",
+    "absolute_invention_guardrail",
+    "absolute_repetition_guardrail"
+  ],
+  "decision": {
+    "phase13_scale_up_authorized": false,
+    "locked_test_authorized": false,
+    "execution_signal": "promising_but_not_significant_on_60_tasks",
+    "next_direction": "Keep the value path unchanged. Replace one scalar per summary with token-local actor credit that rewards the first supported plan-token occurrence and penalizes repeated or unsupported plan-token occurrences."
+  }
+}

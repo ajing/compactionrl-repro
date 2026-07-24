@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase13-summary-auxiliary-v1",
-  "status": "continuation_passed_dev_evaluation_authorized",
+  "status": "complete_quality_gate_failed_execution_gain_observed",
   "objective": "Verify in one live slime update that actor-only leave-one-out summary fidelity advantages reach sampled summary tokens after task admission while critic returns remain unchanged.",
   "claim_boundary": "This actor-only auxiliary is an engineering ablation motivated by the Phase-12 failure; it is not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm": {
@@ -97,6 +97,26 @@
     "checkpoint_written": true,
     "e2e_audit_passed": true
   },
+  "evaluation_result": {
+    "status": "failed_summary_quality_gate",
+    "evaluation_id": "20260724T055305Z_6f998bbc72e5_full_ckpt7f9520dda9_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000038_dev_n60",
+    "checkpoint_iteration": 38,
+    "exact_matches": 57,
+    "tasks": 60,
+    "exact_match_rate": 0.95,
+    "micro_milestone_recall": 0.9878048780487805,
+    "invented_plan_token_rate": 0.13978494623655913,
+    "repeated_plan_token_rate": 0.8817204301075269,
+    "mean_summary_tokens": 134.71666666666667,
+    "paired_vs_phase11": {
+      "improved": 6,
+      "regressed": 3,
+      "mcnemar_exact_two_sided_p": 0.5078125
+    },
+    "gate_artifact": "results/modal/phase13_summary_auxiliary_20260724/phase13_dev_gate.json",
+    "scale_up_authorized": false,
+    "locked_test_authorized": false
+  },
   "cost_gate": {
     "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T03:14:17Z",
@@ -151,7 +171,7 @@
     ],
     "actual_training_gpu_minutes_upper_bound": 61.9649039422,
     "estimated_training_cost_usd": 1.137675636378792,
-    "modal_evaluation_authorized": true,
+    "modal_evaluation_authorized": false,
     "evaluation_authorized_at_utc": "2026-07-24T05:49:30Z",
     "evaluation_authorization_scope": {
       "stage": "frozen_phase10_dev_screen",
@@ -164,6 +184,23 @@
       "maximum_attempts": 1,
       "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.2754
     },
-    "evaluation_attempt_history": []
+    "evaluation_attempt_history": [
+      {
+        "attempt": 1,
+        "modal_app_id": "ap-C2JspcoAPBlWS2Lg9aKWcn",
+        "modal_task_id": "ta-01KY9AY8Z1FT2MMBD1ZY1A6Q7R",
+        "evaluation_id": "20260724T055305Z_6f998bbc72e5_full_ckpt7f9520dda9_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000038_dev_n60",
+        "source_commit": "6f998bbc72e5409cbfabd3d52a1e50c565d215b2",
+        "elapsed_evaluation_subprocess_seconds": 244.028763753,
+        "evaluation_gpu_minutes_upper_bound": 8.1342921251,
+        "estimated_a10_gpu_cost_usd": 0.149345603416836,
+        "returncode": 0,
+        "timed_out": false,
+        "quality_gate_passed": false
+      }
+    ],
+    "actual_evaluation_gpu_minutes_upper_bound": 8.1342921251,
+    "estimated_evaluation_cost_usd": 0.149345603416836,
+    "estimated_total_phase13_cost_usd": 1.287021239795628
   }
 }
