@@ -457,7 +457,7 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn("def validate_phase15_training_budget(", modal_runner)
         self.assertIn("phase14_profiles | phase15_profiles", modal_runner)
 
-    def test_phase16_coverage_stop_design_is_bounded_and_on_hold(self) -> None:
+    def test_phase16_coverage_stop_design_is_bounded_and_single_attempt(self) -> None:
         config = (
             ROOT
             / "integrations"
@@ -481,7 +481,8 @@ class DeterministicLauncherTests(unittest.TestCase):
             "compactionrl_maximum_post_coverage_tail_mass: 0.5",
             config,
         )
-        self.assertFalse(protocol["cost_gate"]["modal_training_authorized"])
+        self.assertEqual(protocol["cost_gate"]["maximum_attempts"], 1)
+        self.assertEqual(protocol["cost_gate"]["maximum_gpu_minutes"], 32)
         self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

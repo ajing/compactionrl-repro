@@ -34,3 +34,10 @@ The real `/models/Qwen2.5-0.5B-Instruct` tokenizer preflight also passes. Its
 explicit complete-coverage-plus-prose case assigned `-0.02` to six sampled tail
 tokens (`-0.12` raw mass), without overlapping either supported occurrence.
 All four tokenizer cases respected the `-0.5` cap.
+
+After the offline gates passed, one exact mechanism probe was authorized under
+the user's sub-`$1` execution policy. It resumes the frozen Phase-11
+iteration-35 actor and critic for deterministic update 36. The 4xA10 training
+subprocess is capped at 480 seconds (32 GPU-minutes, `$0.58752`) to preserve a
+60-second checkpoint-save reserve relative to Phase 15. No retry or evaluation
+is included in this authorization.
