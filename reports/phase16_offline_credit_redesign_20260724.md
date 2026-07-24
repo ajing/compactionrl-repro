@@ -58,5 +58,32 @@ mean/max boundary value gaps were `0.1770`/`0.9873`.
 
 This proves implementation and update integrity, not behavioral improvement.
 A single actor-only evaluation on the same frozen 60-task Phase-11 dev screen
-is specified but remains fail-closed until separately authorized. Its 2xA10
-subprocess cap is 450 seconds (15 GPU-minutes, `$0.2754` maximum).
+was separately authorized. Its 2xA10 subprocess cap was 450 seconds (15
+GPU-minutes, `$0.2754` maximum).
+
+## Frozen diagnostic result
+
+The iteration-36 actor loaded successfully and completed all 60 tasks. It
+scored 52/60 exact (`86.67%`). Relative to Phase 11's 54/60, four tasks
+improved, six regressed, and 50 tied (exact two-sided McNemar `p=0.7539`).
+Relative to Phase 15's 55/60, two improved, five regressed, and 53 tied
+(`p=0.4531`). Neither comparison is statistically distinguishable, but both
+point estimates oppose scale-up.
+
+The summary-quality evidence is mixed:
+
+- versus Phase 11, milestone recall changed by `-0.02033`, invention by
+  `-0.01075`, repetition by `+0.08602`, and mean length by `+13.62` tokens;
+- versus Phase 15, milestone recall changed by `+0.00813`, invention by
+  `-0.01075`, repetition by `+0.02151`, and mean length by only `-0.12` tokens.
+
+Thus coverage-stop reduced invention but did not produce the intended stopping
+behavior: summaries were essentially the same length as Phase 15 and repeated
+plan tokens more often. Exact execution also moved from 55 to 52 successes.
+Given one stochastic update, this is inconclusive rather than proof of harm,
+but it is enough to reject the current scale-up proposal. No continuation,
+second seed, or locked-test evaluation is authorized.
+
+The evaluation consumed 234.078 function-seconds on 2xA10, a conservative
+7.803 GPU-minute or `$0.14326` upper estimate. Total Phase-16 GPU cost is at
+most `$0.68849`; the CPU-only trace analysis is excluded.

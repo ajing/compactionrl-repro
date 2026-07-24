@@ -1,7 +1,7 @@
 {
   "name": "ordered-plan-phase16-coverage-stop-credit-offline-v1",
-  "status": "modal_training_passed_evaluation_authorized",
-  "claim_boundary": "This is a post-Phase-15 engineering redesign, not a GLM-5 report claim. The live mechanism passed; behavioral effectiveness remains unevaluated.",
+  "status": "completed_no_scale_up",
+  "claim_boundary": "This is a post-Phase-15 engineering redesign, not a GLM-5 report claim. The live mechanism passed, but one frozen paired diagnostic did not demonstrate behavioral improvement.",
   "evidence_source": {
     "run_id": "20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223",
     "rollout_id": 36,
@@ -119,7 +119,7 @@
     ],
     "actual_function_elapsed_gpu_minutes_upper_bound": 29.69677210806667,
     "estimated_cost_usd_upper_bound": 0.545233536703304,
-    "modal_evaluation_authorized": true,
+    "modal_evaluation_authorized": false,
     "evaluation_authorized_at_utc": "2026-07-24T22:07:16Z",
     "evaluation_authorized_by": "user_in_current_codex_task_under_sub_one_dollar_policy",
     "evaluation_authorized_source_commit": "918ecdb5ca9fa20ea6d04581ef15e12e13052bae",
@@ -134,7 +134,24 @@
       "maximum_attempts": 1,
       "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.2754
     },
-    "evaluation_attempt_history": []
+    "evaluation_attempt_history": [
+      {
+        "attempt": 1,
+        "source_commit": "c09b0693d33b78bc8066ce4fcb23bc3b544c183b",
+        "modal_app_id": "ap-OtE8dcYdPv6HNBNgFWQ3dF",
+        "modal_task_id": "ta-01KYB2RXPZDJE5Y8AGRFAWNYVR",
+        "evaluation_id": "20260724T220850Z_c09b0693d33b_full_ckpte7d9e31061_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000036_dev_n60",
+        "function_elapsed_seconds": 234.07828636300002,
+        "evaluation_gpu_minutes_upper_bound": 7.802609545433333,
+        "estimated_a10_gpu_cost_usd_upper_bound": 0.143255911254156,
+        "returncode": 0,
+        "timed_out": false,
+        "actor_checkpoint_loaded": true
+      }
+    ],
+    "actual_evaluation_gpu_minutes_upper_bound": 7.802609545433333,
+    "estimated_evaluation_cost_usd_upper_bound": 0.143255911254156,
+    "estimated_total_phase16_cost_usd_upper_bound": 0.6884894479574599
   },
   "live_result": {
     "run_id": "20260724T215503Z_4dcd16fb086f_full_planphase16coveragestop_s223",
@@ -189,5 +206,44 @@
     "critic_checkpoint_complete": true,
     "actor_only_diagnostic_allowed": true,
     "training_resume_allowed": true
+  },
+  "diagnostic_result": {
+    "status": "completed_no_scale_up",
+    "eval_id": "20260724T220850Z_c09b0693d33b_full_ckpte7d9e31061_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000036_dev_n60",
+    "checkpoint_iteration": 36,
+    "actor_checkpoint_loaded": true,
+    "tasks": 60,
+    "exact_matches": 52,
+    "exact_match_rate": 0.8666666666666667,
+    "micro_milestone_recall": 0.9715447154471545,
+    "invented_plan_token_rate": 0.06451612903225806,
+    "repeated_plan_token_rate": 0.7419354838709677,
+    "mean_summary_tokens": 121.2,
+    "paired_vs_phase11": {
+      "phase11_exact_matches": 54,
+      "improved": 4,
+      "regressed": 6,
+      "tied": 50,
+      "mcnemar_exact_two_sided_p": 0.75390625,
+      "milestone_recall_delta": -0.02032520325203291,
+      "invented_plan_token_rate_delta": -0.010752688172043012,
+      "repeated_plan_token_rate_delta": 0.08602150537634412,
+      "mean_summary_tokens_delta": 13.616666666666674
+    },
+    "paired_vs_phase15": {
+      "phase15_exact_matches": 55,
+      "improved": 2,
+      "regressed": 5,
+      "tied": 53,
+      "mcnemar_exact_two_sided_p": 0.453125,
+      "milestone_recall_delta": 0.008130081300813052,
+      "invented_plan_token_rate_delta": -0.010752688172043012,
+      "repeated_plan_token_rate_delta": 0.021505376344086002,
+      "mean_summary_tokens_delta": -0.11666666666666003
+    },
+    "interpretation": "The bounded tail credit improved invention versus both controls and recall versus Phase 15, but did not shorten summaries materially, increased repetition, and regressed exact execution directionally. One update remains statistically inconclusive and does not justify scale-up.",
+    "scale_up_authorized": false,
+    "locked_test_authorized": false,
+    "continuation_authorized": false
   }
 }

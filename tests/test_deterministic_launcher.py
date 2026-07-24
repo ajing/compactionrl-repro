@@ -483,7 +483,11 @@ class DeterministicLauncherTests(unittest.TestCase):
         )
         self.assertEqual(protocol["cost_gate"]["maximum_attempts"], 1)
         self.assertEqual(protocol["cost_gate"]["maximum_gpu_minutes"], 32)
-        self.assertTrue(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertEqual(
+            len(protocol["cost_gate"]["evaluation_attempt_history"]),
+            1,
+        )
         self.assertEqual(
             protocol["cost_gate"]["evaluation_authorization_scope"]["maximum_attempts"],
             1,
