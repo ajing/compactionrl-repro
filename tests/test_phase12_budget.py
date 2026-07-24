@@ -1,5 +1,6 @@
 import json
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 from compactionrl.phase12_budget import (
@@ -39,39 +40,76 @@ def training_settings(**overrides) -> dict:
     return settings
 
 
+def training_protocol() -> dict:
+    frozen = deepcopy(protocol())
+    frozen["cost_gate"]["modal_training_authorized"] = True
+    frozen["cost_gate"]["modal_evaluation_authorized"] = False
+    frozen["cost_gate"]["training_attempt_history"] = frozen["cost_gate"][
+        "training_attempt_history"
+    ][:1]
+    return frozen
+
+
+def evaluation_settings(**overrides) -> dict:
+    settings = {
+        "checkpoint_run_dir": (
+            "/results/runs/"
+            "20260724T023947Z_322c75cac4c0_full_planphase12summarykl003_s223"
+        ),
+        "checkpoint_iteration": 38,
+        "arm": "full",
+        "split": "dev",
+        "num_tasks": 60,
+        "deterministic_rollout": True,
+        "rollout_seed": 42,
+        "full_context": False,
+        "plan_schema_hint": False,
+        "plan_example_hint": True,
+        "task_type": "ordered_plan",
+        "dataset_name": "synthetic_phase10",
+        "max_eval_seconds": 450,
+    }
+    settings.update(overrides)
+    return settings
+
+
 class Phase12BudgetTest(unittest.TestCase):
     def test_accepts_only_frozen_three_update_training(self) -> None:
-        validate_phase12_training_budget(protocol(), **training_settings())
+        validate_phase12_training_budget(
+            training_protocol(), **training_settings()
+        )
         with self.assertRaisesRegex(ValueError, "num_rollout"):
             validate_phase12_training_budget(
-                protocol(), **training_settings(num_rollout=40)
+                training_protocol(), **training_settings(num_rollout=40)
             )
         with self.assertRaisesRegex(ValueError, "kl_loss_coef"):
             validate_phase12_training_budget(
-                protocol(), **training_settings(kl_loss_coef=0.01)
+                training_protocol(), **training_settings(kl_loss_coef=0.01)
             )
         with self.assertRaisesRegex(ValueError, "max_run_seconds"):
             validate_phase12_training_budget(
-                protocol(), **training_settings(max_run_seconds=781)
+                training_protocol(), **training_settings(max_run_seconds=781)
             )
 
     def test_evaluation_is_closed_before_training_gate(self) -> None:
+        frozen = deepcopy(protocol())
+        frozen["cost_gate"]["modal_evaluation_authorized"] = False
         with self.assertRaisesRegex(RuntimeError, "on hold"):
             validate_phase12_evaluation_budget(
-                protocol(),
-                checkpoint_run_dir="/results/runs/not-authorized",
-                checkpoint_iteration=38,
-                arm="full",
-                split="dev",
-                num_tasks=60,
-                deterministic_rollout=True,
-                rollout_seed=42,
-                full_context=False,
-                plan_schema_hint=False,
-                plan_example_hint=True,
-                task_type="ordered_plan",
-                dataset_name="synthetic_phase10",
-                max_eval_seconds=450,
+                frozen, **evaluation_settings()
+            )
+
+    def test_accepts_only_exact_authorized_evaluation(self) -> None:
+        validate_phase12_evaluation_budget(
+            protocol(), **evaluation_settings()
+        )
+        with self.assertRaisesRegex(ValueError, "num_tasks"):
+            validate_phase12_evaluation_budget(
+                protocol(), **evaluation_settings(num_tasks=59)
+            )
+        with self.assertRaisesRegex(ValueError, "max_eval_seconds"):
+            validate_phase12_evaluation_budget(
+                protocol(), **evaluation_settings(max_eval_seconds=451)
             )
 
 
