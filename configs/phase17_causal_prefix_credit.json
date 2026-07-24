@@ -1,0 +1,71 @@
+{
+  "name": "ordered-plan-phase17-causal-prefix-credit-offline-v1",
+  "status": "offline_preflight_passed_saved_rollout_audit_pending",
+  "claim_boundary": "This is a post-Phase-16 engineering hypothesis, not a GLM-5 report claim and not a learning result.",
+  "phase16_postmortem": {
+    "exact_matches": 52,
+    "phase11_exact_matches": 54,
+    "phase15_exact_matches": 55,
+    "phase15_to_phase16_mean_summary_token_delta": -0.11666666666666003,
+    "phase15_to_phase16_summary_response_token_delta": -0.07526881720430108,
+    "phase15_to_phase16_identical_length_summaries": 51,
+    "phase15_to_phase16_shorter_summaries": 23,
+    "phase15_to_phase16_longer_summaries": 19,
+    "phase15_to_phase16_repetition_introduced_summaries": 10,
+    "phase15_to_phase16_repetition_removed_summaries": 8,
+    "phase16_scaled_tail_mass": -0.2425,
+    "phase16_total_auxiliary_absolute_mass": 14.720000267028809,
+    "phase16_task_advantage_absolute_mass_reference": 293.47400406131226,
+    "tail_fraction_of_auxiliary_absolute_mass": 0.01647418448377824,
+    "tail_fraction_of_task_advantage_absolute_mass": 0.0008263082662393225
+  },
+  "failure_hypothesis": {
+    "local_negative_credit": "Penalizing only the sampled repeated milestone token makes an alternate or malformed milestone token a direct policy alternative.",
+    "observed_examples": [
+      "migrate-18",
+      "prepare-32487",
+      "verify-35"
+    ],
+    "structural_mismatch": "The decision to emit a second MILESTONES or ORDERED PLAN field occurs before the repeated milestone span, outside the current negative-credit support.",
+    "tail_signal": "The realized stopping signal was only 1.65% of auxiliary L1 and 0.083% of the Phase-15 task-advantage L1 reference, too small to expect a stable length effect."
+  },
+  "algorithm": {
+    "negative_event_prefix_fraction": 0.75,
+    "maximum_negative_event_prefix_tokens": 8,
+    "event_mass_invariant": "Each repeated or unsupported occurrence remains exactly -1 raw credit.",
+    "prefix_boundary": "Only otherwise-uncredited sampled tokens after the preceding plan-token occurrence and before the current negative occurrence are eligible.",
+    "supported_occurrence_credit": "unchanged",
+    "post_coverage_tail_credit": "unchanged",
+    "critic_change": "none"
+  },
+  "value_function_treatment": {
+    "task_returns_and_gae": "unchanged",
+    "critic_targets": "unchanged",
+    "critic_optimizer": "unchanged",
+    "actor_auxiliary": "The bounded prefix redistribution is added after task GAE, so the critic is not trained to predict a hand-authored summary heuristic.",
+    "reason": "Causal propagation is supplied by an explicitly bounded actor-only eligibility support rather than by contaminating the task value target."
+  },
+  "offline_gates": {
+    "default_zero_prefix_fraction_preserves_phase16_behavior": true,
+    "negative_event_mass_is_conserved": true,
+    "prefix_cannot_cross_the_previous_plan_occurrence": true,
+    "prefix_token_count_is_bounded": true,
+    "real_qwen_tokenizer_preflight": "passed",
+    "saved_rollout_counterfactual_audit": "pending"
+  },
+  "real_tokenizer_preflight": {
+    "status": "passed",
+    "modal_app_id": "ap-M5St5Mm9EbxIOkV4Xdk4tE",
+    "tokenizer": "/models/Qwen2.5-0.5B-Instruct",
+    "cases": 5,
+    "causal_prefix_case_prefix_bpe_tokens": 5,
+    "causal_prefix_case_occurrence_bpe_tokens": 7,
+    "prefix_raw_mass": -0.75,
+    "occurrence_raw_mass": -0.25,
+    "event_raw_mass": -1.0
+  },
+  "cost_gate": {
+    "modal_training_authorized": false,
+    "modal_evaluation_authorized": false
+  }
+}
