@@ -12,7 +12,11 @@ from typing import Any, Mapping
 from scripts.audit_slime_e2e import _to_builtin, load_artifact
 
 
-def audit_payload(payload: Mapping[str, Any], tolerance: float = 1e-6) -> dict:
+def audit_payload(
+    payload: Mapping[str, Any],
+    tolerance: float = 1e-6,
+    tokenizer: Any | None = None,
+) -> dict:
     errors = []
     summary_segments = 0
     execution_segments = 0
@@ -28,6 +32,11 @@ def audit_payload(payload: Mapping[str, Any], tolerance: float = 1e-6) -> dict:
     full_coverage_summaries = 0
     historical_tail_eligible_tokens = 0
     bounded_phase16_tail_tokens = 0
+    phase17_negative_events = 0
+    phase17_prefix_eligible_events = 0
+    phase17_prefix_tokens = 0
+    phase17_structural_prefix_events = 0
+    phase17_rows = []
 
     for sample in payload.get("samples", []):
         metadata = sample.get("metadata") or {}
@@ -88,6 +97,76 @@ def audit_payload(payload: Mapping[str, Any], tolerance: float = 1e-6) -> dict:
                     f"summary sample {sample_index} occurrence mass "
                     f"{observed_mass:.6g} != {expected_mass:.6g}"
                 )
+        plan_records = [
+            record
+            for record in records
+            if record.get("kind") in {"supported", "repeated", "unsupported"}
+        ]
+        previous_occurrence_end = -1
+        sample_tokens = [
+            int(token)
+            for token in _to_builtin(sample.get("tokens", []))
+        ]
+        response_tokens = (
+            sample_tokens[-response_length:]
+            if response_length >= 0 and len(sample_tokens) >= response_length
+            else []
+        )
+        for record in plan_records:
+            positions = sorted(
+                int(position) for position in record.get("token_positions", [])
+            )
+            if not positions:
+                continue
+            kind = str(record.get("kind"))
+            if kind in {"repeated", "unsupported"}:
+                phase17_negative_events += 1
+                prefix_positions = [
+                    position
+                    for position in range(previous_occurrence_end + 1, positions[0])
+                    if position not in covered and abs(raw_credit[position]) <= tolerance
+                ][-8:]
+                if prefix_positions:
+                    phase17_prefix_eligible_events += 1
+                    phase17_prefix_tokens += len(prefix_positions)
+                prefix_token_ids = (
+                    [response_tokens[position] for position in prefix_positions]
+                    if response_tokens
+                    else []
+                )
+                prefix_text = (
+                    tokenizer.decode(
+                        prefix_token_ids,
+                        skip_special_tokens=False,
+                        clean_up_tokenization_spaces=False,
+                    )
+                    if tokenizer is not None and prefix_token_ids
+                    else None
+                )
+                structural = bool(
+                    prefix_text
+                    and any(
+                        marker in prefix_text.upper()
+                        for marker in ("MILESTONES", "ORDERED PLAN", "PLAN:")
+                    )
+                )
+                phase17_structural_prefix_events += int(structural)
+                phase17_rows.append(
+                    {
+                        "sample_index": sample_index,
+                        "kind": kind,
+                        "token": record.get("token"),
+                        "occurrence_token_positions": positions,
+                        "causal_prefix_token_positions": prefix_positions,
+                        "causal_prefix_token_ids": prefix_token_ids,
+                        "causal_prefix_text": prefix_text,
+                        "structural_prefix": structural,
+                        "prefix_raw_mass": -0.75 if prefix_positions else 0.0,
+                        "occurrence_raw_mass": -0.25 if prefix_positions else -1.0,
+                        "event_raw_mass": -1.0,
+                    }
+                )
+            previous_occurrence_end = max(previous_occurrence_end, max(positions))
         if any(
             abs(value) > tolerance
             for position, value in enumerate(raw_credit)
@@ -158,6 +237,29 @@ def audit_payload(payload: Mapping[str, Any], tolerance: float = 1e-6) -> dict:
                 -0.0025 * bounded_phase16_tail_tokens
             ),
         },
+        "phase17_counterfactual": {
+            "negative_events": phase17_negative_events,
+            "prefix_eligible_events": phase17_prefix_eligible_events,
+            "prefix_eligible_event_fraction": (
+                phase17_prefix_eligible_events / phase17_negative_events
+                if phase17_negative_events
+                else None
+            ),
+            "causal_prefix_tokens": phase17_prefix_tokens,
+            "structural_prefix_events": phase17_structural_prefix_events,
+            "structural_prefix_event_fraction": (
+                phase17_structural_prefix_events / phase17_prefix_eligible_events
+                if phase17_prefix_eligible_events
+                else None
+            ),
+            "prefix_raw_mass": -0.75 * phase17_prefix_eligible_events,
+            "occurrence_raw_mass_after_redistribution": (
+                -0.25 * phase17_prefix_eligible_events
+                - (phase17_negative_events - phase17_prefix_eligible_events)
+            ),
+            "total_negative_event_raw_mass": -float(phase17_negative_events),
+            "rows": phase17_rows,
+        },
         "errors": errors[:50],
     }
 
@@ -166,8 +268,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--rollout-dump", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--tokenizer-path")
     args = parser.parse_args()
-    report = audit_payload(load_artifact(args.rollout_dump))
+    tokenizer = None
+    if args.tokenizer_path:
+        from transformers import AutoTokenizer
+
+        tokenizer = AutoTokenizer.from_pretrained(
+            args.tokenizer_path,
+            local_files_only=True,
+        )
+    report = audit_payload(load_artifact(args.rollout_dump), tokenizer=tokenizer)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(

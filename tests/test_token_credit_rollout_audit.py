@@ -65,6 +65,66 @@ class TokenCreditRolloutAuditTest(unittest.TestCase):
             ],
             2,
         )
+        phase17 = report["phase17_counterfactual"]
+        self.assertEqual(phase17["negative_events"], 2)
+        self.assertEqual(phase17["prefix_eligible_events"], 0)
+        self.assertEqual(phase17["total_negative_event_raw_mass"], -2.0)
+
+    def test_phase17_counterfactual_moves_mass_to_exact_gap_tokens(self) -> None:
+        payload = {
+            "samples": [
+                {
+                    "index": 0,
+                    "response_length": 1,
+                    "metadata": {"compactionrl_segment_kind": "execution"},
+                    "train_metadata": {},
+                },
+                {
+                    "index": 1,
+                    "response_length": 8,
+                    "tokens": [100, 101, 102, 103, 104, 105, 106, 107],
+                    "metadata": {
+                        "compactionrl_segment_kind": "summary",
+                        "compactionrl_summary_token_credit_records": [
+                            {
+                                "kind": "supported",
+                                "token": "prepare-1",
+                                "token_positions": [0, 1],
+                                "total_raw_credit": 1.0,
+                            },
+                            {
+                                "kind": "repeated",
+                                "token": "prepare-1",
+                                "token_positions": [6, 7],
+                                "total_raw_credit": -1.0,
+                            },
+                        ],
+                    },
+                    "train_metadata": {
+                        "compactionrl_summary_token_credit": [
+                            0.5,
+                            0.5,
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            -0.5,
+                            -0.5,
+                        ]
+                    },
+                },
+            ]
+        }
+        report = audit_payload(payload)
+        phase17 = report["phase17_counterfactual"]
+        self.assertEqual(phase17["prefix_eligible_events"], 1)
+        self.assertEqual(phase17["causal_prefix_tokens"], 4)
+        row = phase17["rows"][0]
+        self.assertEqual(row["causal_prefix_token_positions"], [2, 3, 4, 5])
+        self.assertEqual(row["causal_prefix_token_ids"], [102, 103, 104, 105])
+        self.assertEqual(row["prefix_raw_mass"], -0.75)
+        self.assertEqual(row["occurrence_raw_mass"], -0.25)
+        self.assertEqual(row["event_raw_mass"], -1.0)
 
     def test_rejects_credit_outside_occurrence(self) -> None:
         payload = {

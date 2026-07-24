@@ -2275,7 +2275,11 @@ def audit_fidelity_rewards(run_dir: str) -> dict:
     return payload
 
 
-@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+@app.function(
+    image=image,
+    timeout=15 * 60,
+    volumes={"/models": models, "/results": results},
+)
 def audit_token_credit_rollout(run_dir: str, rollout_id: int) -> dict:
     """Audit Phase-14 occurrence credit without requiring a completed update."""
 
@@ -2297,6 +2301,8 @@ def audit_token_credit_rollout(run_dir: str, rollout_id: int) -> dict:
             f"{run_dir}/checkpoints/rollout_{rollout_id}.pt",
             "--output",
             output_path,
+            "--tokenizer-path",
+            "/models/Qwen2.5-0.5B-Instruct",
         ],
         text=True,
         env={
