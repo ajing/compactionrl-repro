@@ -1,6 +1,6 @@
 # Phase 13: actor-only summary fidelity advantage
 
-Status: one-update live mechanism probe authorized; no quality evaluation is
+Status: the one-update live mechanism probe passed; no quality evaluation is
 authorized yet.
 
 ## Why this intervention
@@ -46,4 +46,33 @@ mechanism gate does not authorize an evaluation or retry.
 
 The experiment is not claimed to reproduce a disclosed GLM-5 algorithm detail.
 It is a targeted fix for a failure mode discovered in this reproduction.
+
+## Live result
+
+The run
+`20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223` completed
+iteration 36 from the frozen Phase-11 update-35 checkpoint:
+
+- 48/48 logical rollouts compacted and produced 73 sampled summary segments;
+- all 73 summaries had nonzero independently reconstructed offsets, covering
+  5,600 actor summary tokens;
+- the maximum absolute auxiliary offset was 0.161009;
+- task GAE remained enabled for 4 perfect-fidelity trajectories and was gated
+  for the other 44;
+- after subtracting the auxiliary, maximum task-advantage reconstruction error
+  was `8.98e-7`;
+- maximum return reconstruction error was `2.17e-6`;
+- actor gradient norm was 1.2467;
+- both critic updates completed, with final value loss 0.07885 and finite
+  gradient norm 21.6546;
+- actor and critic iteration-36 checkpoints were written.
+
+Every live E2E check passed. This establishes that the mechanism works inside
+the pinned slime integration and that it does not alter the value targets. It
+does **not** establish held-out summary-quality improvement; a short
+continuation plus frozen-dev screen is the next decision gate.
+
+The training subprocess took 406.798 seconds. At 4xA10 this is an upper bound
+of 27.1198 GPU-minutes, approximately $0.49792 at the observed rate. The
+single-attempt training authorization is now closed.
 

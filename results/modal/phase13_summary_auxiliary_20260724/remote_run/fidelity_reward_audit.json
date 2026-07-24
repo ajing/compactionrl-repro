@@ -1,0 +1,57 @@
+{
+  "artifacts": 1,
+  "compacted_logical_rollouts": 48,
+  "errors": [],
+  "logical_rollouts": 48,
+  "maximum_shaped_reward": 1.0,
+  "minimum_shaped_reward": -1.0,
+  "negative_shaped_rewards": 38,
+  "nontrivially_shaped_rewards": 44,
+  "passed": true,
+  "positive_shaped_rewards": 9,
+  "reward_modes": [
+    "ordered_plan_dense_failure_fidelity"
+  ],
+  "schema_version": 1,
+  "summary_fidelity_multiplier_distribution": {
+    "failed": {
+      "count": 38,
+      "counts_at_or_above": {
+        "0.50": 3,
+        "0.75": 2,
+        "0.90": 0,
+        "1.00": 0
+      },
+      "mean": 0.08751234145970989,
+      "quantiles": {
+        "q0": 0.0,
+        "q100": 0.8,
+        "q25": 0.0,
+        "q50": 0.0,
+        "q75": 0.0,
+        "q90": 0.28571428571428575
+      }
+    },
+    "successful": {
+      "count": 10,
+      "counts_at_or_above": {
+        "0.50": 9,
+        "0.75": 8,
+        "0.90": 4,
+        "1.00": 4
+      },
+      "mean": 0.8038095238095238,
+      "quantiles": {
+        "q0": 0.0,
+        "q100": 1.0,
+        "q25": 0.8142857142857144,
+        "q50": 0.8571428571428571,
+        "q75": 1.0,
+        "q90": 1.0
+      }
+    }
+  },
+  "summary_segments": 73,
+  "task_successes": 10,
+  "zero_shaped_rewards": 1
+}

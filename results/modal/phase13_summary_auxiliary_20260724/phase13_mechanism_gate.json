@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "passed": true,
+  "run_id": "20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223",
+  "run_dir": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223",
+  "source_commit": "3dcc5fec792f83ff51b7f8556c5d80925406a20c",
+  "final_iteration": 36,
+  "mechanism": {
+    "summary_fidelity_auxiliary_coefficient": 0.25,
+    "baseline": "same-compaction-order leave-one-out mean",
+    "summary_segments_with_nonzero_offsets": 73,
+    "summary_auxiliary_tokens": 5600,
+    "maximum_absolute_offset": 0.16100902643455833,
+    "actor_task_advantage_enabled_logical_rollouts": 4,
+    "actor_task_advantage_masked_logical_rollouts": 44
+  },
+  "value_function_invariant": {
+    "value_target_mode": "reported_local",
+    "cross_trajectory_correction": "source_lambda",
+    "max_task_advantage_error_after_auxiliary_removal": 8.980108758827043e-07,
+    "max_return_error": 2.1746884267814792e-06,
+    "critic_updates": 2,
+    "final_critic_value_loss": 0.07884927320230693,
+    "passed": true
+  },
+  "optimization": {
+    "actor_updates": 1,
+    "actor_grad_norm": 1.2467225978326755,
+    "final_critic_grad_norm": 21.654645587889664,
+    "checkpoint_written": true
+  },
+  "cost": {
+    "elapsed_training_subprocess_seconds": 406.797623175,
+    "gpu_minutes_upper_bound": 27.119841545,
+    "estimated_a10_gpu_cost_usd": 0.4979202907662
+  },
+  "next_gate": {
+    "quality_evaluation_completed": false,
+    "additional_training_authorized": false,
+    "modal_evaluation_authorized": false
+  }
+}

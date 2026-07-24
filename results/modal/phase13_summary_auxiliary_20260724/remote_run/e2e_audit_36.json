@@ -1,0 +1,239 @@
+{
+  "actor_positive_reward_advantages_only": true,
+  "actor_reward_threshold": 0.999,
+  "artifact_inventory": {
+    "checkpoint_trackers": [
+      {
+        "path": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/checkpoints/critic/latest_checkpointed_iteration.txt",
+        "sha256": "76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",
+        "size_bytes": 2
+      },
+      {
+        "path": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/checkpoints/latest_checkpointed_iteration.txt",
+        "sha256": "76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",
+        "size_bytes": 2
+      }
+    ],
+    "checkpoint_tree": {
+      "file_count": 18,
+      "total_bytes": 13842043670
+    },
+    "grad_norms": [
+      {
+        "path": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/checkpoints/grad_norm_actor_36_0.pt",
+        "sha256": "888081c8291658ef972755dd4075856b3a04edbf0ac340841daf8d66b22e90ee",
+        "size_bytes": 1339
+      },
+      {
+        "path": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/checkpoints/grad_norm_critic_36_0.pt",
+        "sha256": "ac603c3903a35c676e8aca19bbf6adebc9c8dc742393d2774e8037cd58ab10b8",
+        "size_bytes": 1345
+      }
+    ],
+    "rollout_dump": {
+      "path": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/checkpoints/rollout_36.pt",
+      "sha256": "5391ca09cfdb28b03e12e0dc0f96456ea1874f1a745db7c2bda207e09f683a4d",
+      "size_bytes": 2255935
+    },
+    "train_dump": {
+      "path": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/checkpoints/train_36_rank_0.pt",
+      "sha256": "ba6c332e79f3cc3b79776184b1261cefadf4490476555b3b49bdf106aef5ee28",
+      "size_bytes": 3939842
+    },
+    "train_log": {
+      "path": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/train.log",
+      "sha256": "52ee3e00219a44dece90bb9aa05adf159c3cd5d8faacbb0a42d11f10c8092cc8",
+      "size_bytes": 254775
+    }
+  },
+  "checks": [
+    {
+      "detail": {
+        "count": 194
+      },
+      "name": "completed_rollout_samples_present",
+      "passed": true
+    },
+    {
+      "detail": {
+        "compact_groups": 48,
+        "total_groups": 48
+      },
+      "name": "live_compaction_observed",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "compact_sibling_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "complete_compaction_paths": 48
+      },
+      "name": "execution_summary_execution_path_observed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "summary_segments": 73
+      },
+      "name": "summary_sampled_tokens_trainable",
+      "passed": true
+    },
+    {
+      "detail": {
+        "execution_segments": 121
+      },
+      "name": "execution_observations_masked",
+      "passed": true
+    },
+    {
+      "detail": {
+        "errors": [],
+        "request_seed_records": 881,
+        "unique_derived_seeds": 881
+      },
+      "name": "deterministic_request_sampling_seed_contract",
+      "passed": true
+    },
+    {
+      "detail": {
+        "missing": []
+      },
+      "name": "train_dump_has_advantage_inputs_and_outputs",
+      "passed": true
+    },
+    {
+      "detail": {
+        "auxiliary_token_count": 5600,
+        "errors": [],
+        "maximum_absolute_offset": 0.16100902643455833,
+        "nonzero_offset_samples": 73
+      },
+      "name": "actor_summary_auxiliary_leave_one_out_parity",
+      "passed": true
+    },
+    {
+      "detail": {
+        "audited_groups": 48,
+        "errors": [],
+        "max_advantage_error": 8.980108758827043e-07,
+        "max_return_error": 2.1746884267814792e-06,
+        "tolerance": 5e-05
+      },
+      "name": "cross_trajectory_gae_numerical_parity",
+      "passed": true
+    },
+    {
+      "detail": {
+        "errors": []
+      },
+      "name": "raw_reward_aligned_with_saved_logical_trajectory",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actor_reward_threshold": 0.999,
+        "enabled_logical_rollouts": 4,
+        "masked_logical_rollouts": 44,
+        "summary_fidelity_auxiliary_coefficient": 0.25
+      },
+      "name": "below_threshold_task_advantages_masked_before_summary_auxiliary",
+      "passed": true
+    },
+    {
+      "detail": [
+        1.2467225978326755
+      ],
+      "name": "actor_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": [
+        21.654645587889664
+      ],
+      "name": "critic_optimizer_received_nonzero_finite_gradient",
+      "passed": true
+    },
+    {
+      "detail": {
+        "file_count": 18,
+        "tracker_files": [
+          "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/checkpoints/critic/latest_checkpointed_iteration.txt",
+          "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223/checkpoints/latest_checkpointed_iteration.txt"
+        ]
+      },
+      "name": "post_update_checkpoint_written",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected": 2,
+        "observed": 2,
+        "updates": [
+          {
+            "grad_norm": 26.58726671669812,
+            "value_loss": 0.09181166244426947
+          },
+          {
+            "grad_norm": 21.654645587889664,
+            "value_loss": 0.07884927320230693
+          }
+        ]
+      },
+      "name": "configured_critic_updates_completed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected_minimum_role_initializations": 2,
+        "observed": 2
+      },
+      "name": "actor_and_critic_deterministic_training_mode_observed",
+      "passed": true
+    }
+  ],
+  "correction_mode": "source_lambda",
+  "expect_actor_skipped": false,
+  "failed_checks": [],
+  "passed": true,
+  "schema_version": 1,
+  "summary": {
+    "actor_advantage_enabled_logical_rollouts": 4,
+    "actor_advantage_masked_logical_rollouts": 44,
+    "actor_grad_norms": [
+      1.2467225978326755
+    ],
+    "actor_kl_denominator_tokens": 0,
+    "audited_train_groups": 48,
+    "checkpoint_file_count": 18,
+    "compact_logical_rollouts": 48,
+    "completed_samples": 194,
+    "critic_grad_norms": [
+      21.654645587889664
+    ],
+    "critic_update_metrics": [
+      {
+        "grad_norm": 26.58726671669812,
+        "value_loss": 0.09181166244426947
+      },
+      {
+        "grad_norm": 21.654645587889664,
+        "value_loss": 0.07884927320230693
+      }
+    ],
+    "logical_rollouts": 48,
+    "max_advantage_error": 8.980108758827043e-07,
+    "max_return_error": 2.1746884267814792e-06,
+    "mean_task_reward": -0.6518472649915948,
+    "positive_reward_samples": 27,
+    "reward_sample_count": 194,
+    "summary_auxiliary_token_count": 5600,
+    "summary_kl_tokens": 0,
+    "trainable_samples": 194
+  },
+  "summary_fidelity_auxiliary_coefficient": 0.25,
+  "summary_only_kl_loss": false,
+  "value_target_mode": "reported_local"
+}

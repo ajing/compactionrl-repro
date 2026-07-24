@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase13-summary-auxiliary-v1",
-  "status": "authorized_mechanism_probe",
+  "status": "mechanism_passed_quality_not_evaluated",
   "objective": "Verify in one live slime update that actor-only leave-one-out summary fidelity advantages reach sampled summary tokens after task admission while critic returns remain unchanged.",
   "claim_boundary": "This actor-only auxiliary is an engineering ablation motivated by the Phase-12 failure; it is not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm": {
@@ -42,8 +42,30 @@
     "require_finite_actor_and_critic_gradients": true,
     "evaluation_if_gate_fails": false
   },
+  "training_result": {
+    "status": "passed",
+    "run_id": "20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223",
+    "run_dir": "/results/runs/20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223",
+    "final_iteration": 36,
+    "actor_updates": 1,
+    "critic_updates": 2,
+    "logical_rollouts": 48,
+    "actor_task_advantage_enabled_logical_rollouts": 4,
+    "actor_task_advantage_masked_logical_rollouts": 44,
+    "summary_segments_with_nonzero_auxiliary": 73,
+    "summary_auxiliary_tokens": 5600,
+    "maximum_absolute_auxiliary_offset": 0.16100902643455833,
+    "actor_grad_norm": 1.2467225978326755,
+    "critic_final_grad_norm": 21.654645587889664,
+    "critic_final_value_loss": 0.07884927320230693,
+    "max_task_advantage_reconstruction_error_after_auxiliary_removal": 8.980108758827043e-07,
+    "max_return_reconstruction_error": 2.1746884267814792e-06,
+    "checkpoint_written": true,
+    "e2e_audit_passed": true,
+    "quality_evaluation_completed": false
+  },
   "cost_gate": {
-    "modal_training_authorized": true,
+    "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T03:14:17Z",
     "authorized_by": "user_in_current_codex_task",
     "training_authorization_scope": {
@@ -55,8 +77,21 @@
       "maximum_attempts": 1,
       "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.51408
     },
-    "training_attempt_history": [],
+    "training_attempt_history": [
+      {
+        "attempt": 1,
+        "modal_app_id": "ap-5kXHhWImbBYiaipZHiklse",
+        "modal_task_id": "ta-01KY922C9B02FFMPCSDQZ06SQR",
+        "run_id": "20260724T031803Z_3dcc5fec792f_full_planphase13summaryaux_s223",
+        "source_commit": "3dcc5fec792f83ff51b7f8556c5d80925406a20c",
+        "elapsed_training_subprocess_seconds": 406.797623175,
+        "training_gpu_minutes_upper_bound": 27.119841545,
+        "estimated_a10_gpu_cost_usd": 0.4979202907662,
+        "returncode": 0,
+        "timed_out": false,
+        "mechanism_audit_passed": true
+      }
+    ],
     "modal_evaluation_authorized": false
   }
 }
-
