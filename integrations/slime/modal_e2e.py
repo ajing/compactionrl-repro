@@ -180,6 +180,40 @@ def is_phase11_candidate_evaluation(
     candidate = protocol.get("stage2b_result", {}).get("candidate_run_dir")
     return bool(candidate and checkpoint_run_dir == candidate)
 
+
+def validate_phase12_training_budget(**settings: object) -> None:
+    """Refuse Phase-12 GPU allocation outside its frozen continuation pilot."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase12_budget import validate_phase12_training_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase12_kl_strength_pilot.json").read_text()
+    )
+    validate(protocol, **settings)
+
+
+def validate_phase12_evaluation_budget(**settings: object) -> None:
+    """Refuse Phase-12 evaluation until its exact checkpoint is authorized."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase12_budget import validate_phase12_evaluation_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase12_kl_strength_pilot.json").read_text()
+    )
+    validate(protocol, **settings)
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -829,6 +863,7 @@ def run_one_batch(
         "ordered_plan_phase10_any_success",
         "ordered_plan_phase10_perfect_fidelity",
         "ordered_plan_phase11_summary_kl",
+        "ordered_plan_phase12_summary_kl003",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
@@ -847,6 +882,7 @@ def run_one_batch(
         "ordered_plan_phase10_any_success",
         "ordered_plan_phase10_perfect_fidelity",
         "ordered_plan_phase11_summary_kl",
+        "ordered_plan_phase12_summary_kl003",
     }
     phase5_profiles = {
         "ordered_plan_phase5_reward_gated",
@@ -873,22 +909,26 @@ def run_one_batch(
         "ordered_plan_phase10_perfect_fidelity",
     }
     phase11_profiles = {"ordered_plan_phase11_summary_kl"}
+    phase12_profiles = {"ordered_plan_phase12_summary_kl003"}
     dense_failure_fidelity_profiles = {
         "ordered_plan_phase8_dense_failure_fidelity",
         *phase9_profiles,
         *phase10_profiles,
         *phase11_profiles,
+        *phase12_profiles,
     }
     dense_positive_advantage_profiles = {
         "ordered_plan_phase9_dense_positive_advantages",
         *phase10_profiles,
         *phase11_profiles,
+        *phase12_profiles,
     }
     perfect_fidelity_profiles = {
         "ordered_plan_phase10_perfect_fidelity",
         *phase11_profiles,
+        *phase12_profiles,
     }
-    summary_only_kl_profiles = phase11_profiles
+    summary_only_kl_profiles = phase11_profiles | phase12_profiles
     fidelity_reward_profiles = {
         "ordered_plan_phase7_fidelity_reward",
         *dense_failure_fidelity_profiles,
@@ -992,6 +1032,7 @@ def run_one_batch(
         "ordered_plan_phase10_any_success": "planphase10any",
         "ordered_plan_phase10_perfect_fidelity": "planphase10perfect",
         "ordered_plan_phase11_summary_kl": "planphase11summarykl",
+        "ordered_plan_phase12_summary_kl003": "planphase12summarykl003",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -1028,7 +1069,9 @@ def run_one_batch(
             "NCCL_NVLS_ENABLE": "0",
             "PROMPT_DATA_PATH": (
                 "/workspace/compactionrl-repro/data/synthetic_phase10/ordered_plan_train.jsonl"
-                if training_profile in phase10_profiles or training_profile in phase11_profiles
+                if training_profile in phase10_profiles
+                or training_profile in phase11_profiles
+                or training_profile in phase12_profiles
                 else (
                     "/workspace/compactionrl-repro/data/synthetic_phase9/ordered_plan_train.jsonl"
                     if training_profile in phase9_profiles
@@ -2220,11 +2263,45 @@ def main(
             max_tokens_per_gpu=max_tokens_per_gpu,
             resume_run_dir=resume_run_dir,
         )
+    if (
+        training_profile == "ordered_plan_phase12_summary_kl003"
+        and mode in {"experiment", "experiment-run-only"}
+    ):
+        validate_phase12_training_budget(
+            seed=seed,
+            rollout_seed=rollout_seed,
+            num_rollout=num_rollout,
+            critic_only_steps=critic_only_steps,
+            rollout_batch_size=rollout_batch_size,
+            max_run_seconds=max_run_seconds,
+            actor_lr=actor_lr,
+            critic_lr=critic_lr,
+            kl_loss_coef=kl_loss_coef,
+            kl_loss_type=kl_loss_type,
+            max_tokens_per_gpu=max_tokens_per_gpu,
+            resume_run_dir=resume_run_dir,
+        )
     if mode == "evaluate" and is_phase11_candidate_evaluation(
         training_profile=training_profile,
         checkpoint_run_dir=checkpoint_run_dir,
     ):
         validate_phase11_evaluation_budget(
+            checkpoint_run_dir=checkpoint_run_dir,
+            checkpoint_iteration=checkpoint_iteration,
+            arm=arm,
+            split=split,
+            num_tasks=num_tasks,
+            deterministic_rollout=deterministic_rollout,
+            rollout_seed=rollout_seed,
+            full_context=full_context,
+            plan_schema_hint=plan_schema_hint,
+            plan_example_hint=plan_example_hint,
+            task_type=task_type,
+            dataset_name=dataset_name,
+            max_eval_seconds=max_eval_seconds,
+        )
+    if mode == "evaluate" and training_profile == "ordered_plan_phase12_summary_kl003":
+        validate_phase12_evaluation_budget(
             checkpoint_run_dir=checkpoint_run_dir,
             checkpoint_iteration=checkpoint_iteration,
             arm=arm,
@@ -2317,6 +2394,8 @@ def main(
         diagnostic_critic_only_steps = (
             0 if mode == "phase11-stage2b" else critic_only_steps
         )
+        if training_profile == "ordered_plan_phase12_summary_kl003":
+            diagnostic_critic_only_steps = 0
         value_result = summarize_value.remote(
             run_result["run_dir"],
             critic_only_steps=diagnostic_critic_only_steps,
@@ -2331,6 +2410,7 @@ def main(
             "ordered_plan_phase10_any_success",
             "ordered_plan_phase10_perfect_fidelity",
             "ordered_plan_phase11_summary_kl",
+            "ordered_plan_phase12_summary_kl003",
         }:
             fidelity_result = audit_fidelity_rewards.remote(run_result["run_dir"])
             print(fidelity_result)
@@ -2366,6 +2446,7 @@ def main(
                     "ordered_plan_phase10_any_success",
                     "ordered_plan_phase10_perfect_fidelity",
                     "ordered_plan_phase11_summary_kl",
+                    "ordered_plan_phase12_summary_kl003",
                 }
                 and int(
                     final_curve_row.get("actor_eligible_logical_rollouts", -1)

@@ -1,0 +1,71 @@
+{
+  "name": "ordered-plan-phase12-kl-strength-pilot-v1",
+  "status": "training_authorized",
+  "objective": "Test whether three additional updates with summary-only KL 0.03 improve summary quality enough to justify a full matched retrain.",
+  "claim_boundary": "This is a continuation pilot and a dose-response screen, not a clean from-warm-start causal comparison and not a disclosed GLM-5 CompactRL setting.",
+  "decision_basis": {
+    "matched_no_kl_repetition_rate": 0.8817204301,
+    "phase11_kl001_repetition_rate": 0.6559139785,
+    "phase11_kl001_invention_rate": 0.0752688172,
+    "phase11_kl001_exact_matches": 54,
+    "reason_for_coefficient": "Changing only 0.01 to 0.03 isolates KL strength. Renormalizing by summary tokens alone would increase the effective penalty only about 1.4-1.7x on observed batches and is unlikely to close the repetition gap."
+  },
+  "shared_training": {
+    "training_seed": 223,
+    "rollout_seed": 227,
+    "actor_lr": 0.000001,
+    "critic_lr": 0.000003,
+    "rollout_batch_size": 48,
+    "max_tokens_per_gpu": 2048,
+    "hardware": "4x NVIDIA A10"
+  },
+  "candidate": {
+    "training_profile": "ordered_plan_phase12_summary_kl003",
+    "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223",
+    "resume_iteration": 35,
+    "final_iteration": 38,
+    "effective_updates": 3,
+    "kl_loss_coefficient": 0.03,
+    "kl_loss_type": "k3",
+    "kl_numerator_mask": "sampled summary response tokens only",
+    "kl_denominator": "unchanged full actor rollout_mask_sums"
+  },
+  "value_function_invariant": {
+    "value_target_mode": "reported_local",
+    "cross_trajectory_correction": "source_lambda",
+    "critic_data": "all logical trajectories including failures and actor-ineligible trajectories",
+    "critic_masks": "all generated execution and sampled-summary response tokens",
+    "returns": "dense GAE and return = advantage + value before actor thresholding and KL",
+    "critic_optimizer_schedule": "two critic steps after every rollout batch",
+    "phase12_change_to_value_path": "none"
+  },
+  "pilot_gate": {
+    "required_final_iteration": 38,
+    "minimum_actor_updates_across_36_to_38": 2,
+    "require_finite_actor_and_critic_gradients": true,
+    "require_finite_gae_and_return_reconstruction_errors": true,
+    "require_summary_kl_tokens": true,
+    "evaluation_if_gate_fails": false
+  },
+  "cost_gate": {
+    "modal_training_authorized": true,
+    "training_authorized_at_utc": "2026-07-24T02:22:50Z",
+    "authorized_by": "user_in_current_codex_task",
+    "training_authorization_scope": {
+      "stage": "three_update_kl003_pilot",
+      "effective_updates": 3,
+      "hardware": "4x NVIDIA A10",
+      "training_subprocess_cap_seconds": 420,
+      "maximum_training_gpu_minutes": 28
+    },
+    "training_attempt_history": [],
+    "modal_evaluation_authorized": false,
+    "evaluation_authorization_scope": null,
+    "evaluation_attempt_history": [],
+    "planned_evaluation_cap_seconds": 450,
+    "planned_evaluation_gpu_minutes": 15,
+    "combined_training_and_evaluation_gpu_minutes_hard_cap": 43,
+    "combined_hard_cap_cost_usd_at_0_01836_per_gpu_minute": 0.78948,
+    "expected_cost_usd": 0.6535
+  }
+}
