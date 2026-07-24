@@ -73,6 +73,13 @@ def evaluation_settings(**overrides) -> dict:
     return settings
 
 
+def evaluation_protocol() -> dict:
+    frozen = deepcopy(protocol())
+    frozen["cost_gate"]["modal_evaluation_authorized"] = True
+    frozen["cost_gate"]["evaluation_attempt_history"] = []
+    return frozen
+
+
 class Phase12BudgetTest(unittest.TestCase):
     def test_accepts_only_frozen_three_update_training(self) -> None:
         validate_phase12_training_budget(
@@ -92,24 +99,22 @@ class Phase12BudgetTest(unittest.TestCase):
             )
 
     def test_evaluation_is_closed_before_training_gate(self) -> None:
-        frozen = deepcopy(protocol())
-        frozen["cost_gate"]["modal_evaluation_authorized"] = False
         with self.assertRaisesRegex(RuntimeError, "on hold"):
             validate_phase12_evaluation_budget(
-                frozen, **evaluation_settings()
+                protocol(), **evaluation_settings()
             )
 
     def test_accepts_only_exact_authorized_evaluation(self) -> None:
         validate_phase12_evaluation_budget(
-            protocol(), **evaluation_settings()
+            evaluation_protocol(), **evaluation_settings()
         )
         with self.assertRaisesRegex(ValueError, "num_tasks"):
             validate_phase12_evaluation_budget(
-                protocol(), **evaluation_settings(num_tasks=59)
+                evaluation_protocol(), **evaluation_settings(num_tasks=59)
             )
         with self.assertRaisesRegex(ValueError, "max_eval_seconds"):
             validate_phase12_evaluation_budget(
-                protocol(), **evaluation_settings(max_eval_seconds=451)
+                evaluation_protocol(), **evaluation_settings(max_eval_seconds=451)
             )
 
 

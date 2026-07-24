@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase12-kl-strength-pilot-v1",
-  "status": "training_passed_evaluation_authorized",
+  "status": "complete_quality_gate_failed",
   "objective": "Test whether three additional updates with summary-only KL 0.03 improve summary quality enough to justify a full matched retrain.",
   "claim_boundary": "This is a continuation pilot and a dose-response screen, not a clean from-warm-start causal comparison and not a disclosed GLM-5 CompactRL setting.",
   "decision_basis": {
@@ -67,6 +67,20 @@
     "mean_critic_grad_norm": 20.535368362504165,
     "final_critic_value_loss": 0.06947531842491288
   },
+  "evaluation_result": {
+    "status": "failed_quality_gate",
+    "evaluation_id": "20260724T025541Z_28bf0454709d_full_ckpt9081b94a72_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000038_dev_n60",
+    "gate_artifact": "results/modal/phase12_kl003_pilot_20260724/phase12_dev_gate.json",
+    "exact_matches": 55,
+    "tasks": 60,
+    "micro_milestone_recall": 0.9878048780487805,
+    "invented_plan_token_rate": 0.0967741935483871,
+    "repeated_plan_token_rate": 0.8279569892473119,
+    "mean_summary_tokens": 131.66666666666666,
+    "full_kl003_retrain_authorized": false,
+    "fresh_phase11_dev_authorized": false,
+    "locked_test_authorized": false
+  },
   "cost_gate": {
     "modal_training_authorized": false,
     "training_authorized_at_utc": "2026-07-24T02:22:50Z",
@@ -128,8 +142,9 @@
         "e2e_audit_passed": true
       }
     ],
-    "modal_evaluation_authorized": true,
+    "modal_evaluation_authorized": false,
     "evaluation_authorized_at_utc": "2026-07-24T02:53:30Z",
+    "evaluation_authorization_closed_at_utc": "2026-07-24T03:02:53Z",
     "evaluation_authorization_scope": {
       "stage": "phase10_dev_dose_response_screen",
       "checkpoint_run_dir": "/results/runs/20260724T023947Z_322c75cac4c0_full_planphase12summarykl003_s223",
@@ -149,7 +164,23 @@
       "maximum_evaluation_gpu_minutes": 15,
       "maximum_stage_attempts": 1
     },
-    "evaluation_attempt_history": [],
+    "evaluation_attempt_history": [
+      {
+        "attempt": 1,
+        "modal_app_id": "ap-47rOPrEJKGDyGJcCstSHVB",
+        "modal_task_id": "ta-01KY90SEH03NVJ71YMBZ1VC7KR",
+        "evaluation_id": "20260724T025541Z_28bf0454709d_full_ckpt9081b94a72_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000038_dev_n60",
+        "source_commit": "28bf0454709d",
+        "elapsed_evaluation_subprocess_seconds": 248.23119368,
+        "evaluation_gpu_minutes_upper_bound": 8.274373122667,
+        "estimated_a10_gpu_cost_usd": 0.151917490532,
+        "returncode": 0,
+        "timed_out": false,
+        "completed": true,
+        "exact_matches": 55,
+        "tasks": 60
+      }
+    ],
     "planned_evaluation_cap_seconds": 450,
     "planned_evaluation_gpu_minutes": 15,
     "combined_all_training_attempts_and_evaluation_gpu_minutes_hard_cap": 95,
@@ -157,6 +188,8 @@
     "retry_plus_evaluation_hard_cap_cost_usd": 1.23012,
     "actual_training_gpu_minutes_upper_bound": 76.019047703933,
     "estimated_training_cost_usd": 1.395709715844,
-    "estimated_remaining_cost_usd": 0.2267
+    "actual_phase12_gpu_minutes_upper_bound": 84.2934208266,
+    "estimated_phase12_cost_usd": 1.547627206376,
+    "estimated_remaining_cost_usd": 0.0
   }
 }
