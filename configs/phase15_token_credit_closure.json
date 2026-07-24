@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase15-token-local-credit-mechanism-closure-v1",
-  "status": "implemented_modal_training_on_hold",
+  "status": "modal_training_authorized",
   "objective": "Close the actor/critic/checkpoint mechanism gate for the logger-repaired Phase-14 token-local credit implementation.",
   "claim_boundary": "Phase 15 changes no algorithm or hyperparameter from Phase 14. It is a separately budgeted integration closure, not a new learning result and not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm_source": "configs/phase14_token_credit.json",
@@ -40,7 +40,10 @@
     "evaluation_if_gate_fails": false
   },
   "cost_gate": {
-    "modal_training_authorized": false,
+    "modal_training_authorized": true,
+    "authorized_at_utc": "2026-07-24T15:52:50Z",
+    "authorized_by": "user_in_current_codex_task",
+    "authorized_source_commit": "9cd9e41cd3b5f3f4a78049666d6cfc8507b606b2",
     "maximum_attempts": 1,
     "hardware": "4x NVIDIA A10",
     "maximum_subprocess_seconds": 420,

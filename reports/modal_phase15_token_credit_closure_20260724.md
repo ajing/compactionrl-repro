@@ -1,6 +1,7 @@
 # Phase 15: logger-repaired token-credit mechanism closure
 
-Status: implemented and locally gated; Modal training is initially on hold.
+Status: implemented, locally gated, and authorized for exactly one Modal
+training attempt. Evaluation remains closed.
 
 Phase 15 makes no algorithmic or hyperparameter change from Phase 14. It exists
 because the bounded Phase-14 retry produced valid rollout and critic evidence

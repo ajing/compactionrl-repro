@@ -41,6 +41,7 @@ class Phase15BudgetTest(unittest.TestCase):
 
     def test_hold_and_consumed_attempt_fail_before_allocation(self) -> None:
         held = deepcopy(protocol())
+        held["cost_gate"]["modal_training_authorized"] = False
         with self.assertRaisesRegex(RuntimeError, "on hold"):
             validate_phase15_training_budget(held, **settings())
         consumed = authorized_protocol()
