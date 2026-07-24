@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase16-coverage-stop-credit-offline-v1",
-  "status": "modal_training_passed_evaluation_on_hold",
+  "status": "modal_training_passed_evaluation_authorized",
   "claim_boundary": "This is a post-Phase-15 engineering redesign, not a GLM-5 report claim. The live mechanism passed; behavioral effectiveness remains unevaluated.",
   "evidence_source": {
     "run_id": "20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223",
@@ -119,7 +119,10 @@
     ],
     "actual_function_elapsed_gpu_minutes_upper_bound": 29.69677210806667,
     "estimated_cost_usd_upper_bound": 0.545233536703304,
-    "modal_evaluation_authorized": false,
+    "modal_evaluation_authorized": true,
+    "evaluation_authorized_at_utc": "2026-07-24T22:07:16Z",
+    "evaluation_authorized_by": "user_in_current_codex_task_under_sub_one_dollar_policy",
+    "evaluation_authorized_source_commit": "918ecdb5ca9fa20ea6d04581ef15e12e13052bae",
     "evaluation_authorization_scope": {
       "stage": "actor_only_frozen_dev_diagnostic",
       "hardware": "2x NVIDIA A10",

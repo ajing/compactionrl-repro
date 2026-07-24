@@ -483,12 +483,23 @@ class DeterministicLauncherTests(unittest.TestCase):
         )
         self.assertEqual(protocol["cost_gate"]["maximum_attempts"], 1)
         self.assertEqual(protocol["cost_gate"]["maximum_gpu_minutes"], 32)
-        self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertTrue(protocol["cost_gate"]["modal_evaluation_authorized"])
+        self.assertEqual(
+            protocol["cost_gate"]["evaluation_authorization_scope"]["maximum_attempts"],
+            1,
+        )
+        self.assertEqual(
+            protocol["cost_gate"]["evaluation_authorization_scope"][
+                "maximum_gpu_minutes"
+            ],
+            15,
+        )
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"
         ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase16_coverage_stop"', modal_runner)
         self.assertIn("def validate_phase16_training_budget(", modal_runner)
+        self.assertIn("def validate_phase16_evaluation_budget(", modal_runner)
         self.assertIn(
             "profile_summary_token_credit_coefficient",
             modal_runner,
