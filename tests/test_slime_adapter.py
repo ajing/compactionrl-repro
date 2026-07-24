@@ -9,6 +9,7 @@ from compactionrl.adapters.slime import (
     _group_segment_kinds,
     _positive_reward_group_flags,
     _tokenwise_correction_factors,
+    build_summary_fidelity_auxiliary_offsets,
     build_summary_only_kl_masks,
     compactionrl_advantages,
     sync_override_scheduler_param_groups,
@@ -68,6 +69,57 @@ class SlimeAdapterTests(unittest.TestCase):
             build_summary_only_kl_masks([[1, 2]], [1])
         with self.assertRaisesRegex(KeyError, "sample_indices"):
             build_summary_only_kl_masks([[1]], None)
+
+    def test_summary_auxiliary_uses_same_order_leave_one_out_baseline(self) -> None:
+        offsets = build_summary_fidelity_auxiliary_offsets(
+            [
+                {},
+                {"compactionrl_summary_fidelity_f1": 1.0},
+                {},
+                {"compactionrl_summary_fidelity_f1": 0.4},
+                {},
+                {"compactionrl_summary_fidelity_f1": 0.7},
+            ],
+            [1000, 1001, 1002, 2001, 2002, 3001],
+            coefficient=0.5,
+        )
+        self.assertEqual(offsets[0], 0.0)
+        self.assertAlmostEqual(offsets[1], 0.5 * (1.0 - 0.55))
+        self.assertEqual(offsets[2], 0.0)
+        self.assertAlmostEqual(offsets[3], 0.5 * (0.4 - 0.85))
+        self.assertEqual(offsets[4], 0.0)
+        self.assertAlmostEqual(offsets[5], 0.5 * (0.7 - 0.7))
+        self.assertAlmostEqual(sum(offsets), 0.0)
+
+    def test_summary_auxiliary_centers_each_compaction_order_separately(self) -> None:
+        offsets = build_summary_fidelity_auxiliary_offsets(
+            [
+                {"compactionrl_summary_fidelity_f1": 1.0},
+                {"compactionrl_summary_fidelity_f1": 0.2},
+                {"compactionrl_summary_fidelity_f1": 0.5},
+            ],
+            [1001, 1003, 2001],
+            coefficient=1.0,
+        )
+        self.assertEqual(offsets, [0.5, 0.0, -0.5])
+
+    def test_summary_auxiliary_rejects_missing_or_invalid_scores(self) -> None:
+        with self.assertRaisesRegex(KeyError, "metadata"):
+            build_summary_fidelity_auxiliary_offsets(None, [1], coefficient=1.0)
+        with self.assertRaisesRegex(KeyError, "fidelity"):
+            build_summary_fidelity_auxiliary_offsets([{}], [1], coefficient=1.0)
+        with self.assertRaisesRegex(ValueError, r"in \[0, 1\]"):
+            build_summary_fidelity_auxiliary_offsets(
+                [{"compactionrl_summary_fidelity_f1": 1.1}],
+                [1],
+                coefficient=1.0,
+            )
+        with self.assertRaisesRegex(ValueError, "coefficient"):
+            build_summary_fidelity_auxiliary_offsets(
+                [{"compactionrl_summary_fidelity_f1": 1.0}],
+                [1],
+                coefficient=-1.0,
+            )
 
     def test_tokenwise_correction_matches_mixed_lambda_reference(self) -> None:
         corrections = _tokenwise_correction_factors(

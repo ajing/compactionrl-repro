@@ -505,6 +505,10 @@ class SlimeRolloutTests(unittest.TestCase):
         self.assertEqual(record["preserved_tokens"], ("prepare-11111",))
         self.assertEqual(record["repeated_tokens"], ("prepare-11111",))
         self.assertEqual(record["invented_tokens"], ())
+        self.assertEqual(
+            samples[1].train_metadata["compactionrl_summary_fidelity_f1"],
+            2 / 3,
+        )
 
     def test_dense_failure_fidelity_assigns_negative_shared_return(self) -> None:
         sample = FakeSample()

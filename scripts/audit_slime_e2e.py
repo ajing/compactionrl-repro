@@ -24,7 +24,10 @@ from compactionrl.advantages import (
     cross_trajectory_gae,
     stitched_trajectory_gae,
 )
-from compactionrl.adapters.slime import SEGMENT_INDEX_STRIDE
+from compactionrl.adapters.slime import (
+    SEGMENT_INDEX_STRIDE,
+    build_summary_fidelity_auxiliary_offsets,
+)
 from integrations.slime.rollout import deterministic_sampling_seed
 
 
@@ -136,12 +139,23 @@ def audit_payloads(
     actor_positive_reward_advantages_only: bool = False,
     actor_reward_threshold: float = 0.0,
     summary_only_kl_loss: bool = False,
+    summary_fidelity_auxiliary_coefficient: float = 0.0,
 ) -> dict[str, Any]:
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError("unknown value_target_mode")
     actor_reward_threshold = float(actor_reward_threshold)
     if not math.isfinite(actor_reward_threshold):
         raise ValueError("actor_reward_threshold must be finite")
+    summary_fidelity_auxiliary_coefficient = float(
+        summary_fidelity_auxiliary_coefficient
+    )
+    if (
+        not math.isfinite(summary_fidelity_auxiliary_coefficient)
+        or summary_fidelity_auxiliary_coefficient < 0
+    ):
+        raise ValueError(
+            "summary_fidelity_auxiliary_coefficient must be finite and non-negative"
+        )
     checks: list[dict[str, Any]] = []
     trainable_samples = [
         sample
@@ -351,6 +365,14 @@ def audit_payloads(
         required.add("raw_reward")
     if summary_only_kl_loss:
         required.update({"compactionrl_kl_loss_masks", "rollout_mask_sums"})
+    if summary_fidelity_auxiliary_coefficient > 0:
+        required.update(
+            {
+                "metadata",
+                "compactionrl_summary_auxiliary_offsets",
+                "compactionrl_summary_auxiliary_token_count",
+            }
+        )
     missing = sorted(required - set(rollout_data))
     _check(checks, "train_dump_has_advantage_inputs_and_outputs", not missing, {"missing": missing})
 
@@ -446,6 +468,61 @@ def audit_payloads(
         )
 
     parity_errors: list[str] = []
+    expected_auxiliary_offsets = [0.0] * len(rollout_data.get("rollout_ids", []))
+    auxiliary_offset_errors: list[str] = []
+    auxiliary_token_count = 0
+    if summary_fidelity_auxiliary_coefficient > 0 and not missing:
+        expected_auxiliary_offsets = build_summary_fidelity_auxiliary_offsets(
+            rollout_data["metadata"],
+            rollout_data["sample_indices"],
+            coefficient=summary_fidelity_auxiliary_coefficient,
+        )
+        observed_offsets = _vector(
+            rollout_data["compactionrl_summary_auxiliary_offsets"]
+        )
+        if len(observed_offsets) != len(expected_auxiliary_offsets):
+            auxiliary_offset_errors.append(
+                "saved summary auxiliary offsets are sample-misaligned"
+            )
+        else:
+            for position, (observed, expected) in enumerate(
+                zip(observed_offsets, expected_auxiliary_offsets)
+            ):
+                if abs(observed - expected) > tolerance:
+                    auxiliary_offset_errors.append(
+                        f"sample {rollout_data['sample_indices'][position]} "
+                        f"offset {observed:.6g} != {expected:.6g}"
+                    )
+        auxiliary_token_count = int(
+            _vector(rollout_data["compactionrl_summary_auxiliary_token_count"])[0]
+        )
+        expected_auxiliary_token_count = sum(
+            sum(bool(value) for value in _vector(rollout_data["loss_masks"][position]))
+            for position, offset in enumerate(expected_auxiliary_offsets)
+            if offset != 0.0
+        )
+        if auxiliary_token_count != expected_auxiliary_token_count:
+            auxiliary_offset_errors.append(
+                f"saved auxiliary token count {auxiliary_token_count} "
+                f"!= {expected_auxiliary_token_count}"
+            )
+        _check(
+            checks,
+            "actor_summary_auxiliary_leave_one_out_parity",
+            any(offset != 0.0 for offset in expected_auxiliary_offsets)
+            and not auxiliary_offset_errors,
+            {
+                "nonzero_offset_samples": sum(
+                    offset != 0.0 for offset in expected_auxiliary_offsets
+                ),
+                "auxiliary_token_count": auxiliary_token_count,
+                "maximum_absolute_offset": max(
+                    (abs(offset) for offset in expected_auxiliary_offsets),
+                    default=0.0,
+                ),
+                "errors": auxiliary_offset_errors[:20],
+            },
+        )
     max_advantage_error = 0.0
     max_return_error = 0.0
     audited_groups = 0
@@ -568,7 +645,15 @@ def audit_payloads(
                         SegmentSignals(tuple(token_rewards), tuple(optimized_values), kind=kind)
                     )
                     prepared.append(
-                        (position, policy_mask, value_mask, values, advantages, returns)
+                        (
+                            position,
+                            kind,
+                            policy_mask,
+                            value_mask,
+                            values,
+                            advantages,
+                            returns,
+                        )
                     )
                 if len(signals) != len(positions):
                     continue
@@ -598,6 +683,7 @@ def audit_payloads(
                 )
                 for estimate, (
                     position,
+                    kind,
                     policy_mask,
                     value_mask,
                     values,
@@ -615,6 +701,12 @@ def audit_payloads(
                             if actor_advantages_enabled
                             else 0.0
                         )
+                        if (
+                            kind == "summary"
+                            and policy_mask[token]
+                            and summary_fidelity_auxiliary_coefficient > 0
+                        ):
+                            expected_advantage += expected_auxiliary_offsets[position]
                         expected_return = next(expected_returns) if enabled else 0.0
                         advantage_error = abs(advantages[token] - expected_advantage)
                         return_error = abs(returns[token] - expected_return)
@@ -659,26 +751,39 @@ def audit_payloads(
         actor_mask_passed = (
             actor_masked_groups > 0 and actor_enabled_groups > 0 and not parity_errors
         )
-        _check(
-            checks,
-            "zero_reward_actor_advantages_masked_after_gae",
-            actor_mask_passed,
-            actor_mask_detail,
-        )
-        # Accurate name for signed-reward experiments; retain the legacy check
-        # above for phase-5/6 artifact and gate compatibility.
-        _check(
-            checks,
-            "nonpositive_reward_actor_advantages_masked_after_gae",
-            actor_mask_passed,
-            actor_mask_detail,
-        )
-        _check(
-            checks,
-            "below_threshold_actor_advantages_masked_after_gae",
-            actor_mask_passed,
-            actor_mask_detail,
-        )
+        if summary_fidelity_auxiliary_coefficient > 0:
+            _check(
+                checks,
+                "below_threshold_task_advantages_masked_before_summary_auxiliary",
+                actor_mask_passed,
+                {
+                    **actor_mask_detail,
+                    "summary_fidelity_auxiliary_coefficient": (
+                        summary_fidelity_auxiliary_coefficient
+                    ),
+                },
+            )
+        else:
+            _check(
+                checks,
+                "zero_reward_actor_advantages_masked_after_gae",
+                actor_mask_passed,
+                actor_mask_detail,
+            )
+            # Accurate name for signed-reward experiments; retain the legacy
+            # check above for phase-5/6 artifact and gate compatibility.
+            _check(
+                checks,
+                "nonpositive_reward_actor_advantages_masked_after_gae",
+                actor_mask_passed,
+                actor_mask_detail,
+            )
+            _check(
+                checks,
+                "below_threshold_actor_advantages_masked_after_gae",
+                actor_mask_passed,
+                actor_mask_detail,
+            )
 
     actor_grad_norms = [
         float(value) for name, value in grad_norms.items() if "actor" in name.lower()
@@ -728,6 +833,9 @@ def audit_payloads(
         "actor_positive_reward_advantages_only": actor_positive_reward_advantages_only,
         "actor_reward_threshold": actor_reward_threshold,
         "summary_only_kl_loss": summary_only_kl_loss,
+        "summary_fidelity_auxiliary_coefficient": (
+            summary_fidelity_auxiliary_coefficient
+        ),
         "passed": not failed,
         "failed_checks": failed,
         "checks": checks,
@@ -741,6 +849,7 @@ def audit_payloads(
             "actor_advantage_enabled_logical_rollouts": actor_enabled_groups,
             "summary_kl_tokens": summary_kl_tokens,
             "actor_kl_denominator_tokens": actor_kl_denominator_tokens,
+            "summary_auxiliary_token_count": auxiliary_token_count,
             "max_advantage_error": max_advantage_error,
             "max_return_error": max_return_error,
             "actor_grad_norms": actor_grad_norms,
@@ -796,6 +905,11 @@ def main() -> None:
     parser.add_argument("--actor-reward-threshold", type=float, default=0.0)
     parser.add_argument("--summary-only-kl-loss", action="store_true")
     parser.add_argument(
+        "--summary-fidelity-auxiliary-coefficient",
+        type=float,
+        default=0.0,
+    )
+    parser.add_argument(
         "--value-target-mode",
         choices=("reported_local", "stitched_bootstrap"),
         default="reported_local",
@@ -829,6 +943,9 @@ def main() -> None:
         ),
         actor_reward_threshold=args.actor_reward_threshold,
         summary_only_kl_loss=args.summary_only_kl_loss,
+        summary_fidelity_auxiliary_coefficient=(
+            args.summary_fidelity_auxiliary_coefficient
+        ),
     )
     critic_metrics = []
     if args.train_log:

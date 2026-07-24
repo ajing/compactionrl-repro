@@ -2,11 +2,12 @@ diff --git a/slime/backends/megatron_utils/data.py b/slime/backends/megatron_uti
 index 51b008d1..e037a66e 100644
 --- a/slime/backends/megatron_utils/data.py
 +++ b/slime/backends/megatron_utils/data.py
-@@ -281,6 +281,7 @@ def log_rollout_data(
+@@ -281,6 +281,8 @@ def log_rollout_data(
                  "tokens",
                  "multimodal_train_inputs",
                  "loss_masks",
 +                "compactionrl_kl_loss_masks",
++                "metadata",
                  "sample_indices",
                  "rollout_ids",
                  "rollout_mask_sums",
@@ -114,7 +115,7 @@ index badeb8dc..b70237c2 100644
          # Per-rollout aggregate, precomputed at the step level (where we can
          # see every sample of every rollout) and broadcast per-sample so the
          # per-mb loss reducer uses the correct whole-rollout denominator even
-@@ -841,8 +850,10 @@ class RolloutManager:
+@@ -841,8 +850,11 @@ class RolloutManager:
                  "multimodal_train_inputs",
                  "response_lengths",
                  "rewards",
@@ -122,6 +123,7 @@ index badeb8dc..b70237c2 100644
                  "truncated",
                  "loss_masks",
 +                "compactionrl_kl_loss_masks",
++                "metadata",
                  "round_number",
                  "sample_indices",
                  "rollout_ids",

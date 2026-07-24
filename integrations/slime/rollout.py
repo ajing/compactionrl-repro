@@ -640,6 +640,9 @@ async def generate(args, sample, sampling_params, evaluation=False):
             }
             summary_fidelity_records.append(fidelity_record)
             summary_segment.metadata["compactionrl_summary_fidelity"] = fidelity_record
+            summary_segment.train_metadata["compactionrl_summary_fidelity_f1"] = (
+                fidelity.f1
+            )
         if not train_summaries:
             # Keep the sampled sibling so it remains part of critic training
             # and cross-trajectory distance. Only its actor gradient is masked.

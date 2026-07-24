@@ -214,6 +214,23 @@ def validate_phase12_evaluation_budget(**settings: object) -> None:
     )
     validate(protocol, **settings)
 
+
+def validate_phase13_training_budget(**settings: object) -> None:
+    """Refuse Phase-13 GPU allocation outside its one-update mechanism probe."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase13_budget import validate_phase13_training_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase13_summary_auxiliary.json").read_text()
+    )
+    validate(protocol, **settings)
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -864,6 +881,7 @@ def run_one_batch(
         "ordered_plan_phase10_perfect_fidelity",
         "ordered_plan_phase11_summary_kl",
         "ordered_plan_phase12_summary_kl003",
+        "ordered_plan_phase13_summary_aux",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
@@ -910,25 +928,30 @@ def run_one_batch(
     }
     phase11_profiles = {"ordered_plan_phase11_summary_kl"}
     phase12_profiles = {"ordered_plan_phase12_summary_kl003"}
+    phase13_profiles = {"ordered_plan_phase13_summary_aux"}
     dense_failure_fidelity_profiles = {
         "ordered_plan_phase8_dense_failure_fidelity",
         *phase9_profiles,
         *phase10_profiles,
         *phase11_profiles,
         *phase12_profiles,
+        *phase13_profiles,
     }
     dense_positive_advantage_profiles = {
         "ordered_plan_phase9_dense_positive_advantages",
         *phase10_profiles,
         *phase11_profiles,
         *phase12_profiles,
+        *phase13_profiles,
     }
     perfect_fidelity_profiles = {
         "ordered_plan_phase10_perfect_fidelity",
         *phase11_profiles,
         *phase12_profiles,
+        *phase13_profiles,
     }
     summary_only_kl_profiles = phase11_profiles | phase12_profiles
+    summary_auxiliary_profiles = phase13_profiles
     fidelity_reward_profiles = {
         "ordered_plan_phase7_fidelity_reward",
         *dense_failure_fidelity_profiles,
@@ -937,6 +960,7 @@ def run_one_batch(
         "ordered_plan_phase5_positive_advantages",
         "ordered_plan_phase6_positive_advantages",
         *dense_positive_advantage_profiles,
+        *phase13_profiles,
     }
     if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
@@ -1033,11 +1057,60 @@ def run_one_batch(
         "ordered_plan_phase10_perfect_fidelity": "planphase10perfect",
         "ordered_plan_phase11_summary_kl": "planphase11summarykl",
         "ordered_plan_phase12_summary_kl003": "planphase12summarykl003",
+        "ordered_plan_phase13_summary_aux": "planphase13summaryaux",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
     log_path = f"{run_dir}/train.log"
     os.makedirs(run_dir, exist_ok=True)
+    if training_profile not in ordered_plan_profiles:
+        compactionrl_config_path = {
+            "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
+            "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
+            "stitched_bootstrap": "/workspace/compactionrl-repro/integrations/slime/compactionrl_stitched_bootstrap.yaml",
+        }[arm]
+    elif training_profile in summary_auxiliary_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_dense_failure_perfect_fidelity_summary_aux.yaml"
+        )
+    elif training_profile in summary_only_kl_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_dense_failure_perfect_fidelity_summary_kl.yaml"
+        )
+    elif training_profile in perfect_fidelity_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_dense_failure_perfect_fidelity.yaml"
+        )
+    elif training_profile in dense_positive_advantage_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_dense_failure_positive_advantages.yaml"
+        )
+    elif training_profile in dense_failure_fidelity_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_dense_failure_fidelity_reward.yaml"
+        )
+    elif training_profile in fidelity_reward_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_fidelity_reward.yaml"
+        )
+    elif training_profile in positive_advantage_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_positive_advantages.yaml"
+        )
+    elif training_profile in reward_gated_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_reward_gated.yaml"
+        )
+    else:
+        compactionrl_config_path = "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
     environment = os.environ.copy()
     environment.update(
         {
@@ -1076,6 +1149,7 @@ def run_one_batch(
                 if training_profile in phase10_profiles
                 or training_profile in phase11_profiles
                 or training_profile in phase12_profiles
+                or training_profile in phase13_profiles
                 else (
                     "/workspace/compactionrl-repro/data/synthetic_phase9/ordered_plan_train.jsonl"
                     if training_profile in phase9_profiles
@@ -1110,43 +1184,7 @@ def run_one_batch(
                     )
                 )
             ),
-            "COMPACTIONRL_CONFIG_PATH": (
-                (
-                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_perfect_fidelity_summary_kl.yaml"
-                    if training_profile in summary_only_kl_profiles
-                    else (
-                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_perfect_fidelity.yaml"
-                        if training_profile in perfect_fidelity_profiles
-                        else (
-                            "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_positive_advantages.yaml"
-                            if training_profile in dense_positive_advantage_profiles
-                            else (
-                                "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_dense_failure_fidelity_reward.yaml"
-                                if training_profile in dense_failure_fidelity_profiles
-                                else (
-                                    "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_fidelity_reward.yaml"
-                                    if training_profile in fidelity_reward_profiles
-                                    else (
-                                        "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_positive_advantages.yaml"
-                                        if training_profile in positive_advantage_profiles
-                                        else (
-                                            "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example_reward_gated.yaml"
-                                            if training_profile in reward_gated_profiles
-                                            else "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
-                                        )
-                                    )
-                                )
-                            )
-                        )
-                    )
-                )
-                if training_profile in ordered_plan_profiles
-                else {
-                    "full": "/workspace/compactionrl-repro/integrations/slime/compactionrl.yaml",
-                    "summary_loss_masked": "/workspace/compactionrl-repro/integrations/slime/compactionrl_summary_loss_masked.yaml",
-                    "stitched_bootstrap": "/workspace/compactionrl-repro/integrations/slime/compactionrl_stitched_bootstrap.yaml",
-                }[arm]
-            ),
+            "COMPACTIONRL_CONFIG_PATH": compactionrl_config_path,
             "SEED": str(seed),
         }
     )
@@ -1201,6 +1239,9 @@ def run_one_batch(
             0.999 if training_profile in perfect_fidelity_profiles else 0.0
         ),
         "summary_only_kl_loss": training_profile in summary_only_kl_profiles,
+        "summary_fidelity_auxiliary_coefficient": (
+            0.25 if training_profile in summary_auxiliary_profiles else 0.0
+        ),
         "summary_reward_mode": (
             "ordered_plan_dense_failure_fidelity"
             if training_profile in dense_failure_fidelity_profiles
@@ -1286,6 +1327,9 @@ def run_one_batch(
                     0.999 if training_profile in perfect_fidelity_profiles else 0.0
                 ),
                 "summary_only_kl_loss": training_profile in summary_only_kl_profiles,
+                "summary_fidelity_auxiliary_coefficient": (
+                    0.25 if training_profile in summary_auxiliary_profiles else 0.0
+                ),
                 "summary_reward_mode": (
                     "ordered_plan_dense_failure_fidelity"
                     if training_profile in dense_failure_fidelity_profiles
@@ -1362,6 +1406,9 @@ def run_one_batch(
             0.999 if training_profile in perfect_fidelity_profiles else 0.0
         ),
         "summary_only_kl_loss": training_profile in summary_only_kl_profiles,
+        "summary_fidelity_auxiliary_coefficient": (
+            0.25 if training_profile in summary_auxiliary_profiles else 0.0
+        ),
         "summary_reward_mode": (
             "ordered_plan_dense_failure_fidelity"
             if training_profile in dense_failure_fidelity_profiles
@@ -1505,6 +1552,13 @@ def audit_one_batch(
             )
         if manifest.get("summary_only_kl_loss"):
             command.append("--summary-only-kl-loss")
+        if float(manifest.get("summary_fidelity_auxiliary_coefficient", 0.0)) > 0:
+            command.extend(
+                [
+                    "--summary-fidelity-auxiliary-coefficient",
+                    str(manifest["summary_fidelity_auxiliary_coefficient"]),
+                ]
+            )
     environment = {
         **__import__("os").environ,
         "PYTHONPATH": "/workspace/compactionrl-repro/src:/workspace/compactionrl-repro",
@@ -2285,6 +2339,24 @@ def main(
             max_tokens_per_gpu=max_tokens_per_gpu,
             resume_run_dir=resume_run_dir,
         )
+    if (
+        training_profile == "ordered_plan_phase13_summary_aux"
+        and mode in {"experiment", "experiment-run-only"}
+    ):
+        validate_phase13_training_budget(
+            seed=seed,
+            rollout_seed=rollout_seed,
+            num_rollout=num_rollout,
+            critic_only_steps=critic_only_steps,
+            rollout_batch_size=rollout_batch_size,
+            max_run_seconds=max_run_seconds,
+            actor_lr=actor_lr,
+            critic_lr=critic_lr,
+            kl_loss_coef=kl_loss_coef,
+            kl_loss_type=kl_loss_type,
+            max_tokens_per_gpu=max_tokens_per_gpu,
+            resume_run_dir=resume_run_dir,
+        )
     if mode == "evaluate" and is_phase11_candidate_evaluation(
         training_profile=training_profile,
         checkpoint_run_dir=checkpoint_run_dir,
@@ -2415,6 +2487,7 @@ def main(
             "ordered_plan_phase10_perfect_fidelity",
             "ordered_plan_phase11_summary_kl",
             "ordered_plan_phase12_summary_kl003",
+            "ordered_plan_phase13_summary_aux",
         }:
             fidelity_result = audit_fidelity_rewards.remote(run_result["run_dir"])
             print(fidelity_result)

@@ -1,0 +1,62 @@
+{
+  "name": "ordered-plan-phase13-summary-auxiliary-v1",
+  "status": "authorized_mechanism_probe",
+  "objective": "Verify in one live slime update that actor-only leave-one-out summary fidelity advantages reach sampled summary tokens after task admission while critic returns remain unchanged.",
+  "claim_boundary": "This actor-only auxiliary is an engineering ablation motivated by the Phase-12 failure; it is not claimed to be specified by the GLM-5 CompactRL report.",
+  "algorithm": {
+    "summary_score": "bounded plan-summary fidelity F1; unique observed recall with every repeated or invented plan-token occurrence charged in precision",
+    "baseline": "mean score of other trajectories at the same compaction order",
+    "task_actor_advantage": "perfect-fidelity gate multiplied by the original task GAE",
+    "summary_actor_advantage": "0.25 * (score - leave-one-out baseline), applied to actor-enabled summary response tokens after the task gate",
+    "execution_actor_advantage": "unchanged gated task GAE",
+    "critic_change": "none"
+  },
+  "value_function_invariant": {
+    "value_target_mode": "reported_local",
+    "cross_trajectory_correction": "source_lambda",
+    "critic_data": "all logical trajectories",
+    "critic_masks": "all generated execution and sampled-summary response tokens",
+    "returns": "original dense GAE return = advantage + value, computed before actor admission and before summary auxiliary",
+    "critic_optimizer_schedule": "two critic steps per rollout batch"
+  },
+  "frozen_training_settings": {
+    "seed": 223,
+    "rollout_seed": 227,
+    "num_rollout": 37,
+    "critic_only_steps": 12,
+    "rollout_batch_size": 48,
+    "max_run_seconds": 420,
+    "actor_lr": 1e-06,
+    "critic_lr": 3e-06,
+    "kl_loss_coef": 0.0,
+    "kl_loss_type": "k3",
+    "max_tokens_per_gpu": 2048,
+    "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
+  },
+  "mechanism_gate": {
+    "required_final_iteration": 36,
+    "require_nonzero_positive_and_negative_auxiliary_offsets": true,
+    "require_leave_one_out_offset_parity": true,
+    "require_task_gae_parity_after_subtracting_auxiliary": true,
+    "require_return_parity": true,
+    "require_finite_actor_and_critic_gradients": true,
+    "evaluation_if_gate_fails": false
+  },
+  "cost_gate": {
+    "modal_training_authorized": true,
+    "authorized_at_utc": "2026-07-24T03:14:17Z",
+    "authorized_by": "user_in_current_codex_task",
+    "training_authorization_scope": {
+      "stage": "single_update_live_mechanism_probe",
+      "effective_updates": 1,
+      "hardware": "4x NVIDIA A10",
+      "maximum_subprocess_seconds": 420,
+      "maximum_gpu_minutes": 28,
+      "maximum_attempts": 1,
+      "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.51408
+    },
+    "training_attempt_history": [],
+    "modal_evaluation_authorized": false
+  }
+}
+

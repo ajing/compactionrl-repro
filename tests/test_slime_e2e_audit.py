@@ -281,6 +281,52 @@ class SlimeE2EAuditTests(unittest.TestCase):
             broken["failed_checks"],
         )
 
+    def test_summary_auxiliary_changes_actor_advantage_but_not_returns(self) -> None:
+        rollout_dump, train_dump = positive_trajectory_actor_mask_payloads()
+        rollout_data = train_dump["rollout_data"]
+        summary_positions = [1, 4]
+        scores = [0.0, 1.0]
+        offsets = [-0.5, 0.5]
+        for position, score, offset in zip(summary_positions, scores, offsets):
+            rollout_data["metadata"][position][
+                "compactionrl_summary_fidelity_f1"
+            ] = score
+            rollout_data["advantages"][position] = [
+                advantage + offset
+                for advantage in rollout_data["advantages"][position]
+            ]
+        rollout_data["compactionrl_summary_auxiliary_offsets"] = [
+            0.0,
+            offsets[0],
+            0.0,
+            0.0,
+            offsets[1],
+            0.0,
+        ]
+        rollout_data["compactionrl_summary_auxiliary_token_count"] = 4
+        original_returns = copy.deepcopy(rollout_data["returns"])
+
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            actor_positive_reward_advantages_only=True,
+            actor_reward_threshold=0.0,
+            summary_fidelity_auxiliary_coefficient=0.5,
+        )
+
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertEqual(rollout_data["returns"], original_returns)
+        self.assertLess(report["summary"]["max_return_error"], 1e-12)
+        self.assertEqual(report["summary"]["summary_auxiliary_token_count"], 4)
+        check = next(
+            check
+            for check in report["checks"]
+            if check["name"] == "actor_summary_auxiliary_leave_one_out_parity"
+        )
+        self.assertTrue(check["passed"])
+
     def test_expected_actor_skip_requires_zero_positive_reward_and_no_grad(self) -> None:
         rollout_dump, train_dump = zero_reward_payloads()
         report = audit_payloads(

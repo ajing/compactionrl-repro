@@ -692,6 +692,22 @@ advantage estimator. Keeping it as a custom hook first is safer: it allows the
 paper ambiguities around lambda and boundary bootstrapping to be ablated before
 locking an API.
 
+### Actor-only summary-quality auxiliary
+
+The optional
+`compactionrl_summary_fidelity_auxiliary_coefficient > 0` path transports a
+bounded summary-fidelity score through `Sample.train_metadata`. At each
+compaction order it subtracts the mean score of the *other* logical rollouts
+in the batch and adds the scaled offset only to actor-enabled summary tokens.
+It is applied after task-trajectory admission. Consequently imperfect
+summaries can receive a direct policy-gradient signal even when their task GAE
+is gated, while execution advantages and all critic returns remain unchanged.
+
+This is an engineering ablation, not a setting disclosed in the GLM-5
+CompactRL report. The pinned patch explicitly transports `metadata` through
+the DP split because upstream slime does not currently expose it to custom
+advantage hooks.
+
 ## 7. Validation and pre-flight audit
 
 Run the pinned source and real-`Sample` compatibility probe:

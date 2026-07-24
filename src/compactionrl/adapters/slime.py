@@ -191,7 +191,7 @@ def build_summary_only_kl_masks(loss_masks, sample_indices) -> list[list[int]]:
         raise ValueError("slime loss_masks and sample_indices are misaligned")
 
     output = []
-    for loss_mask, sample_index in zip(loss_masks, sample_indices, strict=True):
+    for loss_mask, sample_index in zip(loss_masks, sample_indices):
         try:
             mask_values = list(loss_mask)
         except TypeError as error:
@@ -218,6 +218,70 @@ def build_summary_only_kl_masks(loss_masks, sample_indices) -> list[list[int]]:
         output.append(normalized if is_summary else [0] * len(normalized))
 
     return output
+
+
+def build_summary_fidelity_auxiliary_offsets(
+    metadata,
+    sample_indices,
+    *,
+    coefficient: float,
+) -> list[float]:
+    """Build actor-only leave-one-out summary-quality advantages.
+
+    Each sampled summary is compared with summaries at the same compaction
+    position in the other logical rollouts in the batch.  The leave-one-out
+    baseline is independent of the current sampled action, unlike a mean that
+    includes the sample itself. Execution segments and singleton comparison
+    sets receive zero auxiliary advantage.
+
+    This helper only returns scalar offsets. The advantage hook applies them
+    after task-trajectory admission and only to actor-enabled summary tokens;
+    critic returns are never modified.
+    """
+
+    coefficient = float(coefficient)
+    if not math.isfinite(coefficient) or coefficient < 0.0:
+        raise ValueError(
+            "CompactionRL summary auxiliary coefficient must be finite and non-negative"
+        )
+    if metadata is None:
+        raise KeyError("CompactionRL summary auxiliary requires slime metadata")
+    if sample_indices is None:
+        raise KeyError("CompactionRL summary auxiliary requires slime sample_indices")
+    if len(metadata) != len(sample_indices):
+        raise ValueError("slime metadata and sample_indices are misaligned")
+
+    offsets = [0.0] * len(sample_indices)
+    scores_by_order: dict[int, list[tuple[int, float]]] = {}
+    for position, (entry, sample_index) in enumerate(zip(metadata, sample_indices)):
+        scalar_index = sample_index.item() if hasattr(sample_index, "item") else sample_index
+        integer_index = int(scalar_index)
+        if integer_index != scalar_index:
+            raise ValueError("summary auxiliary requires integer sample_indices")
+        segment_order = integer_index % SEGMENT_INDEX_STRIDE
+        if segment_order % 2 == 0:
+            continue
+        if not isinstance(entry, dict):
+            raise TypeError("summary auxiliary metadata entries must be dictionaries")
+        if "compactionrl_summary_fidelity_f1" not in entry:
+            raise KeyError(
+                "summary auxiliary requires compactionrl_summary_fidelity_f1 "
+                "for every summary segment"
+            )
+        score = float(entry["compactionrl_summary_fidelity_f1"])
+        if not math.isfinite(score) or not 0.0 <= score <= 1.0:
+            raise ValueError("summary auxiliary fidelity scores must be in [0, 1]")
+        scores_by_order.setdefault(segment_order, []).append((position, score))
+
+    for peers in scores_by_order.values():
+        if len(peers) < 2:
+            continue
+        score_sum = sum(score for _, score in peers)
+        peer_count = len(peers) - 1
+        for position, score in peers:
+            leave_one_out_baseline = (score_sum - score) / peer_count
+            offsets[position] = coefficient * (score - leave_one_out_baseline)
+    return offsets
 
 
 def _positive_reward_group_flags(
@@ -358,6 +422,14 @@ def compactionrl_advantages(args, rollout_data) -> None:
     value_train_summaries = bool(
         getattr(args, "compactionrl_value_train_summaries", True)
     )
+    summary_auxiliary_coefficient = float(
+        getattr(args, "compactionrl_summary_fidelity_auxiliary_coefficient", 0.0)
+    )
+    if not math.isfinite(summary_auxiliary_coefficient) or summary_auxiliary_coefficient < 0:
+        raise ValueError(
+            "compactionrl_summary_fidelity_auxiliary_coefficient must be finite "
+            "and non-negative"
+        )
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError(
             "compactionrl_value_target_mode must be 'reported_local' or 'stitched_bootstrap'"
@@ -540,6 +612,31 @@ def compactionrl_advantages(args, rollout_data) -> None:
                         output_advantages[index]
                     )
         rollout_data["compactionrl_actor_advantage_sample_enabled"] = sample_enabled
+
+    if training_role == "actor" and summary_auxiliary_coefficient > 0.0:
+        auxiliary_offsets = build_summary_fidelity_auxiliary_offsets(
+            rollout_data.get("metadata"),
+            sample_indices,
+            coefficient=summary_auxiliary_coefficient,
+        )
+        auxiliary_token_count = 0
+        for index, offset in enumerate(auxiliary_offsets):
+            if offset == 0.0:
+                continue
+            actor_mask = loss_masks[index].to(
+                device=output_advantages[index].device,
+                dtype=torch.bool,
+            )
+            output_advantages[index][actor_mask] += offset
+            auxiliary_token_count += int(actor_mask.sum().item())
+        rollout_data["compactionrl_summary_auxiliary_offsets"] = auxiliary_offsets
+        rollout_data["compactionrl_summary_auxiliary_token_count"] = (
+            torch.tensor(
+                auxiliary_token_count,
+                device=output_advantages[0].device,
+                dtype=torch.int64,
+            )
+        )
 
     rollout_data["advantages"] = output_advantages
     rollout_data["returns"] = output_returns

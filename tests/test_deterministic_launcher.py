@@ -369,6 +369,39 @@ class DeterministicLauncherTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('"next_stage_authorized": False', gate_script)
 
+    def test_phase13_summary_auxiliary_is_actor_only_and_cost_bounded(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_dense_failure_perfect_fidelity_summary_aux.yaml"
+        ).read_text(encoding="utf-8")
+        patch = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "patches"
+            / "compactionrl_critic.patch"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase13_summary_aux"', modal_runner)
+        self.assertIn(
+            "compactionrl_summary_fidelity_auxiliary_coefficient: 0.25",
+            config,
+        )
+        self.assertIn(
+            "compactionrl_actor_requires_positive_reward: false",
+            config,
+        )
+        self.assertIn('+                "metadata"', patch)
+        self.assertIn("def validate_phase13_training_budget(", modal_runner)
+        self.assertIn(
+            '"summary_fidelity_auxiliary_coefficient"',
+            modal_runner,
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"
