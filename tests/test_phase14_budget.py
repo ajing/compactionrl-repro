@@ -47,8 +47,10 @@ class Phase14BudgetTest(unittest.TestCase):
             )
 
     def test_hold_and_consumed_attempt_fail_before_allocation(self) -> None:
+        held = deepcopy(protocol())
+        held["cost_gate"]["modal_training_authorized"] = False
         with self.assertRaisesRegex(RuntimeError, "on hold"):
-            validate_phase14_training_budget(protocol(), **settings())
+            validate_phase14_training_budget(held, **settings())
         frozen = authorized_protocol()
         frozen["cost_gate"]["training_attempt_history"] = [{"attempt": 1}]
         with self.assertRaisesRegex(RuntimeError, "no attempt"):

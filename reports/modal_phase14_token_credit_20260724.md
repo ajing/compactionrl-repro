@@ -1,7 +1,8 @@
 # Phase 14: token-local summary credit
 
 Status: the local mechanism, independent audit, full test suite, and real Qwen
-tokenizer preflight pass. Modal training and evaluation remain closed.
+tokenizer preflight pass. One bounded Modal mechanism probe is authorized;
+evaluation remains closed.
 
 ## Why Phase 13 failed
 
@@ -41,8 +42,7 @@ the actor-only credit.
 The proposed mechanism probe resumes the same Phase-11 iteration-35 actor and
 critic used by Phase 13, performs one update, and uses the same deterministic
 task stream. Its hard cap is 420 seconds on 4xA10, at most 28 GPU-minutes or
-approximately `$0.51408`. The protocol currently keeps that authorization
-closed.
+approximately `$0.51408`. The single-attempt authorization is now open.
 
 ## Local and tokenizer gates
 
