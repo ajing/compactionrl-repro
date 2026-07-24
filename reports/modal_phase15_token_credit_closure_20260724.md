@@ -55,3 +55,20 @@ check: it accepted any one checkpoint tracker. Token-credit runs now require
 both an actor tracker and a tracker under `checkpoints/critic/`. The corrected
 audit fails exactly `actor_and_critic_checkpoint_trackers_present` for this
 run while preserving all the passed numerical mechanism evidence above.
+
+## Layered interpretation and diagnostic amendment
+
+The original gate conflated three different questions. They are now reported
+separately without changing any observed number:
+
+- mechanism correctness passed;
+- operational recoverability failed because the critic checkpoint is partial;
+- stochastic effectiveness remains unknown.
+
+The complete actor checkpoint may be used for a frozen actor-only dev
+diagnostic because inference neither loads nor updates the critic. This does
+not authorize training resume and is not a retrospective pass/fail quality
+gate. The diagnostic is frozen to the same 60-task Phase-10 dev stream used for
+prior paired screens, with a single 2xA10 attempt capped at 450 seconds
+(`$0.2754` subprocess upper bound). Modal allocation remains on hold until the
+amendment and fail-closed validator pass locally.

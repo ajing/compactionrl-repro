@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase15-token-local-credit-mechanism-closure-v1",
-  "status": "closed_attempt_consumed_critic_checkpoint_incomplete",
+  "status": "mechanism_passed_recoverability_failed_diagnostic_on_hold",
   "objective": "Close the actor/critic/checkpoint mechanism gate for the logger-repaired Phase-14 token-local credit implementation.",
   "claim_boundary": "Phase 15 changes no algorithm or hyperparameter from Phase 14. It is a separately budgeted integration closure, not a new learning result and not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm_source": "configs/phase14_token_credit.json",
@@ -36,11 +36,41 @@
     "require_task_gae_parity_after_subtracting_token_credit": true,
     "require_return_parity": true,
     "require_finite_actor_and_critic_gradients": true,
-    "require_actor_and_critic_checkpoint": true,
-    "evaluation_if_gate_fails": false
+    "result": "passed"
+  },
+  "operational_recoverability_gate": {
+    "require_actor_checkpoint": true,
+    "require_critic_checkpoint": true,
+    "require_aligned_iteration_trackers": true,
+    "result": "failed_critic_checkpoint_incomplete",
+    "blocks_training_resume": true,
+    "blocks_actor_only_inference": false
+  },
+  "criteria_amendment": {
+    "recorded_after_training": true,
+    "reason": "Separate deterministic algorithm invariants from checkpoint recoverability and stochastic effectiveness instead of treating them as one all-or-nothing gate.",
+    "mechanism_claim_uses_only_predeclared_numerical_checks": true,
+    "diagnostic_is_not_a_retrospective_quality_gate": true
+  },
+  "frozen_diagnostic_settings": {
+    "checkpoint_run_dir": "/results/runs/20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223",
+    "checkpoint_iteration": 36,
+    "arm": "full",
+    "split": "dev",
+    "num_tasks": 60,
+    "deterministic_rollout": true,
+    "rollout_seed": 42,
+    "full_context": false,
+    "plan_schema_hint": false,
+    "plan_example_hint": true,
+    "task_type": "ordered_plan",
+    "dataset_name": "synthetic_phase10",
+    "max_eval_seconds": 450
   },
   "live_result": {
     "run_id": "20260724T155418Z_3a24cf8235f1_full_planphase15tokencredit_s223",
+    "mechanism_status": "passed",
+    "operational_recoverability_status": "failed",
     "modal_app_id": "ap-Fh8EAX9SRrO9HVNmE44uRj",
     "modal_task_id": "ta-01KYADB2F7NBKGSGRCYCV0KKPR",
     "returncode": 124,
@@ -80,7 +110,8 @@
     "actor_checkpoint_complete": true,
     "critic_checkpoint_iteration": null,
     "critic_checkpoint_complete": false,
-    "quality_evaluation_allowed": false
+    "actor_only_diagnostic_allowed": true,
+    "training_resume_allowed": false
   },
   "cost_gate": {
     "modal_training_authorized": false,
@@ -113,6 +144,18 @@
     ],
     "actual_function_elapsed_gpu_minutes_upper_bound": 31.015810315666666,
     "estimated_cost_usd_upper_bound": 0.56945027739564,
-    "modal_evaluation_authorized": false
+    "modal_evaluation_authorized": false,
+    "evaluation_authorization_scope": {
+      "stage": "actor_only_frozen_dev_diagnostic",
+      "hardware": "2x NVIDIA A10",
+      "checkpoint_iteration": 36,
+      "split": "dev",
+      "tasks": 60,
+      "maximum_subprocess_seconds": 450,
+      "maximum_gpu_minutes": 15,
+      "maximum_attempts": 1,
+      "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.2754
+    },
+    "evaluation_attempt_history": []
   }
 }

@@ -283,6 +283,23 @@ def validate_phase15_training_budget(**settings: object) -> None:
     validate(protocol, **settings)
 
 
+def validate_phase15_evaluation_budget(**settings: object) -> None:
+    """Refuse Phase-15 actor diagnostics outside the frozen one-shot screen."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase15_budget import validate_phase15_evaluation_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase15_token_credit_closure.json").read_text()
+    )
+    validate(protocol, **settings)
+
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -2602,6 +2619,25 @@ def main(
         )
     if mode == "evaluate" and training_profile == "ordered_plan_phase13_summary_aux":
         validate_phase13_evaluation_budget(
+            checkpoint_run_dir=checkpoint_run_dir,
+            checkpoint_iteration=checkpoint_iteration,
+            arm=arm,
+            split=split,
+            num_tasks=num_tasks,
+            deterministic_rollout=deterministic_rollout,
+            rollout_seed=rollout_seed,
+            full_context=full_context,
+            plan_schema_hint=plan_schema_hint,
+            plan_example_hint=plan_example_hint,
+            task_type=task_type,
+            dataset_name=dataset_name,
+            max_eval_seconds=max_eval_seconds,
+        )
+    if (
+        mode == "evaluate"
+        and training_profile == "ordered_plan_phase15_token_credit_closure"
+    ):
+        validate_phase15_evaluation_budget(
             checkpoint_run_dir=checkpoint_run_dir,
             checkpoint_iteration=checkpoint_iteration,
             arm=arm,
