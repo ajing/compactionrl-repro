@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase15-token-local-credit-mechanism-closure-v1",
-  "status": "mechanism_passed_recoverability_failed_diagnostic_authorized",
+  "status": "mechanism_passed_recoverability_failed_diagnostic_inconclusive",
   "objective": "Close the actor/critic/checkpoint mechanism gate for the logger-repaired Phase-14 token-local credit implementation.",
   "claim_boundary": "Phase 15 changes no algorithm or hyperparameter from Phase 14. It is a separately budgeted integration closure, not a new learning result and not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm_source": "configs/phase14_token_credit.json",
@@ -113,6 +113,33 @@
     "actor_only_diagnostic_allowed": true,
     "training_resume_allowed": false
   },
+  "diagnostic_result": {
+    "status": "completed_inconclusive",
+    "eval_id": "20260724T185522Z_c1f91f79cc54_full_ckpt32ef0bbed8_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000036_dev_n60",
+    "checkpoint_iteration": 36,
+    "actor_checkpoint_loaded": true,
+    "tasks": 60,
+    "exact_matches": 55,
+    "exact_match_rate": 0.9166666666666666,
+    "micro_milestone_recall": 0.9634146341463414,
+    "invented_plan_token_rate": 0.07526881720430108,
+    "repeated_plan_token_rate": 0.7204301075268817,
+    "mean_summary_tokens": 121.31666666666666,
+    "paired_vs_phase11": {
+      "phase11_exact_matches": 54,
+      "improved": 5,
+      "regressed": 4,
+      "tied": 51,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "milestone_recall_delta": -0.02845528455284557,
+      "invented_plan_token_rate_delta": 0.0,
+      "repeated_plan_token_rate_delta": 0.06451612903225812,
+      "mean_summary_tokens_delta": 13.733333333333334
+    },
+    "interpretation": "One token-credit update produced no statistically distinguishable execution change versus Phase 11. Invention was unchanged, while recall and repetition moved in the wrong direction; this does not justify scale-up.",
+    "scale_up_authorized": false,
+    "locked_test_authorized": false
+  },
   "cost_gate": {
     "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-24T15:52:50Z",
@@ -144,7 +171,7 @@
     ],
     "actual_function_elapsed_gpu_minutes_upper_bound": 31.015810315666666,
     "estimated_cost_usd_upper_bound": 0.56945027739564,
-    "modal_evaluation_authorized": true,
+    "modal_evaluation_authorized": false,
     "evaluation_authorized_at_utc": "2026-07-24T18:54:18Z",
     "evaluation_authorized_by": "user_in_current_codex_task",
     "evaluation_authorized_source_commit": "cc36e2afb15d94db19c4e6d60511eda3a68ebc3f",
@@ -159,6 +186,23 @@
       "maximum_attempts": 1,
       "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.2754
     },
-    "evaluation_attempt_history": []
+    "evaluation_attempt_history": [
+      {
+        "attempt": 1,
+        "source_commit": "c1f91f79cc54d28dad64138187728d2dfc355663",
+        "modal_app_id": "ap-DLX7IjYaBc9JUktkY86p0A",
+        "modal_task_id": "ta-01KYAQPKTXEZZGS8DASR0CP5QR",
+        "evaluation_id": "20260724T185522Z_c1f91f79cc54_full_ckpt32ef0bbed8_compacted1024x4_planexample_ordered_plan_synthetic_phase10_iter0000036_dev_n60",
+        "function_elapsed_seconds": 294.536345515,
+        "evaluation_gpu_minutes_upper_bound": 9.817878183833333,
+        "estimated_a10_gpu_cost_usd_upper_bound": 0.18025624345518002,
+        "returncode": 0,
+        "timed_out": false,
+        "actor_checkpoint_loaded": true
+      }
+    ],
+    "actual_evaluation_gpu_minutes_upper_bound": 9.817878183833333,
+    "estimated_evaluation_cost_usd_upper_bound": 0.18025624345518002,
+    "estimated_total_phase15_cost_usd_upper_bound": 0.74970652085082
   }
 }

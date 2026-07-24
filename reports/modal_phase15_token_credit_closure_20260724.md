@@ -72,3 +72,29 @@ gate. The diagnostic is frozen to the same 60-task Phase-10 dev stream used for
 prior paired screens, with a single 2xA10 attempt capped at 450 seconds
 (`$0.2754` subprocess upper bound). The amendment and fail-closed validator
 pass locally, and exactly one diagnostic attempt is authorized.
+
+## Actor-only diagnostic result
+
+The iteration-36 actor checkpoint loaded successfully and completed all 60
+frozen Phase-10 dev tasks. It scored 55/60 exact (`91.67%`), versus 54/60 for
+the paired Phase-11 checkpoint. At task level, five cases improved, four
+regressed, and 51 were tied; exact two-sided McNemar `p=1.0`. This is not
+evidence of an execution improvement.
+
+Summary diagnostics also do not support scale-up after one update:
+
+- milestone recall fell from `0.99187` to `0.96341`;
+- invention stayed exactly `0.07527`;
+- repetition rose from `0.65591` to `0.72043`;
+- mean summary length rose from `107.58` to `121.32` tokens.
+
+Token-local credit therefore works mechanically but has not yet demonstrated
+its intended behavioral effect. It is less pathological than Phase 13's scalar
+summary auxiliary on invention and repetition, but the paired Phase-11
+comparison remains the relevant diagnostic control. No second seed, locked
+test, continuation, or scale-up is authorized.
+
+The 2xA10 diagnostic function used 294.536 seconds, a conservative 9.8179
+GPU-minute or `$0.18026` upper estimate. Combined with the Phase-15 training
+function estimate, the Phase-15 total is at most approximately `$0.74971`;
+CPU-only audits are excluded.
