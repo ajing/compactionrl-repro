@@ -34,6 +34,59 @@ class SummaryFidelity:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class PlanTokenOccurrence:
+    """One auditable plan-token occurrence and its local credit class."""
+
+    token: str
+    start: int
+    end: int
+    kind: str
+
+    def as_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+def classify_plan_token_occurrences(
+    summary: str,
+    observed_milestones: Sequence[str],
+) -> tuple[PlanTokenOccurrence, ...]:
+    """Classify exact plan-token spans for token-local actor credit.
+
+    The first occurrence of an observed milestone is supported. Later
+    occurrences of that same milestone are repeated. Any token outside the
+    observed milestone set is unsupported, including a future milestone.
+    """
+
+    expected = tuple(str(token) for token in observed_milestones)
+    if len(set(expected)) != len(expected):
+        raise ValueError("observed milestones must be unique")
+    if any(not token for token in expected):
+        raise ValueError("observed milestones cannot be empty strings")
+
+    expected_set = set(expected)
+    seen_supported: set[str] = set()
+    occurrences = []
+    for match in PLAN_TOKEN_PATTERN.finditer(str(summary)):
+        token = match.group(0)
+        if token not in expected_set:
+            kind = "unsupported"
+        elif token in seen_supported:
+            kind = "repeated"
+        else:
+            kind = "supported"
+            seen_supported.add(token)
+        occurrences.append(
+            PlanTokenOccurrence(
+                token=token,
+                start=match.start(),
+                end=match.end(),
+                kind=kind,
+            )
+        )
+    return tuple(occurrences)
+
+
 def observed_ordered_plan_milestones(
     plan: str,
     relevant_event_indices: Sequence[int],

@@ -402,6 +402,39 @@ class DeterministicLauncherTests(unittest.TestCase):
             modal_runner,
         )
 
+    def test_phase14_token_credit_is_actor_only_and_cost_bounded(self) -> None:
+        modal_runner = (
+            ROOT / "integrations" / "slime" / "modal_e2e.py"
+        ).read_text(encoding="utf-8")
+        config = (
+            ROOT
+            / "integrations"
+            / "slime"
+            / "compactionrl_plan_example_dense_failure_perfect_fidelity_token_credit.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"ordered_plan_phase14_token_credit"', modal_runner)
+        self.assertIn(
+            "compactionrl_summary_token_credit_coefficient: 0.25",
+            config,
+        )
+        self.assertIn(
+            "compactionrl_summary_fidelity_auxiliary_coefficient: 0.0",
+            config,
+        )
+        self.assertIn(
+            "compactionrl_actor_requires_positive_reward: false",
+            config,
+        )
+        self.assertIn("def validate_phase14_training_budget(", modal_runner)
+        self.assertIn(
+            '"summary_token_credit_coefficient"',
+            modal_runner,
+        )
+        self.assertIn(
+            '"--summary-token-credit-coefficient"',
+            modal_runner,
+        )
+
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

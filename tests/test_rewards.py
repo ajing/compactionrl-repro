@@ -4,6 +4,7 @@ import unittest
 
 from compactionrl.rewards import (
     aggregate_summary_fidelity,
+    classify_plan_token_occurrences,
     observed_ordered_plan_milestones,
     plan_summary_fidelity,
     shape_dense_failure_fidelity_reward,
@@ -51,6 +52,28 @@ class RewardTests(unittest.TestCase):
         )
         self.assertEqual(result.invented_tokens, ("migrate-22222",))
         self.assertAlmostEqual(result.f1, 2 / 3)
+
+    def test_plan_token_occurrences_have_local_credit_classes(self) -> None:
+        summary = (
+            "prepare-11111 then migrate-22222; prepare-11111 and verify-99999"
+        )
+        occurrences = classify_plan_token_occurrences(
+            summary,
+            ("prepare-11111", "migrate-22222"),
+        )
+        self.assertEqual(
+            [(row.token, row.kind) for row in occurrences],
+            [
+                ("prepare-11111", "supported"),
+                ("migrate-22222", "supported"),
+                ("prepare-11111", "repeated"),
+                ("verify-99999", "unsupported"),
+            ],
+        )
+        self.assertEqual(
+            [summary[row.start : row.end] for row in occurrences],
+            [row.token for row in occurrences],
+        )
 
     def test_minimum_aggregation_and_shared_reward(self) -> None:
         self.assertEqual(

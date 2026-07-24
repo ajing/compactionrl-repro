@@ -11,6 +11,7 @@ from compactionrl.adapters.slime import (
     _tokenwise_correction_factors,
     build_summary_fidelity_auxiliary_offsets,
     build_summary_only_kl_masks,
+    build_summary_token_credit_offsets,
     compactionrl_advantages,
     sync_override_scheduler_param_groups,
 )
@@ -119,6 +120,36 @@ class SlimeAdapterTests(unittest.TestCase):
                 [{"compactionrl_summary_fidelity_f1": 1.0}],
                 [1],
                 coefficient=-1.0,
+            )
+
+    def test_summary_token_credit_is_local_scaled_and_summary_only(self) -> None:
+        offsets = build_summary_token_credit_offsets(
+            [
+                {},
+                {"compactionrl_summary_token_credit": [0.5, 0.5, -1.0, 0.0]},
+            ],
+            [1000, 1001],
+            [[1, 1], [1, 1, 1, 1]],
+            coefficient=0.25,
+        )
+        self.assertEqual(offsets[0], [0.0, 0.0])
+        self.assertEqual(offsets[1], [0.125, 0.125, -0.25, 0.0])
+        self.assertEqual(sum(offsets[1]), 0.0)
+
+    def test_summary_token_credit_rejects_bad_alignment_and_values(self) -> None:
+        with self.assertRaisesRegex(ValueError, "misaligned"):
+            build_summary_token_credit_offsets(
+                [{"compactionrl_summary_token_credit": [1.0]}],
+                [1],
+                [[1, 1]],
+                coefficient=0.25,
+            )
+        with self.assertRaisesRegex(ValueError, r"in \[-1, 1\]"):
+            build_summary_token_credit_offsets(
+                [{"compactionrl_summary_token_credit": [2.0]}],
+                [1],
+                [[1]],
+                coefficient=0.25,
             )
 
     def test_tokenwise_correction_matches_mixed_lambda_reference(self) -> None:

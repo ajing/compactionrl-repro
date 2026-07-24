@@ -327,6 +327,60 @@ class SlimeE2EAuditTests(unittest.TestCase):
         )
         self.assertTrue(check["passed"])
 
+    def test_summary_token_credit_changes_only_local_actor_advantages(self) -> None:
+        rollout_dump, train_dump = positive_trajectory_actor_mask_payloads()
+        rollout_data = train_dump["rollout_data"]
+        coefficient = 0.25
+        summary_positions = [1, 4]
+        raw_credit = [[1.0, -1.0], [0.5, -0.5]]
+        saved_offsets = [[0.0] * len(row) for row in rollout_data["advantages"]]
+        for position, credit in zip(summary_positions, raw_credit):
+            rollout_data["metadata"][position][
+                "compactionrl_summary_token_credit"
+            ] = credit
+            offsets = [coefficient * value for value in credit]
+            saved_offsets[position] = offsets
+            rollout_data["advantages"][position] = [
+                advantage + offset
+                for advantage, offset in zip(
+                    rollout_data["advantages"][position],
+                    offsets,
+                )
+            ]
+        rollout_data["compactionrl_summary_token_credit_offsets"] = saved_offsets
+        rollout_data["compactionrl_summary_token_credit_positive_tokens"] = 2
+        rollout_data["compactionrl_summary_token_credit_negative_tokens"] = 2
+        rollout_data["compactionrl_summary_token_credit_absolute_mass"] = 0.75
+        original_returns = copy.deepcopy(rollout_data["returns"])
+
+        report = audit_payloads(
+            rollout_dump,
+            train_dump,
+            grad_norms={"actor": 0.8, "critic": 0.4},
+            checkpoint_files=["latest_checkpointed_iteration.txt"],
+            actor_positive_reward_advantages_only=True,
+            actor_reward_threshold=0.0,
+            summary_token_credit_coefficient=coefficient,
+        )
+
+        self.assertTrue(report["passed"], report["failed_checks"])
+        self.assertEqual(rollout_data["returns"], original_returns)
+        self.assertLess(report["summary"]["max_return_error"], 1e-12)
+        self.assertEqual(
+            report["summary"]["summary_token_credit_positive_tokens"],
+            2,
+        )
+        self.assertEqual(
+            report["summary"]["summary_token_credit_negative_tokens"],
+            2,
+        )
+        check = next(
+            check
+            for check in report["checks"]
+            if check["name"] == "actor_summary_token_credit_parity"
+        )
+        self.assertTrue(check["passed"])
+
     def test_expected_actor_skip_requires_zero_positive_reward_and_no_grad(self) -> None:
         rollout_dump, train_dump = zero_reward_payloads()
         report = audit_payloads(

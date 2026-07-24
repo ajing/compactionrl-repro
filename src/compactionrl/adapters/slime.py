@@ -284,6 +284,75 @@ def build_summary_fidelity_auxiliary_offsets(
     return offsets
 
 
+def build_summary_token_credit_offsets(
+    metadata,
+    sample_indices,
+    loss_masks,
+    *,
+    coefficient: float,
+) -> list[list[float]]:
+    """Build actor-only token-local summary-quality offsets.
+
+    The rollout integration supplies raw per-token credit with each supported
+    occurrence summing to ``+1`` and each repeated or unsupported occurrence
+    summing to ``-1``. This helper validates alignment and applies the frozen
+    coefficient. Execution segments receive an all-zero vector.
+    """
+
+    coefficient = float(coefficient)
+    if not math.isfinite(coefficient) or coefficient < 0.0:
+        raise ValueError(
+            "CompactionRL summary token-credit coefficient must be finite "
+            "and non-negative"
+        )
+    if metadata is None:
+        raise KeyError("CompactionRL summary token credit requires slime metadata")
+    if sample_indices is None:
+        raise KeyError(
+            "CompactionRL summary token credit requires slime sample_indices"
+        )
+    if len(metadata) != len(sample_indices) or len(loss_masks) != len(sample_indices):
+        raise ValueError(
+            "slime metadata, loss_masks, and sample_indices are misaligned"
+        )
+
+    output = []
+    for entry, sample_index, loss_mask in zip(
+        metadata,
+        sample_indices,
+        loss_masks,
+    ):
+        scalar_index = sample_index.item() if hasattr(sample_index, "item") else sample_index
+        integer_index = int(scalar_index)
+        if integer_index != scalar_index:
+            raise ValueError("summary token credit requires integer sample_indices")
+        mask_length = len(loss_mask)
+        segment_order = integer_index % SEGMENT_INDEX_STRIDE
+        if segment_order % 2 == 0:
+            output.append([0.0] * mask_length)
+            continue
+        if not isinstance(entry, dict):
+            raise TypeError("summary token-credit metadata entries must be dictionaries")
+        if "compactionrl_summary_token_credit" not in entry:
+            raise KeyError(
+                "summary token credit requires compactionrl_summary_token_credit "
+                "for every summary segment"
+            )
+        raw_credit = list(entry["compactionrl_summary_token_credit"])
+        if len(raw_credit) != mask_length:
+            raise ValueError(
+                "summary token credit and actor loss mask are misaligned"
+            )
+        scaled = []
+        for value in raw_credit:
+            scalar = float(value.item()) if hasattr(value, "item") else float(value)
+            if not math.isfinite(scalar) or not -1.0 <= scalar <= 1.0:
+                raise ValueError("raw summary token credit must be finite and in [-1, 1]")
+            scaled.append(coefficient * scalar)
+        output.append(scaled)
+    return output
+
+
 def _positive_reward_group_flags(
     groups,
     raw_rewards,
@@ -429,6 +498,21 @@ def compactionrl_advantages(args, rollout_data) -> None:
         raise ValueError(
             "compactionrl_summary_fidelity_auxiliary_coefficient must be finite "
             "and non-negative"
+        )
+    summary_token_credit_coefficient = float(
+        getattr(args, "compactionrl_summary_token_credit_coefficient", 0.0)
+    )
+    if (
+        not math.isfinite(summary_token_credit_coefficient)
+        or summary_token_credit_coefficient < 0
+    ):
+        raise ValueError(
+            "compactionrl_summary_token_credit_coefficient must be finite "
+            "and non-negative"
+        )
+    if summary_auxiliary_coefficient > 0.0 and summary_token_credit_coefficient > 0.0:
+        raise ValueError(
+            "scalar summary auxiliary and token-local summary credit are mutually exclusive"
         )
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError(
@@ -635,6 +719,58 @@ def compactionrl_advantages(args, rollout_data) -> None:
                 auxiliary_token_count,
                 device=output_advantages[0].device,
                 dtype=torch.int64,
+            )
+        )
+
+    if training_role == "actor" and summary_token_credit_coefficient > 0.0:
+        token_credit_offsets = build_summary_token_credit_offsets(
+            rollout_data.get("metadata"),
+            sample_indices,
+            loss_masks,
+            coefficient=summary_token_credit_coefficient,
+        )
+        positive_tokens = 0
+        negative_tokens = 0
+        absolute_credit = 0.0
+        for index, offsets in enumerate(token_credit_offsets):
+            if not any(offsets):
+                continue
+            actor_mask = loss_masks[index].to(
+                device=output_advantages[index].device,
+                dtype=torch.bool,
+            )
+            offset_tensor = torch.tensor(
+                offsets,
+                device=output_advantages[index].device,
+                dtype=output_advantages[index].dtype,
+            )
+            output_advantages[index][actor_mask] += offset_tensor[actor_mask]
+            enabled_offsets = offset_tensor[actor_mask]
+            positive_tokens += int((enabled_offsets > 0).sum().item())
+            negative_tokens += int((enabled_offsets < 0).sum().item())
+            absolute_credit += float(enabled_offsets.abs().sum().item())
+        rollout_data["compactionrl_summary_token_credit_offsets"] = (
+            token_credit_offsets
+        )
+        rollout_data["compactionrl_summary_token_credit_positive_tokens"] = (
+            torch.tensor(
+                positive_tokens,
+                device=output_advantages[0].device,
+                dtype=torch.int64,
+            )
+        )
+        rollout_data["compactionrl_summary_token_credit_negative_tokens"] = (
+            torch.tensor(
+                negative_tokens,
+                device=output_advantages[0].device,
+                dtype=torch.int64,
+            )
+        )
+        rollout_data["compactionrl_summary_token_credit_absolute_mass"] = (
+            torch.tensor(
+                absolute_credit,
+                device=output_advantages[0].device,
+                dtype=output_advantages[0].dtype,
             )
         )
 

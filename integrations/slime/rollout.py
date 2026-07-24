@@ -20,6 +20,7 @@ from typing import Any, Callable, Iterable, Sequence
 
 from compactionrl.rewards import (
     aggregate_summary_fidelity,
+    classify_plan_token_occurrences,
     observed_ordered_plan_milestones,
     plan_summary_fidelity,
     shape_dense_failure_fidelity_reward,
@@ -205,6 +206,67 @@ def _encode_prompt(tokenizer, prompt) -> list[int]:
 
 def _encode_text(tokenizer, text: str) -> list[int]:
     return list(tokenizer.encode(text, add_special_tokens=False))
+
+
+def build_plan_token_credit_vector(
+    tokenizer,
+    summary_text: str,
+    summary_tokens: Sequence[int],
+    observed_milestones: Sequence[str],
+) -> tuple[list[float], list[dict[str, Any]]]:
+    """Map occurrence-local plan credit onto the sampled BPE tokens.
+
+    Each supported, repeated, or unsupported occurrence has total raw credit
+    ``+1``, ``-1``, or ``-1`` respectively. Credit is divided over the BPE
+    tokens overlapping that occurrence, so tokenizer fragmentation cannot
+    change an occurrence's total weight.
+    """
+
+    encoded = tokenizer(
+        str(summary_text),
+        add_special_tokens=False,
+        return_offsets_mapping=True,
+    )
+    input_ids = list(encoded["input_ids"])
+    offsets = [tuple(pair) for pair in encoded["offset_mapping"]]
+    sampled = list(summary_tokens)
+    if input_ids != sampled:
+        raise ValueError(
+            "summary token-credit alignment requires tokenizer IDs to match "
+            "the sampled summary tokens"
+        )
+    if len(offsets) != len(sampled):
+        raise ValueError("summary token-credit offsets and sampled tokens are misaligned")
+
+    credits = [0.0] * len(sampled)
+    records = []
+    sign = {"supported": 1.0, "repeated": -1.0, "unsupported": -1.0}
+    for occurrence in classify_plan_token_occurrences(
+        summary_text,
+        observed_milestones,
+    ):
+        token_positions = [
+            index
+            for index, (start, end) in enumerate(offsets)
+            if end > occurrence.start and start < occurrence.end
+        ]
+        if not token_positions:
+            raise ValueError(
+                f"plan-token occurrence has no tokenizer overlap: {occurrence.token!r}"
+            )
+        token_credit = sign[occurrence.kind] / len(token_positions)
+        for index in token_positions:
+            if credits[index] != 0.0:
+                raise ValueError("plan-token occurrences overlap after tokenization")
+            credits[index] = token_credit
+        records.append(
+            {
+                **occurrence.as_dict(),
+                "token_positions": token_positions,
+                "total_raw_credit": sign[occurrence.kind],
+            }
+        )
+    return credits, records
 
 
 def _new_segment(
@@ -429,6 +491,17 @@ async def generate(args, sample, sampling_params, evaluation=False):
     summary_reward_aggregation = str(
         getattr(args, "compactionrl_summary_reward_aggregation", "minimum")
     )
+    summary_token_credit_coefficient = float(
+        getattr(args, "compactionrl_summary_token_credit_coefficient", 0.0)
+    )
+    if (
+        not 0.0 <= summary_token_credit_coefficient
+        or summary_token_credit_coefficient == float("inf")
+    ):
+        raise ValueError(
+            "CompactionRL summary token-credit coefficient must be finite "
+            "and non-negative"
+        )
 
     if not 0 < trigger_threshold < context_budget:
         raise ValueError("CompactionRL trigger threshold must be inside the context budget")
@@ -643,6 +716,19 @@ async def generate(args, sample, sampling_params, evaluation=False):
             summary_segment.train_metadata["compactionrl_summary_fidelity_f1"] = (
                 fidelity.f1
             )
+            if summary_token_credit_coefficient > 0.0:
+                token_credit, token_credit_records = build_plan_token_credit_vector(
+                    tokenizer,
+                    summary_text,
+                    summary_tokens,
+                    observed_milestones,
+                )
+                summary_segment.train_metadata[
+                    "compactionrl_summary_token_credit"
+                ] = token_credit
+                summary_segment.metadata[
+                    "compactionrl_summary_token_credit_records"
+                ] = token_credit_records
         if not train_summaries:
             # Keep the sampled sibling so it remains part of critic training
             # and cross-trajectory distance. Only its actor gradient is masked.

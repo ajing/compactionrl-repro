@@ -248,6 +248,24 @@ def validate_phase13_evaluation_budget(**settings: object) -> None:
     )
     validate(protocol, **settings)
 
+
+def validate_phase14_training_budget(**settings: object) -> None:
+    """Refuse Phase-14 GPU allocation outside its one-update mechanism probe."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase14_budget import validate_phase14_training_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase14_token_credit.json").read_text()
+    )
+    validate(protocol, **settings)
+
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -327,6 +345,37 @@ def inspect_image() -> dict:
     results.commit()
     print(json.dumps(output, indent=2, sort_keys=True))
     return output
+
+
+@app.function(image=image, timeout=10 * 60, volumes={"/models": models})
+def inspect_token_credit_tokenizer() -> dict:
+    """Exercise Phase-14 span alignment with the real frozen tokenizer."""
+
+    import json
+    import os
+    import subprocess
+
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/"
+            "preflight_token_credit_tokenizer.py",
+            "--model-path",
+            "/models/Qwen2.5-0.5B-Instruct",
+        ],
+        text=True,
+        capture_output=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": (
+                "/workspace/compactionrl-repro/src:"
+                "/workspace/compactionrl-repro"
+            ),
+        },
+    )
+    if completed.returncode != 0:
+        raise RuntimeError(completed.stderr or completed.stdout)
+    return json.loads(completed.stdout)
 
 
 @app.function(image=image, gpu="A10", timeout=30 * 60, volumes={"/models": models, "/results": results})
@@ -899,6 +948,7 @@ def run_one_batch(
         "ordered_plan_phase11_summary_kl",
         "ordered_plan_phase12_summary_kl003",
         "ordered_plan_phase13_summary_aux",
+        "ordered_plan_phase14_token_credit",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
@@ -946,6 +996,7 @@ def run_one_batch(
     phase11_profiles = {"ordered_plan_phase11_summary_kl"}
     phase12_profiles = {"ordered_plan_phase12_summary_kl003"}
     phase13_profiles = {"ordered_plan_phase13_summary_aux"}
+    phase14_profiles = {"ordered_plan_phase14_token_credit"}
     dense_failure_fidelity_profiles = {
         "ordered_plan_phase8_dense_failure_fidelity",
         *phase9_profiles,
@@ -953,6 +1004,7 @@ def run_one_batch(
         *phase11_profiles,
         *phase12_profiles,
         *phase13_profiles,
+        *phase14_profiles,
     }
     dense_positive_advantage_profiles = {
         "ordered_plan_phase9_dense_positive_advantages",
@@ -960,15 +1012,18 @@ def run_one_batch(
         *phase11_profiles,
         *phase12_profiles,
         *phase13_profiles,
+        *phase14_profiles,
     }
     perfect_fidelity_profiles = {
         "ordered_plan_phase10_perfect_fidelity",
         *phase11_profiles,
         *phase12_profiles,
         *phase13_profiles,
+        *phase14_profiles,
     }
     summary_only_kl_profiles = phase11_profiles | phase12_profiles
     summary_auxiliary_profiles = phase13_profiles
+    summary_token_credit_profiles = phase14_profiles
     fidelity_reward_profiles = {
         "ordered_plan_phase7_fidelity_reward",
         *dense_failure_fidelity_profiles,
@@ -978,6 +1033,7 @@ def run_one_batch(
         "ordered_plan_phase6_positive_advantages",
         *dense_positive_advantage_profiles,
         *phase13_profiles,
+        *phase14_profiles,
     }
     if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
@@ -1075,6 +1131,7 @@ def run_one_batch(
         "ordered_plan_phase11_summary_kl": "planphase11summarykl",
         "ordered_plan_phase12_summary_kl003": "planphase12summarykl003",
         "ordered_plan_phase13_summary_aux": "planphase13summaryaux",
+        "ordered_plan_phase14_token_credit": "planphase14tokencredit",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -1090,6 +1147,11 @@ def run_one_batch(
         compactionrl_config_path = (
             "/workspace/compactionrl-repro/integrations/slime/"
             "compactionrl_plan_example_dense_failure_perfect_fidelity_summary_aux.yaml"
+        )
+    elif training_profile in summary_token_credit_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_dense_failure_perfect_fidelity_token_credit.yaml"
         )
     elif training_profile in summary_only_kl_profiles:
         compactionrl_config_path = (
@@ -1167,6 +1229,7 @@ def run_one_batch(
                 or training_profile in phase11_profiles
                 or training_profile in phase12_profiles
                 or training_profile in phase13_profiles
+                or training_profile in phase14_profiles
                 else (
                     "/workspace/compactionrl-repro/data/synthetic_phase9/ordered_plan_train.jsonl"
                     if training_profile in phase9_profiles
@@ -1259,6 +1322,9 @@ def run_one_batch(
         "summary_fidelity_auxiliary_coefficient": (
             0.25 if training_profile in summary_auxiliary_profiles else 0.0
         ),
+        "summary_token_credit_coefficient": (
+            0.25 if training_profile in summary_token_credit_profiles else 0.0
+        ),
         "summary_reward_mode": (
             "ordered_plan_dense_failure_fidelity"
             if training_profile in dense_failure_fidelity_profiles
@@ -1347,6 +1413,11 @@ def run_one_batch(
                 "summary_fidelity_auxiliary_coefficient": (
                     0.25 if training_profile in summary_auxiliary_profiles else 0.0
                 ),
+                "summary_token_credit_coefficient": (
+                    0.25
+                    if training_profile in summary_token_credit_profiles
+                    else 0.0
+                ),
                 "summary_reward_mode": (
                     "ordered_plan_dense_failure_fidelity"
                     if training_profile in dense_failure_fidelity_profiles
@@ -1425,6 +1496,9 @@ def run_one_batch(
         "summary_only_kl_loss": training_profile in summary_only_kl_profiles,
         "summary_fidelity_auxiliary_coefficient": (
             0.25 if training_profile in summary_auxiliary_profiles else 0.0
+        ),
+        "summary_token_credit_coefficient": (
+            0.25 if training_profile in summary_token_credit_profiles else 0.0
         ),
         "summary_reward_mode": (
             "ordered_plan_dense_failure_fidelity"
@@ -1574,6 +1648,13 @@ def audit_one_batch(
                 [
                     "--summary-fidelity-auxiliary-coefficient",
                     str(manifest["summary_fidelity_auxiliary_coefficient"]),
+                ]
+            )
+        if float(manifest.get("summary_token_credit_coefficient", 0.0)) > 0:
+            command.extend(
+                [
+                    "--summary-token-credit-coefficient",
+                    str(manifest["summary_token_credit_coefficient"]),
                 ]
             )
     environment = {
@@ -2245,6 +2326,9 @@ def main(
     if mode == "inspect":
         print(inspect_image.remote())
         return
+    if mode == "token-credit-preflight":
+        print(inspect_token_credit_tokenizer.remote())
+        return
     if mode == "audit":
         print(
             audit_one_batch.remote(
@@ -2361,6 +2445,24 @@ def main(
         and mode in {"experiment", "experiment-run-only"}
     ):
         validate_phase13_training_budget(
+            seed=seed,
+            rollout_seed=rollout_seed,
+            num_rollout=num_rollout,
+            critic_only_steps=critic_only_steps,
+            rollout_batch_size=rollout_batch_size,
+            max_run_seconds=max_run_seconds,
+            actor_lr=actor_lr,
+            critic_lr=critic_lr,
+            kl_loss_coef=kl_loss_coef,
+            kl_loss_type=kl_loss_type,
+            max_tokens_per_gpu=max_tokens_per_gpu,
+            resume_run_dir=resume_run_dir,
+        )
+    if (
+        training_profile == "ordered_plan_phase14_token_credit"
+        and mode in {"experiment", "experiment-run-only"}
+    ):
+        validate_phase14_training_budget(
             seed=seed,
             rollout_seed=rollout_seed,
             num_rollout=num_rollout,
@@ -2521,6 +2623,7 @@ def main(
             "ordered_plan_phase11_summary_kl",
             "ordered_plan_phase12_summary_kl003",
             "ordered_plan_phase13_summary_aux",
+            "ordered_plan_phase14_token_credit",
         }:
             fidelity_result = audit_fidelity_rewards.remote(run_result["run_dir"])
             print(fidelity_result)

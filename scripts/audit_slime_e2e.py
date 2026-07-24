@@ -27,6 +27,7 @@ from compactionrl.advantages import (
 from compactionrl.adapters.slime import (
     SEGMENT_INDEX_STRIDE,
     build_summary_fidelity_auxiliary_offsets,
+    build_summary_token_credit_offsets,
 )
 from integrations.slime.rollout import deterministic_sampling_seed
 
@@ -140,6 +141,7 @@ def audit_payloads(
     actor_reward_threshold: float = 0.0,
     summary_only_kl_loss: bool = False,
     summary_fidelity_auxiliary_coefficient: float = 0.0,
+    summary_token_credit_coefficient: float = 0.0,
 ) -> dict[str, Any]:
     if value_target_mode not in {"reported_local", "stitched_bootstrap"}:
         raise ValueError("unknown value_target_mode")
@@ -156,6 +158,19 @@ def audit_payloads(
         raise ValueError(
             "summary_fidelity_auxiliary_coefficient must be finite and non-negative"
         )
+    summary_token_credit_coefficient = float(summary_token_credit_coefficient)
+    if (
+        not math.isfinite(summary_token_credit_coefficient)
+        or summary_token_credit_coefficient < 0
+    ):
+        raise ValueError(
+            "summary_token_credit_coefficient must be finite and non-negative"
+        )
+    if (
+        summary_fidelity_auxiliary_coefficient > 0
+        and summary_token_credit_coefficient > 0
+    ):
+        raise ValueError("summary auxiliary modes are mutually exclusive")
     checks: list[dict[str, Any]] = []
     trainable_samples = [
         sample
@@ -373,6 +388,16 @@ def audit_payloads(
                 "compactionrl_summary_auxiliary_token_count",
             }
         )
+    if summary_token_credit_coefficient > 0:
+        required.update(
+            {
+                "metadata",
+                "compactionrl_summary_token_credit_offsets",
+                "compactionrl_summary_token_credit_positive_tokens",
+                "compactionrl_summary_token_credit_negative_tokens",
+                "compactionrl_summary_token_credit_absolute_mass",
+            }
+        )
     missing = sorted(required - set(rollout_data))
     _check(checks, "train_dump_has_advantage_inputs_and_outputs", not missing, {"missing": missing})
 
@@ -521,6 +546,106 @@ def audit_payloads(
                     default=0.0,
                 ),
                 "errors": auxiliary_offset_errors[:20],
+            },
+        )
+    expected_token_credit_offsets = [
+        [0.0] * len(_vector(mask))
+        for mask in rollout_data.get("loss_masks", [])
+    ]
+    token_credit_positive_tokens = 0
+    token_credit_negative_tokens = 0
+    token_credit_absolute_mass = 0.0
+    token_credit_errors: list[str] = []
+    if summary_token_credit_coefficient > 0 and not missing:
+        expected_token_credit_offsets = build_summary_token_credit_offsets(
+            rollout_data["metadata"],
+            rollout_data["sample_indices"],
+            rollout_data["loss_masks"],
+            coefficient=summary_token_credit_coefficient,
+        )
+        observed_offsets = _to_builtin(
+            rollout_data["compactionrl_summary_token_credit_offsets"]
+        )
+        if len(observed_offsets) != len(expected_token_credit_offsets):
+            token_credit_errors.append(
+                "saved token-credit offsets are sample-misaligned"
+            )
+        else:
+            for position, (observed_row, expected_row) in enumerate(
+                zip(observed_offsets, expected_token_credit_offsets)
+            ):
+                observed_vector = _vector(observed_row)
+                if len(observed_vector) != len(expected_row):
+                    token_credit_errors.append(
+                        f"sample {rollout_data['sample_indices'][position]} "
+                        "token-credit vector is response-misaligned"
+                    )
+                    continue
+                for token, (observed, expected) in enumerate(
+                    zip(observed_vector, expected_row)
+                ):
+                    if abs(observed - expected) > tolerance:
+                        token_credit_errors.append(
+                            f"sample {rollout_data['sample_indices'][position]} "
+                            f"token {token} credit {observed:.6g} != {expected:.6g}"
+                        )
+        enabled_expected = [
+            offset
+            for offsets, mask in zip(
+                expected_token_credit_offsets,
+                rollout_data["loss_masks"],
+            )
+            for offset, enabled in zip(offsets, _vector(mask))
+            if bool(enabled)
+        ]
+        expected_positive = sum(offset > 0 for offset in enabled_expected)
+        expected_negative = sum(offset < 0 for offset in enabled_expected)
+        expected_absolute_mass = sum(abs(offset) for offset in enabled_expected)
+        token_credit_positive_tokens = int(
+            _vector(
+                rollout_data[
+                    "compactionrl_summary_token_credit_positive_tokens"
+                ]
+            )[0]
+        )
+        token_credit_negative_tokens = int(
+            _vector(
+                rollout_data[
+                    "compactionrl_summary_token_credit_negative_tokens"
+                ]
+            )[0]
+        )
+        token_credit_absolute_mass = float(
+            _vector(
+                rollout_data["compactionrl_summary_token_credit_absolute_mass"]
+            )[0]
+        )
+        if token_credit_positive_tokens != expected_positive:
+            token_credit_errors.append(
+                f"saved positive token count {token_credit_positive_tokens} "
+                f"!= {expected_positive}"
+            )
+        if token_credit_negative_tokens != expected_negative:
+            token_credit_errors.append(
+                f"saved negative token count {token_credit_negative_tokens} "
+                f"!= {expected_negative}"
+            )
+        if abs(token_credit_absolute_mass - expected_absolute_mass) > tolerance:
+            token_credit_errors.append(
+                f"saved absolute credit mass {token_credit_absolute_mass:.6g} "
+                f"!= {expected_absolute_mass:.6g}"
+            )
+        _check(
+            checks,
+            "actor_summary_token_credit_parity",
+            expected_positive > 0
+            and expected_negative > 0
+            and not token_credit_errors,
+            {
+                "positive_tokens": token_credit_positive_tokens,
+                "negative_tokens": token_credit_negative_tokens,
+                "absolute_credit_mass": token_credit_absolute_mass,
+                "errors": token_credit_errors[:20],
             },
         )
     max_advantage_error = 0.0
@@ -707,6 +832,14 @@ def audit_payloads(
                             and summary_fidelity_auxiliary_coefficient > 0
                         ):
                             expected_advantage += expected_auxiliary_offsets[position]
+                        if (
+                            kind == "summary"
+                            and policy_mask[token]
+                            and summary_token_credit_coefficient > 0
+                        ):
+                            expected_advantage += expected_token_credit_offsets[
+                                position
+                            ][token]
                         expected_return = next(expected_returns) if enabled else 0.0
                         advantage_error = abs(advantages[token] - expected_advantage)
                         return_error = abs(returns[token] - expected_return)
@@ -751,7 +884,10 @@ def audit_payloads(
         actor_mask_passed = (
             actor_masked_groups > 0 and actor_enabled_groups > 0 and not parity_errors
         )
-        if summary_fidelity_auxiliary_coefficient > 0:
+        if (
+            summary_fidelity_auxiliary_coefficient > 0
+            or summary_token_credit_coefficient > 0
+        ):
             _check(
                 checks,
                 "below_threshold_task_advantages_masked_before_summary_auxiliary",
@@ -760,6 +896,9 @@ def audit_payloads(
                     **actor_mask_detail,
                     "summary_fidelity_auxiliary_coefficient": (
                         summary_fidelity_auxiliary_coefficient
+                    ),
+                    "summary_token_credit_coefficient": (
+                        summary_token_credit_coefficient
                     ),
                 },
             )
@@ -836,6 +975,7 @@ def audit_payloads(
         "summary_fidelity_auxiliary_coefficient": (
             summary_fidelity_auxiliary_coefficient
         ),
+        "summary_token_credit_coefficient": summary_token_credit_coefficient,
         "passed": not failed,
         "failed_checks": failed,
         "checks": checks,
@@ -850,6 +990,13 @@ def audit_payloads(
             "summary_kl_tokens": summary_kl_tokens,
             "actor_kl_denominator_tokens": actor_kl_denominator_tokens,
             "summary_auxiliary_token_count": auxiliary_token_count,
+            "summary_token_credit_positive_tokens": (
+                token_credit_positive_tokens
+            ),
+            "summary_token_credit_negative_tokens": (
+                token_credit_negative_tokens
+            ),
+            "summary_token_credit_absolute_mass": token_credit_absolute_mass,
             "max_advantage_error": max_advantage_error,
             "max_return_error": max_return_error,
             "actor_grad_norms": actor_grad_norms,
@@ -910,6 +1057,11 @@ def main() -> None:
         default=0.0,
     )
     parser.add_argument(
+        "--summary-token-credit-coefficient",
+        type=float,
+        default=0.0,
+    )
+    parser.add_argument(
         "--value-target-mode",
         choices=("reported_local", "stitched_bootstrap"),
         default="reported_local",
@@ -946,6 +1098,7 @@ def main() -> None:
         summary_fidelity_auxiliary_coefficient=(
             args.summary_fidelity_auxiliary_coefficient
         ),
+        summary_token_credit_coefficient=args.summary_token_credit_coefficient,
     )
     critic_metrics = []
     if args.train_log:

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from integrations.slime.rollout import (
     action_instruction,
+    build_plan_token_credit_vector,
     chronological_sample_index,
     deterministic_sampling_seed,
     extract_command,
@@ -28,6 +29,20 @@ class FakeTokenizer:
 
     def decode(self, token_ids, skip_special_tokens=False):
         return " ".join(str(token) for token in token_ids)
+
+
+class CharacterTokenizer:
+    def encode(self, text, add_special_tokens=False):
+        return [ord(character) for character in str(text)]
+
+    def __call__(self, text, add_special_tokens=False, return_offsets_mapping=False):
+        text = str(text)
+        result = {"input_ids": self.encode(text)}
+        if return_offsets_mapping:
+            result["offset_mapping"] = [
+                (index, index + 1) for index in range(len(text))
+            ]
+        return result
 
 
 class FakeSample:
@@ -94,6 +109,48 @@ class FakeSample:
 
 
 class SlimeRolloutTests(unittest.TestCase):
+    def test_plan_token_credit_is_occurrence_local_and_length_normalized(self) -> None:
+        tokenizer = CharacterTokenizer()
+        summary = (
+            "prepare-111 then migrate-222 then prepare-111 and verify-999"
+        )
+        credits, records = build_plan_token_credit_vector(
+            tokenizer,
+            summary,
+            tokenizer.encode(summary),
+            ("prepare-111", "migrate-222"),
+        )
+        self.assertEqual(
+            [record["kind"] for record in records],
+            ["supported", "supported", "repeated", "unsupported"],
+        )
+        occurrence_totals = [
+            sum(credits[index] for index in record["token_positions"])
+            for record in records
+        ]
+        for actual, expected in zip(
+            occurrence_totals,
+            [1.0, 1.0, -1.0, -1.0],
+        ):
+            self.assertAlmostEqual(actual, expected)
+        self.assertAlmostEqual(sum(credits), 0.0)
+        non_plan_positions = set(range(len(summary))) - {
+            index
+            for record in records
+            for index in record["token_positions"]
+        }
+        self.assertTrue(all(credits[index] == 0.0 for index in non_plan_positions))
+
+    def test_plan_token_credit_rejects_sample_token_mismatch(self) -> None:
+        tokenizer = CharacterTokenizer()
+        with self.assertRaisesRegex(ValueError, "tokenizer IDs"):
+            build_plan_token_credit_vector(
+                tokenizer,
+                "prepare-111",
+                [999],
+                ("prepare-111",),
+            )
+
     def test_request_sampling_seeds_are_stable_and_position_specific(self) -> None:
         params = {"temperature": 1.0, "sampling_seed": 42}
         action, action_record = sampling_params_for_generation(

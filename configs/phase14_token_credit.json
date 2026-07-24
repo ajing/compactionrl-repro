@@ -1,0 +1,74 @@
+{
+  "name": "ordered-plan-phase14-token-local-credit-v1",
+  "status": "local_gate_passed_modal_training_on_hold",
+  "objective": "Test whether token-local actor credit can suppress repeated and unsupported plan tokens while preserving the Phase-13 execution signal and the unchanged critic path.",
+  "claim_boundary": "This is an engineering ablation motivated by the Phase-13 failure. It is not claimed to be specified by the GLM-5 CompactRL report.",
+  "algorithm": {
+    "supported_occurrence": "first occurrence of an observed ordered-plan milestone",
+    "repeated_occurrence": "later occurrence of an already credited observed milestone",
+    "unsupported_occurrence": "plan token outside the milestones observed before compaction",
+    "raw_occurrence_credit": {
+      "supported": 1.0,
+      "repeated": -1.0,
+      "unsupported": -1.0
+    },
+    "bpe_normalization": "divide each occurrence credit equally over its overlapping sampled BPE tokens",
+    "actor_coefficient": 0.25,
+    "task_actor_advantage": "perfect-fidelity gate multiplied by original task GAE",
+    "summary_actor_advantage": "task actor advantage plus token-local credit after the task gate",
+    "execution_actor_advantage": "unchanged gated task GAE",
+    "critic_change": "none"
+  },
+  "value_function_invariant": {
+    "value_target_mode": "reported_local",
+    "cross_trajectory_correction": "source_lambda",
+    "critic_data": "all logical trajectories",
+    "critic_masks": "all generated execution and sampled-summary response tokens",
+    "returns": "original dense GAE return computed before actor admission and before token-local credit",
+    "critic_optimizer_schedule": "two critic steps per rollout batch"
+  },
+  "frozen_training_settings": {
+    "seed": 223,
+    "rollout_seed": 227,
+    "num_rollout": 37,
+    "critic_only_steps": 12,
+    "rollout_batch_size": 48,
+    "max_run_seconds": 420,
+    "actor_lr": 1e-06,
+    "critic_lr": 3e-06,
+    "kl_loss_coef": 0.0,
+    "kl_loss_type": "k3",
+    "max_tokens_per_gpu": 2048,
+    "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
+  },
+  "mechanism_gate": {
+    "required_final_iteration": 36,
+    "require_positive_and_negative_token_credit": true,
+    "require_token_credit_parity": true,
+    "require_task_gae_parity_after_subtracting_token_credit": true,
+    "require_return_parity": true,
+    "require_finite_actor_and_critic_gradients": true,
+    "evaluation_if_gate_fails": false
+  },
+  "preflight_result": {
+    "status": "passed",
+    "modal_app_id": "ap-9KmtXsWpE1oBWgExXhBHqA",
+    "runtime": "/usr/bin/python3",
+    "tokenizer": "/models/Qwen2.5-0.5B-Instruct",
+    "cases": 3,
+    "supported_occurrences_observed": true,
+    "repeated_occurrences_observed": true,
+    "unsupported_occurrences_observed": true,
+    "occurrence_credit_is_bpe_length_normalized": true
+  },
+  "cost_gate": {
+    "modal_training_authorized": false,
+    "maximum_attempts": 1,
+    "hardware": "4x NVIDIA A10",
+    "maximum_subprocess_seconds": 420,
+    "maximum_gpu_minutes": 28,
+    "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.51408,
+    "training_attempt_history": [],
+    "modal_evaluation_authorized": false
+  }
+}
