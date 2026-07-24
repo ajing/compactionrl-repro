@@ -70,5 +70,5 @@ diagnostic because inference neither loads nor updates the critic. This does
 not authorize training resume and is not a retrospective pass/fail quality
 gate. The diagnostic is frozen to the same 60-task Phase-10 dev stream used for
 prior paired screens, with a single 2xA10 attempt capped at 450 seconds
-(`$0.2754` subprocess upper bound). Modal allocation remains on hold until the
-amendment and fail-closed validator pass locally.
+(`$0.2754` subprocess upper bound). The amendment and fail-closed validator
+pass locally, and exactly one diagnostic attempt is authorized.

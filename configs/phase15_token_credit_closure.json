@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase15-token-local-credit-mechanism-closure-v1",
-  "status": "mechanism_passed_recoverability_failed_diagnostic_on_hold",
+  "status": "mechanism_passed_recoverability_failed_diagnostic_authorized",
   "objective": "Close the actor/critic/checkpoint mechanism gate for the logger-repaired Phase-14 token-local credit implementation.",
   "claim_boundary": "Phase 15 changes no algorithm or hyperparameter from Phase 14. It is a separately budgeted integration closure, not a new learning result and not claimed to be specified by the GLM-5 CompactRL report.",
   "algorithm_source": "configs/phase14_token_credit.json",
@@ -144,7 +144,10 @@
     ],
     "actual_function_elapsed_gpu_minutes_upper_bound": 31.015810315666666,
     "estimated_cost_usd_upper_bound": 0.56945027739564,
-    "modal_evaluation_authorized": false,
+    "modal_evaluation_authorized": true,
+    "evaluation_authorized_at_utc": "2026-07-24T18:54:18Z",
+    "evaluation_authorized_by": "user_in_current_codex_task",
+    "evaluation_authorized_source_commit": "cc36e2afb15d94db19c4e6d60511eda3a68ebc3f",
     "evaluation_authorization_scope": {
       "stage": "actor_only_frozen_dev_diagnostic",
       "hardware": "2x NVIDIA A10",
