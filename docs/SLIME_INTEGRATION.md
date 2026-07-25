@@ -747,13 +747,14 @@ positions, token IDs, decoded candidates, marker decisions, and mass
 conservation. The critic contract is unchanged: task returns and
 cross-trajectory GAE remain the only value targets.
 
-The one live Phase-17 mechanism attempt passed optimizer, numerical-parity,
-recorded-credit, and checkpoint checks. Its planned Phase-16 pairing was
-invalid because the launcher routed Phase 17 to `synthetic` instead of
-`synthetic_phase10`; metric deltas from that run are therefore not causal
-evidence. The routing condition is fixed, the attempt is consumed, and
-evaluation/scale-up remain closed. See the Phase-17 postmortem for the exact
-claim boundary.
+The first live Phase-17 attempt passed mechanism checks but its planned
+Phase-16 pairing was invalid because the launcher routed it to `synthetic`
+instead of `synthetic_phase10`. A single corrected remediation then matched all
+48 Phase-16 trajectories exactly. It changed only actor token-credit offsets:
+task advantages after removing those offsets agree within `8.01e-10`, while
+critic metrics are exactly invariant. The actor gradient norm changed by only
+`-0.0588%`, so evaluation and scale-up remain closed. See the Phase-17
+postmortem for the exact claim boundary and the small coverage-tail overlap.
 
 ## 7. Validation and pre-flight audit
 

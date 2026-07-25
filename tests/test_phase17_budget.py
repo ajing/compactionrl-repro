@@ -31,6 +31,9 @@ class Phase17BudgetTest(unittest.TestCase):
     def test_training_accepts_only_the_frozen_second_attempt(self) -> None:
         authorized = deepcopy(self.protocol)
         authorized["cost_gate"]["modal_training_authorized"] = True
+        authorized["cost_gate"]["training_attempt_history"] = authorized[
+            "cost_gate"
+        ]["training_attempt_history"][:1]
         settings = dict(authorized["frozen_training_settings"])
         validate_phase17_training_budget(authorized, **settings)
         with self.assertRaisesRegex(ValueError, "rollout_batch_size"):
@@ -56,6 +59,9 @@ class Phase17BudgetTest(unittest.TestCase):
     def test_training_enforces_the_cumulative_cap(self) -> None:
         authorized = deepcopy(self.protocol)
         authorized["cost_gate"]["modal_training_authorized"] = True
+        authorized["cost_gate"]["training_attempt_history"] = authorized[
+            "cost_gate"
+        ]["training_attempt_history"][:1]
         authorized["cost_gate"]["maximum_cumulative_gpu_minutes"] = 60
         with self.assertRaisesRegex(ValueError, "cumulative"):
             validate_phase17_training_budget(

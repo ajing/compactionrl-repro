@@ -125,3 +125,42 @@ the frozen Phase-16 checkpoint, task dataset, seeds, batch size, optimizer
 settings, and 480-second cap. The fail-closed gate permits two total attempts
 including the invalid first run, enforces a cumulative 64 A10-GPU-minute
 ceiling, and leaves evaluation and scale-up closed.
+
+## Corrected exact-paired result
+
+The remediation completed successfully as
+`20260725T044132Z_bb88b548fd19_full_planphase17causalprefix_s223`. It ran for
+434.590 seconds, conservatively 28.973 A10-GPU-minutes or `$0.53194`. Across
+both Phase-17 attempts, the upper bound is 58.250 A10-GPU-minutes or
+`$1.06948`.
+
+The strict comparison against Phase 16 passes for all 48 logical tasks. Task
+IDs, outcomes, sampled tokens, responses, rewards, masks, segment metadata,
+termination reasons, and request seeds all produce identical trajectory
+hashes. The value side is exactly invariant: both critic losses and gradient
+norms, explained variance, and boundary value-gap diagnostics match Phase 16
+bit-for-bit.
+
+Only the actor token-credit routing changes. Actor loss moves from
+`-0.03841675` to `-0.03842821`; gradient norm moves from `0.98055553` to
+`0.97997910`, a `-0.0588%` relative change. The saved-tensor intervention audit
+checks 194 samples and finds zero error for raw rewards, shaped rewards, value
+predictions, returns, and loss masks. After subtracting the auxiliary offset,
+task advantages agree within `8.01e-10`. Exactly 215 actor offsets change, and
+their difference matches the two saved rollout credit vectors with zero error.
+
+The live batch contains 53 negative events. Fourteen marker-selected events
+place `-10.5` raw mass on 104 causal-prefix tokens and leave `-42.5` on
+occurrence spans; negative-event mass remains exactly `-53`.
+
+There is one bounded interaction with the Phase-16 tail rule. Prefix support
+occupies tokens that otherwise received post-coverage tail penalties, so the
+candidate auxiliary is net `0.0875` less negative. Thus per-event mass is
+conserved, but total auxiliary mass is not exactly invariant when prefix and
+tail eligibility overlap. This affects only the actor offset; critic targets
+remain unchanged.
+
+The corrected experiment proves that the integrated mechanism works and that
+the value-function treatment is clean. It also shows the realized one-update
+effect is extremely small. Evaluation, further seeds, and scale-up are rejected
+for this configuration.

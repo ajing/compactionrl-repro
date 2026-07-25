@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase17-causal-prefix-credit-offline-v1",
-  "status": "paired_remediation_probe_authorized",
+  "status": "paired_mechanism_passed_effect_sparse_no_scale",
   "claim_boundary": "This is a post-Phase-16 engineering hypothesis, not a GLM-5 report claim and not a learning result.",
   "phase16_postmortem": {
     "exact_matches": 52,
@@ -133,7 +133,7 @@
     "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
   },
   "cost_gate": {
-    "modal_training_authorized": true,
+    "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-25T02:39:16Z",
     "authorized_by": "user_in_current_codex_task_under_sub_one_dollar_policy",
     "authorized_source_commit": "85c78847e8d345a8bdb3ba19d382187c009e91e9",
@@ -163,10 +163,26 @@
         "actor_optimizer_completed": true,
         "actor_checkpoint_complete": true,
         "critic_checkpoint_complete": true
+      },
+      {
+        "attempt": 2,
+        "purpose": "corrected_exact_paired_mechanism_probe",
+        "source_commit": "bb88b548fd19a965d3494bc8a7519edda0b84ec9",
+        "modal_app_id": "ap-1tobtJMGlh3dtpoCy1s6U9",
+        "modal_task_id": "ta-01KYBS7YQ4C9AAWRY14PNC9STR",
+        "run_id": "20260725T044132Z_bb88b548fd19_full_planphase17causalprefix_s223",
+        "function_elapsed_seconds": 434.589828354,
+        "function_elapsed_gpu_minutes_upper_bound": 28.9726552236,
+        "estimated_a10_gpu_cost_usd_upper_bound": 0.5319379499052961,
+        "returncode": 0,
+        "timed_out": false,
+        "actor_optimizer_completed": true,
+        "actor_checkpoint_complete": true,
+        "critic_checkpoint_complete": true
       }
     ],
-    "actual_function_elapsed_gpu_minutes_upper_bound": 29.277498297133334,
-    "estimated_cost_usd_upper_bound": 0.537534868735368,
+    "actual_function_elapsed_gpu_minutes_upper_bound": 58.25015352073333,
+    "estimated_cost_usd_upper_bound": 1.0694728186406641,
     "modal_evaluation_authorized": false
   },
   "live_result": {
@@ -222,6 +238,82 @@
       "claim_impact": "Actor and critic metric differences cannot be attributed solely to causal-prefix credit. The live run remains valid for mechanism, numerical-parity, and checkpoint-integrity claims only.",
       "remediation": "Phase-17 is now routed with Phase 10-16 profiles. One corrected paired GPU attempt is explicitly authorized."
     },
-    "scale_decision": "paired_remediation_only_no_evaluation"
+    "scale_decision": "invalid_run_superseded_by_corrected_pair"
+  },
+  "paired_live_result": {
+    "run_id": "20260725T044132Z_bb88b548fd19_full_planphase17causalprefix_s223",
+    "source_commit": "bb88b548fd19a965d3494bc8a7519edda0b84ec9",
+    "mechanism_status": "passed",
+    "paired_comparison_status": "passed_exact_48_of_48",
+    "operational_recoverability_status": "passed",
+    "trajectory_comparison": {
+      "modal_app_id": "ap-s5BxvrOLvoVuistzcRtsME",
+      "control_run_id": "20260724T215503Z_4dcd16fb086f_full_planphase16coveragestop_s223",
+      "logical_tasks": 48,
+      "all_task_streams_match": true,
+      "all_outcomes_match": true,
+      "all_trajectories_match": true
+    },
+    "actor_update": {
+      "completed": true,
+      "control_loss": -0.03841675363910136,
+      "candidate_loss": -0.03842820571979303,
+      "loss_delta": -0.000011452080691670696,
+      "control_grad_norm": 0.9805555267231919,
+      "candidate_grad_norm": 0.9799791002477832,
+      "grad_norm_delta": -0.0005764264754086756,
+      "grad_norm_relative_delta_percent": -0.05878570460308152
+    },
+    "critic_invariance": {
+      "passed": true,
+      "first_value_loss": 0.09181166244426947,
+      "first_grad_norm": 26.58726671669812,
+      "final_value_loss": 0.07884927320230693,
+      "final_grad_norm": 21.654645587889664,
+      "all_metrics_exactly_equal_to_control": true
+    },
+    "value_invariance": {
+      "passed": true,
+      "explained_variance": 0.6571565866470337,
+      "boundary_value_gap_mean": 0.17695346474647522,
+      "boundary_value_gap_max": 0.9873046875,
+      "all_metrics_exactly_equal_to_control": true
+    },
+    "numerical_audit": {
+      "passed": true,
+      "audited_groups": 48,
+      "max_advantage_error": 8.852291191185913e-07,
+      "max_return_error": 2.1746884267814792e-06,
+      "actor_and_critic_checkpoint_trackers_present": true
+    },
+    "recorded_causal_prefix_audit": {
+      "passed": true,
+      "negative_events": 53,
+      "selected_events": 14,
+      "selected_prefix_tokens": 104,
+      "prefix_raw_mass": -10.5,
+      "occurrence_raw_mass": -42.5,
+      "total_negative_event_raw_mass": -53.0
+    },
+    "actor_tensor_intervention_audit": {
+      "passed": true,
+      "modal_app_id": "ap-F84DuaNZnidhpioVFYmDoW",
+      "samples": 194,
+      "changed_offset_tokens": 215,
+      "task_advantage_max_error": 8.009374149152426e-10,
+      "advantage_offset_delta_max_error": 8.009374136142e-10,
+      "rollout_offset_max_error": 0.0,
+      "invariant_fields_max_error": 0.0,
+      "offset_delta_l1": 2.5375000000000045,
+      "offset_delta_sum": 0.08750000000000001
+    },
+    "tail_overlap_interaction": {
+      "observed": true,
+      "scaled_net_offset_delta": 0.08750000000000001,
+      "interpretation": "Causal-prefix support occupies tokens that were otherwise eligible for Phase-16 post-coverage tail credit. Negative-event mass remains conserved, but total auxiliary mass is 0.0875 less negative.",
+      "critic_impact": "none"
+    },
+    "conclusion": "The causal-prefix implementation works exactly as an actor-only routing intervention, but the one-step optimizer effect is only a 0.0588% gradient-norm change. This does not justify evaluation or scale-up.",
+    "scale_decision": "do_not_evaluate_or_scale"
   }
 }

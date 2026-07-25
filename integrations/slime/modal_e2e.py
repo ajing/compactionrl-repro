@@ -2224,6 +2224,56 @@ def audit_summary_kl_intervention(
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def audit_causal_prefix_intervention(
+    control_run_dir: str,
+    candidate_run_dir: str,
+    rollout_id: int,
+) -> dict:
+    """Prove that a paired update changes only actor token-credit offsets."""
+    import json
+    import os
+    import subprocess
+
+    run_dirs = [os.path.normpath(control_run_dir), os.path.normpath(candidate_run_dir)]
+    if any(not path.startswith("/results/runs/") for path in run_dirs):
+        raise ValueError("causal-prefix comparison paths must be under /results/runs")
+    output_path = (
+        f"{run_dirs[1]}/causal_prefix_intervention_audit_{rollout_id}.json"
+    )
+    command = [
+        NATIVE_PYTHON,
+        "/workspace/compactionrl-repro/scripts/audit_causal_prefix_intervention.py",
+        "--control-train-dump",
+        f"{run_dirs[0]}/checkpoints/train_{rollout_id}_rank_0.pt",
+        "--candidate-train-dump",
+        f"{run_dirs[1]}/checkpoints/train_{rollout_id}_rank_0.pt",
+        "--control-rollout-dump",
+        f"{run_dirs[0]}/checkpoints/rollout_{rollout_id}.pt",
+        "--candidate-rollout-dump",
+        f"{run_dirs[1]}/checkpoints/rollout_{rollout_id}.pt",
+        "--output",
+        output_path,
+    ]
+    completed = subprocess.run(
+        command,
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": (
+                "/workspace/compactionrl-repro/src:"
+                "/workspace/compactionrl-repro"
+            ),
+        },
+    )
+    results.commit()
+    with open(output_path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    if completed.returncode != 0 or not payload.get("passed"):
+        raise RuntimeError(f"causal-prefix intervention audit failed: {output_path}")
+    return payload
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
 def summarize_actor_advantages(run_dir: str) -> dict:
     """Partition actor advantage mass by positive versus zero raw reward."""
     import json
@@ -2685,6 +2735,15 @@ def main(
     if mode == "compare-summary-kl":
         print(
             audit_summary_kl_intervention.remote(
+                base_run_dir,
+                run_dir,
+                audit_rollout_id,
+            )
+        )
+        return
+    if mode == "compare-causal-prefix":
+        print(
+            audit_causal_prefix_intervention.remote(
                 base_run_dir,
                 run_dir,
                 audit_rollout_id,

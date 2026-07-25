@@ -1,7 +1,7 @@
 # Phase-17 offline profile. It preserves the Phase-16 signal budget and only
 # relocates negative event mass when an exact sampled-token prefix contains a
-# declared structural marker. One corrected paired remediation probe is
-# authorized after a dataset-routing incident; evaluation remains closed.
+# declared structural marker. Both bounded Phase-17 attempts are consumed;
+# evaluation and scale-up remain closed.
 compactionrl_context_budget: 1024
 compactionrl_trigger_threshold: 256
 compactionrl_keep_recent_steps: 2

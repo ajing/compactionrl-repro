@@ -534,7 +534,7 @@ class DeterministicLauncherTests(unittest.TestCase):
             modal_runner,
         )
 
-    def test_phase17_causal_prefix_has_one_bounded_remediation_attempt(self) -> None:
+    def test_phase17_causal_prefix_attempts_are_consumed(self) -> None:
         config = (
             ROOT
             / "integrations"
@@ -559,10 +559,10 @@ class DeterministicLauncherTests(unittest.TestCase):
             protocol["saved_rollout_counterfactual"]["marker_selected_events"],
             7,
         )
-        self.assertTrue(protocol["cost_gate"]["modal_training_authorized"])
+        self.assertFalse(protocol["cost_gate"]["modal_training_authorized"])
         self.assertEqual(
             len(protocol["cost_gate"]["training_attempt_history"]),
-            1,
+            2,
         )
         self.assertEqual(protocol["cost_gate"]["maximum_attempts"], 2)
         self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
