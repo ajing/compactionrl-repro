@@ -2325,6 +2325,53 @@ def analyze_token_credit_counterfactuals(
 
 
 @app.function(image=image, timeout=15 * 60, volumes={"/results": results})
+def analyze_causal_prefix_counterfactual(
+    run_dir: str,
+    rollout_id: int,
+) -> dict:
+    """Join Phase-17 exact prefix positions to saved actor advantages."""
+
+    import json
+    import os
+    import subprocess
+
+    run_dir = os.path.normpath(run_dir)
+    if not run_dir.startswith("/results/runs/"):
+        raise ValueError("causal-prefix run_dir must be under /results/runs")
+    if rollout_id < 0:
+        raise ValueError("causal-prefix rollout_id cannot be negative")
+    output_path = f"{run_dir}/causal_prefix_counterfactual_{rollout_id}.json"
+    completed = subprocess.run(
+        [
+            NATIVE_PYTHON,
+            "/workspace/compactionrl-repro/scripts/"
+            "analyze_causal_prefix_counterfactual.py",
+            "--train-dump",
+            f"{run_dir}/checkpoints/train_{rollout_id}_rank_0.pt",
+            "--audit",
+            f"{run_dir}/token_credit_rollout_audit_{rollout_id}.json",
+            "--output",
+            output_path,
+            "--coefficient",
+            "0.125",
+        ],
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": (
+                "/workspace/compactionrl-repro/src:"
+                "/workspace/compactionrl-repro"
+            ),
+        },
+    )
+    results.commit()
+    if completed.returncode != 0 or not os.path.exists(output_path):
+        raise RuntimeError("causal-prefix counterfactual analysis failed")
+    with open(output_path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@app.function(image=image, timeout=15 * 60, volumes={"/results": results})
 def audit_fidelity_rewards(run_dir: str) -> dict:
     """Reconstruct every fidelity-shaped reward from sampled summaries."""
     import json
@@ -2678,6 +2725,14 @@ def main(
     if mode == "token-credit-counterfactual":
         print(
             analyze_token_credit_counterfactuals.remote(
+                run_dir,
+                audit_rollout_id,
+            )
+        )
+        return
+    if mode == "causal-prefix-counterfactual":
+        print(
+            analyze_causal_prefix_counterfactual.remote(
                 run_dir,
                 audit_rollout_id,
             )
