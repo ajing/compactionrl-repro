@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase17-causal-prefix-credit-offline-v1",
-  "status": "offline_mechanism_and_gradient_direction_passed_gpu_hold",
+  "status": "offline_gates_passed_modal_training_on_hold",
   "claim_boundary": "This is a post-Phase-16 engineering hypothesis, not a GLM-5 report claim and not a learning result.",
   "phase16_postmortem": {
     "exact_matches": 52,
@@ -101,8 +101,44 @@
     "event_mass_equal": true,
     "intended_gradient_direction_passed": true
   },
+  "saved_actor_gradient_support": {
+    "status": "passed",
+    "modal_app_id": "ap-LO2N3R5c1A40LYpP3ujyqr",
+    "artifact": "/results/runs/20260724T215503Z_4dcd16fb086f_full_planphase16coveragestop_s223/causal_prefix_counterfactual_36.json",
+    "selected_events": 7,
+    "selected_prefix_tokens": 55,
+    "prefix_task_advantage_abs_sum": 0.0,
+    "prefix_old_auxiliary_abs_sum": 0.0,
+    "prefix_new_auxiliary_abs_sum": 0.65625,
+    "occurrence_old_auxiliary_abs_sum": 0.875,
+    "occurrence_new_auxiliary_abs_sum": 0.21875,
+    "mass_relocation_error": 0.0,
+    "interpretation": "The relocated auxiliary is the only actor signal on all 55 selected structural-prefix tokens in the saved batch, while negative pressure on milestone identity falls by 75%."
+  },
+  "frozen_training_settings": {
+    "seed": 223,
+    "rollout_seed": 227,
+    "deterministic_rollout": true,
+    "deterministic_training": true,
+    "num_rollout": 37,
+    "critic_only_steps": 12,
+    "rollout_batch_size": 48,
+    "max_run_seconds": 480,
+    "actor_lr": 1e-06,
+    "critic_lr": 3e-06,
+    "kl_loss_coef": 0.0,
+    "kl_loss_type": "k3",
+    "max_tokens_per_gpu": 2048,
+    "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
+  },
   "cost_gate": {
     "modal_training_authorized": false,
+    "maximum_attempts": 1,
+    "hardware": "4x NVIDIA A10",
+    "maximum_subprocess_seconds": 480,
+    "maximum_gpu_minutes": 32,
+    "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.58752,
+    "training_attempt_history": [],
     "modal_evaluation_authorized": false
   }
 }

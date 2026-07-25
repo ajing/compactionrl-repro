@@ -77,3 +77,17 @@ selected structural fields across the saved batch produce only `-0.65625`
 scaled relocated mass, so a one-update 60-task experiment would again be
 dominated by stochastic variation. A live run should be considered only as a
 mechanism/gradient probe, not as a credible effectiveness test.
+
+The saved actor-tensor join sharpens that conclusion. All 55 selected prefix
+tokens have exactly zero task-advantage mass and zero prior auxiliary mass.
+The relocated `0.65625` is therefore their only actor signal, not a small
+perturbation competing with task GAE. At the seven milestone occurrences,
+negative auxiliary mass falls from `0.875` to `0.21875`; the removed `0.65625`
+matches the prefix addition exactly. This passes the effect-support gate.
+
+One exact deterministic update from the same Phase-11 iteration-35 checkpoint,
+seed, rollout seed, and batch as Phase 16 is now specified as a mechanism
+probe. Its purpose is to verify identical sampled trajectories, changed
+actor-gradient routing, numerical parity, and complete checkpoints. It is not
+registered as an effectiveness or scale-up test. The 4xA10 subprocess cap is
+480 seconds, or `$0.58752`; evaluation remains closed.

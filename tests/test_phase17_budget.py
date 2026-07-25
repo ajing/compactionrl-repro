@@ -1,5 +1,6 @@
 import json
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 from compactionrl.phase17_budget import (
@@ -24,6 +25,21 @@ class Phase17BudgetTest(unittest.TestCase):
     def test_evaluation_is_fail_closed(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "on hold"):
             validate_phase17_evaluation_budget(self.protocol)
+
+    def test_training_accepts_only_the_frozen_single_attempt(self) -> None:
+        authorized = deepcopy(self.protocol)
+        authorized["cost_gate"]["modal_training_authorized"] = True
+        settings = dict(authorized["frozen_training_settings"])
+        validate_phase17_training_budget(authorized, **settings)
+        with self.assertRaisesRegex(ValueError, "rollout_batch_size"):
+            validate_phase17_training_budget(
+                authorized,
+                **{**settings, "rollout_batch_size": 47},
+            )
+        consumed = deepcopy(authorized)
+        consumed["cost_gate"]["training_attempt_history"] = [{"attempt": 1}]
+        with self.assertRaisesRegex(RuntimeError, "no attempt"):
+            validate_phase17_training_budget(consumed, **settings)
 
 
 if __name__ == "__main__":
