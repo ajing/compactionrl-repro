@@ -334,6 +334,40 @@ def validate_phase16_evaluation_budget(**settings: object) -> None:
     validate(protocol, **settings)
 
 
+def validate_phase17_training_budget(**settings: object) -> None:
+    """Refuse Phase-17 GPU allocation while its profile remains offline-only."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase17_budget import validate_phase17_training_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase17_causal_prefix_credit.json").read_text()
+    )
+    validate(protocol, **settings)
+
+
+def validate_phase17_evaluation_budget(**settings: object) -> None:
+    """Refuse Phase-17 evaluation until a diagnostic is separately registered."""
+
+    import json
+    import sys
+
+    source_root = str(REPRO_ROOT / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.phase17_budget import validate_phase17_evaluation_budget as validate
+
+    protocol = json.loads(
+        (REPRO_ROOT / "configs" / "phase17_causal_prefix_credit.json").read_text()
+    )
+    validate(protocol, **settings)
+
+
 app = modal.App(APP_NAME)
 models = modal.Volume.from_name("compactionrl-models", create_if_missing=True)
 results = modal.Volume.from_name("compactionrl-results", create_if_missing=True)
@@ -1019,6 +1053,7 @@ def run_one_batch(
         "ordered_plan_phase14_token_credit",
         "ordered_plan_phase15_token_credit_closure",
         "ordered_plan_phase16_coverage_stop",
+        "ordered_plan_phase17_causal_prefix",
     }
     reward_gated_profiles = {
         "ordered_plan_phase2_reward_gated",
@@ -1069,6 +1104,7 @@ def run_one_batch(
     phase14_profiles = {"ordered_plan_phase14_token_credit"}
     phase15_profiles = {"ordered_plan_phase15_token_credit_closure"}
     phase16_profiles = {"ordered_plan_phase16_coverage_stop"}
+    phase17_profiles = {"ordered_plan_phase17_causal_prefix"}
     dense_failure_fidelity_profiles = {
         "ordered_plan_phase8_dense_failure_fidelity",
         *phase9_profiles,
@@ -1079,6 +1115,7 @@ def run_one_batch(
         *phase14_profiles,
         *phase15_profiles,
         *phase16_profiles,
+        *phase17_profiles,
     }
     dense_positive_advantage_profiles = {
         "ordered_plan_phase9_dense_positive_advantages",
@@ -1089,6 +1126,7 @@ def run_one_batch(
         *phase14_profiles,
         *phase15_profiles,
         *phase16_profiles,
+        *phase17_profiles,
     }
     perfect_fidelity_profiles = {
         "ordered_plan_phase10_perfect_fidelity",
@@ -1098,13 +1136,15 @@ def run_one_batch(
         *phase14_profiles,
         *phase15_profiles,
         *phase16_profiles,
+        *phase17_profiles,
     }
     summary_only_kl_profiles = phase11_profiles | phase12_profiles
     summary_auxiliary_profiles = phase13_profiles
     summary_token_credit_profiles = (
-        phase14_profiles | phase15_profiles | phase16_profiles
+        phase14_profiles | phase15_profiles | phase16_profiles | phase17_profiles
     )
-    coverage_stop_profiles = phase16_profiles
+    coverage_stop_profiles = phase16_profiles | phase17_profiles
+    causal_prefix_profiles = phase17_profiles
     fidelity_reward_profiles = {
         "ordered_plan_phase7_fidelity_reward",
         *dense_failure_fidelity_profiles,
@@ -1117,6 +1157,7 @@ def run_one_batch(
         *phase14_profiles,
         *phase15_profiles,
         *phase16_profiles,
+        *phase17_profiles,
     }
     if training_profile not in {"phase1", *ordered_plan_profiles}:
         raise ValueError(f"unknown training profile: {training_profile!r}")
@@ -1126,6 +1167,17 @@ def run_one_batch(
         else 0.25
         if training_profile in summary_token_credit_profiles
         else 0.0
+    )
+    profile_negative_event_prefix_fraction = (
+        0.75 if training_profile in causal_prefix_profiles else 0.0
+    )
+    profile_maximum_negative_event_prefix_tokens = (
+        8 if training_profile in causal_prefix_profiles else 0
+    )
+    profile_negative_event_prefix_markers = (
+        "MILESTONES:|MILESTONE|ORDERED PLAN:|PLAN:"
+        if training_profile in causal_prefix_profiles
+        else ""
     )
     if training_profile in ordered_plan_profiles and arm != "full":
         raise ValueError("ordered-plan phase2 profiles support only the full CompactRL arm")
@@ -1224,6 +1276,7 @@ def run_one_batch(
         "ordered_plan_phase14_token_credit": "planphase14tokencredit",
         "ordered_plan_phase15_token_credit_closure": "planphase15tokencredit",
         "ordered_plan_phase16_coverage_stop": "planphase16coveragestop",
+        "ordered_plan_phase17_causal_prefix": "planphase17causalprefix",
     }[training_profile]
     run_id = f"{started_at.strftime('%Y%m%dT%H%M%SZ')}_{safe_commit}_{arm}_{profile_tag}_s{seed}"
     run_dir = f"/results/runs/{run_id}"
@@ -1239,6 +1292,11 @@ def run_one_batch(
         compactionrl_config_path = (
             "/workspace/compactionrl-repro/integrations/slime/"
             "compactionrl_plan_example_dense_failure_perfect_fidelity_summary_aux.yaml"
+        )
+    elif training_profile in causal_prefix_profiles:
+        compactionrl_config_path = (
+            "/workspace/compactionrl-repro/integrations/slime/"
+            "compactionrl_plan_example_dense_failure_perfect_fidelity_causal_prefix.yaml"
         )
     elif training_profile in coverage_stop_profiles:
         compactionrl_config_path = (
@@ -1430,6 +1488,15 @@ def run_one_batch(
         "maximum_post_coverage_tail_mass": (
             0.5 if training_profile in coverage_stop_profiles else 0.0
         ),
+        "negative_event_prefix_fraction": (
+            profile_negative_event_prefix_fraction
+        ),
+        "maximum_negative_event_prefix_tokens": (
+            profile_maximum_negative_event_prefix_tokens
+        ),
+        "negative_event_prefix_markers": (
+            profile_negative_event_prefix_markers
+        ),
         "summary_reward_mode": (
             "ordered_plan_dense_failure_fidelity"
             if training_profile in dense_failure_fidelity_profiles
@@ -1527,6 +1594,15 @@ def run_one_batch(
                 "maximum_post_coverage_tail_mass": (
                     0.5 if training_profile in coverage_stop_profiles else 0.0
                 ),
+                "negative_event_prefix_fraction": (
+                    profile_negative_event_prefix_fraction
+                ),
+                "maximum_negative_event_prefix_tokens": (
+                    profile_maximum_negative_event_prefix_tokens
+                ),
+                "negative_event_prefix_markers": (
+                    profile_negative_event_prefix_markers
+                ),
                 "summary_reward_mode": (
                     "ordered_plan_dense_failure_fidelity"
                     if training_profile in dense_failure_fidelity_profiles
@@ -1614,6 +1690,15 @@ def run_one_batch(
         ),
         "maximum_post_coverage_tail_mass": (
             0.5 if training_profile in coverage_stop_profiles else 0.0
+        ),
+        "negative_event_prefix_fraction": (
+            profile_negative_event_prefix_fraction
+        ),
+        "maximum_negative_event_prefix_tokens": (
+            profile_maximum_negative_event_prefix_tokens
+        ),
+        "negative_event_prefix_markers": (
+            profile_negative_event_prefix_markers
         ),
         "summary_reward_mode": (
             "ordered_plan_dense_failure_fidelity"
@@ -2729,6 +2814,26 @@ def main(
             max_tokens_per_gpu=max_tokens_per_gpu,
             resume_run_dir=resume_run_dir,
         )
+    if (
+        training_profile == "ordered_plan_phase17_causal_prefix"
+        and mode in {"experiment", "experiment-run-only"}
+    ):
+        validate_phase17_training_budget(
+            seed=seed,
+            rollout_seed=rollout_seed,
+            deterministic_rollout=deterministic_rollout,
+            deterministic_training=deterministic_training,
+            num_rollout=num_rollout,
+            critic_only_steps=critic_only_steps,
+            rollout_batch_size=rollout_batch_size,
+            max_run_seconds=max_run_seconds,
+            actor_lr=actor_lr,
+            critic_lr=critic_lr,
+            kl_loss_coef=kl_loss_coef,
+            kl_loss_type=kl_loss_type,
+            max_tokens_per_gpu=max_tokens_per_gpu,
+            resume_run_dir=resume_run_dir,
+        )
     if mode == "evaluate" and is_phase11_candidate_evaluation(
         training_profile=training_profile,
         checkpoint_run_dir=checkpoint_run_dir,
@@ -2801,6 +2906,22 @@ def main(
         )
     if mode == "evaluate" and training_profile == "ordered_plan_phase16_coverage_stop":
         validate_phase16_evaluation_budget(
+            checkpoint_run_dir=checkpoint_run_dir,
+            checkpoint_iteration=checkpoint_iteration,
+            arm=arm,
+            split=split,
+            num_tasks=num_tasks,
+            deterministic_rollout=deterministic_rollout,
+            rollout_seed=rollout_seed,
+            full_context=full_context,
+            plan_schema_hint=plan_schema_hint,
+            plan_example_hint=plan_example_hint,
+            task_type=task_type,
+            dataset_name=dataset_name,
+            max_eval_seconds=max_eval_seconds,
+        )
+    if mode == "evaluate" and training_profile == "ordered_plan_phase17_causal_prefix":
+        validate_phase17_evaluation_budget(
             checkpoint_run_dir=checkpoint_run_dir,
             checkpoint_iteration=checkpoint_iteration,
             arm=arm,
@@ -2914,6 +3035,7 @@ def main(
             "ordered_plan_phase14_token_credit",
             "ordered_plan_phase15_token_credit_closure",
             "ordered_plan_phase16_coverage_stop",
+            "ordered_plan_phase17_causal_prefix",
         }:
             fidelity_result = audit_fidelity_rewards.remote(run_result["run_dir"])
             print(fidelity_result)
@@ -2967,6 +3089,7 @@ def main(
                 "ordered_plan_phase14_token_credit",
                 "ordered_plan_phase15_token_credit_closure",
                 "ordered_plan_phase16_coverage_stop",
+                "ordered_plan_phase17_causal_prefix",
             }:
                 print(
                     audit_token_credit_rollout.remote(
