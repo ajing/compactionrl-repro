@@ -17,7 +17,11 @@ def analyze(
     *,
     coefficient: float = 0.125,
 ) -> dict[str, Any]:
-    indices = [_integer(value) for value in train["sample_indices"]]
+    rollout_data = train.get("rollout_data")
+    schema_path = "rollout_data" if isinstance(rollout_data, Mapping) else "root"
+    if not isinstance(rollout_data, Mapping):
+        rollout_data = train
+    indices = [_integer(value) for value in rollout_data["sample_indices"]]
     positions_by_index = {index: position for position, index in enumerate(indices)}
     if len(positions_by_index) != len(indices):
         raise ValueError("train dump has duplicate sample indices")
@@ -38,14 +42,18 @@ def analyze(
         if sample_index not in positions_by_index:
             raise ValueError(f"audit sample {sample_index} is absent from train dump")
         position = positions_by_index[sample_index]
-        advantages = [float(value) for value in _vector(train["advantages"][position])]
+        advantages = [
+            float(value) for value in _vector(rollout_data["advantages"][position])
+        ]
         offsets = [
             float(value)
             for value in _vector(
-                train["compactionrl_summary_token_credit_offsets"][position]
+                rollout_data["compactionrl_summary_token_credit_offsets"][position]
             )
         ]
-        mask = [bool(value) for value in _vector(train["loss_masks"][position])]
+        mask = [
+            bool(value) for value in _vector(rollout_data["loss_masks"][position])
+        ]
         if not (len(advantages) == len(offsets) == len(mask)):
             raise ValueError(f"sample {sample_index} has token-vector misalignment")
         prefix = [int(value) for value in row["causal_prefix_token_positions"]]
@@ -95,6 +103,7 @@ def analyze(
     removed_from_occurrence = occurrence_old_aux_abs - occurrence_new_aux_abs
     return {
         "schema_version": 1,
+        "train_payload_schema_path": schema_path,
         "passed": (
             bool(selected)
             and abs(relocated - removed_from_occurrence) <= 1e-8
