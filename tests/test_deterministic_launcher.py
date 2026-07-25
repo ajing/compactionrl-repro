@@ -534,7 +534,8 @@ class DeterministicLauncherTests(unittest.TestCase):
             protocol["saved_rollout_counterfactual"]["marker_selected_events"],
             7,
         )
-        self.assertFalse(protocol["cost_gate"]["modal_training_authorized"])
+        self.assertTrue(protocol["cost_gate"]["modal_training_authorized"])
+        self.assertEqual(protocol["cost_gate"]["training_attempt_history"], [])
         self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"

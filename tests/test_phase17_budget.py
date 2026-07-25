@@ -19,8 +19,10 @@ class Phase17BudgetTest(unittest.TestCase):
         )
 
     def test_training_is_fail_closed(self) -> None:
+        held = deepcopy(self.protocol)
+        held["cost_gate"]["modal_training_authorized"] = False
         with self.assertRaisesRegex(RuntimeError, "on hold"):
-            validate_phase17_training_budget(self.protocol)
+            validate_phase17_training_budget(held)
 
     def test_evaluation_is_fail_closed(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "on hold"):

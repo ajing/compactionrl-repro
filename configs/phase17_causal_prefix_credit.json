@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase17-causal-prefix-credit-offline-v1",
-  "status": "offline_gates_passed_modal_training_on_hold",
+  "status": "modal_mechanism_probe_authorized",
   "claim_boundary": "This is a post-Phase-16 engineering hypothesis, not a GLM-5 report claim and not a learning result.",
   "phase16_postmortem": {
     "exact_matches": 52,
@@ -132,7 +132,10 @@
     "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
   },
   "cost_gate": {
-    "modal_training_authorized": false,
+    "modal_training_authorized": true,
+    "authorized_at_utc": "2026-07-25T02:39:16Z",
+    "authorized_by": "user_in_current_codex_task_under_sub_one_dollar_policy",
+    "authorized_source_commit": "85c78847e8d345a8bdb3ba19d382187c009e91e9",
     "maximum_attempts": 1,
     "hardware": "4x NVIDIA A10",
     "maximum_subprocess_seconds": 480,
