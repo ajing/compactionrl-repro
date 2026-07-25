@@ -116,7 +116,12 @@ The run supports only mechanism execution, numerical parity, recorded credit
 support, and checkpoint integrity.
 
 The launcher now routes Phase 17 through the same `synthetic_phase10` path as
-Phases 10–16, and the regression is covered by a static launcher test. The
-single attempt is consumed; no repeat GPU run, evaluation, or scale-up is
-authorized. The exact saved-Phase-16 actor-tensor counterfactual remains the
-clean causal evidence for changed gradient support.
+Phases 10–16, and the regression is covered by an executable routing test.
+The exact saved-Phase-16 actor-tensor counterfactual remains the clean causal
+evidence for changed gradient support.
+
+The user subsequently authorized exactly one remediation attempt. It must use
+the frozen Phase-16 checkpoint, task dataset, seeds, batch size, optimizer
+settings, and 480-second cap. The fail-closed gate permits two total attempts
+including the invalid first run, enforces a cumulative 64 A10-GPU-minute
+ceiling, and leaves evaluation and scale-up closed.

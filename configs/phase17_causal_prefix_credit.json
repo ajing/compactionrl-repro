@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase17-causal-prefix-credit-offline-v1",
-  "status": "mechanism_passed_paired_comparison_rejected",
+  "status": "paired_remediation_probe_authorized",
   "claim_boundary": "This is a post-Phase-16 engineering hypothesis, not a GLM-5 report claim and not a learning result.",
   "phase16_postmortem": {
     "exact_matches": 52,
@@ -133,15 +133,21 @@
     "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
   },
   "cost_gate": {
-    "modal_training_authorized": false,
+    "modal_training_authorized": true,
     "authorized_at_utc": "2026-07-25T02:39:16Z",
     "authorized_by": "user_in_current_codex_task_under_sub_one_dollar_policy",
     "authorized_source_commit": "85c78847e8d345a8bdb3ba19d382187c009e91e9",
-    "maximum_attempts": 1,
+    "remediation_authorized_at_utc": "2026-07-25T04:40:06Z",
+    "remediation_authorized_by": "user_explicit_execute_instruction_in_current_codex_task",
+    "remediation_authorized_source_commit": "97bdd7b77ad655e2f607676647f676cd62359b90",
+    "remediation_scope": "One corrected paired mechanism probe after the first attempt used the wrong training dataset; no evaluation or scale-up.",
+    "maximum_attempts": 2,
     "hardware": "4x NVIDIA A10",
     "maximum_subprocess_seconds": 480,
     "maximum_gpu_minutes": 32,
+    "maximum_cumulative_gpu_minutes": 64,
     "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.58752,
+    "estimated_cumulative_cost_ceiling_usd": 1.17504,
     "training_attempt_history": [
       {
         "attempt": 1,
@@ -214,8 +220,8 @@
       "all_trajectories_match": false,
       "root_cause": "The Phase-17 profile was omitted from the synthetic_phase10 PROMPT_DATA_PATH routing condition.",
       "claim_impact": "Actor and critic metric differences cannot be attributed solely to causal-prefix credit. The live run remains valid for mechanism, numerical-parity, and checkpoint-integrity claims only.",
-      "remediation": "Phase-17 is now routed with Phase 10-16 profiles. No second GPU attempt is authorized."
+      "remediation": "Phase-17 is now routed with Phase 10-16 profiles. One corrected paired GPU attempt is explicitly authorized."
     },
-    "scale_decision": "do_not_scale_or_evaluate"
+    "scale_decision": "paired_remediation_only_no_evaluation"
   }
 }
