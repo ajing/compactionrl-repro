@@ -39,6 +39,11 @@ class Phase17BudgetTest(unittest.TestCase):
                 authorized,
                 **{**settings, "rollout_batch_size": 47},
             )
+        with self.assertRaisesRegex(ValueError, "training_dataset"):
+            validate_phase17_training_budget(
+                authorized,
+                **{**settings, "training_dataset": "synthetic"},
+            )
         consumed = deepcopy(authorized)
         consumed["cost_gate"]["training_attempt_history"] = [{"attempt": 1}]
         with self.assertRaisesRegex(RuntimeError, "no attempt"):

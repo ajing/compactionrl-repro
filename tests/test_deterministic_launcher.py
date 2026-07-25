@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import unittest
 
+from compactionrl.training_data import training_prompt_data_path
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -127,9 +129,10 @@ class DeterministicLauncherTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('training_profile: str = "phase1"', modal_runner)
         self.assertIn('"ordered_plan_phase2"', modal_runner)
-        self.assertIn(
-            'data/synthetic/ordered_plan_train.jsonl',
-            modal_runner,
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase2"),
+            "/workspace/compactionrl-repro/data/synthetic/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn(
             'integrations/slime/compactionrl_plan_example.yaml',
@@ -141,8 +144,10 @@ class DeterministicLauncherTests(unittest.TestCase):
             ROOT / "integrations" / "slime" / "modal_e2e.py"
         ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase3_reward_gated"', modal_runner)
-        self.assertIn(
-            'data/synthetic_phase3/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase3_reward_gated"),
+            "/workspace/compactionrl-repro/data/synthetic_phase3/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn("rollout_batch_size: int = 8", modal_runner)
         self.assertIn('"ROLLOUT_BATCH_SIZE": str(rollout_batch_size)', modal_runner)
@@ -153,8 +158,10 @@ class DeterministicLauncherTests(unittest.TestCase):
             ROOT / "integrations" / "slime" / "modal_e2e.py"
         ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase4_reward_gated"', modal_runner)
-        self.assertIn(
-            'data/synthetic_phase4/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase4_reward_gated"),
+            "/workspace/compactionrl-repro/data/synthetic_phase4/"
+            "ordered_plan_train.jsonl",
         )
 
     def test_phase5_selects_fresh_positive_advantage_profile(self) -> None:
@@ -169,8 +176,10 @@ class DeterministicLauncherTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase5_reward_gated"', modal_runner)
         self.assertIn('"ordered_plan_phase5_positive_advantages"', modal_runner)
-        self.assertIn(
-            'data/synthetic_phase5/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase5_positive_advantages"),
+            "/workspace/compactionrl-repro/data/synthetic_phase5/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn(
             "compactionrl_actor_positive_reward_advantages_only: true", config
@@ -186,8 +195,10 @@ class DeterministicLauncherTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase6_reward_gated"', modal_runner)
         self.assertIn('"ordered_plan_phase6_positive_advantages"', modal_runner)
-        self.assertIn(
-            'data/synthetic_phase6/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase6_positive_advantages"),
+            "/workspace/compactionrl-repro/data/synthetic_phase6/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn(
             '"prompt_data_sha256": prompt_data_sha256.hexdigest()', modal_runner
@@ -205,8 +216,10 @@ class DeterministicLauncherTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase7_reward_gated"', modal_runner)
         self.assertIn('"ordered_plan_phase7_fidelity_reward"', modal_runner)
-        self.assertIn(
-            'data/synthetic_phase7/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase7_fidelity_reward"),
+            "/workspace/compactionrl-repro/data/synthetic_phase7/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn(
             'compactionrl_summary_reward_mode: ordered_plan_fidelity', config
@@ -229,8 +242,12 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn(
             '"ordered_plan_phase8_dense_failure_fidelity"', modal_runner
         )
-        self.assertIn(
-            'data/synthetic_phase8/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path(
+                "ordered_plan_phase8_dense_failure_fidelity"
+            ),
+            "/workspace/compactionrl-repro/data/synthetic_phase8/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn(
             'compactionrl_summary_reward_mode: ordered_plan_dense_failure_fidelity',
@@ -261,8 +278,10 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn(
             '"ordered_plan_phase9_dense_positive_advantages"', modal_runner
         )
-        self.assertIn(
-            'data/synthetic_phase9/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase9_dense_signed"),
+            "/workspace/compactionrl-repro/data/synthetic_phase9/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn(
             "compactionrl_summary_reward_mode: ordered_plan_dense_failure_fidelity",
@@ -287,8 +306,12 @@ class DeterministicLauncherTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase10_any_success"', modal_runner)
         self.assertIn('"ordered_plan_phase10_perfect_fidelity"', modal_runner)
-        self.assertIn(
-            'data/synthetic_phase10/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path(
+                "ordered_plan_phase10_perfect_fidelity"
+            ),
+            "/workspace/compactionrl-repro/data/synthetic_phase10/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn("compactionrl_actor_reward_threshold: 0.999", config)
         self.assertIn('"actor_reward_threshold"', modal_runner)
@@ -312,8 +335,10 @@ class DeterministicLauncherTests(unittest.TestCase):
             / "compactionrl_critic.patch"
         ).read_text(encoding="utf-8")
         self.assertIn('"ordered_plan_phase11_summary_kl"', modal_runner)
-        self.assertIn(
-            'data/synthetic_phase10/ordered_plan_train.jsonl', modal_runner
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase11_summary_kl"),
+            "/workspace/compactionrl-repro/data/synthetic_phase10/"
+            "ordered_plan_train.jsonl",
         )
         self.assertIn("compactionrl_summary_only_kl_loss: true", config)
         self.assertIn('batch["rollout_mask_sums"]', patch)
@@ -546,9 +571,10 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn('"ordered_plan_phase17_causal_prefix"', modal_runner)
         self.assertIn("def validate_phase17_training_budget(", modal_runner)
         self.assertIn("def validate_phase17_evaluation_budget(", modal_runner)
-        self.assertIn(
-            "or training_profile in phase17_profiles",
-            modal_runner,
+        self.assertEqual(
+            training_prompt_data_path("ordered_plan_phase17_causal_prefix"),
+            "/workspace/compactionrl-repro/data/synthetic_phase10/"
+            "ordered_plan_train.jsonl",
         )
 
     def test_eval_can_select_namespaced_fresh_split(self) -> None:

@@ -344,11 +344,18 @@ def validate_phase17_training_budget(**settings: object) -> None:
     if source_root not in sys.path:
         sys.path.insert(0, source_root)
     from compactionrl.phase17_budget import validate_phase17_training_budget as validate
+    from compactionrl.training_data import training_prompt_dataset
 
     protocol = json.loads(
         (REPRO_ROOT / "configs" / "phase17_causal_prefix_credit.json").read_text()
     )
-    validate(protocol, **settings)
+    validate(
+        protocol,
+        **settings,
+        training_dataset=training_prompt_dataset(
+            "ordered_plan_phase17_causal_prefix"
+        ),
+    )
 
 
 def validate_phase17_evaluation_budget(**settings: object) -> None:
@@ -1345,6 +1352,13 @@ def run_one_batch(
         )
     else:
         compactionrl_config_path = "/workspace/compactionrl-repro/integrations/slime/compactionrl_plan_example.yaml"
+    import sys
+
+    source_root = "/workspace/compactionrl-repro/src"
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from compactionrl.training_data import training_prompt_data_path
+
     environment = os.environ.copy()
     environment.update(
         {
@@ -1378,50 +1392,7 @@ def run_one_batch(
             "PYTHON_BIN": NATIVE_PYTHON,
             "RAY_BIN": NATIVE_RAY,
             "NCCL_NVLS_ENABLE": "0",
-            "PROMPT_DATA_PATH": (
-                "/workspace/compactionrl-repro/data/synthetic_phase10/ordered_plan_train.jsonl"
-                if training_profile in phase10_profiles
-                or training_profile in phase11_profiles
-                or training_profile in phase12_profiles
-                or training_profile in phase13_profiles
-                or training_profile in phase14_profiles
-                or training_profile in phase15_profiles
-                or training_profile in phase16_profiles
-                or training_profile in phase17_profiles
-                else (
-                    "/workspace/compactionrl-repro/data/synthetic_phase9/ordered_plan_train.jsonl"
-                    if training_profile in phase9_profiles
-                    else (
-                        "/workspace/compactionrl-repro/data/synthetic_phase8/ordered_plan_train.jsonl"
-                        if training_profile in phase8_profiles
-                        else (
-                            "/workspace/compactionrl-repro/data/synthetic_phase7/ordered_plan_train.jsonl"
-                            if training_profile in phase7_profiles
-                            else (
-                                "/workspace/compactionrl-repro/data/synthetic_phase6/ordered_plan_train.jsonl"
-                                if training_profile in phase6_profiles
-                                else (
-                                    "/workspace/compactionrl-repro/data/synthetic_phase5/ordered_plan_train.jsonl"
-                                    if training_profile in phase5_profiles
-                                    else (
-                                        "/workspace/compactionrl-repro/data/synthetic_phase4/ordered_plan_train.jsonl"
-                                        if training_profile == "ordered_plan_phase4_reward_gated"
-                                        else (
-                                            "/workspace/compactionrl-repro/data/synthetic_phase3/ordered_plan_train.jsonl"
-                                            if training_profile == "ordered_plan_phase3_reward_gated"
-                                            else (
-                                                "/workspace/compactionrl-repro/data/synthetic/ordered_plan_train.jsonl"
-                                                if training_profile in ordered_plan_profiles
-                                                else "/workspace/compactionrl-repro/data/synthetic/curriculum_train.jsonl"
-                                            )
-                                        )
-                                    )
-                                )
-                            )
-                        )
-                    )
-                )
-            ),
+            "PROMPT_DATA_PATH": training_prompt_data_path(training_profile),
             "COMPACTIONRL_CONFIG_PATH": compactionrl_config_path,
             "SEED": str(seed),
         }

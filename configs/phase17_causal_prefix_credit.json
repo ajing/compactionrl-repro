@@ -116,6 +116,7 @@
     "interpretation": "The relocated auxiliary is the only actor signal on all 55 selected structural-prefix tokens in the saved batch, while negative pressure on milestone identity falls by 75%."
   },
   "frozen_training_settings": {
+    "training_dataset": "synthetic_phase10",
     "seed": 223,
     "rollout_seed": 227,
     "deterministic_rollout": true,
