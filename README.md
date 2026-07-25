@@ -12,8 +12,9 @@ several infrastructure details are not public.
 
 For the full experiment narrative—including the 96-step long-horizon result,
 the value-function design, all Phase 1–17 outcomes, failure analyses, and cost
-decisions—read the Chinese technical blog:
-[我们复现了 CompactRL，然后花了大部分时间证明自己没有骗自己](blog/compactionrl-reproduction.zh-CN.md).
+decisions—read
+[Reproducing CompactRL: What Worked, What Failed, and Why We Did Not Scale](blog/compactionrl-reproduction.md).
+A [Chinese version](blog/compactionrl-reproduction.zh-CN.md) is also available.
 
 ## What is implemented
 
@@ -513,6 +514,7 @@ docs/TECHNICAL_ANALYSIS.md           deep report analysis and disclosure gaps
 docs/SLIME_INTEGRATION.md            integration contract and launch sketch
 docs/SIMULATION.md                    data design and first experiment settings
 blog/compactionrl-reproduction.zh-CN.md complete Chinese experiment narrative
+blog/compactionrl-reproduction.md    complete English experiment narrative
 reports/modal_scale_pilot_20260718.md bounded live comparison and claim boundary
 reports/modal_scale_value_comparison_20260718.md corrected three-arm scale report
 reports/modal_checkpoint_evaluation_20260718.md checkpoint diagnosis and dev eval
