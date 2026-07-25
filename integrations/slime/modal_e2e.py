@@ -1387,6 +1387,7 @@ def run_one_batch(
                 or training_profile in phase14_profiles
                 or training_profile in phase15_profiles
                 or training_profile in phase16_profiles
+                or training_profile in phase17_profiles
                 else (
                     "/workspace/compactionrl-repro/data/synthetic_phase9/ordered_plan_train.jsonl"
                     if training_profile in phase9_profiles

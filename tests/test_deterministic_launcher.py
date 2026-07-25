@@ -509,7 +509,7 @@ class DeterministicLauncherTests(unittest.TestCase):
             modal_runner,
         )
 
-    def test_phase17_causal_prefix_is_marker_gated_and_gpu_closed(self) -> None:
+    def test_phase17_causal_prefix_is_marker_gated_and_consumed(self) -> None:
         config = (
             ROOT
             / "integrations"
@@ -534,8 +534,11 @@ class DeterministicLauncherTests(unittest.TestCase):
             protocol["saved_rollout_counterfactual"]["marker_selected_events"],
             7,
         )
-        self.assertTrue(protocol["cost_gate"]["modal_training_authorized"])
-        self.assertEqual(protocol["cost_gate"]["training_attempt_history"], [])
+        self.assertFalse(protocol["cost_gate"]["modal_training_authorized"])
+        self.assertEqual(
+            len(protocol["cost_gate"]["training_attempt_history"]),
+            1,
+        )
         self.assertFalse(protocol["cost_gate"]["modal_evaluation_authorized"])
         modal_runner = (
             ROOT / "integrations" / "slime" / "modal_e2e.py"
@@ -543,6 +546,10 @@ class DeterministicLauncherTests(unittest.TestCase):
         self.assertIn('"ordered_plan_phase17_causal_prefix"', modal_runner)
         self.assertIn("def validate_phase17_training_budget(", modal_runner)
         self.assertIn("def validate_phase17_evaluation_budget(", modal_runner)
+        self.assertIn(
+            "or training_profile in phase17_profiles",
+            modal_runner,
+        )
 
     def test_eval_can_select_namespaced_fresh_split(self) -> None:
         modal_runner = (

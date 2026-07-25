@@ -31,6 +31,7 @@ class Phase17BudgetTest(unittest.TestCase):
     def test_training_accepts_only_the_frozen_single_attempt(self) -> None:
         authorized = deepcopy(self.protocol)
         authorized["cost_gate"]["modal_training_authorized"] = True
+        authorized["cost_gate"]["training_attempt_history"] = []
         settings = dict(authorized["frozen_training_settings"])
         validate_phase17_training_budget(authorized, **settings)
         with self.assertRaisesRegex(ValueError, "rollout_batch_size"):

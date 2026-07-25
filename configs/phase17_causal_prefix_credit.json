@@ -1,6 +1,6 @@
 {
   "name": "ordered-plan-phase17-causal-prefix-credit-offline-v1",
-  "status": "modal_mechanism_probe_authorized",
+  "status": "mechanism_passed_paired_comparison_rejected",
   "claim_boundary": "This is a post-Phase-16 engineering hypothesis, not a GLM-5 report claim and not a learning result.",
   "phase16_postmortem": {
     "exact_matches": 52,
@@ -132,7 +132,7 @@
     "resume_run_dir": "/results/runs/20260722T005856Z_fb0d3c3a2b84_full_planphase11summarykl_s223"
   },
   "cost_gate": {
-    "modal_training_authorized": true,
+    "modal_training_authorized": false,
     "authorized_at_utc": "2026-07-25T02:39:16Z",
     "authorized_by": "user_in_current_codex_task_under_sub_one_dollar_policy",
     "authorized_source_commit": "85c78847e8d345a8bdb3ba19d382187c009e91e9",
@@ -141,7 +141,80 @@
     "maximum_subprocess_seconds": 480,
     "maximum_gpu_minutes": 32,
     "estimated_cost_usd_at_0.01836_per_gpu_minute": 0.58752,
-    "training_attempt_history": [],
+    "training_attempt_history": [
+      {
+        "attempt": 1,
+        "source_commit": "0defec1fec96fc3bf66de77bfc42721ed6b1ea51",
+        "modal_app_id": "ap-Nv8TwiPujYqTdOxIGwpdKp",
+        "modal_task_id": "ta-01KYBJACSVZ06NFDF689EAZJQR",
+        "run_id": "20260725T024034Z_0defec1fec96_full_planphase17causalprefix_s223",
+        "function_elapsed_seconds": 439.16247445700003,
+        "function_elapsed_gpu_minutes_upper_bound": 29.277498297133334,
+        "estimated_a10_gpu_cost_usd_upper_bound": 0.537534868735368,
+        "returncode": 0,
+        "timed_out": false,
+        "actor_optimizer_completed": true,
+        "actor_checkpoint_complete": true,
+        "critic_checkpoint_complete": true
+      }
+    ],
+    "actual_function_elapsed_gpu_minutes_upper_bound": 29.277498297133334,
+    "estimated_cost_usd_upper_bound": 0.537534868735368,
     "modal_evaluation_authorized": false
+  },
+  "live_result": {
+    "run_id": "20260725T024034Z_0defec1fec96_full_planphase17causalprefix_s223",
+    "mechanism_status": "passed",
+    "paired_comparison_status": "rejected_dataset_routing_mismatch",
+    "operational_recoverability_status": "passed",
+    "actor_update": {
+      "completed": true,
+      "loss": -0.07745403658186256,
+      "grad_norm": 1.6433440428740147
+    },
+    "critic_updates": {
+      "completed": 2,
+      "first_value_loss": 0.12441634832330788,
+      "first_grad_norm": 46.433609359223844,
+      "final_value_loss": 0.11408828459806825,
+      "final_grad_norm": 42.59591658099401
+    },
+    "value_diagnostics": {
+      "explained_variance": 0.6294529438018799,
+      "boundary_value_gap_mean": 0.1544339954853058,
+      "boundary_value_gap_max": 0.8720703125
+    },
+    "numerical_audit": {
+      "passed": true,
+      "audited_groups": 48,
+      "max_advantage_error": 1.7054732728283284e-06,
+      "max_return_error": 1.7054732728283284e-06,
+      "scaled_absolute_credit_mass": 15.71500015258789,
+      "actor_and_critic_checkpoint_trackers_present": true
+    },
+    "recorded_causal_prefix_audit": {
+      "passed": true,
+      "modal_app_id": "ap-ARCWrlFbW7o2ANaI9HHScU",
+      "analysis_mode": "live_recorded_support",
+      "negative_events": 49,
+      "selected_events": 13,
+      "selected_prefix_tokens": 80,
+      "prefix_raw_mass": -9.75,
+      "occurrence_raw_mass": -39.25,
+      "total_negative_event_raw_mass": -49.0
+    },
+    "pairing_incident": {
+      "comparison_modal_app_id": "ap-9efDRC2lXyDTQFfXi28ZfT",
+      "phase16_training_dataset": "synthetic_phase10",
+      "phase17_training_dataset_observed": "synthetic",
+      "phase16_task_id_prefix": "sim-phase10-train-",
+      "phase17_task_id_prefix": "sim-train-",
+      "all_task_streams_match": false,
+      "all_trajectories_match": false,
+      "root_cause": "The Phase-17 profile was omitted from the synthetic_phase10 PROMPT_DATA_PATH routing condition.",
+      "claim_impact": "Actor and critic metric differences cannot be attributed solely to causal-prefix credit. The live run remains valid for mechanism, numerical-parity, and checkpoint-integrity claims only.",
+      "remediation": "Phase-17 is now routed with Phase 10-16 profiles. No second GPU attempt is authorized."
+    },
+    "scale_decision": "do_not_scale_or_evaluate"
   }
 }

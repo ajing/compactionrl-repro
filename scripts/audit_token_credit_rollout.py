@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit Phase-14 token-local credit directly from a saved rollout batch."""
+"""Audit token-local credit directly from a saved rollout batch."""
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ def audit_payload(
     phase17_prefix_eligible_events = 0
     phase17_prefix_tokens = 0
     phase17_structural_prefix_events = 0
+    phase17_live_schema_events = 0
     phase17_rows = []
 
     for sample in payload.get("samples", []):
@@ -114,19 +115,52 @@ def audit_payload(
             else []
         )
         for record in plan_records:
-            positions = sorted(
+            credited_positions = sorted(
                 int(position) for position in record.get("token_positions", [])
             )
-            if not positions:
+            if not credited_positions:
+                continue
+            has_explicit_prefix_schema = (
+                "occurrence_token_positions" in record
+                and "causal_prefix_token_positions" in record
+            )
+            occurrence_positions = sorted(
+                int(position)
+                for position in (
+                    record.get("occurrence_token_positions", [])
+                    if has_explicit_prefix_schema
+                    else credited_positions
+                )
+            )
+            recorded_prefix_positions = sorted(
+                int(position)
+                for position in record.get("causal_prefix_token_positions", [])
+            )
+            if not occurrence_positions:
+                errors.append(
+                    f"summary sample {sample_index} has empty occurrence support"
+                )
                 continue
             kind = str(record.get("kind"))
             if kind in {"repeated", "unsupported"}:
                 phase17_negative_events += 1
-                prefix_positions = [
-                    position
-                    for position in range(previous_occurrence_end + 1, positions[0])
-                    if position not in covered and abs(raw_credit[position]) <= tolerance
-                ][-8:]
+                phase17_live_schema_events += int(has_explicit_prefix_schema)
+                if has_explicit_prefix_schema and recorded_prefix_positions:
+                    # Phase-17 live artifacts already include the relocated support.
+                    # Do not apply the Phase-16 counterfactual selector a second time.
+                    prefix_positions = recorded_prefix_positions
+                else:
+                    prefix_positions = [
+                        position
+                        for position in range(
+                            previous_occurrence_end + 1,
+                            occurrence_positions[0],
+                        )
+                        if (
+                            position not in covered
+                            and abs(raw_credit[position]) <= tolerance
+                        )
+                    ][-8:]
                 if prefix_positions:
                     phase17_gap_eligible_events += 1
                 prefix_token_ids = (
@@ -143,20 +177,74 @@ def audit_payload(
                     if tokenizer is not None and prefix_token_ids
                     else None
                 )
-                structural = bool(
-                    prefix_text
-                    and any(
-                        marker in prefix_text.upper()
-                        for marker in (
-                            "MILESTONES",
-                            "MILESTONE",
-                            "ORDERED PLAN",
-                            "PLAN:",
+                recorded_marker = record.get("causal_prefix_structural_marker")
+                structural = (
+                    bool(recorded_marker)
+                    if has_explicit_prefix_schema
+                    else bool(
+                        prefix_text
+                        and any(
+                            marker in prefix_text.upper()
+                            for marker in (
+                                "MILESTONES",
+                                "MILESTONE",
+                                "ORDERED PLAN",
+                                "PLAN:",
+                            )
                         )
                     )
                 )
                 phase17_structural_prefix_events += int(structural)
                 selected_prefix_positions = prefix_positions if structural else []
+                applied_prefix_fraction = (
+                    float(record.get("negative_event_prefix_fraction", 0.0))
+                    if has_explicit_prefix_schema
+                    else (0.75 if structural else 0.0)
+                )
+                if structural and applied_prefix_fraction <= 0.0:
+                    errors.append(
+                        f"summary sample {sample_index} structural prefix has "
+                        "no applied mass fraction"
+                    )
+                if not structural and applied_prefix_fraction != 0.0:
+                    errors.append(
+                        f"summary sample {sample_index} non-structural prefix "
+                        "has applied mass"
+                    )
+                if has_explicit_prefix_schema:
+                    if bool(recorded_prefix_positions) != structural:
+                        errors.append(
+                            f"summary sample {sample_index} recorded prefix "
+                            "support and structural marker disagree"
+                        )
+                    observed_prefix_mass = sum(
+                        raw_credit[position]
+                        for position in recorded_prefix_positions
+                    )
+                    observed_occurrence_mass = sum(
+                        raw_credit[position] for position in occurrence_positions
+                    )
+                    if (
+                        abs(observed_prefix_mass + applied_prefix_fraction)
+                        > tolerance
+                    ):
+                        errors.append(
+                            f"summary sample {sample_index} prefix mass "
+                            f"{observed_prefix_mass:.6g} != "
+                            f"{-applied_prefix_fraction:.6g}"
+                        )
+                    if (
+                        abs(
+                            observed_occurrence_mass
+                            + (1.0 - applied_prefix_fraction)
+                        )
+                        > tolerance
+                    ):
+                        errors.append(
+                            f"summary sample {sample_index} occurrence-only mass "
+                            f"{observed_occurrence_mass:.6g} != "
+                            f"{-(1.0 - applied_prefix_fraction):.6g}"
+                        )
                 if selected_prefix_positions:
                     phase17_prefix_eligible_events += 1
                     phase17_prefix_tokens += len(selected_prefix_positions)
@@ -165,18 +253,21 @@ def audit_payload(
                         "sample_index": sample_index,
                         "kind": kind,
                         "token": record.get("token"),
-                        "occurrence_token_positions": positions,
+                        "occurrence_token_positions": occurrence_positions,
                         "candidate_prefix_token_positions": prefix_positions,
                         "candidate_prefix_token_ids": prefix_token_ids,
                         "causal_prefix_token_positions": selected_prefix_positions,
                         "causal_prefix_text": prefix_text,
                         "structural_prefix": structural,
-                        "prefix_raw_mass": -0.75 if structural else 0.0,
-                        "occurrence_raw_mass": -0.25 if structural else -1.0,
+                        "prefix_raw_mass": -applied_prefix_fraction,
+                        "occurrence_raw_mass": -(1.0 - applied_prefix_fraction),
                         "event_raw_mass": -1.0,
                     }
                 )
-            previous_occurrence_end = max(previous_occurrence_end, max(positions))
+            previous_occurrence_end = max(
+                previous_occurrence_end,
+                max(occurrence_positions),
+            )
         if any(
             abs(value) > tolerance
             for position, value in enumerate(raw_credit)
@@ -248,6 +339,16 @@ def audit_payload(
             ),
         },
         "phase17_counterfactual": {
+            "analysis_mode": (
+                "live_recorded_support"
+                if phase17_live_schema_events == phase17_negative_events
+                and phase17_negative_events
+                else (
+                    "phase16_counterfactual"
+                    if phase17_live_schema_events == 0
+                    else "mixed_recorded_and_counterfactual"
+                )
+            ),
             "negative_events": phase17_negative_events,
             "gap_eligible_events": phase17_gap_eligible_events,
             "prefix_eligible_events": phase17_prefix_eligible_events,
@@ -263,10 +364,11 @@ def audit_payload(
                 if phase17_gap_eligible_events
                 else None
             ),
-            "prefix_raw_mass": -0.75 * phase17_prefix_eligible_events,
+            "prefix_raw_mass": sum(
+                float(row["prefix_raw_mass"]) for row in phase17_rows
+            ),
             "occurrence_raw_mass_after_redistribution": (
-                -0.25 * phase17_prefix_eligible_events
-                - (phase17_negative_events - phase17_prefix_eligible_events)
+                sum(float(row["occurrence_raw_mass"]) for row in phase17_rows)
             ),
             "total_negative_event_raw_mass": -float(phase17_negative_events),
             "rows": phase17_rows,

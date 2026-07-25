@@ -522,7 +522,7 @@ reports/modal_phase3_preregistered_protocol_20260719.md fresh-data scale-up gate
 reports/modal_plan_schema_hint_20260719.md non-leaking plan-schema calibration
 reports/modal_plan_example_gate_20260719.md fixed-example gate and SFT decision
 reports/phase16_offline_credit_redesign_20260724.md coverage-stop live result
-reports/phase17_causal_prefix_postmortem_20260724.md causal-credit offline gates
+reports/phase17_causal_prefix_postmortem_20260724.md causal-credit mechanism result and rejected pairing
 results/modal/scale_20260718/        manifests, audits, curves, value diagnostics
 results/modal/checkpoint_eval_20260718/ fixed checkpoint/evaluation summary
 ```

@@ -131,6 +131,90 @@ class TokenCreditRolloutAuditTest(unittest.TestCase):
         self.assertEqual(row["occurrence_raw_mass"], -0.25)
         self.assertEqual(row["event_raw_mass"], -1.0)
 
+    def test_phase17_live_schema_audits_recorded_prefix_without_reselection(self) -> None:
+        class StructuralTokenizer:
+            def decode(self, token_ids, **_kwargs):
+                return "ORDERED PLAN:" if token_ids else ""
+
+        payload = {
+            "samples": [
+                {
+                    "index": 0,
+                    "response_length": 1,
+                    "metadata": {"compactionrl_segment_kind": "execution"},
+                    "train_metadata": {},
+                },
+                {
+                    "index": 1,
+                    "response_length": 9,
+                    "tokens": [100, 101, 102, 103, 104, 105, 106, 107, 108],
+                    "metadata": {
+                        "compactionrl_segment_kind": "summary",
+                        "compactionrl_summary_token_credit_records": [
+                            {
+                                "kind": "supported",
+                                "token": "prepare-1",
+                                "token_positions": [0, 1],
+                                "occurrence_token_positions": [0, 1],
+                                "causal_prefix_token_positions": [],
+                                "negative_event_prefix_fraction": 0.0,
+                                "causal_prefix_structural_marker": None,
+                                "total_raw_credit": 1.0,
+                            },
+                            {
+                                "kind": "repeated",
+                                "token": "prepare-1",
+                                "token_positions": [2, 3, 4, 5, 6, 7],
+                                "occurrence_token_positions": [6, 7],
+                                "causal_prefix_token_positions": [2, 3, 4, 5],
+                                "negative_event_prefix_fraction": 0.75,
+                                "causal_prefix_structural_marker": "ORDERED PLAN:",
+                                "total_raw_credit": -1.0,
+                            },
+                            {
+                                "kind": "unsupported",
+                                "token": "prepare-2",
+                                "token_positions": [8],
+                                "occurrence_token_positions": [8],
+                                "causal_prefix_token_positions": [],
+                                "negative_event_prefix_fraction": 0.0,
+                                "causal_prefix_structural_marker": None,
+                                "total_raw_credit": -1.0,
+                            },
+                        ],
+                    },
+                    "train_metadata": {
+                        "compactionrl_summary_token_credit": [
+                            0.5,
+                            0.5,
+                            -0.1875,
+                            -0.1875,
+                            -0.1875,
+                            -0.1875,
+                            -0.125,
+                            -0.125,
+                            -1.0,
+                        ]
+                    },
+                },
+            ]
+        }
+        report = audit_payload(payload, tokenizer=StructuralTokenizer())
+        self.assertTrue(report["passed"], report["errors"])
+        phase17 = report["phase17_counterfactual"]
+        self.assertEqual(phase17["analysis_mode"], "live_recorded_support")
+        self.assertEqual(phase17["prefix_eligible_events"], 1)
+        self.assertEqual(phase17["causal_prefix_tokens"], 4)
+        self.assertEqual(phase17["prefix_raw_mass"], -0.75)
+        self.assertEqual(
+            phase17["occurrence_raw_mass_after_redistribution"],
+            -1.25,
+        )
+        self.assertEqual(
+            phase17["rows"][0]["occurrence_token_positions"],
+            [6, 7],
+        )
+
     def test_rejects_credit_outside_occurrence(self) -> None:
         payload = {
             "samples": [

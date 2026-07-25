@@ -747,6 +747,14 @@ positions, token IDs, decoded candidates, marker decisions, and mass
 conservation. The critic contract is unchanged: task returns and
 cross-trajectory GAE remain the only value targets.
 
+The one live Phase-17 mechanism attempt passed optimizer, numerical-parity,
+recorded-credit, and checkpoint checks. Its planned Phase-16 pairing was
+invalid because the launcher routed Phase 17 to `synthetic` instead of
+`synthetic_phase10`; metric deltas from that run are therefore not causal
+evidence. The routing condition is fixed, the attempt is consumed, and
+evaluation/scale-up remain closed. See the Phase-17 postmortem for the exact
+claim boundary.
+
 ## 7. Validation and pre-flight audit
 
 Run the pinned source and real-`Sample` compatibility probe:

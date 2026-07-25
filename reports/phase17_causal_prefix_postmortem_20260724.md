@@ -57,11 +57,9 @@ coefficient), while all 46 unselected events retain their complete
 occurrence-local `-1`. Total negative event mass remains exactly `-53`.
 
 This is precise and conservative, but only 13.2% of negative events are
-affected. No GPU work is authorized yet. The remaining gate is an effect-budget
-decision: either demonstrate in a cheap gradient simulation that relocating
-this sparse mass changes the structural-start logits in the intended direction
-without corrupting milestone identity, or redesign the auxiliary before any
-live update.
+affected. This initially left GPU work on hold pending an effect-budget gate:
+demonstrate cheaply that relocating this sparse mass changes structural-start
+logits in the intended direction without corrupting milestone identity.
 
 The analytic gradient-direction gate now passes. A two-decision softmax model
 starts with `P(duplicate field)=0.8` and `P(correct milestone)=0.95`. Twenty
@@ -72,11 +70,10 @@ probability to `0.64619` while retaining `0.94751` correct-milestone
 probability. This verifies the intended gradient routing, not language-model
 effectiveness.
 
-Phase 17 is therefore implementation-ready but remains on GPU hold. Seven
-selected structural fields across the saved batch produce only `-0.65625`
-scaled relocated mass, so a one-update 60-task experiment would again be
-dominated by stochastic variation. A live run should be considered only as a
-mechanism/gradient probe, not as a credible effectiveness test.
+Phase 17 was therefore implementation-ready, but seven selected structural
+fields across the saved batch produced only `-0.65625` scaled relocated mass.
+Any live run could only be treated as a mechanism/gradient probe, not as a
+credible effectiveness test.
 
 The saved actor-tensor join sharpens that conclusion. All 55 selected prefix
 tokens have exactly zero task-advantage mass and zero prior auxiliary mass.
@@ -91,3 +88,35 @@ probe. Its purpose is to verify identical sampled trajectories, changed
 actor-gradient routing, numerical parity, and complete checkpoints. It is not
 registered as an effectiveness or scale-up test. The 4xA10 subprocess cap is
 480 seconds, or `$0.58752`; evaluation remains closed.
+
+## Live mechanism result and rejected pairing claim
+
+The single authorized 4xA10 attempt completed as
+`20260725T024034Z_0defec1fec96_full_planphase17causalprefix_s223` in
+439.162 seconds. Its conservative cost upper bound is 29.2775 A10 GPU-minutes,
+or `$0.53754`. The actor update completed with loss `-0.077454` and gradient
+norm `1.64334`. Both critic updates completed, with value loss moving from
+`0.12442` to `0.11409`. Actor and critic iteration-36 checkpoints were written.
+The 48-group GAE/return audit passed with maximum numerical error
+`1.706e-6`.
+
+The corrected live-record audit also passes. It reads the recorded Phase-17
+support directly instead of attempting to apply the Phase-16 counterfactual
+selector twice. Thirteen of 49 negative events moved `-9.75` raw mass onto 80
+exact prefix tokens, leaving `-39.25` on occurrence spans; total negative
+event mass remains exactly `-49`.
+
+The preregistered paired-comparison claim is rejected. Phase 16 consumed
+`synthetic_phase10` task IDs (`sim-phase10-train-*`), while the Phase-17 run
+consumed the older `synthetic` task IDs (`sim-train-*`). The cause was a
+launcher routing omission: Phase 17 was not included in the profile set that
+selects the Phase-10 training file. Consequently, the different actor and
+critic metrics cannot be attributed solely to causal-prefix redistribution.
+The run supports only mechanism execution, numerical parity, recorded credit
+support, and checkpoint integrity.
+
+The launcher now routes Phase 17 through the same `synthetic_phase10` path as
+Phases 10–16, and the regression is covered by a static launcher test. The
+single attempt is consumed; no repeat GPU run, evaluation, or scale-up is
+authorized. The exact saved-Phase-16 actor-tensor counterfactual remains the
+clean causal evidence for changed gradient support.
